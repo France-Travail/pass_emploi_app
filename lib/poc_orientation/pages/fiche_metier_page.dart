@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/poc_orientation/conseils_freins.dart';
 import 'package:pass_emploi_app/poc_orientation/donnees_parcours.dart';
 import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
+import 'package:pass_emploi_app/poc_orientation/pages/entreprises_metier_page.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_passerelles.dart';
 import 'package:pass_emploi_app/poc_orientation/resume_metier.dart';
@@ -127,7 +128,18 @@ class _Contenu extends StatelessWidget {
             const SizedBox(height: DsfrSpacings.s3w),
             ResumePresDeChezToi(fiche: fiche, marche: marche),
             if (acces != null) FaitCourt(DsfrIcons.documentBook2Line, PocOrientationStrings.faitAcces(acces)),
-            const SizedBox(height: DsfrSpacings.s3w),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: DsfrButton(
+                label: PocOrientationStrings.ficheVoirEntreprises,
+                icon: DsfrIcons.systemArrowRightSLine,
+                iconLocation: DsfrButtonIconLocation.right,
+                variant: DsfrButtonVariant.tertiaryWithoutBorder,
+                size: DsfrComponentSize.md,
+                onPressed: () => Navigator.push(context, EntreprisesMetierPage.route(fiche.resume)),
+              ),
+            ),
+            const SizedBox(height: DsfrSpacings.s2w),
             AvisSurLeMetier(fiche: fiche),
             if (suivie != null) ...[
               const SizedBox(height: DsfrSpacings.s3w),

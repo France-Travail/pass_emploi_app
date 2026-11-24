@@ -38,6 +38,10 @@ class ExplorerMetiersPage extends StatefulWidget {
 class _ExplorerMetiersPageState extends State<ExplorerMetiersPage> {
   late final Future<DonneesParcours> _donnees;
 
+  // L'étape touchée dans la frise ; null = celle que l'accueil conseille.
+  EtapeParcours? _etapeChoisie;
+  EtapeParcours? _etapeConseillee;
+
   @override
   void initState() {
     super.initState();
@@ -63,7 +67,13 @@ class _ExplorerMetiersPageState extends State<ExplorerMetiersPage> {
               valueListenable: MesPistes.instance,
               builder: (context, etat, _) {
                 final aTrier = metiersATrier(state, etat, donnees);
-                final etape = etapeDuParcours(aTrier: aTrier.length, pistes: etat.quiTentent.length);
+                final conseillee = etapeDuParcours(aTrier: aTrier.length, pistes: etat.quiTentent.length);
+                // Quand l'étape conseillée change (tri fini, test fait…), l'accueil la remontre.
+                if (conseillee != _etapeConseillee) {
+                  _etapeConseillee = conseillee;
+                  _etapeChoisie = null;
+                }
+                final etape = _etapeChoisie ?? conseillee;
                 return ListView(
                   padding: const EdgeInsets.all(DsfrSpacings.s2w),
                   children: [
@@ -76,12 +86,19 @@ class _ExplorerMetiersPageState extends State<ExplorerMetiersPage> {
                       ),
                     ),
                     const SizedBox(height: DsfrSpacings.s2w),
-                    _EtapesDuParcours(enCours: etape),
+                    _EtapesDuParcours(
+                      conseillee: conseillee,
+                      affichee: etape,
+                      onChoisir: (choisie) => setState(() => _etapeChoisie = choisie),
+                    ),
                     const SizedBox(height: DsfrSpacings.s3w),
                     switch (etape) {
-                      EtapeParcours.idees => _HeroIdees(neSaitPasEncore: ContexteJeune.depuis(state).neSaitPasEncore),
-                      EtapeParcours.tri => _HeroTri(aTrier: aTrier),
-                      EtapeParcours.avancer => _HeroAvancer(etat: etat),
+                      EtapeParcours.idees => _HeroIdees(
+                        neSaitPasEncore: ContexteJeune.depuis(state).neSaitPasEncore,
+                        conseillee: etape == conseillee,
+                      ),
+                      EtapeParcours.tri => _HeroTri(aTrier: aTrier, conseillee: etape == conseillee),
+                      EtapeParcours.avancer => _HeroAvancer(etat: etat, aTrier: aTrier, conseillee: etape == conseillee),
                     },
                     // Des métiers arrivent alors qu'il avance déjà : un rappel, sans changer d'étape.
                     if (etape == EtapeParcours.avancer && aTrier.isNotEmpty) ...[
@@ -118,14 +135,18 @@ class _ExplorerMetiersPageState extends State<ExplorerMetiersPage> {
   }
 }
 
-// « 1. Idées 2. Tri 3. Avancer » : où le jeune en est.
+// « 1. Idées 2. Tri 3. Avancer » : où le jeune en est (la barre avance jusqu'à l'étape conseillée). Chaque étape se
+// touche pour revenir en arrière ou regarder plus loin ; l'étape affichée est soulignée.
 class _EtapesDuParcours extends StatelessWidget {
-  const _EtapesDuParcours({required this.enCours});
+  const _EtapesDuParcours({required this.conseillee, required this.affichee, required this.onChoisir});
 
-  final EtapeParcours enCours;
+  final EtapeParcours conseillee;
+  final EtapeParcours affichee;
+  final void Function(EtapeParcours etape) onChoisir;
 
   @override
   Widget build(BuildContext context) {
+    final bleu = DsfrColorDecisions.textActionHighBlueFrance(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -135,28 +156,45 @@ class _EtapesDuParcours extends StatelessWidget {
               padding: EdgeInsets.only(right: etape == EtapeParcours.values.last ? 0 : DsfrSpacings.s1w),
               child: Semantics(
                 container: true,
-                label: PocOrientationStrings.etapeParcoursLecteur(etape, enCours),
+                button: true,
+                selected: etape == affichee,
+                label: PocOrientationStrings.etapeParcoursLecteur(etape, conseillee),
                 excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: etape.index <= enCours.index
-                            ? DsfrColorDecisions.backgroundActionHighBlueFrance(context)
-                            : DsfrColorDecisions.borderDefaultGrey(context),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
+                onTap: () => onChoisir(etape),
+                child: InkWell(
+                  onTap: () => onChoisir(etape),
+                  borderRadius: BorderRadius.circular(4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: DsfrSpacings.s1w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: etape.index <= conseillee.index
+                                ? DsfrColorDecisions.backgroundActionHighBlueFrance(context)
+                                : DsfrColorDecisions.borderDefaultGrey(context),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        const SizedBox(height: DsfrSpacings.s1w),
+                        Text(
+                          '${etape.index + 1}. ${PocOrientationStrings.etapeParcours(etape)}',
+                          style: switch (etape) {
+                            _ when etape == affichee => DsfrTextStyle.bodySmBold(color: bleu).copyWith(
+                              decoration: TextDecoration.underline,
+                              decorationColor: bleu,
+                              decorationThickness: 2,
+                            ),
+                            _ when etape == conseillee =>
+                              DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textTitleGrey(context)),
+                            _ => DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context)),
+                          },
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: DsfrSpacings.s1w),
-                    Text(
-                      '${etape.index + 1}. ${PocOrientationStrings.etapeParcours(etape)}',
-                      style: etape == enCours
-                          ? DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textTitleGrey(context))
-                          : DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context)),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -166,13 +204,15 @@ class _EtapesDuParcours extends StatelessWidget {
   }
 }
 
-// La seule chose à faire, en grand : un titre, une phrase et son bouton.
+// La seule chose à faire, en grand : un titre, une phrase et son bouton. « Tu en es là » seulement sur l'étape
+// conseillée : les autres étapes de la frise s'affichent sans ce repère.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.titre, required this.texte, required this.actions});
+  const _Hero({required this.titre, required this.texte, required this.actions, this.conseillee = true});
 
   final String titre;
   final String texte;
   final List<Widget> actions;
+  final bool conseillee;
 
   @override
   Widget build(BuildContext context) {
@@ -186,11 +226,13 @@ class _Hero extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              PocOrientationStrings.tuEnEsLa,
-              style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context)),
-            ),
-            const SizedBox(height: DsfrSpacings.s1v),
+            if (conseillee) ...[
+              Text(
+                PocOrientationStrings.tuEnEsLa,
+                style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context)),
+              ),
+              const SizedBox(height: DsfrSpacings.s1v),
+            ],
             Semantics(
               headingLevel: 2,
               child: Text(titre, style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))),
@@ -207,13 +249,15 @@ class _Hero extends StatelessWidget {
 }
 
 class _HeroIdees extends StatelessWidget {
-  const _HeroIdees({required this.neSaitPasEncore});
+  const _HeroIdees({required this.neSaitPasEncore, required this.conseillee});
 
   final bool neSaitPasEncore;
+  final bool conseillee;
 
   @override
   Widget build(BuildContext context) {
     return _Hero(
+      conseillee: conseillee,
       titre: PocOrientationStrings.heroIdeesTitre,
       texte: PocOrientationStrings.heroIdeesTexte(neSaitPasEncore),
       actions: [
@@ -243,13 +287,30 @@ class _HeroIdees extends StatelessWidget {
 }
 
 class _HeroTri extends StatelessWidget {
-  const _HeroTri({required this.aTrier});
+  const _HeroTri({required this.aTrier, required this.conseillee});
 
   final List<PisteProposee> aTrier;
+  final bool conseillee;
 
   @override
   Widget build(BuildContext context) {
+    if (aTrier.isEmpty) {
+      return _Hero(
+        conseillee: conseillee,
+        titre: PocOrientationStrings.heroTriTitre,
+        texte: '${PocOrientationStrings.triVideTitre}. ${PocOrientationStrings.triVideTexte}',
+        actions: [
+          DsfrButton(
+            label: PocOrientationStrings.heroIdeesTitre,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => Navigator.push(context, TrouverDesIdeesPage.route()),
+          ),
+        ],
+      );
+    }
     return _Hero(
+      conseillee: conseillee,
       titre: PocOrientationStrings.heroTriTitre,
       texte: PocOrientationStrings.heroTriTexte(aTrier.length, originesDeLaListe(aTrier)),
       actions: [
@@ -264,14 +325,32 @@ class _HeroTri extends StatelessWidget {
   }
 }
 
-// La prochaine étape de la piste la plus avancée ; quand tout est fait, place aux offres.
+// La prochaine étape de la piste la plus avancée ; quand tout est fait, place aux offres. Sans piste (étape regardée
+// en avance depuis la frise), on explique comment un métier devient une piste.
 class _HeroAvancer extends StatelessWidget {
-  const _HeroAvancer({required this.etat});
+  const _HeroAvancer({required this.etat, required this.aTrier, required this.conseillee});
 
   final MesPistesEtat etat;
+  final List<PisteProposee> aTrier;
+  final bool conseillee;
 
   @override
   Widget build(BuildContext context) {
+    if (etat.quiTentent.isEmpty) {
+      return _Hero(
+        conseillee: conseillee,
+        titre: PocOrientationStrings.heroAvancerTitre,
+        texte: PocOrientationStrings.heroAvancerSansPiste,
+        actions: [
+          DsfrButton(
+            label: aTrier.isEmpty ? PocOrientationStrings.heroIdeesTitre : PocOrientationStrings.heroTriBouton,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => Navigator.push(context, aTrier.isEmpty ? TrouverDesIdeesPage.route() : TriPage.route()),
+          ),
+        ],
+      );
+    }
     final prochaine = prochaineEtape(etat);
     if (prochaine == null) return CarteSeLancer(metier: etat.quiTentent.last.metier, avecMetier: true);
     return ProchaineEtapeCarte(piste: prochaine.piste, action: prochaine.action, avecMetier: true);

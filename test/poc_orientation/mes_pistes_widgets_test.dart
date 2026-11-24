@@ -128,6 +128,29 @@ void main() {
       expect(find.bySemanticsLabel(RegExp(r'^\d+ nouveaux métiers à trier, voisins de Boulanger$')), findsOneWidget);
     });
 
+    testWidgets('la frise se touche : on revient aux idées même après une première piste', (tester) async {
+      MesPistes.instance.meTente(_boulanger);
+      await ouvrir(tester, const ExplorerMetiersPage());
+      expect(find.text('Ta prochaine étape'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Étape 1 sur 3 : Idées, faite'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Trouver des idées'), findsOneWidget);
+      expect(find.text('Faire le test'), findsOneWidget);
+      expect(find.text('Tu en es là'), findsNothing);
+    });
+
+    testWidgets('sans piste, « Avancer » explique comment un métier devient une piste', (tester) async {
+      await ouvrir(tester, const ExplorerMetiersPage());
+
+      await tester.tap(find.bySemanticsLabel('Étape 3 sur 3 : Avancer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Avancer sur tes pistes'), findsOneWidget);
+      expect(find.text('Tu en es là'), findsNothing);
+    });
+
     testWidgets('des métiers venus d’ailleurs que les voisins sont simplement « à trier »', (tester) async {
       MesPistes.instance.ajouterAuTri(SourceAjout.test, [_infirmier], 'Social');
       MesPistes.instance.meTente(_boulanger);

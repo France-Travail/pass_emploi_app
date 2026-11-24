@@ -10,7 +10,7 @@ import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.d
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
-import 'package:pass_emploi_app/utils/launcher_utils.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _accompagnementsAvecAlternance = [Accompagnement.cej, Accompagnement.aij, Accompagnement.avenirPro];
 
@@ -20,6 +20,13 @@ const nomRouteExplorerMetiers = '/poc_orientation/explorer_metiers';
 void revenirAExplorerMetiers(NavigatorState navigateur) {
   navigateur.popUntil((route) => route.settings.name == nomRouteExplorerMetiers || route.isFirst);
 }
+
+// Les sites sans API (vidéos, échange avec un pro, chiffres Data Emploi…) s'ouvrent dans un navigateur intégré à
+// l'app, avec un bouton retour, plutôt que de faire sortir le jeune de l'app.
+Future<bool> ouvrirDansLApp(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView);
+
+// « Écrire au CFA » ouvre la messagerie du téléphone, adresse déjà remplie.
+Future<bool> ouvrirMessagerie(String courriel) => launchUrl(Uri(scheme: 'mailto', path: courriel));
 
 // Recharge les pistes quand le compte a changé (ou repart de zéro en démo).
 void ouvrirMesPistes(BuildContext context) {
@@ -42,16 +49,6 @@ void ouvrirRechercheImmersion(BuildContext context, RomeMetierResume metier) {
   _retenirMetier(context, metier);
   Navigator.of(context).push(RechercheOffreImmersionPage.materialPageRoute());
 }
-
-void ouvrirFormationsAlternance(RomeMetierResume metier) {
-  launchExternalUrl('https://labonnealternance.apprentissage.beta.gouv.fr/recherche?romes=${metier.code}');
-}
-
-void ouvrirFormationsFranceTravail(RomeMetierResume metier) {
-  launchExternalUrl('https://candidat.francetravail.fr/formations/recherche?quoi=${metier.code}');
-}
-
-void ouvrirFormationsOnisep() => launchExternalUrl('https://www.onisep.fr/recherche/formations');
 
 // Parcoursmétiers.tv range ses vidéos sous l'intitulé ROME, mais sa recherche ne trouve pas la forme double
 // « Boulanger / Boulangère » : on cherche la forme simple. Certains intitulés longs ne trouvent aucune vidéo.

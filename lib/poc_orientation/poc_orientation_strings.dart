@@ -1,3 +1,5 @@
+import 'package:pass_emploi_app/poc_orientation/entreprises.dart';
+import 'package:pass_emploi_app/poc_orientation/formations.dart';
 import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
 import 'package:pass_emploi_app/poc_orientation/parcours.dart';
@@ -164,10 +166,6 @@ class PocOrientationStrings {
   static String ficheAussiAppele = "Aussi appelé";
   static String ficheVoirOffres = "Voir les offres d’emploi";
   static String ficheAlternance = "Chercher une alternance";
-  static String ficheAutresSources = "Ailleurs sur internet";
-  static String ficheFormationAlternance = "Formations en alternance (La bonne alternance)";
-  static String ficheFormationContinue = "Formations pour demandeurs d’emploi (France Travail)";
-  static String ficheFormationInitiale = "Études et formations initiales (Onisep)";
   static String ficheReglemente = "Métier réglementé";
   static String ficheTransitionEcologique = "Transition écologique";
   static String ficheTransitionNumerique = "Numérique";
@@ -175,7 +173,60 @@ class PocOrientationStrings {
 
   static String formationsTitre = "Se former";
   static String formationsIntro =
-      "Les formations du CAP au bac+2, en lycée professionnel ou en apprentissage, et ce que deviennent les jeunes 6 mois après.";
+      "Les diplômes du métier, et où te former près de chez toi : en alternance, en formation pour adultes ou en lycée.";
+  static String formationsDiplomesTitre = "Les diplômes pour ce métier";
+  static String formationsDiplomesAucun = "L’Onisep ne relie aucun diplôme à ce métier.";
+  static String formationsDiplome(DiplomeOnisep diplome) => [
+        diplome.type,
+        diplome.duree,
+        if (diplome.niveauSortie.isNotEmpty) "niveau ${diplome.niveauSortie}",
+      ].where((morceau) => morceau.isNotEmpty).join(" · ");
+  static String formationsAlternanceTitre = "En alternance près de chez toi";
+  static String formationsAlternanceIntro = "Tu es payé pendant ta formation, avec un contrat dans une entreprise.";
+  static String formationsAlternanceAucune = "Aucune formation en alternance trouvée près de chez toi pour ce métier.";
+  static String formationsAlternanceDetail(FormationAlternance formation) => [
+        formation.ville,
+        if (formation.distanceKm case final distance?) "${distance.toStringAsFixed(1).replaceAll('.', ',')} km",
+        if (formation.dureeAnnees case final duree? when duree.isNotEmpty) duree == "1" ? "1 an" : "$duree ans",
+      ].where((morceau) => morceau.isNotEmpty).join(" · ");
+  static String formationsEcrireCfa = "Écrire au CFA";
+  static String formationsEnSavoirPlus = "En savoir plus";
+  static String formationsContinuesTitre = "Formations pour adultes et demandeurs d’emploi";
+  static String formationsContinuesIntro = "Formations du catalogue Mon Compte Formation, finançables avec le CPF.";
+  static String formationsContinuesAucune = "Aucune formation pour adultes trouvée dans ton département pour ce métier.";
+  static String formationsContinueDetail(FormationContinue formation, String Function(int) nombre) => [
+        if (formation.heures case final heures? when heures > 0) "${nombre(heures)} h",
+        if (formation.coutEuros case final cout? when cout > 0) "environ ${nombre(cout)} €",
+        if (formation.sessions case final sessions? when sessions > 0) sessions > 1 ? "$sessions sessions" : "1 session",
+        if (formation.aDistance) "à distance possible",
+      ].join(" · ");
+  static String formationsInserJeunesTitre = "Ce que deviennent les élèves";
+  static String formationsInserJeunesIntro =
+      "Les lycées professionnels et les CFA du CAP au BTS, avec la part de jeunes en emploi 6 mois après.";
+  static String formationsVoirPlus(int nombre) => nombre > 1 ? "Voir les $nombre autres" : "Voir l’autre";
+  static String formationsSourceOnisep = "Source : Onisep (licence ODbL).";
+  static String formationsSourceAlternance = "Source : catalogue des formations en apprentissage (Réseau des Carif-Oref).";
+  static String formationsSourceContinues = "Source : Mon Compte Formation (Caisse des Dépôts).";
+  static String formationsDemo = "Démo : formations relevées le 24/11/2026 autour de Lille.";
+  static String formationsDemoInserJeunes = "Démo : résultats InserJeunes du boulanger en Seine-Maritime.";
+
+  static String entreprisesTitre = "Entreprises du métier";
+  static String entreprisesIntro =
+      "Ces entreprises près de chez toi sont dans les secteurs qui embauchent le plus pour ce métier. Tu peux leur proposer ta candidature, même sans offre.";
+  static String entreprisesConseil =
+      "Passe déposer ton CV ou appelle pour demander s’ils recrutent : c’est une candidature spontanée.";
+  static String entreprisesAucune = "Aucune entreprise trouvée près de chez toi pour ce métier.";
+  static String entreprisesChoisirVille = "Choisis une ville pour voir les entreprises près de chez toi.";
+  static String entreprisesDetail(EntrepriseDuMetier entreprise) => [
+        if (entreprise.distanceKm case final distance?) "${distance.toStringAsFixed(1).replaceAll('.', ',')} km",
+        ?effectifLisible(entreprise.trancheEffectif),
+      ].join(" · ");
+  static String entreprisesSource =
+      "Source : annuaire des entreprises (Insee, Sirene) ; secteurs qui embauchent le plus : La Bonne Boîte.";
+  static String entreprisesDemo =
+      "Démo : entreprises relevées le 24/11/2026 autour de Lille. En vrai, La Bonne Boîte classerait celles qui embauchent le plus.";
+  static String ficheVoirEntreprises = "Voir les entreprises du métier près de chez toi";
+  static String lancerEntreprises = "Proposer ma candidature à une entreprise";
   static String formationsLieu = "Où ?";
   static String formationsLieuAide = "Ville ou département";
   static String formationsChoisirLieu = "Choisis une ville ou un département pour voir les formations près de chez toi.";
@@ -288,6 +339,9 @@ class PocOrientationStrings {
       nombre > 1 ? "$nombre métiers pour toi, tirés $origines." : "1 métier pour toi, tiré $origines.";
   static String heroTriBouton = "Commencer le tri";
   static String heroAvancerLabel = "Ta prochaine étape";
+  static String heroAvancerTitre = "Avancer sur tes pistes";
+  static String heroAvancerSansPiste =
+      "Quand un métier te tente pendant le tri, il devient une piste : tu avances ensuite étape par étape, jusqu’aux offres.";
   static String heroLancerTitre = "Te lancer";
   static String heroLancerTexte = "Tu as fait toutes les étapes de tes pistes : place aux offres.";
   static String actionBouton(ActionPiste action) => switch (action) {

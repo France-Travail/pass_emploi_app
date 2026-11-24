@@ -199,6 +199,13 @@ List<String> motsClesFormation(RomeFicheMetier fiche) {
   return mots.take(6).toList();
 }
 
+// Sans la fiche ROME (service indisponible), on cherche au moins le nom du métier : « Boulanger / Boulangère » donne
+// « boulanger ».
+List<String> motsClesDuLibelle(String libelle) {
+  final mot = _premierMotSignificatif(motCleDuMetier(libelle));
+  return mot == null ? const [] : [_sansAccents(mot)];
+}
+
 String? _premierMotSignificatif(String texte) {
   return texte
       .toLowerCase()

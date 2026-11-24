@@ -3,12 +3,12 @@ import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/poc_orientation/donnees_parcours.dart';
 import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
+import 'package:pass_emploi_app/poc_orientation/poc_passerelles.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/carte_a_trier.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
-import 'package:pass_emploi_app/utils/launcher_utils.dart';
 
 // « Ça recrute près de chez toi ? » : les chiffres du métier autour de la ville de recherche du questionnaire.
 // En démo, chiffres relevés sur Data Emploi (aucun appel réseau). Pour un vrai compte, le POC n'a pas l'API Marché du
@@ -34,7 +34,7 @@ class ResumePresDeChezToi extends StatelessWidget {
     if (marche == null || chiffres == null) {
       final lien = lienDataEmploiPourLeJeune(StoreProvider.of<AppState>(context).state, marche, fiche.code);
       if (lien == null) return const SizedBox.shrink();
-      return PocLienExterne(label: PocOrientationStrings.ficheVoirSiCaRecrute, onTap: () => launchExternalUrl(lien));
+      return PocLienExterne(label: PocOrientationStrings.ficheVoirSiCaRecrute, onTap: () => ouvrirDansLApp(lien));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +140,7 @@ class _AvecChiffres extends StatelessWidget {
           ),
         PocLienExterne(
           label: PocOrientationStrings.presVoirDataEmploi,
-          onTap: () => launchExternalUrl(marche.lienDataEmploi(fiche.code)),
+          onTap: () => ouvrirDansLApp(marche.lienDataEmploi(fiche.code)),
         ),
         const SizedBox(height: DsfrSpacings.s1w),
         PocMention(PocOrientationStrings.presSource(marche.periodeOffres, marche.nomTerritoire)),
@@ -169,7 +169,7 @@ class _SansChiffres extends StatelessWidget {
           PocOrientationStrings.presSansChiffres,
           style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
         ),
-        PocLienExterne(label: PocOrientationStrings.presVoirDataEmploi, onTap: () => launchExternalUrl(lien)),
+        PocLienExterne(label: PocOrientationStrings.presVoirDataEmploi, onTap: () => ouvrirDansLApp(lien)),
       ],
     );
   }

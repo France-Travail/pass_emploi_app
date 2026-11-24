@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/poc_orientation/conseils_freins.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
+import 'package:pass_emploi_app/poc_orientation/pages/entreprises_metier_page.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/fiche_metier_page.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/formations_metier_page.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
@@ -13,7 +14,6 @@ import 'package:pass_emploi_app/poc_orientation/resume_metier.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
-import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/widgets/bottom_sheets/bottom_sheets.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_tuile_card.dart';
 
@@ -264,17 +264,17 @@ class _ApresTest extends StatelessWidget {
   }
 }
 
-// Fait l'action d'une étape. Sans la fiche (depuis l'accueil), les formations passent par la fiche du métier.
+// Fait l'action d'une étape. Les formations s'ouvrent directement, même sans la fiche (depuis l'accueil).
 void faireAction(BuildContext context, RomeMetierResume metier, ActionPiste action, {RomeFicheMetier? fiche}) {
   switch (action) {
     case ActionPiste.voirVideo:
-      launchExternalUrl(lienVideosMetier(metier));
+      ouvrirDansLApp(lienVideosMetier(metier));
     case ActionPiste.echangerAvecUnPro:
-      launchExternalUrl(lienEchangerAvecUnPro(metier));
+      ouvrirDansLApp(lienEchangerAvecUnPro(metier));
     case ActionPiste.faireUneImmersion:
       ouvrirRechercheImmersion(context, metier);
     case ActionPiste.regarderLesFormations:
-      Navigator.push(context, fiche != null ? FormationsMetierPage.route(fiche) : FicheMetierPage.route(metier));
+      Navigator.push(context, FormationsMetierPage.route(metier, fiche: fiche));
     case ActionPiste.lireFiche:
       if (fiche == null) Navigator.push(context, FicheMetierPage.route(metier));
   }
@@ -411,22 +411,7 @@ class CarteSeLancer extends StatelessWidget {
               style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context)),
             ),
             const SizedBox(height: DsfrSpacings.s2w),
-            DsfrButton(
-              label: PocOrientationStrings.ficheVoirOffres,
-              icon: DsfrIcons.businessBriefcaseLine,
-              variant: DsfrButtonVariant.primary,
-              size: DsfrComponentSize.lg,
-              onPressed: () => ouvrirRechercheOffres(context, metier, alternance: false),
-            ),
-            if (peutChercherAlternance(context)) ...[
-              const SizedBox(height: DsfrSpacings.s2w),
-              DsfrButton(
-                label: PocOrientationStrings.ficheAlternance,
-                variant: DsfrButtonVariant.secondary,
-                size: DsfrComponentSize.lg,
-                onPressed: () => ouvrirRechercheOffres(context, metier, alternance: true),
-              ),
-            ],
+            BoutonsSeLancer(metier: metier),
             if (avecMetier) ...[
               const SizedBox(height: DsfrSpacings.s1w),
               Align(
@@ -442,6 +427,46 @@ class CarteSeLancer extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// « Se lancer » : les offres d'emploi, l'alternance et les entreprises du métier pour une candidature spontanée.
+class BoutonsSeLancer extends StatelessWidget {
+  const BoutonsSeLancer({super.key, required this.metier});
+
+  final RomeMetierResume metier;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DsfrButton(
+          label: PocOrientationStrings.ficheVoirOffres,
+          icon: DsfrIcons.businessBriefcaseLine,
+          variant: DsfrButtonVariant.primary,
+          size: DsfrComponentSize.lg,
+          onPressed: () => ouvrirRechercheOffres(context, metier, alternance: false),
+        ),
+        if (peutChercherAlternance(context)) ...[
+          const SizedBox(height: DsfrSpacings.s2w),
+          DsfrButton(
+            label: PocOrientationStrings.ficheAlternance,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => ouvrirRechercheOffres(context, metier, alternance: true),
+          ),
+        ],
+        const SizedBox(height: DsfrSpacings.s2w),
+        DsfrButton(
+          label: PocOrientationStrings.lancerEntreprises,
+          icon: DsfrIcons.buildingsBuildingLine,
+          variant: DsfrButtonVariant.secondary,
+          size: DsfrComponentSize.lg,
+          onPressed: () => Navigator.push(context, EntreprisesMetierPage.route(metier)),
+        ),
+      ],
     );
   }
 }
@@ -492,43 +517,11 @@ class AvancerSurLeMetier extends StatelessWidget {
                   CaseAction(piste: suivie, action: action),
                 ],
               ],
-              if (etape == EtapePiste.seFormer) ...[
-                const SizedBox(height: DsfrSpacings.s2w),
-                Text(
-                  PocOrientationStrings.ficheAutresSources,
-                  style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),
-                ),
-                const SizedBox(height: DsfrSpacings.s1w),
-                PocLienExterne(
-                  label: PocOrientationStrings.ficheFormationAlternance,
-                  onTap: () => ouvrirFormationsAlternance(fiche.resume),
-                ),
-                PocLienExterne(
-                  label: PocOrientationStrings.ficheFormationContinue,
-                  onTap: () => ouvrirFormationsFranceTravail(fiche.resume),
-                ),
-                PocLienExterne(label: PocOrientationStrings.ficheFormationInitiale, onTap: ouvrirFormationsOnisep),
-              ],
             ],
             const SizedBox(height: DsfrSpacings.s3w),
             _EtapeTitre(PocOrientationStrings.etapeSeLancer),
             const SizedBox(height: DsfrSpacings.s2w),
-            DsfrButton(
-              label: PocOrientationStrings.ficheVoirOffres,
-              icon: DsfrIcons.businessBriefcaseLine,
-              variant: DsfrButtonVariant.primary,
-              size: DsfrComponentSize.lg,
-              onPressed: () => ouvrirRechercheOffres(context, fiche.resume, alternance: false),
-            ),
-            if (peutChercherAlternance(context)) ...[
-              const SizedBox(height: DsfrSpacings.s2w),
-              DsfrButton(
-                label: PocOrientationStrings.ficheAlternance,
-                variant: DsfrButtonVariant.secondary,
-                size: DsfrComponentSize.lg,
-                onPressed: () => ouvrirRechercheOffres(context, fiche.resume, alternance: true),
-              ),
-            ],
+            BoutonsSeLancer(metier: fiche.resume),
           ],
         );
       },
