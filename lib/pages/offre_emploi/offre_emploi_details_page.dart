@@ -13,6 +13,8 @@ import 'package:pass_emploi_app/network/post_evenement_engagement.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_bottom_sheet.dart';
 import 'package:pass_emploi_app/pages/offre_not_found_page.dart';
 import 'package:pass_emploi_app/pages/offre_page.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/poc_offres_emploi_strings.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/widgets/poc_fiche_offre_widgets.dart';
 import 'package:pass_emploi_app/presentation/chat/chat_partage_bottom_sheet_view_model.dart';
 import 'package:pass_emploi_app/presentation/offre_emploi/offre_emploi_details_page_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -201,8 +203,16 @@ class OffreEmploiDetailsPage extends StatelessWidget {
                 ],
                 if (showDetails) ...[
                   _description(context, viewModel),
+                  // POC offres d'emploi : ce que France Travail donne déjà et que la fiche n'affichait pas.
+                  if (viewModel.pocInfos?.aDesConditions == true) PocConditionsDeTravail(infos: viewModel.pocInfos!),
                   _profileDescription(context, viewModel),
                   if (viewModel.companyName != null) _companyDescription(context, viewModel),
+                  if (viewModel.pocInfos?.metierLibelle != null)
+                    PocLeMetier(
+                      metierLibelle: viewModel.pocInfos!.metierLibelle!,
+                      metierADecouvrir: viewModel.pocMetierADecouvrir,
+                      onTesterEnImmersion: viewModel.pocOnTesterEnImmersion,
+                    ),
                 ],
                 if (showIncomplete) FavoriNotFoundError(),
               ],
@@ -229,7 +239,11 @@ class OffreEmploiDetailsPage extends StatelessWidget {
     }
 
     String? metaLabel;
-    if (id != null && lastUpdate != null) {
+    final publication = viewModel.publicationLabel;
+    if (id != null && publication != null) {
+      // POC offres d'emploi : la date de publication plutôt que celle d'actualisation.
+      metaLabel = PocOffresEmploiStrings.offrePubliee(id, publication);
+    } else if (id != null && lastUpdate != null) {
       metaLabel = Strings.offreNumberAndLastUpdate(id, lastUpdate);
     } else if (id != null) {
       metaLabel = Strings.offreDetailNumber(id);
@@ -336,6 +350,8 @@ class OffreEmploiDetailsPage extends StatelessWidget {
         OffreDetailsSectionTitle(Strings.companyTitle, size: OffreDetailsSectionTitleSize.headline6),
         const SizedBox(height: DsfrSpacings.s2w),
         if (companyName != null) _companyName(context: context, companyName: companyName, companyUrl: viewModel.companyUrl),
+        // POC offres d'emploi : secteur et taille de l'établissement, donnés par France Travail.
+        if (viewModel.pocInfos != null) PocSecteurEtTaille(infos: viewModel.pocInfos!),
         if (companyAdapted) ...[
           const SizedBox(height: DsfrSpacings.s1w),
           OffreDetailsTag(label: Strings.companyAdaptedTitle),

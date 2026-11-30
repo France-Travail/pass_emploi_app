@@ -26,6 +26,8 @@ class DataCard<T> extends StatelessWidget {
   final Origin? origin;
   final Widget? additionalChild;
   final bool withFavori;
+  // POC offres d'emploi : étiquettes courtes (ex. « Débutant accepté »), lues dans le libellé de la carte.
+  final List<String> etiquettes;
 
   const DataCard({
     super.key,
@@ -44,6 +46,7 @@ class DataCard<T> extends StatelessWidget {
     this.secteurActivite,
     this.additionalChild,
     this.withFavori = true,
+    this.etiquettes = const [],
   });
 
   @override
@@ -131,6 +134,25 @@ class DataCard<T> extends StatelessWidget {
                                         if (_hasComplements(contractLabel)) ...[
                                           const SizedBox(height: DsfrSpacings.s1v),
                                           ..._buildComplements(contractLabel),
+                                        ],
+                                        if (etiquettes.isNotEmpty) ...[
+                                          const SizedBox(height: DsfrSpacings.s1w),
+                                          // A11y : les étiquettes sont déjà dans le libellé de la carte.
+                                          ExcludeSemantics(
+                                            child: Wrap(
+                                              spacing: DsfrSpacings.s1w,
+                                              runSpacing: DsfrSpacings.s1v,
+                                              children: [
+                                                for (final etiquette in etiquettes)
+                                                  DsfrTag(
+                                                    label: etiquette,
+                                                    size: DsfrComponentSize.sm,
+                                                    backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
+                                                    textColor: DsfrColorDecisions.textTitleGrey(context),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
                                         ],
                                         if (mention != null) ...[
                                           const SizedBox(height: DsfrSpacings.s1w),
@@ -229,6 +251,7 @@ class DataCard<T> extends StatelessWidget {
       ?contractLabel,
       if (secteurActivite?.isNotEmpty == true) secteurActivite!,
       if (date?.isNotEmpty == true) date!,
+      ...etiquettes,
       ?mention,
     ].join('. ');
   }

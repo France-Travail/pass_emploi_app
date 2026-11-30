@@ -49,6 +49,7 @@ import 'package:pass_emploi_app/models/mon_suivi.dart';
 import 'package:pass_emploi_app/models/offre_dto.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
 import 'package:pass_emploi_app/models/offre_emploi_details.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/infos_offre.dart';
 import 'package:pass_emploi_app/models/offre_suivie.dart';
 import 'package:pass_emploi_app/models/offre_type.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
@@ -141,7 +142,7 @@ AppState loggedInMiloState() => AppState.initialState().copyWith(loginState: suc
 
 AppState loggedInPoleEmploiState() => AppState.initialState().copyWith(loginState: successPoleEmploiCejUserState());
 
-OffreEmploiDetails mockOffreEmploiDetails({Origin? origin}) => OffreEmploiDetails(
+OffreEmploiDetails mockOffreEmploiDetails({Origin? origin, PocInfosOffre? pocInfos}) => OffreEmploiDetails(
   id: "123TZKB",
   title: "Technicien / Technicienne d'installation de réseaux câblés  (H/F)",
   urlRedirectPourPostulation: "https://candidat.pole-emploi.fr/offres/recherche/detail/123TZKB",
@@ -182,6 +183,7 @@ OffreEmploiDetails mockOffreEmploiDetails({Origin? origin}) => OffreEmploiDetail
   lastUpdate: parseDateTimeUtcWithCurrentTimeZone("2021-11-22T14:47:29.000Z"),
   isAlternance: false,
   origin: origin ?? FranceTravailOrigin(),
+  pocInfos: pocInfos,
 );
 
 OffreEmploi mockOffreEmploi({

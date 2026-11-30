@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/infos_offre.dart';
 import 'package:pass_emploi_app/utils/string_extensions.dart';
 
 class OffreEmploiDetails extends Equatable {
@@ -51,7 +52,11 @@ class OffreEmploiDetails extends Equatable {
     required this.isAlternance,
     required this.requiredExperience,
     required this.origin,
+    this.pocInfos,
   });
+
+  // POC offres d'emploi : informations de la fiche France Travail que l'app n'affichait pas.
+  final PocInfosOffre? pocInfos;
 
   factory OffreEmploiDetails.from(Map<String, dynamic> json, String urlRedirectPourPostulation, Origin? origin) {
     return OffreEmploiDetails(
@@ -78,6 +83,7 @@ class OffreEmploiDetails extends Equatable {
       companyAccessibility: json["accessibleTH"] as bool,
       isAlternance: json["alternance"] as bool? ?? false,
       origin: origin,
+      pocInfos: PocInfosOffre.fromJson(json),
     );
   }
 
@@ -105,6 +111,7 @@ class OffreEmploiDetails extends Equatable {
         softSkills,
         driverLicences,
         origin,
+        pocInfos,
       ];
 }
 

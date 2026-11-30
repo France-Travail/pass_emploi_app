@@ -13,6 +13,8 @@ class BlocResultatRechercheViewModel<Result> extends Equatable {
   final Function() onListWithOpacityTouch;
   final Function() onLoadMore;
   final Function() onRetry;
+  // POC offres d'emploi : nombre total de résultats donné par l'API (null : on compte ceux chargés).
+  final int? total;
 
   BlocResultatRechercheViewModel({
     required this.displayState,
@@ -21,6 +23,7 @@ class BlocResultatRechercheViewModel<Result> extends Equatable {
     required this.onListWithOpacityTouch,
     required this.onLoadMore,
     required this.onRetry,
+    this.total,
   });
 
   factory BlocResultatRechercheViewModel.create(
@@ -35,11 +38,12 @@ class BlocResultatRechercheViewModel<Result> extends Equatable {
       onListWithOpacityTouch: () => store.dispatch(RechercheCloseCriteresAction<Result>()),
       onLoadMore: () => store.dispatch(RechercheLoadMoreAction<Result>()),
       onRetry: () => store.dispatch(RechercheRetryAction<Result>()),
+      total: state.total,
     );
   }
 
   @override
-  List<Object?> get props => [displayState, items, withLoadMore];
+  List<Object?> get props => [displayState, items, withLoadMore, total];
 }
 
 BlocResultatRechercheDisplayState _displayState(RechercheState state) {

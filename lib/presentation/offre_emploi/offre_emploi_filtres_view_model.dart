@@ -3,6 +3,7 @@ import 'package:pass_emploi_app/features/recherche/emploi/emploi_filtres_recherc
 import 'package:pass_emploi_app/features/recherche/recherche_actions.dart';
 import 'package:pass_emploi_app/features/recherche/recherche_state.dart';
 import 'package:pass_emploi_app/models/location.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/filtres_poc_offres_emploi.dart';
 import 'package:pass_emploi_app/presentation/checkbox_value_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -17,12 +18,18 @@ class OffreEmploiFiltresViewModel extends Equatable {
   final bool? initialDebutantOnlyFiltre;
   final List<CheckboxValueViewModel<ContratFiltre>> contratFiltres;
   final List<CheckboxValueViewModel<DureeFiltre>> dureeFiltres;
+  // POC offres d'emploi : tri, date de publication et « sans diplôme ni expérience », en mode démo seulement
+  // (notre API ne les transmet pas encore à France Travail).
+  final bool shouldDisplayPocFiltres;
+  final bool pocTriProchesDisponible;
+  final PocFiltresOffres initialPocFiltres;
   final Function(
     int? updatedDistanceValue,
     bool? debutantOnlyFiltre,
     List<CheckboxValueViewModel<ContratFiltre>>? contratFiltres,
-    List<CheckboxValueViewModel<DureeFiltre>>? dureeFiltres,
-  ) updateFiltres;
+    List<CheckboxValueViewModel<DureeFiltre>>? dureeFiltres, {
+    PocFiltresOffres? pocFiltres,
+  }) updateFiltres;
 
   OffreEmploiFiltresViewModel._({
     required this.displayState,
@@ -33,22 +40,40 @@ class OffreEmploiFiltresViewModel extends Equatable {
     required this.contratFiltres,
     required this.dureeFiltres,
     required this.updateFiltres,
+    this.shouldDisplayPocFiltres = false,
+    this.pocTriProchesDisponible = false,
+    this.initialPocFiltres = const PocFiltresOffres(),
   });
 
   factory OffreEmploiFiltresViewModel.create(Store<AppState> store) {
     final state = store.state.rechercheEmploiState;
     final criteres = state.request?.criteres;
     final filtres = state.request?.filtres;
+    final shouldDisplayNonDistanceFiltres = criteres != null ? !criteres.rechercheType.isOnlyAlternance() : true;
     return OffreEmploiFiltresViewModel._(
       displayState: _displayState(state),
       shouldDisplayDistanceFiltre: criteres?.location?.type == LocationType.COMMUNE,
-      shouldDisplayNonDistanceFiltres: criteres != null ? !criteres.rechercheType.isOnlyAlternance() : true,
+      shouldDisplayNonDistanceFiltres: shouldDisplayNonDistanceFiltres,
       initialDistanceValue: filtres?.distance ?? EmploiFiltresRecherche.defaultDistanceValue,
       initialDebutantOnlyFiltre: filtres?.debutantOnly,
       contratFiltres: _contrat(filtres),
       dureeFiltres: _duree(filtres),
-      updateFiltres: (updatedDistanceValue, debutantOnlyFiltre, contratFiltres, dureeFiltres) {
-        _dispatchUpdateFiltresAction(store, updatedDistanceValue, debutantOnlyFiltre, contratFiltres, dureeFiltres);
+      shouldDisplayPocFiltres: store.state.demoState && shouldDisplayNonDistanceFiltres,
+      pocTriProchesDisponible: criteres?.location?.type == LocationType.COMMUNE,
+      initialPocFiltres: PocFiltresOffres(
+        tri: filtres?.tri ?? TriOffres.recentes,
+        publieeDepuis: filtres?.publieeDepuis,
+        sansDiplomeNiExperience: filtres?.sansDiplomeNiExperience ?? false,
+      ),
+      updateFiltres: (updatedDistanceValue, debutantOnlyFiltre, contratFiltres, dureeFiltres, {pocFiltres}) {
+        _dispatchUpdateFiltresAction(
+          store,
+          updatedDistanceValue,
+          debutantOnlyFiltre,
+          contratFiltres,
+          dureeFiltres,
+          pocFiltres,
+        );
       },
     );
   }
@@ -62,6 +87,9 @@ class OffreEmploiFiltresViewModel extends Equatable {
         initialDebutantOnlyFiltre,
         contratFiltres,
         dureeFiltres,
+        shouldDisplayPocFiltres,
+        pocTriProchesDisponible,
+        initialPocFiltres,
       ];
 }
 
@@ -111,11 +139,13 @@ DisplayState _displayState(RechercheState state) {
 }
 
 void _dispatchUpdateFiltresAction(
-    Store<AppState> store,
-    int? updatedDistanceValue,
-    bool? debutantOnlyFiltre,
-    List<CheckboxValueViewModel<ContratFiltre>>? contratFiltres,
-    List<CheckboxValueViewModel<DureeFiltre>>? dureeFiltres) {
+  Store<AppState> store,
+  int? updatedDistanceValue,
+  bool? debutantOnlyFiltre,
+  List<CheckboxValueViewModel<ContratFiltre>>? contratFiltres,
+  List<CheckboxValueViewModel<DureeFiltre>>? dureeFiltres,
+  PocFiltresOffres? pocFiltres,
+) {
   store.dispatch(
     RechercheUpdateFiltresAction<EmploiFiltresRecherche>(
       EmploiFiltresRecherche.withFiltres(
@@ -123,6 +153,10 @@ void _dispatchUpdateFiltresAction(
         debutantOnly: debutantOnlyFiltre,
         contrat: contratFiltres?.map((e) => e.value).toList(),
         duree: dureeFiltres?.map((e) => e.value).toList(),
+        // Le tri par défaut de notre API (les plus récentes) n'a pas besoin d'être envoyé.
+        tri: pocFiltres != null && pocFiltres.tri != TriOffres.recentes ? pocFiltres.tri : null,
+        publieeDepuis: pocFiltres?.publieeDepuis,
+        sansDiplomeNiExperience: pocFiltres?.sansDiplomeNiExperience == true ? true : null,
       ),
     ),
   );

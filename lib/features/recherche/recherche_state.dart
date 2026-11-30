@@ -34,12 +34,14 @@ class RechercheState<Criteres extends Equatable, Filtres extends Equatable, Resu
   final RechercheRequest<Criteres, Filtres>? request;
   final List<Result>? results;
   final bool canLoadMore;
+  final int? total;
 
   RechercheState({
     required this.status,
     required this.request,
     required this.results,
     required this.canLoadMore,
+    this.total,
   });
 
   factory RechercheState.initial() {
@@ -56,15 +58,17 @@ class RechercheState<Criteres extends Equatable, Filtres extends Equatable, Resu
     RechercheRequest<Criteres, Filtres>? Function()? request,
     List<Result>? Function()? results,
     bool? canLoadMore,
+    int? Function()? total,
   }) {
     return RechercheState(
       status: status ?? this.status,
       request: request != null ? request() : this.request,
       results: results != null ? results() : this.results,
       canLoadMore: canLoadMore ?? this.canLoadMore,
+      total: total != null ? total() : this.total,
     );
   }
 
   @override
-  List<Object?> get props => [status, request, results, canLoadMore];
+  List<Object?> get props => [status, request, results, canLoadMore, total];
 }

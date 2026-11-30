@@ -32,7 +32,7 @@ class OffreEmploiRepository extends RechercheRepository<EmploiCriteresRecherche,
         options: Options(listFormat: ListFormat.multi),
       );
       final list = response.asListOfWithKey('results', (json) => OffreEmploi.fromJson(json));
-      return RechercheResponse(canLoadMore: list.length == PAGE_SIZE, results: list);
+      return RechercheResponse(canLoadMore: list.length == PAGE_SIZE, results: list, total: _total(response.data));
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
     }
@@ -52,6 +52,10 @@ class OffreEmploiRepository extends RechercheRepository<EmploiCriteresRecherche,
       if (request.criteres.location?.type == LocationType.COMMUNE) 'commune': request.criteres.location!.code,
       if (request.filtres.distance != null) 'rayon': request.filtres.distance.toString(),
       if (request.filtres.debutantOnly != null) 'debutantAccepte': request.filtres.debutantOnly.toString(),
+      // POC offres d'emploi : filtres proposés seulement en mode démo (notre API ne les connaît pas encore).
+      if (request.filtres.tri != null) 'tri': request.filtres.tri!.name,
+      if (request.filtres.publieeDepuis != null) 'publieeDepuis': request.filtres.publieeDepuis.toString(),
+      if (request.filtres.sansDiplomeNiExperience == true) 'sansDiplomeNiExperience': 'true',
     };
   }
 
@@ -87,6 +91,13 @@ class OffreEmploiRepository extends RechercheRepository<EmploiCriteresRecherche,
       RechercheType.onlyAlternance => {'alternance': true.toString()},
       RechercheType.offreEmploiAndAlternance => {},
     };
+  }
+
+  // POC offres d'emploi : notre API renvoie déjà le total de France Travail (`pagination.total`).
+  int? _total(dynamic data) {
+    if (data is! Map) return null;
+    final pagination = data['pagination'];
+    return pagination is Map ? (pagination['total'] as num?)?.toInt() : null;
   }
 }
 

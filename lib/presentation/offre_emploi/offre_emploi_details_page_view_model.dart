@@ -4,10 +4,20 @@ import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/offre_emploi/details/offre_emploi_details_state.dart';
 import 'package:pass_emploi_app/features/offres_suivies/offres_suivies_actions.dart';
 import 'package:pass_emploi_app/features/offres_suivies/offres_suivies_state.dart';
+import 'package:pass_emploi_app/features/recherche/immersion/immersion_criteres_recherche.dart';
+import 'package:pass_emploi_app/features/recherche/immersion/immersion_filtres_recherche.dart';
+import 'package:pass_emploi_app/features/recherche/recherche_actions.dart';
+import 'package:pass_emploi_app/models/location.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/models/metier.dart';
 import 'package:pass_emploi_app/models/offre_dto.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
 import 'package:pass_emploi_app/models/offre_emploi_details.dart';
+import 'package:pass_emploi_app/models/recherche/recherche_request.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/infos_offre.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/libelles_france_travail.dart';
+import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
+import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/presentation/offre_emploi/offre_emploi_origin_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
@@ -47,6 +57,11 @@ class OffreEmploiDetailsPageViewModel {
   final List<DriverLicence>? driverLicences;
   final bool withPartageConseiller;
   final bool isNotFound;
+  // POC offres d'emploi
+  final String? publicationLabel;
+  final PocInfosOffre? pocInfos;
+  final RomeMetierResume? pocMetierADecouvrir;
+  final void Function()? pocOnTesterEnImmersion;
 
   OffreEmploiDetailsPageViewModel._({
     required this.displayState,
@@ -80,6 +95,10 @@ class OffreEmploiDetailsPageViewModel {
     this.driverLicences,
     this.withPartageConseiller = false,
     this.isNotFound = false,
+    this.publicationLabel,
+    this.pocInfos,
+    this.pocMetierADecouvrir,
+    this.pocOnTesterEnImmersion,
   });
 
   factory OffreEmploiDetailsPageViewModel.create(Store<AppState> store) {
@@ -169,7 +188,54 @@ OffreEmploiDetailsPageViewModel _viewModelFromDetails(
     languages: offreDetails.languages,
     driverLicences: offreDetails.driverLicences,
     withPartageConseiller: store.state.hasChat(),
+    publicationLabel: _pocPublication(offreDetails.pocInfos),
+    pocInfos: offreDetails.pocInfos,
+    pocMetierADecouvrir: _pocMetierADecouvrir(store, offreDetails.pocInfos),
+    pocOnTesterEnImmersion: _pocTesterEnImmersion(store, offreDetails.pocInfos),
   );
+}
+
+// POC offres d'emploi : date de publication (France Travail la donne, la fiche ne montrait que l'actualisation).
+String? _pocPublication(PocInfosOffre? infos) {
+  final datePublication = infos?.datePublication;
+  return datePublication != null ? libellePublication(datePublication) : null;
+}
+
+// POC offres d'emploi : la fiche métier du POC orientation n'a ses données qu'en démo (routes ROME absentes du staging).
+RomeMetierResume? _pocMetierADecouvrir(Store<AppState> store, PocInfosOffre? infos) {
+  final code = infos?.metierCode;
+  final libelle = infos?.metierLibelle;
+  if (!store.state.demoState || code == null || libelle == null || !aUneFicheDeDemo(code)) return null;
+  return RomeMetierResume(code: code, libelle: libelle);
+}
+
+// POC offres d'emploi : même métier, même commune, recherche d'immersion (accessible à tous les profils).
+void Function()? _pocTesterEnImmersion(Store<AppState> store, PocInfosOffre? infos) {
+  final code = infos?.metierCode;
+  final libelle = infos?.metierLibelle;
+  final commune = infos?.communeCode;
+  final latitude = infos?.latitude;
+  final longitude = infos?.longitude;
+  if (code == null || libelle == null || commune == null || latitude == null || longitude == null) return null;
+  return () => store.dispatch(
+        RechercheRequestAction<ImmersionCriteresRecherche, ImmersionFiltresRecherche>(
+          RechercheRequest(
+            ImmersionCriteresRecherche(
+              metier: Metier(codeRome: code, libelle: libelle),
+              location: Location(
+                libelle: infos?.lieuLibelle ?? commune,
+                code: commune,
+                type: LocationType.COMMUNE,
+                codePostal: infos?.codePostal,
+                latitude: latitude,
+                longitude: longitude,
+              ),
+            ),
+            ImmersionFiltresRecherche.distance(ImmersionFiltresRecherche.defaultDistanceValue),
+            1,
+          ),
+        ),
+      );
 }
 
 OffreEmploiDetailsPageViewModel _viewModelFromIncompleteData(

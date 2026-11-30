@@ -99,6 +99,8 @@ class RechercheOffreEmploiPage extends RechercheOffrePage<OffreEmploi> {
       id: viewModel.id,
       contractType: viewModel.contractType,
       duration: viewModel.duration,
+      date: viewModel.publicationLabel,
+      etiquettes: viewModel.tags,
       onTap: () => _showOffreDetailsPage(context, viewModel.id),
       from: onlyAlternance ? OffrePage.alternanceResults : OffrePage.emploiResults,
     );

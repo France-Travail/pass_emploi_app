@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/features/mode_demo/mode_demo_files.dart';
 import 'package:pass_emploi_app/features/mode_demo/mode_demo_offline.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/network/interceptors/pass_emploi_base_interceptor.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/demo_offres_emploi.dart';
 import 'package:pass_emploi_app/utils/asset_bundle_extensions.dart';
 import 'package:pass_emploi_app/utils/log.dart';
 
@@ -47,6 +48,13 @@ class DemoInterceptor extends PassEmploiBaseInterceptor {
     final referentielResponse = modeDemoReferentielResponse(options);
     if (referentielResponse != null) {
       handler.resolve(referentielResponse);
+      return;
+    }
+
+    // POC offres d'emploi : offres simulées que les filtres et le tri trient vraiment.
+    final pocOffresEmploiResponse = await pocOffresEmploiDemoResponse(options);
+    if (pocOffresEmploiResponse != null) {
+      handler.resolve(pocOffresEmploiResponse);
       return;
     }
 

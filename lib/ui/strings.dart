@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
@@ -1343,7 +1344,11 @@ class Strings {
   static String rechercheEmptyTitleServiceCivique = "Aucune offre de service civique trouvée";
   static String rechercheEmptyTitleEvenementEmploi = "Aucun événement trouvé";
 
-  static String rechercheResultsOffresCount(int count) => count <= 1 ? "$count offre" : "$count offres";
+  static String rechercheResultsOffresCount(int count) {
+    // POC offres d'emploi : le total de l'API peut dépasser 1 000 (« 12 143 offres »).
+    final nombre = NumberFormat.decimalPattern('fr_FR').format(count);
+    return count <= 1 ? "$nombre offre" : "$nombre offres";
+  }
 
   static String rechercheResultsEvenementsCount(int count) => count <= 1 ? "$count événement" : "$count événements";
 

@@ -4,6 +4,8 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/recherche/emploi/emploi_filtres_recherche.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/filtres_poc_offres_emploi.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/widgets/poc_filtres_offres_widgets.dart';
 import 'package:pass_emploi_app/presentation/checkbox_value_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/offre_emploi/offre_emploi_filtres_view_model.dart';
@@ -80,6 +82,7 @@ class _ContentState extends State<_Content> {
   late List<CheckboxValueViewModel<DureeFiltre>> _currentDureeFiltres;
   late List<CheckboxValueViewModel<ContratFiltre>> _contratOptions;
   late List<CheckboxValueViewModel<DureeFiltre>> _dureeOptions;
+  late PocFiltresOffres _currentPocFiltres;
   int _filtersKey = 0;
 
   @override
@@ -89,6 +92,7 @@ class _ContentState extends State<_Content> {
   }
 
   void _initFromViewModel() {
+    _currentPocFiltres = widget.viewModel.initialPocFiltres;
     _currentSliderValue = widget.viewModel.initialDistanceValue.toDouble();
     _currentDebutantOnlyFiltre = widget.viewModel.initialDebutantOnlyFiltre ?? false;
     _contratOptions = widget.viewModel.contratFiltres;
@@ -99,6 +103,7 @@ class _ContentState extends State<_Content> {
 
   void _resetFiltres() {
     setState(() {
+      _currentPocFiltres = const PocFiltresOffres();
       _currentSliderValue = EmploiFiltresRecherche.defaultDistanceValue.toDouble();
       _currentDebutantOnlyFiltre = false;
       _contratOptions = widget.viewModel.contratFiltres
@@ -142,6 +147,8 @@ class _ContentState extends State<_Content> {
           onDebutantOnlyValueChange: (value) => _setDebutantOnlyFilterState(value),
           onContractValueChange: (selectedOptions) => _setContractFilterState(selectedOptions),
           onDurationValueChange: (selectedOptions) => _setContractDurationState(selectedOptions),
+          pocFiltres: _currentPocFiltres,
+          onPocFiltresChange: (pocFiltres) => setState(() => _currentPocFiltres = pocFiltres),
         ),
         Align(
           alignment: Alignment.bottomCenter,
@@ -179,6 +186,7 @@ class _ContentState extends State<_Content> {
       _currentDebutantOnlyFiltre,
       _currentContratFiltres,
       _currentDureeFiltres,
+      pocFiltres: viewModel.shouldDisplayPocFiltres ? _currentPocFiltres : null,
     );
   }
 }
@@ -193,6 +201,8 @@ class _Filters extends StatelessWidget {
   final Function(bool) onDebutantOnlyValueChange;
   final Function(List<CheckboxValueViewModel<ContratFiltre>>) onContractValueChange;
   final Function(List<CheckboxValueViewModel<DureeFiltre>>) onDurationValueChange;
+  final PocFiltresOffres pocFiltres;
+  final ValueChanged<PocFiltresOffres> onPocFiltresChange;
 
   const _Filters({
     super.key,
@@ -205,6 +215,8 @@ class _Filters extends StatelessWidget {
     required this.onDebutantOnlyValueChange,
     required this.onContractValueChange,
     required this.onDurationValueChange,
+    required this.pocFiltres,
+    required this.onPocFiltresChange,
   });
 
   @override
@@ -213,6 +225,14 @@ class _Filters extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (viewModel.shouldDisplayPocFiltres) ...[
+            PocTriEtPublication(
+              filtres: pocFiltres,
+              triProchesDisponible: viewModel.pocTriProchesDisponible,
+              onChange: onPocFiltresChange,
+            ),
+            const SizedBox(height: DsfrSpacings.s3w),
+          ],
           if (viewModel.shouldDisplayDistanceFiltre) ...[
             DistanceSlider(
               initialDistanceValue: initialDistanceValue,
@@ -225,6 +245,19 @@ class _Filters extends StatelessWidget {
               onDebutantOnlyValueChange: onDebutantOnlyValueChange,
               debutantOnlyEnabled: debutantOnlyEnabled,
             ),
+            if (viewModel.shouldDisplayPocFiltres) ...[
+              const SizedBox(height: DsfrSpacings.s1w),
+              PocInterrupteurSansDiplome(
+                actif: pocFiltres.sansDiplomeNiExperience,
+                onChange: (actif) => onPocFiltresChange(
+                  PocFiltresOffres(
+                    tri: pocFiltres.tri,
+                    publieeDepuis: pocFiltres.publieeDepuis,
+                    sansDiplomeNiExperience: actif,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: DsfrSpacings.s2w),
             TagGroup<ContratFiltre>(
               title: Strings.contratSectionTitle,

@@ -10,6 +10,11 @@ class OffreEmploi extends Equatable {
   final String? location;
   final String? duration;
   final Origin? origin;
+  // POC offres d'emploi : champs que l'API France Travail renvoie déjà, absents de notre API pour l'instant
+  // (seul le mode démo du POC les fournit).
+  final String? contractTypeLabel;
+  final DateTime? publicationDate;
+  final bool? debutantAccepte;
 
   OffreEmploi({
     required this.id,
@@ -20,6 +25,9 @@ class OffreEmploi extends Equatable {
     required this.location,
     required this.duration,
     required this.origin,
+    this.contractTypeLabel,
+    this.publicationDate,
+    this.debutantAccepte,
   });
 
   factory OffreEmploi.fromJson(dynamic json) {
@@ -32,6 +40,9 @@ class OffreEmploi extends Equatable {
       location: _getLocation(json),
       duration: json["duree"] as String?,
       origin: Origin.fromJson(json),
+      contractTypeLabel: json["typeContratLibelle"] as String?,
+      publicationDate: json["dateCreation"] is String ? DateTime.tryParse(json["dateCreation"] as String)?.toLocal() : null,
+      debutantAccepte: json["debutantAccepte"] as bool?,
     );
   }
 
@@ -45,6 +56,9 @@ class OffreEmploi extends Equatable {
       "localisation": {"nom": location},
       "duree": duration,
       if (origin != null) "origine": origin!.toJson(),
+      if (contractTypeLabel != null) "typeContratLibelle": contractTypeLabel,
+      if (publicationDate != null) "dateCreation": publicationDate!.toUtc().toIso8601String(),
+      if (debutantAccepte != null) "debutantAccepte": debutantAccepte,
     };
   }
 
@@ -58,6 +72,9 @@ class OffreEmploi extends Equatable {
         location,
         duration,
         origin,
+        contractTypeLabel,
+        publicationDate,
+        debutantAccepte,
       ];
 }
 

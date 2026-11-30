@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/filtres_poc_offres_emploi.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
 class EmploiFiltresRecherche extends Equatable {
@@ -9,6 +10,10 @@ class EmploiFiltresRecherche extends Equatable {
   final List<ExperienceFiltre>? experience;
   final List<ContratFiltre>? contrat;
   final List<DureeFiltre>? duree;
+  // POC offres d'emploi (mode démo) : paramètres `sort`, `publieeDepuis` et `theme=17` de l'API France Travail.
+  final TriOffres? tri;
+  final int? publieeDepuis;
+  final bool? sansDiplomeNiExperience;
 
   EmploiFiltresRecherche._({
     this.distance,
@@ -16,6 +21,9 @@ class EmploiFiltresRecherche extends Equatable {
     this.experience,
     this.contrat,
     this.duree,
+    this.tri,
+    this.publieeDepuis,
+    this.sansDiplomeNiExperience,
   });
 
   factory EmploiFiltresRecherche.withFiltres({
@@ -24,6 +32,9 @@ class EmploiFiltresRecherche extends Equatable {
     List<ExperienceFiltre>? experience,
     List<ContratFiltre>? contrat,
     List<DureeFiltre>? duree,
+    TriOffres? tri,
+    int? publieeDepuis,
+    bool? sansDiplomeNiExperience,
   }) {
     return EmploiFiltresRecherche._(
       distance: distance,
@@ -31,6 +42,9 @@ class EmploiFiltresRecherche extends Equatable {
       experience: experience,
       contrat: contrat,
       duree: duree,
+      tri: tri,
+      publieeDepuis: publieeDepuis,
+      sansDiplomeNiExperience: sansDiplomeNiExperience,
     );
   }
 
@@ -44,7 +58,8 @@ class EmploiFiltresRecherche extends Equatable {
   }
 
   @override
-  List<Object?> get props => [distance, debutantOnly, experience, contrat, duree];
+  List<Object?> get props =>
+      [distance, debutantOnly, experience, contrat, duree, tri, publieeDepuis, sansDiplomeNiExperience];
 }
 
 enum ExperienceFiltre { de_zero_a_un_an, de_un_a_trois_ans, trois_ans_et_plus }

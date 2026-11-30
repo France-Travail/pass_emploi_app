@@ -1,0 +1,3915 @@
+{
+  "offres": [
+    {
+      "liste": {
+        "id": "133FCMF",
+        "titre": "Employé / Employée de libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "NETTO",
+        "localisation": {
+          "nom": "69 - VENISSIEUX",
+          "codePostal": "69200",
+          "commune": "69259"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_0>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "133FCMF",
+        "intitule": "Employé / Employée de libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_0>",
+        "dateActualisation": "<NOW_LESS_0>",
+        "lieuTravail": {
+          "libelle": "69 - VENISSIEUX",
+          "latitude": 45.697,
+          "longitude": 4.886,
+          "codePostal": "69200",
+          "commune": "69259"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de libre-service",
+        "entreprise": {
+          "nom": "NETTO",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "10 à 19 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/133FCMF"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 0,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3708446",
+        "titre": "Employé qualifié libre service poissonnerie (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - CALUIRE ET CUIRE",
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_6>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3708446",
+        "intitule": "Employé qualifié libre service poissonnerie (H/F)",
+        "dateCreation": "<NOW_LESS_6>",
+        "dateActualisation": "<NOW_LESS_6>",
+        "lieuTravail": {
+          "libelle": "69 - CALUIRE ET CUIRE",
+          "latitude": 45.795,
+          "longitude": 4.846,
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé qualifié libre service poissonnerie",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "1 An(s)",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "En environnement climatique difficile"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3708446"
+        }
+      },
+      "demo": {
+        "distanceKm": 4,
+        "rangPertinence": 17,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3707876",
+        "titre": "Employé qualifié libre service épicerie sucrée (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - CALUIRE ET CUIRE",
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_14>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3707876",
+        "intitule": "Employé qualifié libre service épicerie sucrée (H/F)",
+        "dateCreation": "<NOW_LESS_14>",
+        "dateActualisation": "<NOW_LESS_14>",
+        "lieuTravail": {
+          "libelle": "69 - CALUIRE ET CUIRE",
+          "latitude": 45.795,
+          "longitude": 4.846,
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé qualifié libre service épicerie sucrée",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "1 An(s)",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3707876"
+        }
+      },
+      "demo": {
+        "distanceKm": 4,
+        "rangPertinence": 34,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "DEMOLIB1",
+        "titre": "Conseiller / Conseillère de vente indépendant (H/F)",
+        "typeContrat": "LIB",
+        "typeContratLibelle": "Profession libérale",
+        "alternance": false,
+        "duree": null,
+        "nomEntreprise": "Entreprise de démonstration",
+        "localisation": {
+          "nom": "69 - VILLEURBANNE",
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_1>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "DEMOLIB1",
+        "intitule": "Conseiller / Conseillère de vente indépendant (H/F)",
+        "dateCreation": "<NOW_LESS_1>",
+        "dateActualisation": "<NOW_LESS_1>",
+        "lieuTravail": {
+          "libelle": "69 - VILLEURBANNE",
+          "latitude": 45.771,
+          "longitude": 4.89,
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "romeCode": "D1403",
+        "romeLibelle": "Relation commerciale auprès de particuliers",
+        "appellationlibelle": "Conseiller / Conseillère de vente à domicile",
+        "entreprise": {
+          "nom": "Entreprise de démonstration",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "LIB",
+        "typeContratLibelle": "Profession libérale",
+        "natureContrat": "Emploi non salarié",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "description": "Rejoignez notre réseau de conseillers de vente indépendants : vous présentez nos produits chez les particuliers et développez votre clientèle.\nStatut indépendant (micro-entreprise), rémunération à la commission.",
+        "competences": [],
+        "qualitesProfessionnelles": [
+          {
+            "libelle": "Sens de la communication"
+          },
+          {
+            "libelle": "Autonomie"
+          }
+        ],
+        "dureeTravailLibelle": null,
+        "dureeTravailLibelleConverti": null,
+        "salaire": {
+          "commentaire": "Rémunération à la commission"
+        },
+        "alternance": false,
+        "nombrePostes": 5,
+        "accessibleTH": false,
+        "deplacementLibelle": "Fréquents Zone départementale",
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Vente à domicile",
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOLIB1"
+        }
+      },
+      "demo": {
+        "distanceKm": 4,
+        "rangPertinence": 40,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3722222",
+        "titre": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - VAULX EN VELIN",
+          "codePostal": "69120",
+          "commune": "69256"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_30>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3722222",
+        "intitule": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "dateCreation": "<NOW_LESS_30>",
+        "dateActualisation": "<NOW_LESS_30>",
+        "lieuTravail": {
+          "libelle": "69 - VAULX EN VELIN",
+          "latitude": 45.778,
+          "longitude": 4.921,
+          "codePostal": "69120",
+          "commune": "69256"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon produits alimentaires",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3722222"
+        }
+      },
+      "demo": {
+        "distanceKm": 7,
+        "rangPertinence": 1,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3714195",
+        "titre": "Employé de réserve hypermarché  CACES 1 OBLIGATOIRE H/F",
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 1 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "TEMPORIS",
+        "localisation": {
+          "nom": "69 - BRON",
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_3>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3714195",
+        "intitule": "Employé de réserve hypermarché  CACES 1 OBLIGATOIRE H/F",
+        "dateCreation": "<NOW_LESS_3>",
+        "dateActualisation": "<NOW_LESS_3>",
+        "lieuTravail": {
+          "libelle": "69 - BRON",
+          "latitude": 45.738,
+          "longitude": 4.913,
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "romeCode": "N1103",
+        "romeLibelle": "Magasinage et préparation de commandes",
+        "appellationlibelle": "Employé de réserve hypermarché  CACES 1 OBLIGATOIRE",
+        "entreprise": {
+          "nom": "TEMPORIS",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 1 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "1 An(s)",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "deplacementLibelle": "Ponctuels Zone départementale",
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Activités des agences de travail temporaire",
+        "trancheEffectifEtab": "20 à 49 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3714195"
+        }
+      },
+      "demo": {
+        "distanceKm": 7,
+        "rangPertinence": 18,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3700299",
+        "titre": "Employé / Employée de rayon (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "localisation": {
+          "nom": "69 - LYON 05",
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_10>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3700299",
+        "intitule": "Employé / Employée de rayon (H/F)",
+        "dateCreation": "<NOW_LESS_10>",
+        "dateActualisation": "<NOW_LESS_10>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 05",
+          "latitude": 45.759,
+          "longitude": 4.803,
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3700299"
+        }
+      },
+      "demo": {
+        "distanceKm": 2,
+        "rangPertinence": 35,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3700130",
+        "titre": "Employé / Employée de rayon (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - ECULLY",
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_22>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3700130",
+        "intitule": "Employé / Employée de rayon (H/F)",
+        "dateCreation": "<NOW_LESS_22>",
+        "dateActualisation": "<NOW_LESS_22>",
+        "lieuTravail": {
+          "libelle": "69 - ECULLY",
+          "latitude": 45.775,
+          "longitude": 4.776,
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3700130"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 2,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3687241",
+        "titre": "Employé / Employée de rayon produits non alimentaires (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - ECULLY",
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_1>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3687241",
+        "intitule": "Employé / Employée de rayon produits non alimentaires (H/F)",
+        "dateCreation": "<NOW_LESS_1>",
+        "dateActualisation": "<NOW_LESS_1>",
+        "lieuTravail": {
+          "libelle": "69 - ECULLY",
+          "latitude": 45.775,
+          "longitude": 4.776,
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon produits non alimentaires",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3687241"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 19,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3654032",
+        "titre": "Employé de rayon produits frais boucherie (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - ECULLY",
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_6>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3654032",
+        "intitule": "Employé de rayon produits frais boucherie (H/F)",
+        "dateCreation": "<NOW_LESS_6>",
+        "dateActualisation": "<NOW_LESS_6>",
+        "lieuTravail": {
+          "libelle": "69 - ECULLY",
+          "latitude": 45.775,
+          "longitude": 4.776,
+          "codePostal": "69130",
+          "commune": "69081"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé de rayon produits frais boucherie",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "En environnement climatique difficile"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3654032"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 36,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3719669",
+        "titre": "Employé / Employée de rayon fruits et légumes h/f",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "localisation": {
+          "nom": "69 - PIERRE BENITE",
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_16>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3719669",
+        "intitule": "Employé / Employée de rayon fruits et légumes h/f",
+        "dateCreation": "<NOW_LESS_16>",
+        "dateActualisation": "<NOW_LESS_16>",
+        "lieuTravail": {
+          "libelle": "69 - PIERRE BENITE",
+          "latitude": 45.703,
+          "longitude": 4.824,
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé / Employée de rayon fruits et légumes",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3719669"
+        }
+      },
+      "demo": {
+        "distanceKm": 6,
+        "rangPertinence": 3,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3682994",
+        "titre": "Employé / Employée de rayon fruits et légumes (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Grand Frais",
+        "localisation": {
+          "nom": "69 - LIMONEST",
+          "codePostal": "69760",
+          "commune": "69116"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_33>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3682994",
+        "intitule": "Employé / Employée de rayon fruits et légumes (H/F)",
+        "dateCreation": "<NOW_LESS_33>",
+        "dateActualisation": "<NOW_LESS_33>",
+        "lieuTravail": {
+          "libelle": "69 - LIMONEST",
+          "latitude": 45.837,
+          "longitude": 4.772,
+          "codePostal": "69760",
+          "commune": "69116"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé / Employée de rayon fruits et légumes",
+        "entreprise": {
+          "nom": "Grand Frais",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3682994"
+        }
+      },
+      "demo": {
+        "distanceKm": 10,
+        "rangPertinence": 20,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3674015",
+        "titre": "EMPLOYÉ DE COMMERCE (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "alternance": true,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - ST GENIS LAVAL",
+          "codePostal": "69230",
+          "commune": "69204"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_4>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3674015",
+        "intitule": "EMPLOYÉ DE COMMERCE (H/F)",
+        "dateCreation": "<NOW_LESS_4>",
+        "dateActualisation": "<NOW_LESS_4>",
+        "lieuTravail": {
+          "libelle": "69 - ST GENIS LAVAL",
+          "latitude": 45.696,
+          "longitude": 4.793,
+          "codePostal": "69230",
+          "commune": "69204"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "EMPLOYÉ DE COMMERCE",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": true,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3674015"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 37,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3628383",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "alternance": true,
+        "duree": "Temps plein",
+        "nomEntreprise": "IFCDis",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_11>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3628383",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_11>",
+        "dateActualisation": "<NOW_LESS_11>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "IFCDis",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": true,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3628383"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 4,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3599755",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_25>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3599755",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_25>",
+        "dateActualisation": "<NOW_LESS_25>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3599755"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 21,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3599412",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_2>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3599412",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_2>",
+        "dateActualisation": "<NOW_LESS_2>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3599412"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 38,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3599356",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_8>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3599356",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_8>",
+        "dateActualisation": "<NOW_LESS_8>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3599356"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 5,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "133CGTK",
+        "titre": "Employé de libre service F/H (H/F)",
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 1 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "SYNERGIE",
+        "localisation": {
+          "nom": "69 - RILLIEUX LA PAPE",
+          "codePostal": "69140",
+          "commune": "69286"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_18>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "133CGTK",
+        "intitule": "Employé de libre service F/H (H/F)",
+        "dateCreation": "<NOW_LESS_18>",
+        "dateActualisation": "<NOW_LESS_18>",
+        "lieuTravail": {
+          "libelle": "69 - RILLIEUX LA PAPE",
+          "latitude": 45.821,
+          "longitude": 4.898,
+          "codePostal": "69140",
+          "commune": "69286"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé de libre service",
+        "entreprise": {
+          "nom": "SYNERGIE",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 1 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "deplacementLibelle": "Ponctuels Zone départementale",
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Activités des agences de travail temporaire",
+        "trancheEffectifEtab": "20 à 49 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/133CGTK"
+        }
+      },
+      "demo": {
+        "distanceKm": 9,
+        "rangPertinence": 22,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3574918",
+        "titre": "Employe libre service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "RAS INTERIM",
+        "localisation": {
+          "nom": "69 - DECINES CHARPIEU",
+          "codePostal": "69150",
+          "commune": "69275"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_35>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3574918",
+        "intitule": "Employe libre service (H/F)",
+        "dateCreation": "<NOW_LESS_35>",
+        "dateActualisation": "<NOW_LESS_35>",
+        "lieuTravail": {
+          "libelle": "69 - DECINES CHARPIEU",
+          "latitude": 45.769,
+          "longitude": 4.959,
+          "codePostal": "69150",
+          "commune": "69275"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employe libre service",
+        "entreprise": {
+          "nom": "RAS INTERIM",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Activités des agences de travail temporaire",
+        "trancheEffectifEtab": "20 à 49 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3574918"
+        }
+      },
+      "demo": {
+        "distanceKm": 10,
+        "rangPertinence": 39,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3604643",
+        "titre": "Employé / Employée de rayon boulangerie/pâtisserie h/f",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - PIERRE BENITE",
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_5>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3604643",
+        "intitule": "Employé / Employée de rayon boulangerie/pâtisserie h/f",
+        "dateCreation": "<NOW_LESS_5>",
+        "dateActualisation": "<NOW_LESS_5>",
+        "lieuTravail": {
+          "libelle": "69 - PIERRE BENITE",
+          "latitude": 45.703,
+          "longitude": 4.824,
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé / Employée de rayon boulangerie/pâtisserie",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3604643"
+        }
+      },
+      "demo": {
+        "distanceKm": 6,
+        "rangPertinence": 6,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3575336",
+        "titre": "Employé boulangerie (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Intermarché",
+        "localisation": {
+          "nom": "69 - PIERRE BENITE",
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_13>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3575336",
+        "intitule": "Employé boulangerie (H/F)",
+        "dateCreation": "<NOW_LESS_13>",
+        "dateActualisation": "<NOW_LESS_13>",
+        "lieuTravail": {
+          "libelle": "69 - PIERRE BENITE",
+          "latitude": 45.703,
+          "longitude": 4.824,
+          "codePostal": "69310",
+          "commune": "69152"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé boulangerie",
+        "entreprise": {
+          "nom": "Intermarché",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3575336"
+        }
+      },
+      "demo": {
+        "distanceKm": 6,
+        "rangPertinence": 23,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3611858",
+        "titre": "Employé(e) commercial(e) rayon Frais - CDI - 35h - F/H (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - IRIGNY",
+          "codePostal": "69540",
+          "commune": "69100"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_27>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3611858",
+        "intitule": "Employé(e) commercial(e) rayon Frais - CDI - 35h - F/H (H/F)",
+        "dateCreation": "<NOW_LESS_27>",
+        "dateActualisation": "<NOW_LESS_27>",
+        "lieuTravail": {
+          "libelle": "69 - IRIGNY",
+          "latitude": 45.673,
+          "longitude": 4.822,
+          "codePostal": "69540",
+          "commune": "69100"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé(e) commercial(e) rayon Frais - CDI - 35h -",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "En environnement climatique difficile"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3611858"
+        }
+      },
+      "demo": {
+        "distanceKm": 9,
+        "rangPertinence": 40,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "133BRXR",
+        "titre": "Employé / Employée de rayon libre-service    (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - LYON 03",
+          "codePostal": "69003",
+          "commune": "69383"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_2>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "133BRXR",
+        "intitule": "Employé / Employée de rayon libre-service    (H/F)",
+        "dateCreation": "<NOW_LESS_2>",
+        "dateActualisation": "<NOW_LESS_2>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 03",
+          "latitude": 45.76,
+          "longitude": 4.851,
+          "codePostal": "69003",
+          "commune": "69383"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/133BRXR"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 7,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3560397",
+        "titre": "Employé / Employée de rayon (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - LYON 05",
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_9>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3560397",
+        "intitule": "Employé / Employée de rayon (H/F)",
+        "dateCreation": "<NOW_LESS_9>",
+        "dateActualisation": "<NOW_LESS_9>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 05",
+          "latitude": 45.759,
+          "longitude": 4.803,
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3560397"
+        }
+      },
+      "demo": {
+        "distanceKm": 2,
+        "rangPertinence": 24,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3560313",
+        "titre": "Employé / Employée de rayon (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - BRON",
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_20>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3560313",
+        "intitule": "Employé / Employée de rayon (H/F)",
+        "dateCreation": "<NOW_LESS_20>",
+        "dateActualisation": "<NOW_LESS_20>",
+        "lieuTravail": {
+          "libelle": "69 - BRON",
+          "latitude": 45.738,
+          "longitude": 4.913,
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 12 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3560313"
+        }
+      },
+      "demo": {
+        "distanceKm": 7,
+        "rangPertinence": 41,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "133BDDF",
+        "titre": "Employé polyvalent H/F",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "LIDL",
+        "localisation": {
+          "nom": "69 - VENISSIEUX",
+          "codePostal": "69200",
+          "commune": "69259"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_0>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "133BDDF",
+        "intitule": "Employé polyvalent H/F",
+        "dateCreation": "<NOW_LESS_0>",
+        "dateActualisation": "<NOW_LESS_0>",
+        "lieuTravail": {
+          "libelle": "69 - VENISSIEUX",
+          "latitude": 45.697,
+          "longitude": 4.886,
+          "codePostal": "69200",
+          "commune": "69259"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé polyvalent",
+        "entreprise": {
+          "nom": "LIDL",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 30H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 30H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/133BDDF"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 8,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3543899",
+        "titre": "EMPLOYÉ DE LIBRE SERVICE (H/F)",
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 3 Mois",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "localisation": {
+          "nom": "69 - ST PRIEST",
+          "codePostal": "69800",
+          "commune": "69290"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_6>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3543899",
+        "intitule": "EMPLOYÉ DE LIBRE SERVICE (H/F)",
+        "dateCreation": "<NOW_LESS_6>",
+        "dateActualisation": "<NOW_LESS_6>",
+        "lieuTravail": {
+          "libelle": "69 - ST PRIEST",
+          "latitude": 45.696,
+          "longitude": 4.944,
+          "codePostal": "69800",
+          "commune": "69290"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "EMPLOYÉ DE LIBRE SERVICE",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "MIS",
+        "typeContratLibelle": "Intérim - 3 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "deplacementLibelle": "Ponctuels Zone départementale",
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3543899"
+        }
+      },
+      "demo": {
+        "distanceKm": 11,
+        "rangPertinence": 25,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3425325",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_14>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3425325",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_14>",
+        "dateActualisation": "<NOW_LESS_14>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3425325"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 42,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3387220",
+        "titre": "Employé qualifié libre service équipe pgc (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - CALUIRE ET CUIRE",
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_30>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3387220",
+        "intitule": "Employé qualifié libre service équipe pgc (H/F)",
+        "dateCreation": "<NOW_LESS_30>",
+        "dateActualisation": "<NOW_LESS_30>",
+        "lieuTravail": {
+          "libelle": "69 - CALUIRE ET CUIRE",
+          "latitude": 45.795,
+          "longitude": 4.846,
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé qualifié libre service équipe pgc",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "1 An(s)",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3387220"
+        }
+      },
+      "demo": {
+        "distanceKm": 4,
+        "rangPertinence": 9,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "132WNLT",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "AUCHAN",
+        "localisation": {
+          "nom": "69 - DARDILLY",
+          "codePostal": "69570",
+          "commune": "69072"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_3>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132WNLT",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_3>",
+        "dateActualisation": "<NOW_LESS_3>",
+        "lieuTravail": {
+          "libelle": "69 - DARDILLY",
+          "latitude": 45.806,
+          "longitude": 4.753,
+          "codePostal": "69570",
+          "commune": "69072"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "AUCHAN",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132WNLT"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 26,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132WMLM",
+        "titre": "Employé polyvalent de libre-service H/F",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "LIDL",
+        "localisation": {
+          "nom": "69 - CRAPONNE",
+          "codePostal": "69290",
+          "commune": "69069"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_10>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "132WMLM",
+        "intitule": "Employé polyvalent de libre-service H/F",
+        "dateCreation": "<NOW_LESS_10>",
+        "dateActualisation": "<NOW_LESS_10>",
+        "lieuTravail": {
+          "libelle": "69 - CRAPONNE",
+          "latitude": 45.745,
+          "longitude": 4.723,
+          "codePostal": "69290",
+          "commune": "69069"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé polyvalent de libre-service",
+        "entreprise": {
+          "nom": "LIDL",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132WMLM"
+        }
+      },
+      "demo": {
+        "distanceKm": 9,
+        "rangPertinence": 43,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3337882",
+        "titre": "Employé / Employée de rayon textile (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix",
+        "localisation": {
+          "nom": "69 - OULLINS",
+          "codePostal": "69600",
+          "commune": "69149"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_22>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3337882",
+        "intitule": "Employé / Employée de rayon textile (H/F)",
+        "dateCreation": "<NOW_LESS_22>",
+        "dateActualisation": "<NOW_LESS_22>",
+        "lieuTravail": {
+          "libelle": "69 - OULLINS",
+          "latitude": 45.714,
+          "longitude": 4.808,
+          "codePostal": "69600",
+          "commune": "69149"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon textile",
+        "entreprise": {
+          "nom": "Monoprix",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3337882"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 10,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3395314",
+        "titre": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_1>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3395314",
+        "intitule": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "dateCreation": "<NOW_LESS_1>",
+        "dateActualisation": "<NOW_LESS_1>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon produits alimentaires",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3395314"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 27,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3386576",
+        "titre": "Employé magasin fruits et légumes (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - CALUIRE ET CUIRE",
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_6>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3386576",
+        "intitule": "Employé magasin fruits et légumes (H/F)",
+        "dateCreation": "<NOW_LESS_6>",
+        "dateActualisation": "<NOW_LESS_6>",
+        "lieuTravail": {
+          "libelle": "69 - CALUIRE ET CUIRE",
+          "latitude": 45.795,
+          "longitude": 4.846,
+          "codePostal": "69300",
+          "commune": "69034"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé magasin fruits et légumes",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3386576"
+        }
+      },
+      "demo": {
+        "distanceKm": 4,
+        "rangPertinence": 44,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3337726",
+        "titre": "Employé / Employée de rayon boulangerie/pâtisserie (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "Monoprix",
+        "localisation": {
+          "nom": "69 - LYON 07",
+          "codePostal": "69007",
+          "commune": "69387"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_16>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3337726",
+        "intitule": "Employé / Employée de rayon boulangerie/pâtisserie (H/F)",
+        "dateCreation": "<NOW_LESS_16>",
+        "dateActualisation": "<NOW_LESS_16>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 07",
+          "latitude": 45.745,
+          "longitude": 4.842,
+          "codePostal": "69007",
+          "commune": "69387"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé / Employée de rayon boulangerie/pâtisserie",
+        "entreprise": {
+          "nom": "Monoprix",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3337726"
+        }
+      },
+      "demo": {
+        "distanceKm": 2,
+        "rangPertinence": 11,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "3396510",
+        "titre": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - BRON",
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_33>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3396510",
+        "intitule": "Employé / Employée de rayon produits alimentaires (H/F)",
+        "dateCreation": "<NOW_LESS_33>",
+        "dateActualisation": "<NOW_LESS_33>",
+        "lieuTravail": {
+          "libelle": "69 - BRON",
+          "latitude": 45.738,
+          "longitude": 4.913,
+          "codePostal": "69500",
+          "commune": "69029"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon produits alimentaires",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 6 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3396510"
+        }
+      },
+      "demo": {
+        "distanceKm": 7,
+        "rangPertinence": 28,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3386489",
+        "titre": "Employé non alimentaire (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - DARDILLY",
+          "codePostal": "69570",
+          "commune": "69072"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_4>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3386489",
+        "intitule": "Employé non alimentaire (H/F)",
+        "dateCreation": "<NOW_LESS_4>",
+        "dateActualisation": "<NOW_LESS_4>",
+        "lieuTravail": {
+          "libelle": "69 - DARDILLY",
+          "latitude": 45.806,
+          "longitude": 4.753,
+          "codePostal": "69570",
+          "commune": "69072"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé non alimentaire",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3386489"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 45,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3407902",
+        "titre": "Employé / Employée de libre-service h/f",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "localisation": {
+          "nom": "69 - CHASSIEU",
+          "codePostal": "69680",
+          "commune": "69271"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_11>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3407902",
+        "intitule": "Employé / Employée de libre-service h/f",
+        "dateCreation": "<NOW_LESS_11>",
+        "dateActualisation": "<NOW_LESS_11>",
+        "lieuTravail": {
+          "libelle": "69 - CHASSIEU",
+          "latitude": 45.738,
+          "longitude": 4.966,
+          "codePostal": "69680",
+          "commune": "69271"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de libre-service",
+        "entreprise": {
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3407902"
+        }
+      },
+      "demo": {
+        "distanceKm": 11,
+        "rangPertinence": 12,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3388024",
+        "titre": "Employé commercial produits de la mer libre service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "Intermarché",
+        "localisation": {
+          "nom": "69 - CHASSIEU",
+          "codePostal": "69680",
+          "commune": "69271"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_25>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3388024",
+        "intitule": "Employé commercial produits de la mer libre service (H/F)",
+        "dateCreation": "<NOW_LESS_25>",
+        "dateActualisation": "<NOW_LESS_25>",
+        "lieuTravail": {
+          "libelle": "69 - CHASSIEU",
+          "latitude": 45.738,
+          "longitude": 4.966,
+          "codePostal": "69680",
+          "commune": "69271"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé commercial produits de la mer libre service",
+        "entreprise": {
+          "nom": "Intermarché",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "En environnement climatique difficile"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3388024"
+        }
+      },
+      "demo": {
+        "distanceKm": 11,
+        "rangPertinence": 29,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3385729",
+        "titre": "Employé qualifié alimentaire libre service polyvalent (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Auchan Retail France",
+        "localisation": {
+          "nom": "69 - ST PRIEST",
+          "codePostal": "69800",
+          "commune": "69290"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_2>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3385729",
+        "intitule": "Employé qualifié alimentaire libre service polyvalent (H/F)",
+        "dateCreation": "<NOW_LESS_2>",
+        "dateActualisation": "<NOW_LESS_2>",
+        "lieuTravail": {
+          "libelle": "69 - ST PRIEST",
+          "latitude": 45.696,
+          "longitude": 4.944,
+          "codePostal": "69800",
+          "commune": "69290"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé qualifié alimentaire libre service polyvalent",
+        "entreprise": {
+          "nom": "Auchan Retail France",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "1 An(s)",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3385729"
+        }
+      },
+      "demo": {
+        "distanceKm": 11,
+        "rangPertinence": 46,
+        "sansDiplomeNiExperience": false
+      }
+    },
+    {
+      "liste": {
+        "id": "132SZMV",
+        "titre": "Employé / Employée de rayon secteur PGC Epicerie et Parfumerie (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "CASINO SUPERMARCHE",
+        "localisation": {
+          "nom": "69 - LYON 09",
+          "codePostal": "69009",
+          "commune": "69389"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_8>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132SZMV",
+        "intitule": "Employé / Employée de rayon secteur PGC Epicerie et Parfumerie (H/F)",
+        "dateCreation": "<NOW_LESS_8>",
+        "dateActualisation": "<NOW_LESS_8>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 09",
+          "latitude": 45.774,
+          "longitude": 4.806,
+          "codePostal": "69009",
+          "commune": "69389"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon secteur PGC Epicerie et Parfumerie",
+        "entreprise": {
+          "nom": "CASINO SUPERMARCHE",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132SZMV"
+        }
+      },
+      "demo": {
+        "distanceKm": 3,
+        "rangPertinence": 13,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132THXM",
+        "titre": "Employé de commerce polyvalent en magasin H/F",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "alternance": true,
+        "duree": "Temps plein",
+        "nomEntreprise": "OPUS/AUCHAN ",
+        "localisation": {
+          "nom": "69 - ST GENIS LAVAL",
+          "codePostal": "69230",
+          "commune": "69204"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_18>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132THXM",
+        "intitule": "Employé de commerce polyvalent en magasin H/F",
+        "dateCreation": "<NOW_LESS_18>",
+        "dateActualisation": "<NOW_LESS_18>",
+        "lieuTravail": {
+          "libelle": "69 - ST GENIS LAVAL",
+          "latitude": 45.696,
+          "longitude": 4.793,
+          "codePostal": "69230",
+          "commune": "69204"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé de commerce polyvalent en magasin",
+        "entreprise": {
+          "nom": "OPUS/AUCHAN ",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": true,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Hypermarchés",
+        "trancheEffectifEtab": "200 à 249 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132THXM"
+        }
+      },
+      "demo": {
+        "distanceKm": 8,
+        "rangPertinence": 30,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3235216",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 3 Mois",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - LYON 01",
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_35>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3235216",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_35>",
+        "dateActualisation": "<NOW_LESS_35>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 01",
+          "latitude": 45.767,
+          "longitude": 4.829,
+          "codePostal": "69001",
+          "commune": "69381"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 3 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3235216"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 47,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132SSGM",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "AUCHAN SUPERMARCHE",
+        "localisation": {
+          "nom": "69 - LYON 05",
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_5>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132SSGM",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_5>",
+        "dateActualisation": "<NOW_LESS_5>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 05",
+          "latitude": 45.759,
+          "longitude": 4.803,
+          "codePostal": "69005",
+          "commune": "69385"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "AUCHAN SUPERMARCHE",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 3,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132SSGM"
+        }
+      },
+      "demo": {
+        "distanceKm": 2,
+        "rangPertinence": 14,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3235429",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - VILLEURBANNE",
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_13>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "3235429",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_13>",
+        "dateActualisation": "<NOW_LESS_13>",
+        "lieuTravail": {
+          "libelle": "69 - VILLEURBANNE",
+          "latitude": 45.771,
+          "longitude": 4.89,
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective"
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3235429"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 31,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "3236873",
+        "titre": "Employé / Employée de rayon libre-service (H/F)",
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "Monoprix.",
+        "localisation": {
+          "nom": "69 - OULLINS",
+          "codePostal": "69600",
+          "commune": "69149"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_27>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "3236873",
+        "intitule": "Employé / Employée de rayon libre-service (H/F)",
+        "dateCreation": "<NOW_LESS_27>",
+        "dateActualisation": "<NOW_LESS_27>",
+        "lieuTravail": {
+          "libelle": "69 - OULLINS",
+          "latitude": 45.714,
+          "longitude": 4.808,
+          "codePostal": "69600",
+          "commune": "69149"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon libre-service",
+        "entreprise": {
+          "nom": "Monoprix.",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDD",
+        "typeContratLibelle": "CDD - 1 Mois",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/3236873"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 48,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132RFLY",
+        "titre": "Employé / Employée de libre-service                         (H/F)",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "LE PETIT CASINO",
+        "localisation": {
+          "nom": "69 - MARCY L ETOILE",
+          "codePostal": "69280",
+          "commune": "69127"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_2>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132RFLY",
+        "intitule": "Employé / Employée de libre-service                         (H/F)",
+        "dateCreation": "<NOW_LESS_2>",
+        "dateActualisation": "<NOW_LESS_2>",
+        "lieuTravail": {
+          "libelle": "69 - MARCY L ETOILE",
+          "latitude": 45.783,
+          "longitude": 4.716,
+          "codePostal": "69280",
+          "commune": "69127"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de libre-service",
+        "entreprise": {
+          "nom": "LE PETIT CASINO",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 2,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "10 à 19 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132RFLY"
+        }
+      },
+      "demo": {
+        "distanceKm": 9,
+        "rangPertinence": 15,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132QZWQ",
+        "titre": "Employé Rayon Epicerie H/F",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "SUPER U",
+        "localisation": {
+          "nom": "69 - VILLEURBANNE",
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_9>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132QZWQ",
+        "intitule": "Employé Rayon Epicerie H/F",
+        "dateCreation": "<NOW_LESS_9>",
+        "dateActualisation": "<NOW_LESS_9>",
+        "lieuTravail": {
+          "libelle": "69 - VILLEURBANNE",
+          "latitude": 45.771,
+          "longitude": 4.89,
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé Rayon Epicerie",
+        "entreprise": {
+          "nom": "SUPER U",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Horaire de 12.31 Euros"
+        },
+        "dureeTravailLibelle": "Temps partiel - 30H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 30H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132QZWQ"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 32,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132QZQY",
+        "titre": "Employé Rayon Frais H/F",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps partiel",
+        "nomEntreprise": "SUPER U",
+        "localisation": {
+          "nom": "69 - VILLEURBANNE",
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_20>",
+        "debutantAccepte": false
+      },
+      "detail": {
+        "id": "132QZQY",
+        "intitule": "Employé Rayon Frais H/F",
+        "dateCreation": "<NOW_LESS_20>",
+        "dateActualisation": "<NOW_LESS_20>",
+        "lieuTravail": {
+          "libelle": "69 - VILLEURBANNE",
+          "latitude": 45.771,
+          "longitude": 4.89,
+          "codePostal": "69100",
+          "commune": "69266"
+        },
+        "romeCode": "D1106",
+        "romeLibelle": "Vente en alimentation",
+        "appellationlibelle": "Employé Rayon Frais",
+        "entreprise": {
+          "nom": "SUPER U",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "E",
+        "experienceLibelle": "6 Mois",
+        "salaire": {
+          "commentaire": "Selon convention collective",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "Temps partiel - 24H/semaine\nTravail en journée",
+        "dureeTravailLibelleConverti": "Temps partiel",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Supermarchés",
+        "trancheEffectifEtab": "50 à 99 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "Temps partiel - 24H/semaine\nTravail en journée"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes",
+            "En environnement climatique difficile",
+            "Travail répétitif ou cadence imposée"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132QZQY"
+        }
+      },
+      "demo": {
+        "distanceKm": 5,
+        "rangPertinence": 49,
+        "sansDiplomeNiExperience": true
+      }
+    },
+    {
+      "liste": {
+        "id": "132RDWL",
+        "titre": "Employé / Employée de rayon",
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "alternance": false,
+        "duree": "Temps plein",
+        "nomEntreprise": "GRANDE PHARMACIE DE LA PART DIEU",
+        "localisation": {
+          "nom": "69 - LYON 03",
+          "codePostal": "69003",
+          "commune": "69383"
+        },
+        "origine": {
+          "nom": "France Travail"
+        },
+        "dateCreation": "<NOW_LESS_0>",
+        "debutantAccepte": true
+      },
+      "detail": {
+        "id": "132RDWL",
+        "intitule": "Employé / Employée de rayon",
+        "dateCreation": "<NOW_LESS_0>",
+        "dateActualisation": "<NOW_LESS_0>",
+        "lieuTravail": {
+          "libelle": "69 - LYON 03",
+          "latitude": 45.76,
+          "longitude": 4.851,
+          "codePostal": "69003",
+          "commune": "69383"
+        },
+        "romeCode": "D1507",
+        "romeLibelle": "Mise en rayon libre-service",
+        "appellationlibelle": "Employé / Employée de rayon",
+        "entreprise": {
+          "nom": "GRANDE PHARMACIE DE LA PART DIEU",
+          "entrepriseAdaptee": false
+        },
+        "typeContrat": "CDI",
+        "typeContratLibelle": "CDI",
+        "natureContrat": "Contrat travail",
+        "experienceExige": "D",
+        "experienceLibelle": "Débutant accepté",
+        "salaire": {
+          "libelle": "Mensuel de 1823.0 Euros sur 12 mois",
+          "complement1": "Complémentaire santé",
+          "listeComplements": [
+            {
+              "code": "7",
+              "libelle": "Complémentaire santé"
+            }
+          ]
+        },
+        "dureeTravailLibelle": "35H/semaine\nTravail en horaires fractionnés",
+        "dureeTravailLibelleConverti": "Temps plein",
+        "alternance": false,
+        "nombrePostes": 1,
+        "accessibleTH": false,
+        "qualificationLibelle": "Employé non qualifié",
+        "secteurActiviteLibelle": "Commerce de détail de produits pharmaceutiques en magasin spécialisé",
+        "trancheEffectifEtab": "10 à 19 salariés",
+        "contexteTravail": {
+          "horaires": [
+            "35H/semaine\nTravail en horaires fractionnés"
+          ],
+          "conditionsExercice": [
+            "Port et manipulation de charges lourdes ou encombrantes"
+          ]
+        },
+        "origineOffre": {
+          "origine": "1",
+          "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/132RDWL"
+        }
+      },
+      "demo": {
+        "distanceKm": 1,
+        "rangPertinence": 16,
+        "sansDiplomeNiExperience": true
+      }
+    }
+  ]
+}

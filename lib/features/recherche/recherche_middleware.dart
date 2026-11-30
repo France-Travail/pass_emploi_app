@@ -43,7 +43,7 @@ abstract class RechercheMiddleware<Criteres extends Equatable, Filtres extends E
     final response = await getRepository().rechercher(userId: userId, request: request);
     if (response != null) {
       final results = previousResults.isEmpty ? response.results : previousResults + response.results;
-      store.dispatch(RechercheSuccessAction(request, results, response.canLoadMore));
+      store.dispatch(RechercheSuccessAction(request, results, response.canLoadMore, total: response.total));
     } else {
       store.dispatch(RechercheFailureAction<Result>());
     }

@@ -3,6 +3,7 @@ import 'package:pass_emploi_app/features/recherche/emploi/emploi_filtres_recherc
 import 'package:pass_emploi_app/features/recherche/recherche_state.dart';
 import 'package:pass_emploi_app/models/location.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
+import 'package:pass_emploi_app/poc_offres_emploi/filtres_poc_offres_emploi.dart';
 import 'package:pass_emploi_app/presentation/recherche/actions_recherche_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
@@ -61,5 +62,9 @@ int _otherFiltresCount(EmploiFiltresRecherche filtres) {
     filtres.contrat?.length ?? 0,
     filtres.duree?.length ?? 0,
     filtres.debutantOnly != null && filtres.debutantOnly == true ? 1 : 0,
+    // POC offres d'emploi : le tri par défaut (les plus récentes) n'est pas un filtre.
+    filtres.tri != null && filtres.tri != TriOffres.recentes ? 1 : 0,
+    filtres.publieeDepuis != null ? 1 : 0,
+    filtres.sansDiplomeNiExperience == true ? 1 : 0,
   ].fold(0, (previousValue, element) => previousValue + element);
 }

@@ -61,7 +61,7 @@ class ResultatRechercheContenuState<Result> extends State<ResultatRechercheConte
               return Semantics(
                 headingLevel: 2,
                 child: Text(
-                  widget.resultsCountLabel(widget.viewModel.items.length),
+                  widget.resultsCountLabel(widget.viewModel.total ?? widget.viewModel.items.length),
                   style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
                 ),
               );

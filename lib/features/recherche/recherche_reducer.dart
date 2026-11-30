@@ -20,6 +20,7 @@ RechercheState<Criteres, Filtres, Result>
       request: () => action.request,
       results: () => action.results,
       canLoadMore: action.canLoadMore,
+      total: () => action.total,
     );
   }
   if (action is RechercheOpenCriteresAction<Result>) return current.copyWith(status: RechercheStatus.nouvelleRecherche);

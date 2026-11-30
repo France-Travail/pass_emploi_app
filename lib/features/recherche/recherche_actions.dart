@@ -11,8 +11,9 @@ class RechercheSuccessAction<Criteres extends Equatable, Filtres extends Equatab
   final RechercheRequest<Criteres, Filtres> request;
   final List<Result> results;
   final bool canLoadMore;
+  final int? total;
 
-  RechercheSuccessAction(this.request, this.results, this.canLoadMore);
+  RechercheSuccessAction(this.request, this.results, this.canLoadMore, {this.total});
 }
 
 class RechercheFailureAction<Result> {}
