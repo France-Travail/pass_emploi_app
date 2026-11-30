@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/models/evenement_emploi/secteur_activite.dart';
 import 'package:pass_emploi_app/models/recherche/recherche_repository.dart';
 import 'package:pass_emploi_app/models/recherche/recherche_request.dart';
 import 'package:pass_emploi_app/network/dio_ext.dart';
+import 'package:pass_emploi_app/poc_evenements/filtres_poc_evenements.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 
 class EvenementEmploiRepository
@@ -39,7 +40,7 @@ class EvenementEmploiRepository
         'results',
         (event) => JsonEvenementEmploi.fromJson(event).toEvenementEmploi(),
       );
-      return RechercheResponse(results: events, canLoadMore: events.length == PAGE_SIZE);
+      return RechercheResponse(results: events, canLoadMore: events.length == PAGE_SIZE, total: _total(response.data));
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
     }
@@ -61,7 +62,20 @@ class EvenementEmploiRepository
       'modalite': ?modaliteQueryParamValue,
       if (request.filtres.dateDebut != null) 'dateDebut': request.filtres.dateDebut!.toStartOfDay().toIso8601String(),
       if (request.filtres.dateFin != null) 'dateFin': request.filtres.dateFin!.toEndOfDay().toIso8601String(),
+      // POC événements : filtres proposés seulement en mode démo (notre API ne les connaît pas encore).
+      if (request.filtres.rayon != null) 'rayon': request.filtres.rayon.toString(),
+      if (request.filtres.publics?.isNotEmpty == true)
+        'publics': codesEnTexte(request.filtres.publics!.map((public) => public.code)),
+      if (request.filtres.objectifs?.isNotEmpty == true)
+        'objectifs': codesEnTexte(request.filtres.objectifs!.map((objectif) => objectif.code)),
     };
+  }
+
+  // Notre API renvoie déjà le total de France Travail (`pagination.total`).
+  int? _total(dynamic data) {
+    if (data is! Map) return null;
+    final pagination = data['pagination'];
+    return pagination is Map ? (pagination['total'] as num?)?.toInt() : null;
   }
 
   String? _modaliteQueryParamValue(List<EvenementEmploiModalite>? modalites) {

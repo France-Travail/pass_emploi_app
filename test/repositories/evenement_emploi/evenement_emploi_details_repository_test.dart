@@ -26,7 +26,7 @@ void main() {
         test('response should be valid', () async {
           await sut.expectResult<EvenementEmploiDetails?>((event) {
             expect(event, isNotNull);
-            expect(event, mockEvenementEmploiDetails());
+            expect(event, mockEvenementEmploiDetailsLuDepuisLApi());
           });
         });
       });

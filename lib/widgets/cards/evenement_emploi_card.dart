@@ -13,6 +13,8 @@ class EvenementEmploiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modaliteLabel = _viewModel.modaliteLabel;
+    final placesLabel = _viewModel.placesLabel;
     return DsfrEventCard(
       onTap: () => Navigator.of(context).push(
         EvenementEmploiDetailsPage.materialPageRoute(_viewModel.id),
@@ -21,15 +23,25 @@ class EvenementEmploiCard extends StatelessWidget {
       emojiBackgroundColor: _viewModel.emojiBackground,
       semanticsLabel: [
         _viewModel.type,
+        ?modaliteLabel,
         _viewModel.titre,
         _viewModel.dateLabel,
         _viewModel.heureLabel,
         _viewModel.locationLabel,
+        ?placesLabel,
+        ..._viewModel.etiquettes,
       ].join('. '),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DsfrStatusBadge(type: DsfrBadgeType.information, label: _viewModel.type),
+          Wrap(
+            spacing: DsfrSpacings.s1w,
+            runSpacing: DsfrSpacings.s1v,
+            children: [
+              DsfrStatusBadge(type: DsfrBadgeType.information, label: _viewModel.type),
+              if (modaliteLabel != null) DsfrStatusBadge(type: DsfrBadgeType.news, label: modaliteLabel),
+            ],
+          ),
           const SizedBox(height: DsfrSpacings.s1w),
           Text(
             _viewModel.titre,
@@ -51,10 +63,44 @@ class EvenementEmploiCard extends StatelessWidget {
           if (_viewModel.locationLabel.trim().isNotEmpty) ...[
             const SizedBox(height: DsfrSpacings.s1v),
             DsfrEventCardComplement(
-              icon: DsfrIcons.mapMapPin2Line,
+              icon: _viewModel.enLigneSeulement ? DsfrIcons.communicationVideoChatLine : DsfrIcons.mapMapPin2Line,
               text: _viewModel.locationLabel,
             ),
           ],
+          if (placesLabel != null) ...[
+            const SizedBox(height: DsfrSpacings.s1v),
+            DsfrEventCardComplement(icon: DsfrIcons.userGroupLine, text: placesLabel),
+          ],
+          if (_viewModel.etiquettes.isNotEmpty) ...[
+            const SizedBox(height: DsfrSpacings.s1w),
+            EtiquettesEvenement(_viewModel.etiquettes),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Étiquettes « Jeunes » et « 1 jeune 1 solution », lues avec le reste de la carte ou de la fiche.
+class EtiquettesEvenement extends StatelessWidget {
+  const EtiquettesEvenement(this.etiquettes, {super.key});
+
+  final List<String> etiquettes;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: DsfrSpacings.s1w,
+        runSpacing: DsfrSpacings.s1v,
+        children: [
+          for (final etiquette in etiquettes)
+            DsfrTag(
+              label: etiquette,
+              size: DsfrComponentSize.sm,
+              backgroundColor: DsfrColorDecisions.backgroundActionLowBlueFrance(context),
+              textColor: DsfrColorDecisions.textActionHighBlueFrance(context),
+            ),
         ],
       ),
     );

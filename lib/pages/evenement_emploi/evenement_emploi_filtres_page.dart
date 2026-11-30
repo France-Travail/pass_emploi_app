@@ -5,6 +5,8 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_modalite.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_type.dart';
+import 'package:pass_emploi_app/poc_evenements/filtres_poc_evenements.dart';
+import 'package:pass_emploi_app/poc_evenements/poc_evenements_strings.dart';
 import 'package:pass_emploi_app/presentation/checkbox_value_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_filtres_view_model.dart';
@@ -16,6 +18,7 @@ import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_date_picker_field.dart';
 import 'package:pass_emploi_app/widgets/errors/error_text.dart';
 import 'package:pass_emploi_app/widgets/radio_list_tile.dart';
+import 'package:pass_emploi_app/widgets/slider/distance_slider.dart';
 import 'package:pass_emploi_app/widgets/tag_group.dart';
 
 class EvenementEmploiFiltresPage extends StatefulWidget {
@@ -66,6 +69,11 @@ class _ContentState extends State<_Content> {
   DateTime? _currentDateDebut;
   DateTime? _currentDateFin;
   int _filtersKey = 0;
+  late int _rayon;
+  late List<CheckboxValueViewModel<PublicEvenement>> _publicOptions;
+  late List<CheckboxValueViewModel<ObjectifEvenement>> _objectifOptions;
+  List<PublicEvenement> _publics = [];
+  List<ObjectifEvenement> _objectifs = [];
 
   @override
   void initState() {
@@ -79,6 +87,11 @@ class _ContentState extends State<_Content> {
     _currentModaliteFiltres = _modaliteOptions.where((element) => element.isInitiallyChecked).toList();
     _currentDateDebut = widget.viewModel.initialDateDebut;
     _currentDateFin = widget.viewModel.initialDateFin;
+    _rayon = widget.viewModel.initialRayon;
+    _publicOptions = widget.viewModel.publicsFiltres;
+    _objectifOptions = widget.viewModel.objectifsFiltres;
+    _publics = _publicOptions.where((option) => option.isInitiallyChecked).map((option) => option.value).toList();
+    _objectifs = _objectifOptions.where((option) => option.isInitiallyChecked).map((option) => option.value).toList();
   }
 
   void _resetFiltres() {
@@ -97,8 +110,19 @@ class _ContentState extends State<_Content> {
       _currentModaliteFiltres = [];
       _currentDateDebut = null;
       _currentDateFin = null;
+      _rayon = rayonParDefautKm;
+      _publicOptions = _decochees(_publicOptions);
+      _objectifOptions = _decochees(_objectifOptions);
+      _publics = [];
+      _objectifs = [];
       _filtersKey++;
     });
+  }
+
+  List<CheckboxValueViewModel<T>> _decochees<T>(List<CheckboxValueViewModel<T>> options) {
+    return options
+        .map((option) => CheckboxValueViewModel(label: option.label, value: option.value, isInitiallyChecked: false))
+        .toList();
   }
 
   @override
@@ -131,6 +155,16 @@ class _ContentState extends State<_Content> {
             onModalitesValueChange: (selectedOptions) => _setModalitesFiltreState(selectedOptions),
             onDateDebutValueChange: (dateTime) => _setDateDebutFiltreState(dateTime),
             onDateFinValueChange: (dateTime) => _setDateFinFiltreState(dateTime),
+            poc: widget.viewModel.afficherFiltresPoc
+                ? _PocFiltres(
+                    rayon: _rayon,
+                    publicOptions: _publicOptions,
+                    objectifOptions: _objectifOptions,
+                    onRayonChange: (rayon) => setState(() => _rayon = rayon),
+                    onPublicsChange: (publics) => setState(() => _publics = publics),
+                    onObjectifsChange: (objectifs) => setState(() => _objectifs = objectifs),
+                  )
+                : null,
           ),
         ],
       ),
@@ -161,8 +195,35 @@ class _ContentState extends State<_Content> {
   bool _isButtonEnabled(DisplayState displayState) => displayState != DisplayState.LOADING;
 
   void _onButtonClick(EvenementEmploiFiltresViewModel viewModel) {
-    viewModel.updateFiltres(_currentTypeValue, _currentModaliteFiltres, _currentDateDebut, _currentDateFin);
+    viewModel.updateFiltres(
+      _currentTypeValue,
+      viewModel.afficherFiltresPoc ? null : _currentModaliteFiltres,
+      _currentDateDebut,
+      _currentDateFin,
+      poc: viewModel.afficherFiltresPoc
+          ? PocFiltresPresDeChezMoi(rayon: _rayon, publics: _publics, objectifs: _objectifs)
+          : null,
+    );
   }
+}
+
+/// POC événements (mode démo) : distance autour de la ville, public et objectif.
+class _PocFiltres {
+  final int rayon;
+  final List<CheckboxValueViewModel<PublicEvenement>> publicOptions;
+  final List<CheckboxValueViewModel<ObjectifEvenement>> objectifOptions;
+  final ValueChanged<int> onRayonChange;
+  final ValueChanged<List<PublicEvenement>> onPublicsChange;
+  final ValueChanged<List<ObjectifEvenement>> onObjectifsChange;
+
+  const _PocFiltres({
+    required this.rayon,
+    required this.publicOptions,
+    required this.objectifOptions,
+    required this.onRayonChange,
+    required this.onPublicsChange,
+    required this.onObjectifsChange,
+  });
 }
 
 class _Filters extends StatelessWidget {
@@ -175,6 +236,7 @@ class _Filters extends StatelessWidget {
   final Function(List<CheckboxValueViewModel<EvenementEmploiModalite>>) onModalitesValueChange;
   final Function(DateTime) onDateDebutValueChange;
   final Function(DateTime) onDateFinValueChange;
+  final _PocFiltres? poc;
 
   const _Filters({
     super.key,
@@ -187,26 +249,56 @@ class _Filters extends StatelessWidget {
     required this.onModalitesValueChange,
     required this.onDateDebutValueChange,
     required this.onDateFinValueChange,
+    this.poc,
   });
 
   @override
   Widget build(BuildContext context) {
+    final poc = this.poc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (poc != null) ...[
+          DistanceSlider(
+            initialDistanceValue: poc.rayon.toDouble(),
+            label: PocEvenementsStrings.distanceTitre,
+            onValueChange: (valeur) => poc.onRayonChange(valeur.round()),
+          ),
+          const SizedBox(height: DsfrSpacings.s4w),
+        ],
         _TypeFiltre(
           initialTypeValue: initialTypeValue,
           onValueChange: onTypeValueChange,
         ),
         const SizedBox(height: DsfrSpacings.s4w),
-        TagGroup<EvenementEmploiModalite>(
-          title: Strings.evenementEmploiFiltresModalites,
-          options: modaliteOptions,
-          onSelectedOptionsUpdated: (selectedOptions) {
-            onModalitesValueChange(selectedOptions as List<CheckboxValueViewModel<EvenementEmploiModalite>>);
-          },
-        ),
-        const SizedBox(height: DsfrSpacings.s4w),
+        // POC événements : en démo, l'onglet « À distance » remplace le filtre des modalités.
+        if (poc == null) ...[
+          TagGroup<EvenementEmploiModalite>(
+            title: Strings.evenementEmploiFiltresModalites,
+            options: modaliteOptions,
+            onSelectedOptionsUpdated: (selectedOptions) {
+              onModalitesValueChange(selectedOptions as List<CheckboxValueViewModel<EvenementEmploiModalite>>);
+            },
+          ),
+          const SizedBox(height: DsfrSpacings.s4w),
+        ] else ...[
+          TagGroup<PublicEvenement>(
+            title: PocEvenementsStrings.publicTitre,
+            options: poc.publicOptions,
+            onSelectedOptionsUpdated: (options) {
+              poc.onPublicsChange(options.map((option) => option.value as PublicEvenement).toList());
+            },
+          ),
+          const SizedBox(height: DsfrSpacings.s4w),
+          TagGroup<ObjectifEvenement>(
+            title: PocEvenementsStrings.objectifTitre,
+            options: poc.objectifOptions,
+            onSelectedOptionsUpdated: (options) {
+              poc.onObjectifsChange(options.map((option) => option.value as ObjectifEvenement).toList());
+            },
+          ),
+          const SizedBox(height: DsfrSpacings.s4w),
+        ],
         _DateFiltres(
           onDateDebutValueChange: onDateDebutValueChange,
           onDateFinValueChange: onDateFinValueChange,

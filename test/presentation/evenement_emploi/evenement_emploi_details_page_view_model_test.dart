@@ -3,6 +3,7 @@ import 'package:pass_emploi_app/features/evenement_emploi/details/evenement_empl
 import 'package:pass_emploi_app/features/evenement_emploi/details/evenement_emploi_details_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/poc_evenements/poc_evenements_strings.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_details_page_view_model.dart';
 
@@ -39,6 +40,8 @@ void main() {
         url: "https://mesevenementsemploi-t.pe-qvr.fr/mes-evenements-emploi/mes-evenements-emploi/evenement/106757",
         withPartageConseiller: true,
         retry: (id) => {},
+        inscription: [PocEvenementsStrings.inscriptionCompteFranceTravail],
+        itineraireAdresse: "95120 Ermont",
       ),
     );
   });

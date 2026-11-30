@@ -6,6 +6,8 @@ import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/evenement_emploi/details/evenement_emploi_details_actions.dart';
 import 'package:pass_emploi_app/network/post_evenement_engagement.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_bottom_sheet.dart';
+import 'package:pass_emploi_app/poc_evenements/poc_evenements_strings.dart';
+import 'package:pass_emploi_app/poc_evenements/widgets/poc_fiche_evenement_widgets.dart';
 import 'package:pass_emploi_app/presentation/chat/chat_partage_bottom_sheet_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_details_page_view_model.dart';
@@ -15,6 +17,7 @@ import 'package:pass_emploi_app/utils/context_extensions.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 import 'package:pass_emploi_app/widgets/buttons/share_button.dart';
+import 'package:pass_emploi_app/widgets/cards/evenement_emploi_card.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/offre_details/offre_details_actions_footer.dart';
 import 'package:pass_emploi_app/widgets/offre_details/offre_details_header.dart';
@@ -114,6 +117,9 @@ class _Content extends StatelessWidget {
         ),
     ];
 
+    final description = viewModel.description;
+    final deroulement = viewModel.deroulement;
+    final itineraireAdresse = viewModel.itineraireAdresse;
     return Column(
       children: [
         Expanded(
@@ -130,10 +136,38 @@ class _Content extends StatelessWidget {
                 PageTitle(Strings.eventEmploiDetailsAppBarTitle),
                 const SizedBox(height: DsfrSpacings.s1w),
                 _Header(viewModel: viewModel),
-                if (viewModel.description != null) ...[
+                if (viewModel.etiquettes.isNotEmpty) ...[
                   const SizedBox(height: DsfrSpacings.s2w),
-                  _Details(description: viewModel.description!),
+                  Semantics(
+                    label: viewModel.etiquettes.join(', '),
+                    child: EtiquettesEvenement(viewModel.etiquettes),
+                  ),
                 ],
+                if (viewModel.inscription.isNotEmpty)
+                  PocSectionLignes(titre: PocEvenementsStrings.inscriptionTitre, lignes: viewModel.inscription),
+                if (viewModel.sessions.isNotEmpty)
+                  PocSectionLignes(
+                    titre: PocEvenementsStrings.horairesTitre,
+                    introduction: PocEvenementsStrings.horairesExplication,
+                    lignes: viewModel.sessions,
+                  ),
+                if (description != null) ...[
+                  const SizedBox(height: DsfrSpacings.s3w),
+                  _Details(description: description),
+                ],
+                if (deroulement != null) PocSectionTexte(titre: PocEvenementsStrings.deroulementTitre, texte: deroulement),
+                if (viewModel.publics.isNotEmpty)
+                  PocSectionLignes(titre: PocEvenementsStrings.pourQuiTitre, lignes: viewModel.publics),
+                if (viewModel.pourquoi.isNotEmpty)
+                  PocSectionLignes(titre: PocEvenementsStrings.pourquoiTitre, lignes: viewModel.pourquoi),
+                if (viewModel.entreprises.isNotEmpty) PocEntreprisesPresentes(entreprises: viewModel.entreprises),
+                if (viewModel.offres.isNotEmpty) PocOffresLiees(offres: viewModel.offres),
+                if (viewModel.organisation.isNotEmpty || itineraireAdresse != null)
+                  PocOrganisation(
+                    lignes: viewModel.organisation,
+                    lieu: viewModel.lieu,
+                    itineraireAdresse: itineraireAdresse,
+                  ),
               ],
             ),
           ),
@@ -167,6 +201,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tag = viewModel.tag;
+    final modaliteLabel = viewModel.modaliteLabel;
     return OffreDetailsHeader(
       leading: tag != null && tag.isNotEmpty
           ? Semantics(
@@ -189,6 +224,7 @@ class _Header extends StatelessWidget {
             semanticsLabel: '${Strings.iconAlternativeHour} : ${viewModel.heure.toTimeAndDurationForScreenReaders()}',
           ),
         if (viewModel.lieu.isNotEmpty) OffreDetailsTag.location(viewModel.lieu),
+        if (modaliteLabel != null) OffreDetailsTag(label: modaliteLabel, icon: DsfrIcons.communicationVideoChatLine),
       ],
     );
   }

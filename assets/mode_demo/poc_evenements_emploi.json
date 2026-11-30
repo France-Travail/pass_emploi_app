@@ -1,0 +1,1452 @@
+{
+  "evenements": [
+    {
+      "id": "poc-ev-01",
+      "titre": "Job dating : la grande distribution recrute pour les fêtes",
+      "typeEvenement": "Job dating",
+      "ville": "Lille",
+      "codePostal": "59000",
+      "latitude": 50.6366,
+      "longitude": 3.0635,
+      "distanceKm": 1,
+      "jour": 4,
+      "debut": "09:00",
+      "fin": "15:00",
+      "sessions": [
+        {
+          "debut": "09:00",
+          "fin": "10:00",
+          "placesRestantes": 2
+        },
+        {
+          "debut": "10:30",
+          "fin": "11:30",
+          "placesRestantes": 0
+        },
+        {
+          "debut": "14:00",
+          "fin": "15:00",
+          "placesRestantes": 6
+        }
+      ],
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes",
+        "Débutant(e) accepté(e)",
+        "Pas de diplôme exigé"
+      ],
+      "objectifs": [
+        "Recrutement sans CV"
+      ],
+      "benefices": [
+        "Opportunité d'emploi",
+        "Rencontre recruteur"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "secteurs": [
+        "D"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE CENTRE",
+      "description": "Quatre enseignes du commerce recrutent des employés de rayon, de caisse et de boulangerie pour les fêtes, avec des contrats qui peuvent se prolonger en janvier. Venez sans CV : les recruteurs veulent vous rencontrer.",
+      "deroulement": "- Accueil et présentation des enseignes\n- Entretiens de 10 minutes avec les recruteurs\n- Réponse dans la semaine",
+      "placesPresentiel": 30,
+      "inscritsPresentiel": 22,
+      "intervenants": [
+        {
+          "nom": "Les Halles du Nord"
+        },
+        {
+          "nom": "Maxi Marché"
+        },
+        {
+          "nom": "Super Proxi"
+        },
+        {
+          "nom": "Boulangerie du Beffroi"
+        }
+      ],
+      "offres": [
+        {
+          "id": "POCEV-OFFRE-1",
+          "titre": "Employé / Employée de rayon libre-service (H/F)",
+          "entreprise": "Les Halles du Nord"
+        },
+        {
+          "id": "POCEV-OFFRE-2",
+          "titre": "Hôte / Hôtesse de caisse (H/F)",
+          "entreprise": "Maxi Marché"
+        },
+        {
+          "id": "POCEV-OFFRE-3",
+          "titre": "Employé polyvalent de magasin (H/F)",
+          "entreprise": "Super Proxi"
+        },
+        {
+          "id": "POCEV-OFFRE-4",
+          "titre": "Vendeur / Vendeuse en boulangerie (H/F)",
+          "entreprise": "Boulangerie du Beffroi"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-02",
+      "titre": "Forum de l'alternance : 40 entreprises et centres de formation",
+      "typeEvenement": "Forum",
+      "ville": "Lille",
+      "codePostal": "59800",
+      "latitude": 50.6326,
+      "longitude": 3.0756,
+      "distanceKm": 2,
+      "jour": 9,
+      "debut": "09:00",
+      "fin": "13:00",
+      "modalites": [
+        "en physique",
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes",
+        "Tout public"
+      ],
+      "objectifs": [
+        "Recrutement",
+        "Découverte formation"
+      ],
+      "benefices": [
+        "Contrat en alternance",
+        "Rencontre recruteur"
+      ],
+      "operations": [
+        "La semaine de l'alternance",
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE GRAND PALAIS",
+      "description": "Trouvez votre contrat en alternance pour la rentrée de janvier : 40 entreprises et centres de formation vous attendent, sur place ou en visio pour celles et ceux qui ne peuvent pas se déplacer.",
+      "deroulement": "- 9h : ouverture des stands et du salon virtuel\n- 10h : conférence « L'alternance, comment ça marche ? »\n- Toute la matinée : entretiens avec les entreprises",
+      "placesPresentiel": 300,
+      "inscritsPresentiel": 122,
+      "placesDistance": 100,
+      "inscritsDistance": 40,
+      "intervenants": [
+        {
+          "nom": "France Travail",
+          "siteWeb": "https://www.francetravail.fr"
+        },
+        {
+          "nom": "1 jeune 1 solution",
+          "siteWeb": "https://www.1jeune1solution.gouv.fr"
+        },
+        {
+          "nom": "Institut des métiers du commerce"
+        },
+        {
+          "nom": "Nord Logistique"
+        },
+        {
+          "nom": "Hôtel de la Treille"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-03",
+      "titre": "Atelier CV et lettre de motivation",
+      "typeEvenement": "Atelier",
+      "ville": "Lille",
+      "codePostal": "59000",
+      "latitude": 50.6247,
+      "longitude": 3.0473,
+      "distanceKm": 3,
+      "jour": 2,
+      "debut": "14:00",
+      "fin": "16:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Se préparer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de Lille",
+      "description": "Venez avec votre CV, même brouillon : en petit groupe, on le relit ensemble et on prépare une lettre de motivation que vous pourrez adapter à chaque offre.",
+      "placesPresentiel": 10,
+      "inscritsPresentiel": 10,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-04",
+      "titre": "Découvre le Contrat d'engagement jeune",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Hellemmes",
+      "codePostal": "59260",
+      "latitude": 50.627,
+      "longitude": 3.11,
+      "distanceKm": 4,
+      "jour": 3,
+      "debut": "10:00",
+      "fin": "11:30",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "S'informer",
+        "Aides à l'emploi"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE HELLEMMES",
+      "description": "Vous avez entre 16 et 25 ans ? Venez découvrir le Contrat d'engagement jeune : un accompagnement de 15 à 20 heures par semaine, un conseiller dédié et une allocation qui peut aller jusqu'à 562 € par mois.",
+      "deroulement": "- Présentation du contrat et de l'allocation\n- Témoignage d'un jeune en CEJ\n- Questions et prise de rendez-vous",
+      "placesPresentiel": 20,
+      "inscritsPresentiel": 7,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-05",
+      "titre": "Visite d'un entrepôt logistique",
+      "typeEvenement": "Visites d'entreprise",
+      "ville": "Roubaix",
+      "codePostal": "59100",
+      "latitude": 50.6942,
+      "longitude": 3.1746,
+      "distanceKm": 11,
+      "jour": 6,
+      "debut": "09:30",
+      "fin": "11:30",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier"
+      ],
+      "secteurs": [
+        "N"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence ROUBAIX",
+      "description": "Préparateur de commandes, cariste, réceptionnaire : découvrez ces métiers en visitant un entrepôt en activité, et échangez avec les équipes sur les horaires, les formations CACES et les postes ouverts.",
+      "placesPresentiel": 12,
+      "inscritsPresentiel": 9,
+      "intervenants": [
+        {
+          "nom": "Nord Logistique"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-06",
+      "titre": "Permanence emploi des jeunes",
+      "typeEvenement": "Permanence",
+      "ville": "Lesquin",
+      "codePostal": "59810",
+      "latitude": 50.589,
+      "longitude": 3.111,
+      "distanceKm": 8,
+      "jour": 1,
+      "debut": "13:30",
+      "fin": "17:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "S'informer",
+        "Insertion"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale Métropole Sud",
+      "description": "Sans rendez-vous : un conseiller répond à vos questions sur l'emploi, la formation, le logement ou la mobilité, et vous oriente vers les bonnes aides.",
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-07",
+      "titre": "Portes ouvertes du CFA de la boulangerie-pâtisserie",
+      "typeEvenement": "Portes ouvertes",
+      "ville": "Marcq-en-Barœul",
+      "codePostal": "59700",
+      "latitude": 50.6711,
+      "longitude": 3.0972,
+      "distanceKm": 7,
+      "jour": 5,
+      "debut": "09:00",
+      "fin": "12:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Découverte formation"
+      ],
+      "benefices": [
+        "Contrat en alternance"
+      ],
+      "secteurs": [
+        "D"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence MARCQ-EN-BARŒUL",
+      "description": "Visitez les ateliers, rencontrez les formateurs et les apprentis, et découvrez les CAP boulanger et pâtissier en alternance. Des artisans de l'agglomération seront là pour proposer des contrats.",
+      "placesPresentiel": 40,
+      "inscritsPresentiel": 12,
+      "intervenants": [
+        {
+          "nom": "CFA de la boulangerie des Hauts-de-France"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-08",
+      "titre": "Recrutement sans CV : agents de propreté",
+      "typeEvenement": "Job dating",
+      "ville": "Villeneuve-d'Ascq",
+      "codePostal": "59650",
+      "latitude": 50.6233,
+      "longitude": 3.145,
+      "distanceKm": 7,
+      "jour": 7,
+      "debut": "09:00",
+      "fin": "12:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Pas de diplôme exigé",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Recrutement sans CV"
+      ],
+      "benefices": [
+        "Opportunité d'emploi"
+      ],
+      "secteurs": [
+        "K"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence VILLENEUVE-D'ASCQ",
+      "description": "Une entreprise de propreté recrute 15 agents en CDI à temps partiel ou complet. Pas besoin de CV ni d'expérience : une mise en situation remplace l'entretien classique.",
+      "placesPresentiel": 25,
+      "inscritsPresentiel": 11,
+      "intervenants": [
+        {
+          "nom": "Flandres Propreté Services"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-09",
+      "titre": "Les métiers de la restauration recrutent",
+      "typeEvenement": "Forum",
+      "ville": "Lille",
+      "codePostal": "59800",
+      "latitude": 50.6403,
+      "longitude": 3.0626,
+      "distanceKm": 1,
+      "jour": 10,
+      "debut": "14:00",
+      "fin": "17:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "benefices": [
+        "Opportunité d'emploi",
+        "Rencontre recruteur"
+      ],
+      "secteurs": [
+        "G"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE CENTRE",
+      "description": "Serveur, commis de cuisine, plongeur, réceptionniste : une vingtaine d'hôtels et de restaurants lillois recrutent pour la saison d'hiver.",
+      "placesPresentiel": 150,
+      "inscritsPresentiel": 64,
+      "intervenants": [
+        {
+          "nom": "Hôtel de la Treille"
+        },
+        {
+          "nom": "Brasserie du Beffroi"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-10",
+      "titre": "Du stade vers l'emploi : matinée sportive et recrutement",
+      "typeEvenement": "Job dating",
+      "ville": "Villeneuve-d'Ascq",
+      "codePostal": "59650",
+      "latitude": 50.6119,
+      "longitude": 3.1305,
+      "distanceKm": 10,
+      "jour": 14,
+      "debut": "09:00",
+      "fin": "12:30",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Recrutement",
+        "Sport et insertion"
+      ],
+      "operations": [
+        "Du Stade vers l'Emploi"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence VILLENEUVE-D'ASCQ",
+      "description": "Des épreuves sportives en équipe pour montrer vos qualités autrement, puis des entretiens avec les recruteurs présents. Prévoyez une tenue de sport.",
+      "placesPresentiel": 60,
+      "inscritsPresentiel": 33,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-11",
+      "titre": "Atelier : préparer ton entretien d'embauche",
+      "typeEvenement": "Atelier",
+      "ville": "Lambersart",
+      "codePostal": "59130",
+      "latitude": 50.65,
+      "longitude": 3.025,
+      "distanceKm": 4,
+      "jour": 8,
+      "debut": "14:00",
+      "fin": "16:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Se préparer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de Lille",
+      "description": "Simulations d'entretien filmées et conseils personnalisés pour se présenter, parler de ses qualités et répondre aux questions difficiles.",
+      "placesPresentiel": 8,
+      "inscritsPresentiel": 5,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-12",
+      "titre": "Réunion d'information : le service civique",
+      "typeEvenement": "Réunion d'information",
+      "ville": "La Madeleine",
+      "codePostal": "59110",
+      "latitude": 50.655,
+      "longitude": 3.07,
+      "distanceKm": 4,
+      "jour": 5,
+      "debut": "10:00",
+      "fin": "11:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "S'informer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de Lille",
+      "description": "6 à 12 mois de mission indemnisée dans une association ou une collectivité : venez découvrir le service civique et les missions ouvertes près de chez vous.",
+      "placesPresentiel": 15,
+      "inscritsPresentiel": 4,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-13",
+      "titre": "Conférence : l'intelligence artificielle dans ta recherche d'emploi",
+      "typeEvenement": "Conférence",
+      "ville": "Lille",
+      "codePostal": "59000",
+      "latitude": 50.637,
+      "longitude": 3.0633,
+      "distanceKm": 1,
+      "jour": 11,
+      "debut": "18:00",
+      "fin": "19:30",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Cadres"
+      ],
+      "objectifs": [
+        "S'informer"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Apec",
+      "etablissement": "Apec Lille",
+      "description": "Comment les recruteurs utilisent l'IA, et comment vous en servir pour préparer vos candidatures sans perdre votre style.",
+      "placesPresentiel": 80,
+      "inscritsPresentiel": 71,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-14",
+      "titre": "Forum emploi et handicap",
+      "typeEvenement": "Forum",
+      "ville": "Faches-Thumesnil",
+      "codePostal": "59155",
+      "latitude": 50.59,
+      "longitude": 3.07,
+      "distanceKm": 5,
+      "jour": 2,
+      "debut": "09:30",
+      "fin": "13:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Personnes en situation de handicap"
+      ],
+      "objectifs": [
+        "Recrutement",
+        "Insertion"
+      ],
+      "operations": [
+        "La semaine du handicap"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Cap emploi",
+      "etablissement": "Cap emploi Nord",
+      "description": "Des employeurs engagés pour l'inclusion rencontrent des candidats en situation de handicap, avec ou sans RQTH. Interprètes en langue des signes sur place.",
+      "placesPresentiel": 120,
+      "inscritsPresentiel": 58,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-15",
+      "titre": "Job dating de l'intérim : industrie et logistique",
+      "typeEvenement": "Job dating",
+      "ville": "Seclin",
+      "codePostal": "59113",
+      "latitude": 50.5486,
+      "longitude": 3.0294,
+      "distanceKm": 9,
+      "jour": 3,
+      "debut": "09:00",
+      "fin": "12:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "benefices": [
+        "Opportunité d'emploi"
+      ],
+      "secteurs": [
+        "H",
+        "N"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence SECLIN",
+      "description": "Cinq agences d'intérim proposent des missions en usine et en entrepôt, avec des postes accessibles sans expérience.",
+      "placesPresentiel": 40,
+      "inscritsPresentiel": 35,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-16",
+      "titre": "Découvrir les métiers de la santé : visite d'un hôpital",
+      "typeEvenement": "Visites d'entreprise",
+      "ville": "Armentières",
+      "codePostal": "59280",
+      "latitude": 50.6886,
+      "longitude": 2.8811,
+      "distanceKm": 21,
+      "jour": 9,
+      "debut": "14:00",
+      "fin": "16:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes",
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier"
+      ],
+      "secteurs": [
+        "J"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence ARMENTIÈRES",
+      "description": "Agent de service hospitalier, aide-soignant, brancardier : visitez les services et échangez avec les professionnels sur leur quotidien et les formations pour y accéder.",
+      "placesPresentiel": 15,
+      "inscritsPresentiel": 6,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-17",
+      "titre": "Forum de l'emploi saisonnier",
+      "typeEvenement": "Forum",
+      "ville": "Lens",
+      "codePostal": "62300",
+      "latitude": 50.432,
+      "longitude": 2.8333,
+      "distanceKm": 28,
+      "jour": 12,
+      "debut": "09:00",
+      "fin": "13:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public",
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "operations": [
+        "Décroche un job d'hiver"
+      ],
+      "secteurs": [
+        "G"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence LENS",
+      "description": "Hôtels, restaurants et parcs de loisirs de la région recrutent pour l'hiver : postes ouverts aux débutants.",
+      "placesPresentiel": 200,
+      "inscritsPresentiel": 77,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-18",
+      "titre": "Portes ouvertes de l'École de la 2e chance",
+      "typeEvenement": "Portes ouvertes",
+      "ville": "Douai",
+      "codePostal": "59500",
+      "latitude": 50.3714,
+      "longitude": 3.08,
+      "distanceKm": 30,
+      "jour": 6,
+      "debut": "10:00",
+      "fin": "16:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes",
+        "Pas de diplôme exigé"
+      ],
+      "objectifs": [
+        "Découverte formation",
+        "Insertion"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale du Douaisis",
+      "description": "Sorti de l'école sans diplôme ? L'École de la 2e chance propose un parcours rémunéré, des stages en entreprise et un accompagnement vers l'emploi.",
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-19",
+      "titre": "Job dating BTP : rejoins un chantier",
+      "typeEvenement": "Job dating",
+      "ville": "Arras",
+      "codePostal": "62000",
+      "latitude": 50.291,
+      "longitude": 2.7775,
+      "distanceKm": 40,
+      "jour": 4,
+      "debut": "09:00",
+      "fin": "12:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Débutant(e) accepté(e)",
+        "Pas de diplôme exigé"
+      ],
+      "objectifs": [
+        "Recrutement sans CV"
+      ],
+      "secteurs": [
+        "F"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence ARRAS",
+      "description": "Manœuvres, maçons, coffreurs : des entreprises du bâtiment recrutent et forment sur le terrain.",
+      "placesPresentiel": 30,
+      "inscritsPresentiel": 14,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-20",
+      "titre": "Salon de l'emploi de Saint-Étienne",
+      "typeEvenement": "Forum",
+      "ville": "Valenciennes",
+      "codePostal": "59300",
+      "latitude": 50.357,
+      "longitude": 3.5233,
+      "distanceKm": 50,
+      "jour": 15,
+      "debut": "09:00",
+      "fin": "17:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence VALENCIENNES",
+      "description": "Plus de 80 employeurs et 600 postes à pourvoir dans tous les secteurs.",
+      "placesPresentiel": 500,
+      "inscritsPresentiel": 210,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-21",
+      "titre": "Atelier numérique : créer ton espace France Travail",
+      "typeEvenement": "Atelier",
+      "ville": "Lille",
+      "codePostal": "59800",
+      "latitude": 50.628,
+      "longitude": 3.088,
+      "distanceKm": 3,
+      "jour": 2,
+      "debut": "09:30",
+      "fin": "11:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Jeunes",
+        "Tout public"
+      ],
+      "objectifs": [
+        "Se préparer"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE FIVES",
+      "description": "Créer son compte, déposer son CV, s'inscrire à un événement : un conseiller vous accompagne pas à pas sur ordinateur.",
+      "placesPresentiel": 6,
+      "inscritsPresentiel": 4,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-22",
+      "titre": "Réunion d'information : les métiers de la sécurité",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Wasquehal",
+      "codePostal": "59290",
+      "latitude": 50.668,
+      "longitude": 3.13,
+      "distanceKm": 8,
+      "jour": 13,
+      "debut": "14:00",
+      "fin": "16:00",
+      "modalites": [
+        "en physique"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier"
+      ],
+      "secteurs": [
+        "K"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence WASQUEHAL",
+      "description": "Agent de sécurité, agent cynophile, opérateur de vidéoprotection : présentation des métiers et de la formation financée pour obtenir la carte professionnelle.",
+      "placesPresentiel": 30,
+      "inscritsPresentiel": 9,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-31",
+      "titre": "Salon en ligne : 200 emplois dans le commerce",
+      "typeEvenement": "Salon en ligne",
+      "ville": "Lille",
+      "codePostal": "59000",
+      "latitude": 50.6292,
+      "longitude": 3.0573,
+      "jour": 5,
+      "debut": "09:00",
+      "fin": "17:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "benefices": [
+        "Opportunité d'emploi",
+        "Rencontre recruteur"
+      ],
+      "secteurs": [
+        "D"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE CENTRE",
+      "description": "Postulez en ligne aux offres de 12 enseignes et passez vos entretiens en visio depuis chez vous. Des postes partout en France.",
+      "placesDistance": 500,
+      "inscritsDistance": 212,
+      "intervenants": [
+        {
+          "nom": "Maxi Marché"
+        },
+        {
+          "nom": "Distri Ouest"
+        },
+        {
+          "nom": "Les Halles du Nord"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-32",
+      "titre": "Webinaire : les aides pour passer ton permis de conduire",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Rennes",
+      "codePostal": "35000",
+      "latitude": 48.1173,
+      "longitude": -1.6778,
+      "jour": 3,
+      "debut": "10:00",
+      "fin": "11:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes",
+        "Tout public"
+      ],
+      "objectifs": [
+        "S'informer",
+        "Aides à l'emploi"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence RENNES EST",
+      "description": "Aide au permis de France Travail, de votre région, de votre commune : on fait le tour des financements possibles et des démarches, en 1 heure.",
+      "placesDistance": 100,
+      "inscritsDistance": 37,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-33",
+      "titre": "Découvre les métiers de la fonction publique en visio",
+      "typeEvenement": "Conférence",
+      "ville": "Strasbourg",
+      "codePostal": "67000",
+      "latitude": 48.5734,
+      "longitude": 7.7521,
+      "jour": 6,
+      "debut": "14:00",
+      "fin": "15:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public",
+        "Personnes en situation de handicap"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Cap emploi",
+      "etablissement": "Cap emploi Bas-Rhin",
+      "description": "Les trois fonctions publiques, les concours et les recrutements sans concours. Réservé aux personnes accompagnées dans le Bas-Rhin.",
+      "placesDistance": 60,
+      "inscritsDistance": 22,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-34",
+      "titre": "Job dating en visio : conseiller client à distance",
+      "typeEvenement": "Job dating",
+      "ville": "Bordeaux",
+      "codePostal": "33000",
+      "latitude": 44.8378,
+      "longitude": -0.5792,
+      "jour": 8,
+      "debut": "09:00",
+      "fin": "10:20",
+      "sessions": [
+        {
+          "debut": "09:00",
+          "fin": "09:20",
+          "placesRestantes": 1
+        },
+        {
+          "debut": "09:30",
+          "fin": "09:50",
+          "placesRestantes": 0
+        },
+        {
+          "debut": "10:00",
+          "fin": "10:20",
+          "placesRestantes": 2
+        }
+      ],
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Débutant(e) accepté(e)",
+        "Pas de diplôme exigé"
+      ],
+      "objectifs": [
+        "Recrutement sans CV"
+      ],
+      "benefices": [
+        "Opportunité d'emploi"
+      ],
+      "secteurs": [
+        "D",
+        "M"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence BORDEAUX BASTIDE",
+      "description": "Un centre de relation client recrute 20 conseillers en télétravail après 4 semaines de formation rémunérée. Entretien de 20 minutes en visio, sans CV.",
+      "placesDistance": 15,
+      "inscritsDistance": 12,
+      "intervenants": [
+        {
+          "nom": "Atlantique Relation Client"
+        }
+      ],
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-35",
+      "titre": "Atelier en ligne : réussir ton CV en 1 heure",
+      "typeEvenement": "Atelier",
+      "ville": "Toulouse",
+      "codePostal": "31000",
+      "latitude": 43.6047,
+      "longitude": 1.4442,
+      "jour": 2,
+      "debut": "14:00",
+      "fin": "15:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Se préparer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de Toulouse",
+      "description": "En visio, un conseiller relit les CV des participants et montre comment les rendre clairs et faciles à lire.",
+      "placesDistance": 12,
+      "inscritsDistance": 12,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-36",
+      "titre": "L'alternance de A à Z : webinaire pour les 16-25 ans",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Nantes",
+      "codePostal": "44000",
+      "latitude": 47.2184,
+      "longitude": -1.5536,
+      "jour": 9,
+      "debut": "17:30",
+      "fin": "18:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "Découverte formation",
+        "S'informer"
+      ],
+      "benefices": [
+        "Contrat en alternance"
+      ],
+      "operations": [
+        "La semaine de l'alternance",
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence NANTES EST",
+      "description": "Apprentissage ou professionnalisation, salaire, aides, comment trouver une entreprise : tout ce qu'il faut savoir avant de se lancer.",
+      "placesDistance": 300,
+      "inscritsDistance": 146,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-37",
+      "titre": "Créer son activité : les premières étapes",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Montpellier",
+      "codePostal": "34000",
+      "latitude": 43.6108,
+      "longitude": 3.8767,
+      "jour": 4,
+      "debut": "09:30",
+      "fin": "11:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Création d'entreprise"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence MONTPELLIER PORT MARIANNE",
+      "description": "Statut, aides au démarrage, accompagnement : les premières étapes pour créer votre activité.",
+      "placesDistance": 50,
+      "inscritsDistance": 31,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-38",
+      "titre": "L'industrie recrute en Lorraine : présentation en ligne",
+      "typeEvenement": "Conférence",
+      "ville": "Nancy",
+      "codePostal": "54100",
+      "latitude": 48.6921,
+      "longitude": 6.1844,
+      "jour": 7,
+      "debut": "10:00",
+      "fin": "11:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier",
+        "Recrutement"
+      ],
+      "secteurs": [
+        "H"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence NANCY GENTILLY",
+      "description": "Opérateur de production, technicien de maintenance, soudeur : les métiers qui recrutent dans les usines de la région. Réservé aux habitants de la région Grand Est.",
+      "placesDistance": 200,
+      "inscritsDistance": 88,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-39",
+      "titre": "Salon en ligne des métiers du soin et de l'accompagnement",
+      "typeEvenement": "Salon en ligne",
+      "ville": "Rouen",
+      "codePostal": "76000",
+      "latitude": 49.4431,
+      "longitude": 1.0993,
+      "jour": 12,
+      "debut": "09:00",
+      "fin": "18:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "benefices": [
+        "Opportunité d'emploi"
+      ],
+      "secteurs": [
+        "J",
+        "K"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence ROUEN RIVE GAUCHE",
+      "description": "Aide à domicile, accompagnant éducatif et social, aide-soignant : des structures de toute la France recrutent, avec des formations prises en charge.",
+      "placesDistance": 400,
+      "inscritsDistance": 95,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-40",
+      "titre": "Service civique : trouve ta mission (webinaire)",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Dijon",
+      "codePostal": "21000",
+      "latitude": 47.322,
+      "longitude": 5.0415,
+      "jour": 10,
+      "debut": "18:00",
+      "fin": "19:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "S'informer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de Dijon",
+      "description": "Comment trouver une mission de service civique qui vous ressemble, et comment candidater.",
+      "placesDistance": 80,
+      "inscritsDistance": 23,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-41",
+      "titre": "Préparer un entretien d'embauche en visio",
+      "typeEvenement": "Atelier",
+      "ville": "Orléans",
+      "codePostal": "45000",
+      "latitude": 47.903,
+      "longitude": 1.9093,
+      "jour": 6,
+      "debut": "10:00",
+      "fin": "11:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Se préparer"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "Mission Locale",
+      "etablissement": "Mission Locale de l'Orléanais",
+      "description": "Caméra, son, cadrage, attitude : tous les conseils pour réussir un entretien à distance, avec un essai en direct.",
+      "placesDistance": 10,
+      "inscritsDistance": 6,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-42",
+      "titre": "Découvrir le Contrat d'engagement jeune en 30 minutes",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Paris",
+      "codePostal": "75011",
+      "latitude": 48.859,
+      "longitude": 2.38,
+      "jour": 1,
+      "debut": "11:00",
+      "fin": "11:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes"
+      ],
+      "objectifs": [
+        "S'informer",
+        "Aides à l'emploi"
+      ],
+      "operations": [
+        "1 jeune 1 solution"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence PARIS 11E",
+      "description": "Le Contrat d'engagement jeune expliqué en 30 minutes : pour qui, combien, comment s'inscrire.",
+      "placesDistance": 200,
+      "inscritsDistance": 64,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-43",
+      "titre": "Webinaire : travailler dans le transport et la logistique",
+      "typeEvenement": "Conférence",
+      "ville": "Marseille",
+      "codePostal": "13002",
+      "latitude": 43.31,
+      "longitude": 5.37,
+      "jour": 11,
+      "debut": "14:00",
+      "fin": "15:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte secteur / métier"
+      ],
+      "secteurs": [
+        "N"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence MARSEILLE JOLIETTE",
+      "description": "Conducteur, préparateur de commandes, agent de quai : les métiers, les permis et les formations pour y accéder.",
+      "placesDistance": 150,
+      "inscritsDistance": 41,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-44",
+      "titre": "Jobs d'hiver : les stations recrutent (visio)",
+      "typeEvenement": "Job dating",
+      "ville": "Clermont-Ferrand",
+      "codePostal": "63000",
+      "latitude": 45.7772,
+      "longitude": 3.087,
+      "jour": 3,
+      "debut": "14:00",
+      "fin": "17:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes",
+        "Débutant(e) accepté(e)"
+      ],
+      "objectifs": [
+        "Recrutement"
+      ],
+      "benefices": [
+        "Opportunité d'emploi"
+      ],
+      "operations": [
+        "Décroche un job d'hiver"
+      ],
+      "secteurs": [
+        "G"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "Agence CLERMONT-FERRAND NORD",
+      "description": "Remontées mécaniques, location de skis, restauration : entretiens en visio avec des employeurs des stations du Massif central et des Alpes.",
+      "placesDistance": 80,
+      "inscritsDistance": 41,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-45",
+      "titre": "Numérique : les formations courtes qui mènent à l'emploi",
+      "typeEvenement": "Conférence",
+      "ville": "Nice",
+      "codePostal": "06000",
+      "latitude": 43.7102,
+      "longitude": 7.262,
+      "jour": 13,
+      "debut": "10:00",
+      "fin": "11:30",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte formation"
+      ],
+      "secteurs": [
+        "E",
+        "M"
+      ],
+      "organisateur": "France Travail",
+      "etablissement": "DR PROVENCE-ALPES-CÔTE D'AZUR",
+      "description": "Développeur web, technicien support, community manager : des formations de 3 à 9 mois financées. Réservé aux habitants de la région Provence-Alpes-Côte d'Azur.",
+      "placesDistance": 250,
+      "inscritsDistance": 102,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    },
+    {
+      "id": "poc-ev-46",
+      "titre": "Ta formation financée par la Région : réunion en ligne",
+      "typeEvenement": "Réunion d'information",
+      "ville": "Lille",
+      "codePostal": "59000",
+      "latitude": 50.6366,
+      "longitude": 3.0635,
+      "jour": 4,
+      "debut": "10:00",
+      "fin": "11:00",
+      "modalites": [
+        "à distance"
+      ],
+      "publics": [
+        "Jeunes",
+        "Tout public"
+      ],
+      "objectifs": [
+        "Découverte formation",
+        "S'informer"
+      ],
+      "multisectoriel": true,
+      "organisateur": "France Travail",
+      "etablissement": "Agence LILLE CENTRE",
+      "description": "Les formations financées par la Région Hauts-de-France, et comment s'y inscrire avec votre conseiller.",
+      "placesDistance": 100,
+      "inscritsDistance": 52,
+      "url": "https://mesevenementsemploi.francetravail.fr/mes-evenements-emploi/evenements"
+    }
+  ],
+  "offresLiees": [
+    {
+      "id": "POCEV-OFFRE-1",
+      "intitule": "Employé / Employée de rayon libre-service (H/F)",
+      "entreprise": "Les Halles du Nord",
+      "lieu": "59 - LILLE",
+      "codePostal": "59000",
+      "latitude": 50.6366,
+      "longitude": 3.0635,
+      "typeContrat": "CDD",
+      "typeContratLibelle": "Contrat à durée déterminée - 2 Mois",
+      "duree": "Temps plein",
+      "nombrePostes": 3,
+      "description": "Pour les fêtes, vous mettez en rayon, accueillez et renseignez les clients. Débutants acceptés : formation sur place. Possibilité de prolongation en janvier.",
+      "horaires": "35H Horaires normaux",
+      "salaire": "Mensuel de 1802 Euros sur 12 mois"
+    },
+    {
+      "id": "POCEV-OFFRE-2",
+      "intitule": "Hôte / Hôtesse de caisse (H/F)",
+      "entreprise": "Maxi Marché",
+      "lieu": "59 - VILLENEUVE D'ASCQ",
+      "codePostal": "59650",
+      "latitude": 50.6233,
+      "longitude": 3.145,
+      "typeContrat": "CDD",
+      "typeContratLibelle": "Contrat à durée déterminée - 1 Mois",
+      "duree": "Temps partiel",
+      "nombrePostes": 5,
+      "description": "Vous accueillez les clients en caisse et gérez les encaissements. Horaires du mardi au samedi, 25 heures par semaine.",
+      "horaires": "25H Travail du mardi au samedi",
+      "salaire": "Mensuel de 1287 Euros sur 12 mois"
+    },
+    {
+      "id": "POCEV-OFFRE-3",
+      "intitule": "Employé polyvalent de magasin (H/F)",
+      "entreprise": "Super Proxi",
+      "lieu": "59 - LOMME",
+      "codePostal": "59160",
+      "latitude": 50.644,
+      "longitude": 2.987,
+      "typeContrat": "CDI",
+      "typeContratLibelle": "Contrat à durée indéterminée",
+      "duree": "Temps plein",
+      "nombrePostes": 1,
+      "description": "Mise en rayon, caisse et réception des livraisons dans un magasin de proximité. Première expérience bienvenue mais pas obligatoire.",
+      "horaires": "35H Horaires normaux",
+      "salaire": "Mensuel de 1802 Euros à 1900 Euros sur 12 mois"
+    },
+    {
+      "id": "POCEV-OFFRE-4",
+      "intitule": "Vendeur / Vendeuse en boulangerie (H/F)",
+      "entreprise": "Boulangerie du Beffroi",
+      "lieu": "59 - LILLE",
+      "codePostal": "59800",
+      "latitude": 50.6403,
+      "longitude": 3.0626,
+      "typeContrat": "CDD",
+      "typeContratLibelle": "Contrat à durée déterminée - 3 Mois",
+      "duree": "Temps plein",
+      "nombrePostes": 2,
+      "description": "Vente, conseil et mise en place de la vitrine dans une boulangerie artisanale du Vieux-Lille. Travail le week-end avec deux jours de repos consécutifs.",
+      "horaires": "35H Travail samedi et dimanche",
+      "salaire": "Mensuel de 1802 Euros sur 12 mois"
+    }
+  ]
+}

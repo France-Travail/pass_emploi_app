@@ -1,5 +1,6 @@
 import 'package:pass_emploi_app/features/recherche/evenement_emploi/evenement_emploi_filtres_recherche.dart';
 import 'package:pass_emploi_app/features/recherche/recherche_state.dart';
+import 'package:pass_emploi_app/poc_evenements/filtres_poc_evenements.dart';
 import 'package:pass_emploi_app/presentation/recherche/actions_recherche_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
@@ -41,6 +42,15 @@ int? _filtresCount(EvenementEmploiFiltresRecherche? filtres) {
   final int modalitesFiltreCount = filtres.modalites?.isNotEmpty == true ? 1 : 0;
   final int dateDebutFiltreCount = filtres.dateDebut != null ? 1 : 0;
   final int dateFinFiltreCount = filtres.dateFin != null ? 1 : 0;
-  final count = typeFiltreCount + modalitesFiltreCount + dateDebutFiltreCount + dateFinFiltreCount;
+  final int rayonFiltreCount = filtres.rayon != null && filtres.rayon != rayonParDefautKm ? 1 : 0;
+  final int publicsFiltreCount = filtres.publics?.length ?? 0;
+  final int objectifsFiltreCount = filtres.objectifs?.length ?? 0;
+  final count = typeFiltreCount +
+      modalitesFiltreCount +
+      dateDebutFiltreCount +
+      dateFinFiltreCount +
+      rayonFiltreCount +
+      publicsFiltreCount +
+      objectifsFiltreCount;
   return count != 0 ? count : null;
 }

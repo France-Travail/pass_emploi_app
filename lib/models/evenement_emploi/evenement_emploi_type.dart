@@ -18,15 +18,39 @@ enum EvenementEmploiType {
 }
 
 EvenementEmploiType? evenementEmploiTypeFromLabel(String label) {
+  final cle = _cleDuLibelle(label);
   for (final type in EvenementEmploiType.values) {
-    if (type.label == label) return type;
+    if (_cleDuLibelle(type.label) == cle) return type;
   }
   return null;
+}
+
+// France Travail écrit « Job dating » et « Visites d'entreprise », nos libellés « Job Dating » et « Visite d'entreprise ».
+String _cleDuLibelle(String libelle) {
+  return libelle.trim().toLowerCase().replaceAll('’', "'").replaceAll('visites', 'visite');
 }
 
 const evenementEmploiDefaultEmoji = '📅';
 
 Color get evenementEmploiDefaultEmojiBackground => DsfrColors.blueCumulus950;
+
+// Types renvoyés par France Travail mais absents de son référentiel publié (donc du filtre « Type »).
+const _emojiPermanence = '🙋';
+const _clePermanence = 'permanence';
+
+String evenementEmploiEmoji(String libelleType) {
+  final type = evenementEmploiTypeFromLabel(libelleType);
+  if (type != null) return type.emoji;
+  if (_cleDuLibelle(libelleType) == _clePermanence) return _emojiPermanence;
+  return evenementEmploiDefaultEmoji;
+}
+
+Color evenementEmploiEmojiBackground(String libelleType) {
+  final type = evenementEmploiTypeFromLabel(libelleType);
+  if (type != null) return type.emojiBackground;
+  if (_cleDuLibelle(libelleType) == _clePermanence) return DsfrColors.yellowTournesol950;
+  return evenementEmploiDefaultEmojiBackground;
+}
 
 extension EvenementEmploiTypeVisual on EvenementEmploiType {
   String get emoji => switch (this) {

@@ -8,6 +8,8 @@ import 'package:pass_emploi_app/models/alerte/evenement_emploi_alerte.dart';
 import 'package:pass_emploi_app/models/recherche/recherche_request.dart';
 import 'package:pass_emploi_app/pages/event_list_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_evenement_emploi_page.dart';
+import 'package:pass_emploi_app/poc_evenements/pages/evenements_a_distance_page.dart';
+import 'package:pass_emploi_app/poc_evenements/poc_evenements_strings.dart';
 import 'package:pass_emploi_app/presentation/events/event_tab_page_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -86,7 +88,7 @@ class _Body extends StatelessWidget {
               ? viewModel.tabs._pages()[0]
               : Column(
                   children: [
-                    DsfrTertiaryNavigation(labels: viewModel.tabs._titles()),
+                    DsfrTertiaryNavigation(labels: viewModel.tabs._titles(ongletsPoc: viewModel.ongletsPoc)),
                     Expanded(
                       child: TabBarView(
                         children: viewModel.tabs._pages(),
@@ -112,15 +114,17 @@ extension _Tabs on List<EventTab> {
       return switch (tab) {
         EventTab.maMissionLocale => EventListPage(),
         EventTab.rechercheExternes => RechercheEvenementEmploiPage(),
+        EventTab.aDistance => const EvenementsADistancePage(),
       };
     }).toList();
   }
 
-  List<String> _titles() {
+  List<String> _titles({required bool ongletsPoc}) {
     return map((tab) {
       return switch (tab) {
         EventTab.maMissionLocale => Strings.eventTabMaMissionLocale,
-        EventTab.rechercheExternes => Strings.eventTabExternes,
+        EventTab.rechercheExternes => ongletsPoc ? PocEvenementsStrings.ongletPresDeChezMoi : Strings.eventTabExternes,
+        EventTab.aDistance => PocEvenementsStrings.ongletADistance,
       };
     }).toList();
   }

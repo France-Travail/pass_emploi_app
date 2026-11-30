@@ -34,6 +34,7 @@ import 'package:pass_emploi_app/models/details_jeune.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_details.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_modalite.dart';
+import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_places.dart';
 import 'package:pass_emploi_app/models/evenement_emploi_partage.dart';
 import 'package:pass_emploi_app/models/event_partage.dart';
 import 'package:pass_emploi_app/models/favori.dart';
@@ -568,6 +569,34 @@ EvenementEmploiDetails mockEvenementEmploiDetails({DateTime? dateDebut, DateTime
     dateTimeDebut: dateDebut ?? parseDateTimeUtcWithCurrentTimeZone("2023-06-15T10:00:00.000+00:00"),
     dateTimeFin: dateFin ?? parseDateTimeUtcWithCurrentTimeZone("2023-06-15T13:00:00.000+00:00"),
     url: "https://mesevenementsemploi-t.pe-qvr.fr/mes-evenements-emploi/mes-evenements-emploi/evenement/106757",
+  );
+}
+
+// La fiche telle que notre API la renvoie (test/assets/evenement_emploi_details.json), avec les champs que le POC
+// événements lit en plus : modalités, déroulement, coordonnées et places.
+EvenementEmploiDetails mockEvenementEmploiDetailsLuDepuisLApi() {
+  final details = mockEvenementEmploiDetails();
+  return EvenementEmploiDetails(
+    id: details.id,
+    ville: details.ville,
+    codePostal: details.codePostal,
+    description: details.description,
+    titre: details.titre,
+    typeEvenement: details.typeEvenement,
+    dateTimeDebut: details.dateTimeDebut,
+    dateTimeFin: details.dateTimeFin,
+    url: details.url,
+    modalites: [EvenementEmploiModalite.enPhysique],
+    deroulement: "- Présentation de l'institution France Travail \n- Présentation des missions du conseiller \n"
+        "- Présentation du processus de recrutement",
+    latitude: 48.98797607421875,
+    longitude: 2.2566587924957275,
+    places: const EvenementEmploiPlaces(
+      totalPresentiel: 12,
+      inscritsPresentiel: 8,
+      totalDistance: 0,
+      inscritsDistance: 0,
+    ),
   );
 }
 
