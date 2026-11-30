@@ -562,11 +562,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "0.5.0"
-      resolved-ref: "8a39f280d0c65ca7cbaca6f2b5f945b1d8702851"
+      ref: "0.5.1"
+      resolved-ref: "4a443f3304cbd7ee82075d16ef50d70017885823"
       url: "https://github.com/Octo-Open-Source/flutter-dsfr.git"
     source: git
-    version: "0.5.0"
+    version: "0.5.1"
   flutter_image_compress:
     dependency: "direct main"
     description:
