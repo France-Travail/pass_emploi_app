@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/riasec_resultat_page.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/riasec.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
 
 class TestRiasecPage extends StatefulWidget {
   const TestRiasecPage({super.key});
@@ -21,9 +23,15 @@ class _TestRiasecPageState extends State<TestRiasecPage> {
   @override
   Widget build(BuildContext context) {
     final index = _index;
+    final demo = StoreProvider.of<AppState>(context, listen: false).state.demoState;
     return PocScaffold(
       titre: PocOrientationStrings.testTitre,
-      body: index == null ? _Accueil(onCommencer: () => setState(() => _index = 0)) : _question(index),
+      body: index == null
+          ? _Accueil(
+              onCommencer: () => setState(() => _index = 0),
+              onVoirLeResultatDePaul: demo ? () => voirLeResultatDePaul(context) : null,
+            )
+          : _question(index),
     );
   }
 
@@ -94,10 +102,19 @@ class _TestRiasecPageState extends State<TestRiasecPage> {
   }
 }
 
+// Mode démo : le résultat de Paul, comme s'il venait de finir le test (ses métiers rejoignent le tri).
+void voirLeResultatDePaul(BuildContext context) {
+  Navigator.pushReplacement(
+    context,
+    RiasecResultatPage.route(RiasecProfil.depuisScores(scoresDeLaDemo), nouveauTest: true),
+  );
+}
+
 class _Accueil extends StatelessWidget {
-  const _Accueil({required this.onCommencer});
+  const _Accueil({required this.onCommencer, this.onVoirLeResultatDePaul});
 
   final VoidCallback onCommencer;
+  final VoidCallback? onVoirLeResultatDePaul;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +146,17 @@ class _Accueil extends StatelessWidget {
           size: DsfrComponentSize.lg,
           onPressed: onCommencer,
         ),
+        if (onVoirLeResultatDePaul case final voirPaul?) ...[
+          const SizedBox(height: DsfrSpacings.s2w),
+          DsfrButton(
+            label: PocOrientationStrings.demoResultatDePaul,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: voirPaul,
+          ),
+          const SizedBox(height: DsfrSpacings.s1w),
+          PocMention(PocOrientationStrings.demoResultatDePaulMention),
+        ],
         const SizedBox(height: DsfrSpacings.s4w),
         PocMention(PocOrientationStrings.testAvertissement),
       ],

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_redux/flutter_redux.dart';
@@ -8,8 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/explorer_metiers_page.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/fiche_metier_page.dart';
+import 'package:pass_emploi_app/poc_orientation/pages/riasec_resultat_page.dart';
+import 'package:pass_emploi_app/poc_orientation/pages/test_riasec_page.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/tri_page.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/trouver_des_idees_page.dart';
+import 'package:pass_emploi_app/poc_orientation/riasec.dart';
+import 'package:pass_emploi_app/poc_orientation/rome_api_client.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/piste_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -44,10 +49,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> ouvrir(WidgetTester tester, Widget page) async {
+  Future<void> ouvrir(WidgetTester tester, Widget page, {bool demo = true}) async {
+    final etat = givenState().loggedInPoleEmploiUser();
     await tester.pumpWidget(
       StoreProvider<AppState>(
-        store: StoreSpy.withState(givenState().loggedInPoleEmploiUser().withDemoMode()),
+        store: StoreSpy.withState(demo ? etat.withDemoMode() : etat),
         child: MaterialApp(home: page),
       ),
     );
@@ -208,6 +214,52 @@ void main() {
       await ouvrir(tester, const TriPage());
 
       expect(find.text('Rien à trier pour l’instant'), findsOneWidget);
+    });
+  });
+
+  group('Test RIASEC en démo', () {
+    setUp(() {
+      // Les 1 923 métiers de la démo, servis sans réseau comme le fait le mode démo de l'app.
+      final metiers = jsonDecode(File('assets/mode_demo/poc_orientation_metiers.json').readAsStringSync());
+      RomeApiClient.instance.utiliser(
+        Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) => handler.resolve(Response(requestOptions: options, data: metiers)),
+            ),
+          ),
+      );
+    });
+
+    testWidgets('« Voir le résultat de Paul » montre un profil et ajoute ses métiers au tri', (tester) async {
+      await ouvrir(tester, const TestRiasecPage());
+
+      await tester.tap(find.text('Voir le résultat de Paul'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tu es plutôt Social et Entreprenant'), findsOneWidget);
+      final ajouts = MesPistes.instance.value.ajouts;
+      expect(ajouts, isNotEmpty);
+      expect(find.text('${ajouts.length} métiers ajoutés à ton tri'), findsOneWidget);
+      expect(find.textContaining('Educateur sportif'), findsOneWidget);
+    });
+
+    testWidgets('un profil plat propose aussi le résultat de Paul', (tester) async {
+      final plat = RiasecProfil.depuisScores({for (final type in Riasec.values) type: 10});
+      await ouvrir(tester, RiasecResultatPage(profil: plat, nouveauTest: true));
+      expect(find.text('Aucun profil ne ressort vraiment'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Voir le résultat de Paul'), 200);
+      await tester.tap(find.text('Voir le résultat de Paul'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tu es plutôt Social et Entreprenant'), findsOneWidget);
+    });
+
+    testWidgets('hors démo, pas de raccourci', (tester) async {
+      await ouvrir(tester, const TestRiasecPage(), demo: false);
+
+      expect(find.text('Voir le résultat de Paul'), findsNothing);
     });
   });
 

@@ -87,6 +87,35 @@ void main() {
       expect(ajoutes, [proches[1], ...proches.sublist(3, 10)]);
     });
 
+    test('démo : le résultat de Paul se détache, plutôt Social puis Entreprenant', () {
+      final profil = RiasecProfil.depuisScores(scoresDeLaDemo);
+
+      expect(profil.estPlat, isFalse);
+      expect(profil.dominants, [Riasec.social, Riasec.entreprenant]);
+    });
+
+    test('démo : le test de Paul ajoute des métiers dont la fiche est dans la démo, au-delà du commerce', () {
+      final metiersDeDemo = _metiersDeLaDemo.where((metier) => aUneFicheDeDemo(metier.code)).toList();
+
+      final ajoutes = metiersDuTest(RiasecProfil.depuisScores(scoresDeLaDemo), metiersDeDemo, const MesPistesEtat());
+
+      expect(ajoutes.map((metier) => metier.code), containsAll(['G1204', 'D1501', 'D1403', 'G1203', 'G1703']));
+      expect(ajoutes.map((metier) => metier.riasecMajeur).toSet(), {'S', 'E'});
+    });
+
+    test('démo : chaque profil du test a au moins 3 métiers avec une fiche, chiffres de Lille compris', () {
+      final metiersDeDemo = _metiersDeLaDemo.where((metier) => aUneFicheDeDemo(metier.code)).toList();
+
+      for (final type in Riasec.values) {
+        final proches = metiersDeDemo.where((metier) => metier.riasecMajeur == type.lettre);
+        expect(proches.length, greaterThanOrEqualTo(3), reason: type.nom);
+      }
+      for (final metier in metiersDeDemo) {
+        expect(_marcheDeLille.chiffres(metier.code), isNotNull, reason: metier.code);
+        expect(File('assets/mode_demo/${pocOrientationFicheDeDemo(metier.code)}.json').existsSync(), isTrue);
+      }
+    });
+
     test('ce que le jeune aime : les métiers communs à plusieurs centres d’abord, puis dans l’ordre de ROME', () {
       final etat = MesPistesEtat(pistes: [_piste(_patissier)]);
 

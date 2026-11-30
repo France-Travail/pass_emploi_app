@@ -60,6 +60,17 @@ const riasecQuestions = [
   RiasecQuestion('Vérifier qu’il n’y a pas d’erreur dans un travail', Riasec.conventionnel),
 ];
 
+// Mode démo : le résultat de Paul, le jeune de la démo (favoris en vente, service civique), pour montrer un profil qui
+// se détache sans répondre aux 30 questions. Plutôt Social, puis Entreprenant.
+const scoresDeLaDemo = {
+  Riasec.realiste: 4,
+  Riasec.investigateur: 2,
+  Riasec.artiste: 3,
+  Riasec.social: 9,
+  Riasec.entreprenant: 8,
+  Riasec.conventionnel: 6,
+};
+
 enum RiasecReponse {
   jaime(2),
   caDepend(1),

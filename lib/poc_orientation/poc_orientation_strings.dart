@@ -288,7 +288,7 @@ class PocOrientationStrings {
   static String presSansChiffres = "Regarde si ce métier recrute près de chez toi, avec les chiffres de France Travail.";
   static String presSource(String periode, String territoire) =>
       "Source : France Travail, Data Emploi (offres et demandeurs : $periode), $territoire.";
-  static String presDemo = "Démo : chiffres relevés sur Data Emploi le 18/11/2026.";
+  static String presDemo = "Démo : chiffres relevés sur Data Emploi en novembre 2026.";
 
   static String conseilPourLecteur(String conseil) => "Conseil : $conseil";
   static String conseilSante = "Pense à ta santé : regarde bien les conditions de travail plus haut, et parles-en à ton conseiller.";
@@ -403,6 +403,11 @@ class PocOrientationStrings {
   static String resultatAjoutesTexte = "Les métiers les plus proches de ton profil t’attendent dans le tri.";
   static String resultatAucunAjout = "Tu as déjà trié tous les métiers proches de ton profil.";
   static String demoMetiersAjoutes = "Démo : seuls les métiers dont la fiche est dans la démo sont ajoutés.";
+  static String demoResultatDePaul = "Voir le résultat de Paul";
+  static String demoResultatDePaulMention =
+      "Démo : Paul a déjà répondu aux 30 questions. Son résultat ajoute ses métiers au tri, comme un vrai test.";
+  static String demoProfilPlat =
+      "Démo : en répondant presque partout pareil, aucun profil ne se détache. Réponds de façon plus tranchée, ou regarde le résultat de Paul.";
   static String faireLeTri = "Faire le tri";
   static String centresAjouter = "Ajouter à mon tri";
   static String centresEnCours = "Je cherche les métiers…";

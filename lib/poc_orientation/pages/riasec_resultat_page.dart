@@ -11,6 +11,7 @@ import 'package:pass_emploi_app/poc_orientation/pistes_pour_toi.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/riasec.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_api_client.dart';
+import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 
@@ -32,7 +33,7 @@ class RiasecResultatPage extends StatefulWidget {
 
 class _RiasecResultatPageState extends State<RiasecResultatPage> {
   late final bool _demo;
-  Future<int>? _ajoutes;
+  Future<List<RomeMetierResume>>? _ajoutes;
 
   @override
   void initState() {
@@ -44,7 +45,7 @@ class _RiasecResultatPageState extends State<RiasecResultatPage> {
   }
 
   // En démo, seuls les métiers dont la fiche est dans la démo rejoignent le tri (aucun appel réseau).
-  Future<int> _ajouterAuTri() async {
+  Future<List<RomeMetierResume>> _ajouterAuTri() async {
     final metiers = await RomeApiClient.instance.metiersAvecRiasec();
     final candidats = _demo ? metiers.where((metier) => aUneFicheDeDemo(metier.code)).toList() : metiers;
     final choisis = metiersDuTest(widget.profil, candidats, MesPistes.instance.value);
@@ -53,7 +54,7 @@ class _RiasecResultatPageState extends State<RiasecResultatPage> {
       choisis,
       PocOrientationStrings.listeNaturelle(widget.profil.dominants.map((type) => type.nom).toList()),
     );
-    return choisis.length;
+    return choisis;
   }
 
   @override
@@ -84,10 +85,10 @@ class _RiasecResultatPageState extends State<RiasecResultatPage> {
             ],
             if (_ajoutes case final ajoutes?) ...[
               const SizedBox(height: DsfrSpacings.s1w),
-              PocFuture<int>(
+              PocFuture<List<RomeMetierResume>>(
                 future: ajoutes,
                 onRetry: () => setState(() => _ajoutes = _ajouterAuTri()),
-                builder: (context, nombre) => _MetiersAjoutes(nombre: nombre, demo: _demo),
+                builder: (context, metiers) => _MetiersAjoutes(metiers: metiers, demo: _demo),
               ),
               const SizedBox(height: DsfrSpacings.s2w),
             ],
@@ -137,18 +138,31 @@ class _RiasecResultatPageState extends State<RiasecResultatPage> {
         size: DsfrComponentSize.lg,
         onPressed: () => Navigator.pushReplacement(context, CentresInteretPage.route()),
       ),
+      // En démo, un profil plat vient souvent de réponses données au hasard pour avancer : on propose celui de Paul.
+      if (_demo) ...[
+        const SizedBox(height: DsfrSpacings.s3w),
+        PocMention(PocOrientationStrings.demoProfilPlat),
+        const SizedBox(height: DsfrSpacings.s1w),
+        DsfrButton(
+          label: PocOrientationStrings.demoResultatDePaul,
+          variant: DsfrButtonVariant.secondary,
+          size: DsfrComponentSize.lg,
+          onPressed: () => voirLeResultatDePaul(context),
+        ),
+      ],
     ];
   }
 }
 
 class _MetiersAjoutes extends StatelessWidget {
-  const _MetiersAjoutes({required this.nombre, required this.demo});
+  const _MetiersAjoutes({required this.metiers, required this.demo});
 
-  final int nombre;
+  final List<RomeMetierResume> metiers;
   final bool demo;
 
   @override
   Widget build(BuildContext context) {
+    final nombre = metiers.length;
     if (nombre == 0) {
       return DsfrAlert(
         type: DsfrAlertType.info,
@@ -163,6 +177,8 @@ class _MetiersAjoutes extends StatelessWidget {
           title: PocOrientationStrings.resultatAjoutes(nombre),
           description: DsfrAlertDescriptionText(PocOrientationStrings.resultatAjoutesTexte),
         ),
+        const SizedBox(height: DsfrSpacings.s2w),
+        PocPuces([for (final metier in metiers) metier.libelle]),
         if (demo) ...[
           const SizedBox(height: DsfrSpacings.s1w),
           PocMention(PocOrientationStrings.demoMetiersAjoutes),

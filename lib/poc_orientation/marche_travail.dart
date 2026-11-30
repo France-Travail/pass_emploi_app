@@ -4,9 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 
 // Fiches ROME rangées dans la démo (récupérées une fois en recette) : les autres métiers montrent celle du boulanger.
+// Les 15 dernières couvrent les profils du test RIASEC absents du commerce (Social, Artiste, Investigateur) : en démo,
+// tout résultat du test trouve ainsi des métiers proches.
 const _fichesDeDemo = {
   'A1101', 'C1201', 'D1101', 'D1104', 'D1106', 'D1108', 'D1202', //
-  'D1212', 'D1301', 'D1401', 'D1502', 'D1507', 'G1603',
+  'D1212', 'D1301', 'D1401', 'D1502', 'D1507', 'G1603', //
+  'D1403', 'D1408', 'D1501', 'E1201', 'E1205', 'G1202', 'G1203', //
+  'G1204', 'G1703', 'J1302', 'J1304', 'J1307', 'J1501', 'L1507', 'M1855',
 };
 
 String pocOrientationFicheDeDemo(String code) {
