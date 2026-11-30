@@ -66,6 +66,7 @@ void main() {
 
       expect(viewModel.displayState, DisplayState.LOADING);
       expect(viewModel.subtitle, isNull);
+      expect(viewModel.resultAnnouncement, isNull);
       expect(viewModel.intro, isNull);
       expect(viewModel.resultEvent, isNull);
     });
@@ -138,7 +139,8 @@ void main() {
 
       expect(viewModel.displayState, DisplayState.CONTENT);
       expect(viewModel.title, 'Mission locale');
-      expect(viewModel.subtitle, 'La Mission Locale de Lille');
+      expect(viewModel.subtitle, 'pour le 59000');
+      expect(viewModel.resultAnnouncement, 'Mission locale pour le 59000');
       expect(viewModel.intro, contains('Cette Mission Locale peut t’accompagner dans tes démarches'));
       expect(viewModel.withContact3949, isFalse);
       expect(viewModel.items, [
@@ -164,19 +166,19 @@ void main() {
       );
     });
 
-    test('several sites of an arrondissement use its short name', () {
+    test('several sites of an arrondissement: subtitle with the code postal, intro with its short name', () {
       final request = _request(StructureAccompagnementType.missionLocale, commune: _paris18);
       final viewModel = _viewModel(
         _store(StructuresAccompagnementSuccessState(request, [_missionLocale, _missionLocale])),
         request,
       );
 
-      expect(viewModel.subtitle, 'La Mission Locale de Paris 18e');
+      expect(viewModel.subtitle, 'pour le 75018');
       expect(viewModel.intro, startsWith('Deux sites reçoivent les jeunes de Paris 18e.'));
       expect(viewModel.items.length, 2);
     });
 
-    test('whole Paris searched with an arrondissement code postal names the arrondissement', () {
+    test('whole Paris searched with an arrondissement code postal: subtitle with that code postal', () {
       const paris18 = QuestionnaireCommune(code: '75056', nom: 'Paris', codePostal: '75018');
       final request = _request(StructureAccompagnementType.missionLocale, commune: paris18);
       final viewModel = _viewModel(
@@ -184,7 +186,7 @@ void main() {
         request,
       );
 
-      expect(viewModel.subtitle, 'La Mission Locale de Paris 18e');
+      expect(viewModel.subtitle, 'pour le 75018');
     });
 
     test('without telephone: no call button, itinerary kept', () {
@@ -233,6 +235,7 @@ void main() {
 
       expect(viewModel.title, 'France Travail');
       expect(viewModel.subtitle, '3 structures près de Lille');
+      expect(viewModel.resultAnnouncement, 'France Travail 3 structures près de Lille');
       expect(viewModel.intro, contains('l’une de ces structures'));
       expect(viewModel.withContact3949, isTrue);
       expect(viewModel.contact3949Uri, Uri.parse('tel:3949'));

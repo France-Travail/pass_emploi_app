@@ -65,7 +65,7 @@ class _StructuresAccompagnementPageState extends State<StructuresAccompagnementP
     event.send();
     // A11y 7.5 : le résultat de la recherche, affiché sous le titre, est annoncé.
     final message = switch (viewModel.displayState) {
-      DisplayState.CONTENT => viewModel.subtitle,
+      DisplayState.CONTENT => viewModel.resultAnnouncement,
       DisplayState.EMPTY => viewModel.emptyTitle,
       DisplayState.FAILURE => Strings.etreAccompagneLoadingError,
       DisplayState.LOADING => null,
