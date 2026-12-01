@@ -612,7 +612,7 @@ class Strings {
       "$count communes ont ce code postal : choisis la tienne sous le champ.";
   static String etreAccompagneGeolocatedA11y(String codePostal, String commune) =>
       "Code postal trouvé : $codePostal, $commune";
-  static String etreAccompagneMissionLocaleSubtitle(String ville) => "La Mission Locale de $ville";
+  static String etreAccompagneMissionLocaleSubtitle(String codePostal) => "pour le $codePostal";
   static String etreAccompagneFranceTravailSubtitle(int count, String ville) =>
       "$count ${count > 1 ? "structures" : "structure"} près de $ville";
   static String etreAccompagneIntroMissionLocale =

@@ -51,6 +51,8 @@ class StructuresAccompagnementViewModel extends Equatable {
     final type = request.type;
     final isMissionLocale = type == StructureAccompagnementType.missionLocale;
     final ville = request.commune.nomCourt;
+    // Le code postal saisi par le jeune (la ville, si la commune n'en a pas).
+    final codePostal = request.commune.codePostal ?? ville;
     final structures = state is StructuresAccompagnementSuccessState && state.request == request ? state.result : null;
     final isFailure = state is StructuresAccompagnementFailureState && state.request == request;
     final displayState = isFailure
@@ -70,7 +72,7 @@ class StructuresAccompagnementViewModel extends Equatable {
       subtitle: !withContent
           ? null
           : isMissionLocale
-          ? Strings.etreAccompagneMissionLocaleSubtitle(ville)
+          ? Strings.etreAccompagneMissionLocaleSubtitle(codePostal)
           : Strings.etreAccompagneFranceTravailSubtitle(count, ville),
       intro: !withContent
           ? null
@@ -87,7 +89,7 @@ class StructuresAccompagnementViewModel extends Equatable {
           // France Travail : un seul numéro, le 3949, proposé au-dessus des agences.
           StructureAccompagnementItem.from(structure, platform: platform, withCall: isMissionLocale),
       ],
-      emptyTitle: Strings.etreAccompagneEmptyTitle(request.commune.codePostal ?? request.commune.nomCourt),
+      emptyTitle: Strings.etreAccompagneEmptyTitle(codePostal),
       emptyMessage: isMissionLocale
           ? Strings.etreAccompagneEmptyMissionLocale
           : Strings.etreAccompagneEmptyFranceTravail,
@@ -98,6 +100,13 @@ class StructuresAccompagnementViewModel extends Equatable {
       },
       onRetry: () => store.dispatch(StructuresAccompagnementRequestAction(request)),
     );
+  }
+
+  /// Annoncé aux lecteurs d'écran quand le résultat s'affiche (A11y 7.5). Le sous-titre seul (« pour le 75010 ») ne dit pas
+  /// de quelle structure il s'agit : il est annoncé avec le titre (« Mission locale pour le 75010 »).
+  String? get resultAnnouncement {
+    final subtitle = this.subtitle;
+    return subtitle == null ? null : '$title $subtitle';
   }
 
   @override
