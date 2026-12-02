@@ -98,12 +98,7 @@ class _RouterPageState extends State<RouterPage> with WidgetsBindingObserver {
     RouterPageViewModel? oldVm,
     RouterPageViewModel newVm,
   ) async {
-    // Les écrans poussés depuis la page principale n'ont plus de sens une fois celle-ci remplacée
-    // (ex. reprise du compte invité, dont le jeune connecté peut d'abord devoir accepter les CGU).
-    final isLeavingMainPage = oldVm?.routerPageDisplayState == RouterPageDisplayState.main;
-    if (isLeavingMainPage ||
-        newVm.routerPageDisplayState == RouterPageDisplayState.login ||
-        newVm.routerPageDisplayState == RouterPageDisplayState.main) {
+    if (shouldRemoveScreensAboveRouterPage(oldVm?.routerPageDisplayState, newVm.routerPageDisplayState)) {
       _removeAllScreensAboveRouterPage();
     }
   }
@@ -178,4 +173,18 @@ class _RouterPageState extends State<RouterPage> with WidgetsBindingObserver {
           : AnalyticsEventNames.a11yWithoutTextScale,
     );
   }
+}
+
+/// Les écrans poussés depuis la page principale n'ont plus de sens une fois celle-ci remplacée (ex. reprise du compte
+/// invité, dont le jeune connecté peut d'abord devoir accepter les CGU). De même pour ceux poussés depuis la page de
+/// connexion une fois connecté : la page du mode démo restait sinon au-dessus du questionnaire, que la démo affiche
+/// désormais à la place de l'accueil (POC onboarding).
+@visibleForTesting
+bool shouldRemoveScreensAboveRouterPage(RouterPageDisplayState? oldState, RouterPageDisplayState newState) {
+  final isLeavingMainPage = oldState == RouterPageDisplayState.main;
+  final isLeavingLoginPage = oldState == RouterPageDisplayState.login && newState != RouterPageDisplayState.login;
+  return isLeavingMainPage ||
+      isLeavingLoginPage ||
+      newState == RouterPageDisplayState.login ||
+      newState == RouterPageDisplayState.main;
 }
