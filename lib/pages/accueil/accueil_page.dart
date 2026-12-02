@@ -71,6 +71,13 @@ class _AccueilPageState extends State<AccueilPage> {
         },
         converter: (store) => AccueilViewModel.create(store),
         builder: _builder,
+        onInitialBuild: (viewModel) {
+          // L'accueil du plan d'action ne recharge rien : son view model ne change pas et onDidChange
+          // n'est pas appelé. Le deeplink d'une notification doit donc être traité dès l'ouverture.
+          if (StoreProvider.of<AppState>(context).state.hasPlanAction()) {
+            _handleDeeplink(null, viewModel);
+          }
+        },
         onDidChange: (previousViewModel, viewModel) {
           if (StoreProvider.of<AppState>(context).state.hasPlanAction()) {
             return;

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_state.dart';
 import 'package:pass_emploi_app/features/date_consultation_notification/date_consultation_notification_state.dart';
+import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/features/favori/update/favori_update_state.dart';
 import 'package:pass_emploi_app/features/offres_suivies/offres_suivies_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
@@ -285,7 +286,7 @@ void main() {
 
       test('RappelCreationDemarcheDeepLink > double opening of pages required', () {
         // Given
-        final store = givenState().withHandleDeepLink(CreationDemarcheDeepLink()).store();
+        final store = givenState().loggedInPoleEmploiUser().withHandleDeepLink(CreationDemarcheDeepLink()).store();
 
         // When
         final viewModel = AccueilViewModel.create(store);
@@ -296,7 +297,7 @@ void main() {
 
       test('RappelCreationActionDeepLink > double opening of pages required', () {
         // Given
-        final store = givenState().withHandleDeepLink(CreationActionDeepLink()).store();
+        final store = givenState().loggedInMiloUser().withHandleDeepLink(CreationActionDeepLink()).store();
 
         // When
         final viewModel = AccueilViewModel.create(store);
@@ -313,6 +314,86 @@ void main() {
           final store = givenState()
               .loggedInUser(loginMode: LoginMode.POLE_EMPLOI, accompagnement: Accompagnement.avenirPro)
               .withHandleDeepLink(deepLink)
+              .store();
+
+          // When
+          final viewModel = AccueilViewModel.create(store);
+
+          // Then
+          expect(viewModel.deepLink, isNull);
+          expect(viewModel.shouldResetDeeplink, isTrue);
+        });
+      }
+    });
+  });
+
+  group('deeplink with plan d’action', () {
+    for (final deepLink in [
+      ActionDeepLink('id'),
+      RendezvousDeepLink('id'),
+      SessionMiloDeepLink('id'),
+      CreationActionDeepLink(),
+    ]) {
+      test('${deepLink.runtimeType} > is exposed so that accueil opens the right page', () {
+        // Given
+        final store = givenState() //
+            .loggedInMiloUser()
+            .withPlanActionFonctionnalite()
+            .withHandleDeepLink(deepLink)
+            .store();
+
+        // When
+        final viewModel = AccueilViewModel.create(store);
+
+        // Then
+        expect(viewModel.deepLink, deepLink);
+      });
+    }
+
+    test('CreationDemarcheDeepLink > is exposed for France Travail CEJ', () {
+      // Given
+      final store = givenState() //
+          .loggedInPoleEmploiUser()
+          .withPlanActionFonctionnalite()
+          .withHandleDeepLink(CreationDemarcheDeepLink())
+          .store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.deepLink, CreationDemarcheDeepLink());
+    });
+
+    test('should reset deeplink once page is opened', () {
+      // Given
+      final store = givenState() //
+          .loggedInMiloUser()
+          .withPlanActionFonctionnalite()
+          .withHandleDeepLink(RendezvousDeepLink('id'))
+          .spyStore();
+      final viewModel = AccueilViewModel.create(store);
+
+      // When
+      viewModel.resetDeeplink();
+
+      // Then
+      expect(viewModel.shouldResetDeeplink, isTrue);
+      expect(store.dispatchedAction, isA<ResetDeeplinkAction>());
+    });
+
+    group('should ignore creation deeplink and reset it when user has no agenda', () {
+      for (final (loginMode, accompagnement) in [
+        (LoginMode.POLE_EMPLOI, Accompagnement.ftEspaceCandidat),
+        (LoginMode.POLE_EMPLOI, Accompagnement.avenirPro),
+        (LoginMode.INVITE, Accompagnement.cej),
+      ]) {
+        test('$loginMode ${accompagnement.name} > creation form is not opened', () {
+          // Given
+          final store = givenState()
+              .loggedInUser(loginMode: loginMode, accompagnement: accompagnement)
+              .withPlanActionFonctionnalite()
+              .withHandleDeepLink(CreationDemarcheDeepLink())
               .store();
 
           // When

@@ -49,11 +49,11 @@ class AccueilViewModel extends Equatable {
         displayState: DisplayState.CONTENT,
         items: const [],
         greeting: Strings.inviteAccueilGreeting(store.state.user()?.firstName),
-        deepLink: null,
-        shouldResetDeeplink: false,
+        deepLink: _isCreationDeepLinkForbidden(store) ? null : store.getDeepLink(),
+        shouldResetDeeplink: _shouldResetDeeplink(store),
         withNewNotifications: false,
         shouldShowAllowNotifications: false,
-        resetDeeplink: () {},
+        resetDeeplink: () => store.dispatch(ResetDeeplinkAction()),
         retry: () {},
       );
     }
@@ -88,11 +88,11 @@ DisplayState _displayState(Store<AppState> store) {
   };
 }
 
-// Un Avenir Pro ne peut pas créer de démarche : un rappel de création ne doit pas ouvrir le formulaire.
+// Sans agenda (Avenir Pro, FT sans conseiller, invité), un rappel de création n'ouvre pas le formulaire.
 bool _isCreationDeepLinkForbidden(Store<AppState> store) {
   final deepLink = store.getDeepLink();
   final isCreationDeepLink = deepLink is CreationDemarcheDeepLink || deepLink is CreationActionDeepLink;
-  return isCreationDeepLink && store.state.accompagnement() == Accompagnement.avenirPro;
+  return isCreationDeepLink && !store.state.hasMonSuivi();
 }
 
 bool _shouldResetDeeplink(Store<AppState> store) {
