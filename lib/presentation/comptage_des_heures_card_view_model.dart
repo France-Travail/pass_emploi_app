@@ -20,6 +20,17 @@ class ComptageDesHeuresCardViewModel extends Equatable {
   final String? heuresEnCoursDeCalcul;
   final void Function() retry;
 
+  // POC compteur en anneaux (maquette « 01b - Agenda · Compteur compact – Anneaux »).
+  final double nbHeuresDeclarees;
+  final double nbHeuresValidees;
+
+  /// « Objectif 15h · Actualisé il y a 5 min ».
+  final String mention;
+
+  /// « 2 activités en cours de calcul », sans la phrase sur la prochaine actualisation.
+  final String? heuresEnCoursDeCalculCourt;
+  final bool modeDemo;
+
   ComptageDesHeuresCardViewModel._({
     required this.displayState,
     required this.title,
@@ -30,6 +41,11 @@ class ComptageDesHeuresCardViewModel extends Equatable {
     required this.dateDerniereMiseAJour,
     required this.heuresEnCoursDeCalcul,
     required this.retry,
+    this.nbHeuresDeclarees = 0,
+    this.nbHeuresValidees = 0,
+    this.mention = "",
+    this.heuresEnCoursDeCalculCourt,
+    this.modeDemo = false,
   });
 
   factory ComptageDesHeuresCardViewModel.empty(DisplayState displayState) {
@@ -66,6 +82,16 @@ class ComptageDesHeuresCardViewModel extends Equatable {
       dateDerniereMiseAJour: Strings.updatedAgo(state.comptageDesHeures.dateDerniereMiseAJour.timeAgo()),
       heuresEnCoursDeCalcul: _heuresEnCoursDeCalcul(state),
       retry: () => store.dispatch(ComptageDesHeuresRequestAction()),
+      nbHeuresDeclarees: state.comptageDesHeures.nbHeuresDeclarees,
+      nbHeuresValidees: state.comptageDesHeures.nbHeuresValidees,
+      mention:
+          "Objectif ${nombreDheuresParSemaine}h · ${Strings.updatedAgo(state.comptageDesHeures.dateDerniereMiseAJour.timeAgo())}",
+      heuresEnCoursDeCalculCourt: switch (state.heuresEnCoursDeCalcul) {
+        0 => null,
+        1 => "1 activité en cours de calcul",
+        final nombre => "$nombre activités en cours de calcul",
+      },
+      modeDemo: store.state.demoState,
     );
   }
 
@@ -78,6 +104,11 @@ class ComptageDesHeuresCardViewModel extends Equatable {
         heuresValidees,
         dateDerniereMiseAJour,
         heuresEnCoursDeCalcul,
+        nbHeuresDeclarees,
+        nbHeuresValidees,
+        mention,
+        heuresEnCoursDeCalculCourt,
+        modeDemo,
       ];
 }
 

@@ -126,12 +126,10 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    for (final label in [Strings.declaredHours, Strings.realizedHours]) {
-      // Aucun mot coupé : le mot tient sur une seule ligne.
+    // POC compteur en anneaux : « 20h réalisées » et « 0h validée », chacun sur une ligne, sans mot coupé.
+    for (final label in ['réalisées', Strings.realizedHours]) {
       final paragraph = paragraphOf(tester, label);
       expect(paragraph.size.height, paragraph.getMinIntrinsicHeight(double.infinity), reason: label);
-      final fitted = find.ancestor(of: find.text(label), matching: find.byType(FittedBox));
-      expect(tester.getSize(fitted).width, lessThanOrEqualTo(tester.getSize(find.byType(ComptageDesHeuresCard)).width / 2));
     }
     expect(find.bySemanticsLabel('20 heures réalisées'), findsOneWidget);
     expect(find.bySemanticsLabel('0 heure validée'), findsOneWidget);
