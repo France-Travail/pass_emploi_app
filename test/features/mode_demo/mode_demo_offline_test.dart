@@ -50,10 +50,31 @@ void main() {
       ModeDemoPlanAction.instance.start(missionLocale: false);
       final dio = client(demo: true);
 
+      await dio.post("/jeunes/SEVP/plan-action", data: <String, dynamic>{});
       await dio.get("/jeunes/SEVP/plan-action");
       await dio.patch("/jeunes/SEVP/plan-action/taches/demo-tache-28", data: {"terminee": true});
       await dio.get("/jeunes/SEVP/questionnaire");
 
+      expect(reseau.appels, isEmpty);
+    });
+
+    test("POC onboarding : à l'entrée en démo, plan et questionnaire n'existent pas avant la génération", () async {
+      ModeDemoPlanAction.instance.start(missionLocale: true);
+      final dio = client(demo: true);
+
+      Future<int?> statut(Future<Response<dynamic>> requete) async {
+        try {
+          return (await requete).statusCode;
+        } on DioException catch (e) {
+          return e.response?.statusCode;
+        }
+      }
+
+      expect(await statut(dio.get("/jeunes/SEVP/plan-action")), 404);
+      expect(await statut(dio.get("/jeunes/SEVP/questionnaire")), 404);
+      expect(await statut(dio.post("/jeunes/SEVP/plan-action", data: <String, dynamic>{})), 201);
+      expect(await statut(dio.get("/jeunes/SEVP/plan-action")), 200);
+      expect(await statut(dio.get("/jeunes/SEVP/questionnaire")), 200);
       expect(reseau.appels, isEmpty);
     });
 

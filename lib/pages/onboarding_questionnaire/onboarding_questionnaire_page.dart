@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/mode_demo/mode_demo_offline.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_app_bar.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_birthdate_step.dart';
@@ -19,6 +20,10 @@ import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questi
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_prenom_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_situation_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_under_age_page.dart';
+import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
+import 'package:pass_emploi_app/poc_onboarding/promesse_questionnaire.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -53,6 +58,10 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
   bool _formInitialized = false;
   OnboardingQuestionnaireStep? _lastAnnouncedStep;
   bool _keyboardOpen = false;
+  // POC : écran d'avant le questionnaire, au premier passage (maquettes P1 et P1b).
+  bool _promesseDecidee = false;
+  bool _promessePossible = false;
+  bool _promesseVisible = false;
 
   @override
   void initState() {
@@ -107,8 +116,30 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
       },
     );
     _form.addListener(_announceStepIfChanged);
+    _form.addListener(_deciderPromesse);
     _form.init();
   }
+
+  // POC : l'écran d'avant le questionnaire n'est montré qu'au premier passage (aucune réponse, questionnaire jamais
+  // terminé, pas rouvert depuis l'accueil), pour 1jeune1solution seulement.
+  void _deciderPromesse() {
+    if (_promesseDecidee || _form.isLoading) return;
+    _promesseDecidee = true;
+    final questionnaireState = StoreProvider.of<AppState>(context, listen: false).state.onboardingQuestionnaireState;
+    final dejaPasse = questionnaireState is OnboardingQuestionnaireSuccessState &&
+        (questionnaireState.resumedFromApp || questionnaireState.everFinished);
+    final sansReponse = _form.savedAnswers.answeredStepsCount(withPrenom: _form.withPrenomStep) == 0;
+    _promessePossible = Brand.isCej() && !widget.editMode && !dejaPasse && sansReponse;
+    if (_promessePossible) _afficherPromesse();
+  }
+
+  void _afficherPromesse() {
+    setState(() => _promesseVisible = true);
+    _tracker.trackScreen('/questionnaire/premier-passage/promesse');
+  }
+
+  // L'étape affichée a déjà été suivie à l'ouverture du questionnaire (init du formulaire).
+  void _commencerQuestionnaire() => setState(() => _promesseVisible = false);
 
   @override
   void dispose() {
@@ -133,7 +164,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     );
     // Laisse TalkBack finir de lire le nouveau focus (« Retour ») avant d'annoncer l'étape.
     Future.delayed(AnimationDurations.slow, () {
-      if (mounted && _form.step == step) A11yUtils.announce(annonce);
+      if (mounted && _form.step == step && !_promesseVisible) A11yUtils.announce(annonce);
     });
   }
 
@@ -146,6 +177,26 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
       child: ListenableBuilder(
         listenable: _form,
         builder: (context, _) {
+          if (_promesseVisible && !_form.isLoading) {
+            final store = StoreProvider.of<AppState>(context);
+            return PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (didPop) return;
+                _onBack();
+              },
+              child: Scaffold(
+                backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
+                body: PocPromesseQuestionnaire(
+                  prenom: _form.withPrenomStep ? null : _form.savedAnswers.prenom,
+                  nombreDeQuestions: _form.stepsCount,
+                  accompagne: !store.state.isInviteLoginMode(),
+                  onCommencer: _commencerQuestionnaire,
+                  onRetour: _onBack,
+                ),
+              ),
+            );
+          }
           return PopScope(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
@@ -182,8 +233,21 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
 
   void _onBack() {
     if (_form.step.isLoader) return;
+    if (_promesseVisible) {
+      _quitter();
+      return;
+    }
     final shouldClose = _form.goBack();
     if (!shouldClose) return;
+    // POC : depuis la 1re question, « Retour » ramène à l'écran d'avant le questionnaire.
+    if (_promessePossible) {
+      _afficherPromesse();
+      return;
+    }
+    _quitter();
+  }
+
+  void _quitter() {
     _tracker.trackEvent(
       AnalyticsEventNames.questionnaireExitAction,
       name: widget.editMode ? "Profil" : "Parcours d'entrée",
@@ -421,6 +485,10 @@ class _BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // POC (maquette Q5 à Q8) : estimation du nombre de suggestions, en badge vert « succès » du DSFR.
+    final estimation = Brand.isCej()
+        ? estimerNombreDeSuggestions(objectifs: form.draftObjectifs, freins: form.draftFreins)
+        : 0;
     // A11y 5.3 : plus aucune étape n'avance seule, « Continuer » est donc toujours proposé.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -436,6 +504,22 @@ class _BottomActions extends StatelessWidget {
         key: ValueKey(form.step),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (estimation > 0) ...[
+            // A11y : le nombre est relu à chaque coche.
+            Semantics(
+              liveRegion: true,
+              child: PocBadge(
+                DsfrBadge(
+                  label: PocOnboardingTextes.compteur(estimation),
+                  type: DsfrBadgeType.success,
+                  size: DsfrComponentSize.sm,
+                  withIcon: true,
+                ),
+                alignment: Alignment.center,
+              ),
+            ),
+            const SizedBox(height: Margins.spacing_s),
+          ],
           DsfrButton(
             label: Strings.onboardingQuestionnaireContinue,
             variant: DsfrButtonVariant.primary,
@@ -445,7 +529,7 @@ class _BottomActions extends StatelessWidget {
           const SizedBox(height: Margins.spacing_s),
           Center(
             child: DsfrButton(
-              label: Strings.onboardingQuestionnaireSkip,
+              label: PocOnboardingTextes.questionnairePlusTard,
               variant: DsfrButtonVariant.tertiaryWithoutBorder,
               size: DsfrComponentSize.lg,
               onPressed: () => form.skipStep(),

@@ -12,6 +12,7 @@ import 'package:pass_emploi_app/pages/demarche/create_demarche/widgets/create_de
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_page.dart';
 import 'package:pass_emploi_app/pages/user_action/create/create_user_action_form.dart';
 import 'package:pass_emploi_app/pages/user_action/create/create_user_action_form_step2.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
@@ -168,8 +169,11 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // POC : au premier passage, l'écran d'avant le questionnaire s'affiche d'abord.
+        await tester.tap(find.text(PocOnboardingTextes.promesseCommencer));
+        await tester.pumpAndSettle();
         for (var i = 0; i < skippedSteps; i++) {
-          await tester.tap(find.text(Strings.onboardingQuestionnaireSkip));
+          await tester.tap(find.text(PocOnboardingTextes.questionnairePlusTard));
           await tester.pumpAndSettle();
         }
         // Laisse passer le délai de l'annonce Android pour ne laisser aucun minuteur en attente.

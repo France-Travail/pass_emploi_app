@@ -6,11 +6,17 @@ import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
+import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/poc_onboarding/chargement_et_pret.dart';
+import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
+import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 
 class OnboardingQuestionnaireLoaderStep extends StatefulWidget {
   const OnboardingQuestionnaireLoaderStep({super.key, required this.answers});
@@ -36,6 +42,7 @@ class _OnboardingQuestionnaireLoaderStepState
   DateTime? _startedAt;
   Timer? _tickTimer;
   AnimationController? _completeController;
+  ActionPlan? _planPret;
 
   @override
   void didChangeDependencies() {
@@ -104,13 +111,50 @@ class _OnboardingQuestionnaireLoaderStepState
 
     await Future<void>.delayed(AnimationDurations.medium);
     if (!mounted) return;
-    StoreProvider.of<AppState>(
-      context,
-    ).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
+    final store = StoreProvider.of<AppState>(context);
+    final actionPlanState = store.state.actionPlanState;
+    // POC : 1jeune1solution passe par « C'est prêt » avant l'accueil, quand des suggestions ont été créées.
+    if (Brand.isCej() &&
+        actionPlanState is ActionPlanSuccessState &&
+        actionPlanState.plan.objectives.any((objective) => objective.actions.isNotEmpty)) {
+      setState(() => _planPret = actionPlanState.plan);
+      PassEmploiMatomoTracker.instance.trackScreen('/questionnaire/premier-passage/c-est-pret');
+      return;
+    }
+    store.dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
+  }
+
+  // POC : « Commencer par cette suggestion » mène à l'accueil, sur la suggestion choisie.
+  void _commencer(String? actionId) {
+    PocSuggestionChoisie.choisir(actionId);
+    StoreProvider.of<AppState>(context).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
+  }
+
+  // POC : l'estimation du questionnaire, puis le vrai nombre de suggestions dès que le plan est arrivé.
+  int _nombreAffiche() {
+    final actionPlanState = StoreProvider.of<AppState>(context, listen: false).state.actionPlanState;
+    if (_seenNonTerminalState && actionPlanState is ActionPlanSuccessState) {
+      return actionPlanState.plan.objectives.fold(0, (total, objective) => total + objective.totalCount);
+    }
+    return estimerNombreDeSuggestions(objectifs: widget.answers.objectifs, freins: widget.answers.freins);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!Brand.isCej()) return _ancienChargement(context);
+    final planPret = _planPret;
+    if (planPret != null) {
+      return PocSuggestionsPretes(
+        plan: planPret,
+        prenom: widget.answers.prenom,
+        accompagne: !StoreProvider.of<AppState>(context).state.isInviteLoginMode(),
+        onCommencer: _commencer,
+      );
+    }
+    return PocChargementSuggestions(nombre: _nombreAffiche(), progression: _progress);
+  }
+
+  Widget _ancienChargement(BuildContext context) {
     final answers = widget.answers;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Margins.spacing_base),

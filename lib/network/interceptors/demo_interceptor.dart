@@ -39,6 +39,17 @@ class DemoInterceptor extends PassEmploiBaseInterceptor {
     }
 
     final planAction = ModeDemoPlanAction.instance;
+    // POC onboarding : sans plan créé, l'API répondrait 404 ; l'app ouvre alors le questionnaire.
+    if (planAction.isAvantLeQuestionnaire(options)) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          response: Response(requestOptions: options, statusCode: 404),
+          type: DioExceptionType.badResponse,
+        ),
+      );
+      return;
+    }
     final planActionResponse = await planAction.respond(options);
     if (planActionResponse != null) {
       if (planAction.isGeneration(options)) await Future<void>.delayed(ModeDemoPlanAction.generationDuration);

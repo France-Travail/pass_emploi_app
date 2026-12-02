@@ -6,6 +6,8 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/mode_demo/explication_page_mode_demo.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/presentation/login_page_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/app_colors.dart';
@@ -15,6 +17,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/expandable_header_semantics.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
@@ -72,6 +75,13 @@ class _Scaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    // POC : 1jeune1solution, hors rattachement d'un compte invité, ouvre sur « Tu commences comment ? ».
+    if (viewModel.withInviteButton && viewModel.onInviteLogin != null) {
+      return Theme(
+        data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
+        child: _PocScaffold(viewModel),
+      );
+    }
     return Theme(
       data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
       child: Scaffold(
@@ -200,6 +210,228 @@ class _Scaffold extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// POC « Tu commences comment ? » (maquette Figma U2) : le jeune dit s'il a un conseiller. « J'ai un conseiller » ouvre
+/// la fenêtre du bas « Choisis ton organisme » ; « Je n'ai pas de conseiller » crée le compte invité, comme
+/// « C'est parti, sans compte » avant. Sous les boutons, ce que la maquette ne montre pas reste : erreurs de connexion,
+/// informations légales et mention d'accessibilité. Le triple appui du mode démo est sur le titre.
+class _PocScaffold extends StatelessWidget {
+  final LoginPageViewModel viewModel;
+
+  const _PocScaffold(this.viewModel);
+
+  @override
+  Widget build(BuildContext context) {
+    final hautDeLEcran = MediaQuery.paddingOf(context).top;
+    return Scaffold(
+      backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const PocFormeHautDroite(PocDeco.formeVerteGrande),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(24, hautDeLEcran + 8, 24, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _ModeDemoTripleTap(
+                              child: PocTitreSurligne(
+                                debut: PocOnboardingTextes.connexionDebut,
+                                surligne: PocOnboardingTextes.connexionSurligne,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            PocIllustrationDecoree(
+                              formePetite: PocDeco.formeRosePetite,
+                              illustration: PocCartesSuggestions(
+                                suggestions: [
+                                  PocSuggestionIllustree(
+                                    '🚗',
+                                    DsfrColors.yellowTournesol975,
+                                    PocOnboardingTextes.connexionCarte1,
+                                  ),
+                                  PocSuggestionIllustree('💼', DsfrColors.info950, PocOnboardingTextes.connexionCarte2),
+                                  PocSuggestionIllustree(
+                                    '🔎',
+                                    DsfrColors.greenEmeraude975,
+                                    PocOnboardingTextes.connexionCarte3,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Place des points et de la vague, sous les cartes.
+                            const SizedBox(height: 56),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            LoginPageRemoteMessageCard(),
+                            Semantics(
+                              headingLevel: 2,
+                              child: Text(
+                                PocOnboardingTextes.connexionChoixTitre,
+                                style: DsfrTextStyle.headline5(color: DsfrColorDecisions.textTitleGrey(context))
+                                    .copyWith(height: 28 / 20),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              PocOnboardingTextes.connexionChoixDescription,
+                              style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))
+                                  .copyWith(height: 24 / 16),
+                            ),
+                            const SizedBox(height: 12),
+                            if (viewModel.withLoading)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: Margins.spacing_m),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                            else ...[
+                              DsfrButton(
+                                label: PocOnboardingTextes.connexionAvecConseiller,
+                                variant: DsfrButtonVariant.primary,
+                                size: DsfrComponentSize.lg,
+                                onPressed: () => _ChoixOrganisme.show(context, viewModel),
+                              ),
+                              const SizedBox(height: 12),
+                              DsfrButton(
+                                label: PocOnboardingTextes.connexionSansConseiller,
+                                variant: DsfrButtonVariant.secondary,
+                                size: DsfrComponentSize.lg,
+                                onPressed: viewModel.onInviteLogin!,
+                              ),
+                            ],
+                            if (viewModel.technicalErrorMessage != null) ...[
+                              const SizedBox(height: Margins.spacing_m),
+                              _GenericError(viewModel.technicalErrorMessage!, viewModel.genericErrorDescription),
+                            ],
+                            if (viewModel.withTooManyRequestsMessage) ...[
+                              const SizedBox(height: Margins.spacing_m),
+                              _ErrorBanner(
+                                title: Strings.tooManyRequestsTitle,
+                                description: Strings.tooManyRequestsDescription,
+                              ),
+                            ],
+                            if (viewModel.withWrongDeviceClockMessage) ...[
+                              const SizedBox(height: Margins.spacing_m),
+                              _ErrorBanner(
+                                title: Strings.loginWrongDeviceClockError,
+                                description: Strings.loginWrongDeviceClockErrorDescription,
+                              ),
+                            ],
+                            const SizedBox(height: Margins.spacing_l),
+                            _InformationsLegales(),
+                            const SizedBox(height: Margins.spacing_m),
+                            Text(
+                              viewModel.accessibilityLevelLabel,
+                              textAlign: TextAlign.center,
+                              style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultGrey(context)),
+                            ),
+                            const SizedBox(height: Margins.spacing_xl),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fenêtre du bas « Choisis ton organisme » (inspirée de la maquette A3) : les deux boutons d'organisme de la page de
+/// connexion. Elle se ferme avant d'ouvrir la page d'authentification : les erreurs s'affichent sur la page.
+class _ChoixOrganisme extends StatelessWidget {
+  const _ChoixOrganisme(this.viewModel);
+
+  final LoginPageViewModel viewModel;
+
+  static Future<void> show(BuildContext context, LoginPageViewModel viewModel) {
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: DsfrColorDecisions.backgroundTransparent(context),
+      barrierColor: DsfrColorDecisions.backgroundOverlayGrey(context),
+      barrierLabel: Strings.bottomSheetBarrierLabel,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => Theme(
+        data: Theme.of(context).brightness == Brightness.dark ? PassEmploiTheme.darkData : PassEmploiTheme.data,
+        child: DsfrModal(
+          isDismissible: true,
+          closeLabel: Strings.close,
+          child: _ChoixOrganisme(viewModel),
+        ),
+      ),
+    );
+  }
+
+  void _choisir(BuildContext context, VoidCallback connexion) {
+    Navigator.of(context).pop();
+    connexion();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onMissionLocaleLogin = viewModel.onMissionLocaleLogin;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // A11y : le titre est un en-tête et reçoit le focus du lecteur d'écran à l'ouverture.
+        AutoFocusA11y(
+          child: Semantics(
+            headingLevel: 1,
+            child: Text(
+              PocOnboardingTextes.organismeTitre,
+              style: DsfrTextStyle.headline5(color: DsfrColorDecisions.textTitleGrey(context))
+                  .copyWith(height: 28 / 20),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          PocOnboardingTextes.organismeDescription,
+          style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)).copyWith(height: 24 / 16),
+        ),
+        const SizedBox(height: Margins.spacing_base),
+        _OrganismButton(
+          label: Strings.loginBottomSeetFranceTravailButton,
+          logo: Drawables.franceTravailLogoTitle,
+          url: viewModel.authenticationUrl,
+          onPressed: () => _choisir(context, viewModel.onFranceTravailLogin),
+        ),
+        if (onMissionLocaleLogin != null) ...[
+          const SizedBox(height: Margins.spacing_base),
+          _OrganismButton(
+            label: Strings.loginBottomSeetMissionLocaleButton,
+            logo: Drawables.missionLocaleLogoTitle,
+            url: viewModel.authenticationUrl,
+            onPressed: () => _choisir(context, onMissionLocaleLogin),
+          ),
+        ],
+        const SizedBox(height: Margins.spacing_base),
+      ],
     );
   }
 }

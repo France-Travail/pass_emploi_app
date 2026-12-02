@@ -12,6 +12,7 @@ import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
+import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/external_links.dart';
@@ -95,6 +96,34 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   static const _initialVisible = 5;
   static const _animationCurve = Curves.ease;
 
+  // POC : suggestion choisie sur « C'est prêt » (« Commencer par cette suggestion »), dépliée, montrée et entourée.
+  String? _suggestionChoisieId;
+  final GlobalKey _suggestionChoisieTuileKey = GlobalKey();
+  final GlobalKey _suggestionChoisieFocusKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    final actions = widget.objective.actions;
+    final choisie = PocSuggestionChoisie.reprendreSiPresente(actions.map((action) => action.id));
+    if (choisie == null) return;
+    _suggestionChoisieId = choisie;
+    _expanded = true;
+    _showAll = actions.indexWhere((action) => action.id == choisie) >= _initialVisible;
+    // Après le dépliage : la suggestion défile à l'écran, puis le lecteur d'écran s'y place.
+    Future<void>.delayed(AnimationDurations.slow, () {
+      final tuileContext = _suggestionChoisieTuileKey.currentContext;
+      if (!mounted || tuileContext == null || !tuileContext.mounted) return;
+      Scrollable.ensureVisible(
+        tuileContext,
+        alignment: 0.3,
+        duration: AnimationDurations.slow,
+        curve: Curves.easeInOut,
+      );
+      _suggestionChoisieFocusKey.requestFocusDelayed(duration: AnimationDurations.slow);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final objective = widget.objective;
@@ -140,8 +169,8 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
               child: Row(
                 children: [
                   _EmojiAvatar(
-                    emoji: _emojiForTheme(objective.theme),
-                    color: _colorForTheme(objective.theme),
+                    emoji: actionPlanEmojiForTheme(objective.theme),
+                    color: actionPlanColorForTheme(objective.theme),
                   ),
                   const SizedBox(width: Margins.spacing_base),
                   Expanded(
@@ -208,12 +237,22 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
                 children: [
                   for (var i = 0; i < visibleActions.length; i++) ...[
                     const SizedBox(height: Margins.spacing_s),
-                    InviteActionPlanActionTile(
-                      focusKey: _showAll && i == _initialVisible ? _firstRevealedActionKey : null,
-                      action: visibleActions[i],
-                      onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
-                      onDelete: () => widget.onDelete(visibleActions[i].id),
-                    ),
+                    if (visibleActions[i].id == _suggestionChoisieId)
+                      InviteActionPlanActionTile(
+                        key: _suggestionChoisieTuileKey,
+                        focusKey: _suggestionChoisieFocusKey,
+                        miseEnAvant: true,
+                        action: visibleActions[i],
+                        onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
+                        onDelete: () => widget.onDelete(visibleActions[i].id),
+                      )
+                    else
+                      InviteActionPlanActionTile(
+                        focusKey: _showAll && i == _initialVisible ? _firstRevealedActionKey : null,
+                        action: visibleActions[i],
+                        onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
+                        onDelete: () => widget.onDelete(visibleActions[i].id),
+                      ),
                   ],
                   if (hasMore && !_showAll) ...[
                     const SizedBox(height: Margins.spacing_s),
@@ -262,12 +301,16 @@ class InviteActionPlanActionTile extends StatefulWidget {
     required this.onToggleDone,
     required this.onDelete,
     this.focusKey,
+    this.miseEnAvant = false,
   });
 
   final ActionPlanAction action;
   final VoidCallback onToggleDone;
   final VoidCallback onDelete;
   final GlobalKey? focusKey;
+
+  /// POC : la suggestion choisie sur « C'est prêt » est entourée en bleu France, comme une carte radio choisie.
+  final bool miseEnAvant;
 
   @override
   State<InviteActionPlanActionTile> createState() => _InviteActionPlanActionTileState();
@@ -360,9 +403,9 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
               ? DsfrColorDecisions.artworkDecorativeBlueFrance(context)
               : DsfrColorDecisions.backgroundDefaultGrey(context),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: DsfrColorDecisions.borderDefaultGrey(context),
-          ),
+          border: widget.miseEnAvant
+              ? Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context), width: 2)
+              : Border.all(color: DsfrColorDecisions.borderDefaultGrey(context)),
         ),
         child: Material(
           color: Colors.transparent,
@@ -734,7 +777,7 @@ class _EmojiAvatar extends StatelessWidget {
 
 // Emojis/colors mirror QuestionnaireObjectif / QuestionnaireFrein themes
 // returned by the plan-action API (GoalDto / ObstacleDto codes).
-String _emojiForTheme(String theme) => switch (theme) {
+String actionPlanEmojiForTheme(String theme) => switch (theme) {
   // Goals
   'ORIENTER' => '🧭',
   'DECOUVRIR_METIERS' => '🔎',
@@ -764,7 +807,7 @@ String _emojiForTheme(String theme) => switch (theme) {
   _ => '🎯',
 };
 
-Color _colorForTheme(String theme) => switch (theme) {
+Color actionPlanColorForTheme(String theme) => switch (theme) {
   // Goals
   'ORIENTER' => DsfrColors.pinkTuile950,
   'DECOUVRIR_METIERS' => DsfrColors.greenTilleulVerveine950,

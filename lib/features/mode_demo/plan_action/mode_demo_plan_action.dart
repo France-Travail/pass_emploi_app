@@ -47,18 +47,29 @@ class ModeDemoPlanAction {
   bool _missionLocale = false;
   final _checkedTasks = <String, bool>{};
   final _deletedTaskIds = <String>{};
+  // POC onboarding : chaque entrée en démo passe par le questionnaire, comme un jeune qui se connecte pour la première
+  // fois. Le plan et les réponses n'existent qu'une fois la génération demandée.
+  bool _planGenere = false;
 
   // Chaque entrée en démo repart du plan des captures.
   void start({required bool missionLocale}) {
     _missionLocale = missionLocale;
     _checkedTasks.clear();
     _deletedTaskIds.clear();
+    _planGenere = false;
   }
 
   bool isGeneration(RequestOptions options) => options.method == "POST" && _plan.hasMatch(options.uri.path);
 
+  /// POC onboarding : avant la génération, le plan et le questionnaire du jeune fictif sont introuvables (404).
+  bool isAvantLeQuestionnaire(RequestOptions options) {
+    final path = options.uri.path;
+    return !_planGenere && options.method == "GET" && (_plan.hasMatch(path) || _questionnaire.hasMatch(path));
+  }
+
   Future<Response<dynamic>?> respond(RequestOptions options) async {
     final path = options.uri.path;
+    if (isGeneration(options)) _planGenere = true;
     final task = _task.firstMatch(path);
     if (task != null) {
       _updateTask(task.group(1)!, options);

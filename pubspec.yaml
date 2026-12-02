@@ -101,6 +101,7 @@ flutter:
     - assets/mode_demo/
     - assets/mode_demo/brsa/
     - assets/mode_demo/cej/
+    - assets/poc_onboarding/
     - env/
 
   fonts:
