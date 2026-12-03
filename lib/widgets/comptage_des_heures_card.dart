@@ -17,7 +17,7 @@ class ComptageDesHeuresCard extends StatelessWidget {
       converter: (store) => ComptageDesHeuresCardViewModel.create(store),
       distinct: true,
       builder: (context, viewModel) {
-        // POC (maquette « 01b - Agenda · Compteur compact – Anneaux ») : carte compacte, confettis gardés dans la carte.
+        // POC (maquette Figma POC-DSFR 412:19831) : carte compacte ; l'onde des 15h reste dans la carte.
         return ClipRRect(
           borderRadius: BorderRadius.circular(DsfrSpacings.s1w),
           child: DecoratedBox(
@@ -27,7 +27,8 @@ class ComptageDesHeuresCard extends StatelessWidget {
               border: Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context)),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              // Maquette : contenu à 13 px du bord, soit 12 px de marge à l'intérieur de la bordure de 1 px.
+              padding: const EdgeInsets.all(13),
               child: switch (viewModel.displayState) {
                 DisplayState.CONTENT => PocCompteurAnneaux(
                   heuresRealisees: viewModel.nbHeuresDeclarees,
