@@ -17,7 +17,6 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
-import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/expandable_header_semantics.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
@@ -75,7 +74,7 @@ class _Scaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    // POC : 1jeune1solution, hors rattachement d'un compte invité, ouvre sur « Tu commences comment ? ».
+    // POC : 1jeune1solution, hors rattachement d'un compte invité, ouvre sur la page de connexion de la maquette.
     if (viewModel.withInviteButton && viewModel.onInviteLogin != null) {
       return Theme(
         data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
@@ -117,7 +116,7 @@ class _Scaffold extends StatelessWidget {
                     // 1jeune1solution : « Choisis un compte » en titre DSFR h4 (22 px) ; pass emploi garde le h2 (28 px).
                     style: viewModel.withOrganismChoice
                         ? DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
-                            .copyWith(height: 28 / 22)
+                              .copyWith(height: 28 / 22)
                         : DsfrTextStyle.headline2(color: DsfrColorDecisions.textTitleGrey(context)),
                     textAlign: TextAlign.center,
                   ),
@@ -183,7 +182,8 @@ class _Scaffold extends StatelessWidget {
                   const SizedBox(height: Margins.spacing_base),
                   Text(
                     Strings.loginNoAccountLabel,
-                    style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 24 / 16),
+                    style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))
+                        .copyWith(height: 24 / 16),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: Margins.spacing_base),
@@ -214,224 +214,147 @@ class _Scaffold extends StatelessWidget {
   }
 }
 
-/// POC « Tu commences comment ? » (maquette Figma U2) : le jeune dit s'il a un conseiller. « J'ai un conseiller » ouvre
-/// la fenêtre du bas « Choisis ton organisme » ; « Je n'ai pas de conseiller » crée le compte invité, comme
-/// « C'est parti, sans compte » avant. Sous les boutons, ce que la maquette ne montre pas reste : erreurs de connexion,
-/// informations légales et mention d'accessibilité. Le triple appui du mode démo est sur le titre.
+/// POC : page de connexion « classique » de la maquette Figma POC-DSFR (« L - Login · Choisis un compte », 411:18546),
+/// à la place de « Tu commences comment ? » : les boutons France Travail et Mission Locale sont sur la page, et
+/// « C'est parti, sans compte » crée le compte invité. Le triple appui du mode démo est sur le logo, comme sur main.
+/// Les formes décoratives ne passent jamais sous un texte : la page garde sous son contenu la place de la forme rose.
 class _PocScaffold extends StatelessWidget {
   final LoginPageViewModel viewModel;
 
   const _PocScaffold(this.viewModel);
 
+  // Écart entre les blocs de la maquette.
+  static const double _ecart = 16;
+
+  // Place libre de la maquette sous la mention d'accessibilité, où se pose la forme rose.
+  static const double _placeDeLaFormeDuBas = 120;
+
   @override
   Widget build(BuildContext context) {
-    final hautDeLEcran = MediaQuery.paddingOf(context).top;
+    final marges = MediaQuery.paddingOf(context);
+    final onMissionLocaleLogin = viewModel.onMissionLocaleLogin;
     return Scaffold(
       backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const PocFormeHautDroite(PocDeco.formeVerteGrande),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(24, hautDeLEcran + 8, 24, 24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const _ModeDemoTripleTap(
-                              child: PocTitreSurligne(
-                                debut: PocOnboardingTextes.connexionDebut,
-                                surligne: PocOnboardingTextes.connexionSurligne,
-                              ),
+      body: LayoutBuilder(
+        builder: (context, contraintes) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: contraintes.maxHeight),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Formes de la maquette (390 × 844, barre d'état comprise), comptées depuis le bord de l'écran.
+                const Positioned(right: -90, top: -70, child: PocDecoImage(PocDeco.formeVerteGrande)),
+                Positioned(right: 18, top: marges.top + 106, child: const PocDecoImage(PocDeco.points)),
+                const Positioned(right: -80, bottom: -6, child: PocDecoImage(PocDeco.formeRosePetite)),
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, marges.top, 16, marges.bottom + _placeDeLaFormeDuBas),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Align(alignment: Alignment.centerLeft, child: BlocMarque()),
+                          const SizedBox(height: _ecart),
+                          const _ModeDemoTripleTap(child: Center(child: PocLogoMarque())),
+                          const SizedBox(height: _ecart),
+                          Semantics(
+                            headingLevel: 1,
+                            child: Text(
+                              PocOnboardingTextes.connexionTitre,
+                              style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
+                                  .copyWith(height: 28 / 22),
                             ),
-                            const SizedBox(height: 20),
-                            PocIllustrationDecoree(
-                              formePetite: PocDeco.formeRosePetite,
-                              illustration: PocCartesSuggestions(
-                                suggestions: [
-                                  PocSuggestionIllustree(
-                                    '🚗',
-                                    DsfrColors.yellowTournesol975,
-                                    PocOnboardingTextes.connexionCarte1,
-                                  ),
-                                  PocSuggestionIllustree('💼', DsfrColors.info950, PocOnboardingTextes.connexionCarte2),
-                                  PocSuggestionIllustree(
-                                    '🔎',
-                                    DsfrColors.greenEmeraude975,
-                                    PocOnboardingTextes.connexionCarte3,
-                                  ),
-                                ],
-                              ),
+                          ),
+                          const SizedBox(height: _ecart),
+                          Text(
+                            viewModel.description,
+                            style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textTitleGrey(context))
+                                .copyWith(height: 24 / 16),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: _ecart),
+                          LoginPageRemoteMessageCard(),
+                          if (viewModel.withLoading)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: Margins.spacing_m),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else ...[
+                            _OrganismButton(
+                              label: Strings.loginBottomSeetFranceTravailButton,
+                              logo: Drawables.franceTravailLogoTitle,
+                              url: viewModel.authenticationUrl,
+                              onPressed: viewModel.onFranceTravailLogin,
+                              commeLaMaquettePoc: true,
                             ),
-                            // Place des points et de la vague, sous les cartes.
-                            const SizedBox(height: 56),
+                            if (onMissionLocaleLogin != null) ...[
+                              const SizedBox(height: _ecart),
+                              _OrganismButton(
+                                label: Strings.loginBottomSeetMissionLocaleButton,
+                                logo: Drawables.missionLocaleLogoTitle,
+                                url: viewModel.authenticationUrl,
+                                onPressed: onMissionLocaleLogin,
+                                commeLaMaquettePoc: true,
+                              ),
+                            ],
                           ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            LoginPageRemoteMessageCard(),
-                            Semantics(
-                              headingLevel: 2,
-                              child: Text(
-                                PocOnboardingTextes.connexionChoixTitre,
-                                style: DsfrTextStyle.headline5(color: DsfrColorDecisions.textTitleGrey(context))
-                                    .copyWith(height: 28 / 20),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              PocOnboardingTextes.connexionChoixDescription,
-                              style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))
-                                  .copyWith(height: 24 / 16),
-                            ),
-                            const SizedBox(height: 12),
-                            if (viewModel.withLoading)
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: Margins.spacing_m),
-                                child: Center(child: CircularProgressIndicator()),
-                              )
-                            else ...[
-                              DsfrButton(
-                                label: PocOnboardingTextes.connexionAvecConseiller,
-                                variant: DsfrButtonVariant.primary,
-                                size: DsfrComponentSize.lg,
-                                onPressed: () => _ChoixOrganisme.show(context, viewModel),
-                              ),
-                              const SizedBox(height: 12),
-                              DsfrButton(
-                                label: PocOnboardingTextes.connexionSansConseiller,
-                                variant: DsfrButtonVariant.secondary,
-                                size: DsfrComponentSize.lg,
-                                onPressed: viewModel.onInviteLogin!,
-                              ),
-                            ],
-                            if (viewModel.technicalErrorMessage != null) ...[
-                              const SizedBox(height: Margins.spacing_m),
-                              _GenericError(viewModel.technicalErrorMessage!, viewModel.genericErrorDescription),
-                            ],
-                            if (viewModel.withTooManyRequestsMessage) ...[
-                              const SizedBox(height: Margins.spacing_m),
-                              _ErrorBanner(
-                                title: Strings.tooManyRequestsTitle,
-                                description: Strings.tooManyRequestsDescription,
-                              ),
-                            ],
-                            if (viewModel.withWrongDeviceClockMessage) ...[
-                              const SizedBox(height: Margins.spacing_m),
-                              _ErrorBanner(
-                                title: Strings.loginWrongDeviceClockError,
-                                description: Strings.loginWrongDeviceClockErrorDescription,
-                              ),
-                            ],
-                            const SizedBox(height: Margins.spacing_l),
-                            _InformationsLegales(),
+                          if (viewModel.technicalErrorMessage != null) ...[
                             const SizedBox(height: Margins.spacing_m),
-                            Text(
-                              viewModel.accessibilityLevelLabel,
-                              textAlign: TextAlign.center,
-                              style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultGrey(context)),
-                            ),
-                            const SizedBox(height: Margins.spacing_xl),
+                            _GenericError(viewModel.technicalErrorMessage!, viewModel.genericErrorDescription),
                           ],
-                        ),
+                          if (viewModel.withTooManyRequestsMessage) ...[
+                            const SizedBox(height: Margins.spacing_m),
+                            _ErrorBanner(
+                              title: Strings.tooManyRequestsTitle,
+                              description: Strings.tooManyRequestsDescription,
+                            ),
+                          ],
+                          if (viewModel.withWrongDeviceClockMessage) ...[
+                            const SizedBox(height: Margins.spacing_m),
+                            _ErrorBanner(
+                              title: Strings.loginWrongDeviceClockError,
+                              description: Strings.loginWrongDeviceClockErrorDescription,
+                            ),
+                          ],
+                          const SizedBox(height: _ecart),
+                          Divider(height: 1, color: DsfrColors.blueFrance950),
+                          const SizedBox(height: _ecart),
+                          Text(
+                            Strings.loginNoAccountLabel,
+                            style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))
+                                .copyWith(height: 24 / 16),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: _ecart),
+                          DsfrButton(
+                            label: Strings.loginInviteActionCta,
+                            variant: DsfrButtonVariant.secondary,
+                            size: DsfrComponentSize.lg,
+                            icon: DsfrIcons.systemArrowRightLine,
+                            iconLocation: DsfrButtonIconLocation.right,
+                            onPressed: viewModel.onInviteLogin!,
+                          ),
+                          const SizedBox(height: _ecart),
+                          _InformationsLegales(),
+                          const SizedBox(height: _ecart),
+                          Text(
+                            viewModel.accessibilityLevelLabel,
+                            textAlign: TextAlign.center,
+                            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultGrey(context))
+                                .copyWith(height: 24 / 12),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Fenêtre du bas « Choisis ton organisme » (inspirée de la maquette A3) : les deux boutons d'organisme de la page de
-/// connexion. Elle se ferme avant d'ouvrir la page d'authentification : les erreurs s'affichent sur la page.
-class _ChoixOrganisme extends StatelessWidget {
-  const _ChoixOrganisme(this.viewModel);
-
-  final LoginPageViewModel viewModel;
-
-  static Future<void> show(BuildContext context, LoginPageViewModel viewModel) {
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: DsfrColorDecisions.backgroundTransparent(context),
-      barrierColor: DsfrColorDecisions.backgroundOverlayGrey(context),
-      barrierLabel: Strings.bottomSheetBarrierLabel,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(),
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => Theme(
-        data: Theme.of(context).brightness == Brightness.dark ? PassEmploiTheme.darkData : PassEmploiTheme.data,
-        child: DsfrModal(
-          isDismissible: true,
-          closeLabel: Strings.close,
-          child: _ChoixOrganisme(viewModel),
-        ),
-      ),
-    );
-  }
-
-  void _choisir(BuildContext context, VoidCallback connexion) {
-    Navigator.of(context).pop();
-    connexion();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final onMissionLocaleLogin = viewModel.onMissionLocaleLogin;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A11y : le titre est un en-tête et reçoit le focus du lecteur d'écran à l'ouverture.
-        AutoFocusA11y(
-          child: Semantics(
-            headingLevel: 1,
-            child: Text(
-              PocOnboardingTextes.organismeTitre,
-              style: DsfrTextStyle.headline5(color: DsfrColorDecisions.textTitleGrey(context))
-                  .copyWith(height: 28 / 20),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Text(
-          PocOnboardingTextes.organismeDescription,
-          style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)).copyWith(height: 24 / 16),
-        ),
-        const SizedBox(height: Margins.spacing_base),
-        _OrganismButton(
-          label: Strings.loginBottomSeetFranceTravailButton,
-          logo: Drawables.franceTravailLogoTitle,
-          url: viewModel.authenticationUrl,
-          onPressed: () => _choisir(context, viewModel.onFranceTravailLogin),
-        ),
-        if (onMissionLocaleLogin != null) ...[
-          const SizedBox(height: Margins.spacing_base),
-          _OrganismButton(
-            label: Strings.loginBottomSeetMissionLocaleButton,
-            logo: Drawables.missionLocaleLogoTitle,
-            url: viewModel.authenticationUrl,
-            onPressed: () => _choisir(context, onMissionLocaleLogin),
-          ),
-        ],
-        const SizedBox(height: Margins.spacing_base),
-      ],
+      ),
     );
   }
 }
@@ -481,12 +404,16 @@ class _OrganismButton extends StatefulWidget {
     required this.logo,
     required this.url,
     required this.onPressed,
+    this.commeLaMaquettePoc = false,
   });
 
   final String label;
   final String logo;
   final String? url;
   final VoidCallback onPressed;
+
+  /// POC (maquette « L - Login · Choisis un compte ») : ombre portée et libellé en Marianne normale (18 / 28).
+  final bool commeLaMaquettePoc;
 
   @override
   State<_OrganismButton> createState() => _OrganismButtonState();
@@ -501,41 +428,49 @@ class _OrganismButtonState extends State<_OrganismButton> {
     final logo = widget.logo;
     final borderColor = DsfrColorDecisions.borderActionHighBlueFrance(context);
     final textColor = DsfrColorDecisions.textActionHighBlueFrance(context);
+    final fond = DsfrColorDecisions.backgroundDefaultGrey(context);
+    final commeLaMaquettePoc = widget.commeLaMaquettePoc;
     return ExternalLinkSemantics(
       label: label,
       url: widget.url,
       onTap: widget.onPressed,
       child: DsfrFocusWidget(
         isFocused: _focused,
-        child: Material(
-          color: DsfrColorDecisions.backgroundDefaultGrey(context),
-          child: InkWell(
-            onTap: widget.onPressed,
-            focusColor: DsfrColorDecisions.backgroundTransparent(context),
-            onFocusChange: (focused) => setState(() => _focused = focused),
-            child: ExcludeSemantics(
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 68),
-                decoration: BoxDecoration(
-                  border: Border.all(color: borderColor),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.asset(logo, width: 48, height: 48, fit: BoxFit.cover),
-                    ),
-                    const SizedBox(width: Margins.spacing_s),
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: DsfrTextStyle.bodyLgMedium(color: textColor),
-                        textAlign: TextAlign.center,
+        // L'ombre est sous le Material : l'effet d'appui reste visible.
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: fond, boxShadow: commeLaMaquettePoc ? const [PocOmbre.carte] : null),
+          child: Material(
+            color: fond,
+            child: InkWell(
+              onTap: widget.onPressed,
+              focusColor: DsfrColorDecisions.backgroundTransparent(context),
+              onFocusChange: (focused) => setState(() => _focused = focused),
+              child: ExcludeSemantics(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 68),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: borderColor),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(logo, width: 48, height: 48, fit: BoxFit.cover),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: Margins.spacing_s),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: commeLaMaquettePoc
+                              ? DsfrTextStyle.bodyLg(color: textColor).copyWith(height: 28 / 18)
+                              : DsfrTextStyle.bodyLgMedium(color: textColor),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

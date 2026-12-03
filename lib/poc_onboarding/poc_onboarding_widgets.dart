@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/dsfr/emoji_tile.dart';
 
 // Éléments communs aux écrans du POC (maquette Figma POC-DSFR, page « POC questionnaire »).
@@ -55,6 +57,49 @@ class PocFormeHautDroite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned(right: -72, top: -56, child: PocDecoImage(deco));
+}
+
+/// Logo de la page de connexion (maquette « L - Login · Choisis un compte », 411:18574) : le nom en 24 px, sur le
+/// zigzag vert de l'écran de démarrage (même fichier, à la moitié de sa taille : 158 × 21), incliné de 5°.
+class PocLogoMarque extends StatelessWidget {
+  const PocLogoMarque({super.key});
+
+  // Maquette : logo de 56 px de haut, texte à 7,67 px du haut, centre du zigzag incliné à 38,58 px du haut.
+  static const _hauteur = 56.0;
+  static const _hautDuTexte = 7.67;
+  static const _hautDuZigzag = 38.58 - 21 / 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _hauteur,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned(
+            top: _hautDuZigzag,
+            child: Transform.rotate(
+              angle: -5 * math.pi / 180,
+              child: ExcludeSemantics(
+                child: SvgPicture.asset('assets/splash_zigzag_cej.svg', width: 158, height: 21),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: _hautDuTexte),
+            child: Text(
+              PocOnboardingTextes.marque,
+              // Lu « 1jeune 1solution », comme le logo de l'écran de démarrage.
+              semanticsLabel: Strings.splashAppName,
+              style: DsfrTextStyle.headline3(color: DsfrColorDecisions.textTitleGrey(context))
+                  .copyWith(height: 28 / 24),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Titre de la maquette : la fin est surlignée au vert 1jeune1solution (bourgeon 925), comme au marqueur.

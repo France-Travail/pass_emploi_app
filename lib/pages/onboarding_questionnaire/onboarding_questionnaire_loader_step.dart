@@ -24,12 +24,10 @@ class OnboardingQuestionnaireLoaderStep extends StatefulWidget {
   final OnboardingQuestionnaireAnswers answers;
 
   @override
-  State<OnboardingQuestionnaireLoaderStep> createState() =>
-      _OnboardingQuestionnaireLoaderStepState();
+  State<OnboardingQuestionnaireLoaderStep> createState() => _OnboardingQuestionnaireLoaderStepState();
 }
 
-class _OnboardingQuestionnaireLoaderStepState
-    extends State<OnboardingQuestionnaireLoaderStep>
+class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionnaireLoaderStep>
     with SingleTickerProviderStateMixin {
   static const _maxFakeProgress = 0.95;
   static const _timeConstantSeconds = 2.5;
@@ -84,9 +82,7 @@ class _OnboardingQuestionnaireLoaderStepState
   }
 
   bool _isGenerationDone(ActionPlanState state) {
-    return state is ActionPlanSuccessState ||
-        state is ActionPlanEmptyState ||
-        state is ActionPlanFailureState;
+    return state is ActionPlanSuccessState || state is ActionPlanEmptyState || state is ActionPlanFailureState;
   }
 
   Future<void> _completeToFull() async {
@@ -124,9 +120,10 @@ class _OnboardingQuestionnaireLoaderStepState
     store.dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
   }
 
-  // POC : « Commencer par cette suggestion » mène à l'accueil, sur la suggestion choisie.
+  // POC : « Commencer par cette suggestion » mène à l'accueil, sur la suggestion choisie (encart « Ta première
+  // suggestion »).
   void _commencer(String? actionId) {
-    PocSuggestionChoisie.choisir(actionId);
+    PocSuggestionChoisie.instance.choisir(actionId);
     StoreProvider.of<AppState>(context).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
   }
 
@@ -212,34 +209,28 @@ class _OnboardingQuestionnaireLoaderStepState
                           const SizedBox(height: Margins.spacing_s),
                           if (answers.prenom != null)
                             _ProfilRow(
-                              label:
-                                  Strings.onboardingQuestionnaireLoaderPrenom,
+                              label: Strings.onboardingQuestionnaireLoaderPrenom,
                               value: answers.prenom!,
                             ),
                           if (answers.situation != null)
                             _ProfilRow(
-                              label: Strings
-                                  .onboardingQuestionnaireLoaderSituation,
+                              label: Strings.onboardingQuestionnaireLoaderSituation,
                               value: answers.situation!.label,
                             ),
-                          if (answers.domaine != null &&
-                              answers.domaine!.isNotEmpty)
+                          if (answers.domaine != null && answers.domaine!.isNotEmpty)
                             _ProfilRow(
-                              label:
-                                  Strings.onboardingQuestionnaireLoaderDomaine,
+                              label: Strings.onboardingQuestionnaireLoaderDomaine,
                               value: answers.domaine!,
                             ),
                           if (answers.villeRecherche != null)
                             _ProfilRow(
                               label: Strings.onboardingQuestionnaireLoaderZone,
-                              value:
-                                  Strings.onboardingQuestionnaireLoaderZoneValue(
-                                    answers.villeRecherche!.nom,
-                                    answers.rayonKm,
-                                  ),
+                              value: Strings.onboardingQuestionnaireLoaderZoneValue(
+                                answers.villeRecherche!.nom,
+                                answers.rayonKm,
+                              ),
                             ),
-                          if (answers.objectifs.isNotEmpty ||
-                              answers.freins.isNotEmpty) ...[
+                          if (answers.objectifs.isNotEmpty || answers.freins.isNotEmpty) ...[
                             const SizedBox(height: Margins.spacing_s),
                             Wrap(
                               spacing: 8,
@@ -250,24 +241,20 @@ class _OnboardingQuestionnaireLoaderStepState
                                   // sélectionne pas ; elle est restituée comme un simple texte.
                                   Semantics(
                                     container: true,
-                                    label:
-                                        Strings.onboardingQuestionnaireLoaderObjectifsCount(
-                                          answers.objectifs.length,
-                                        ),
+                                    label: Strings.onboardingQuestionnaireLoaderObjectifsCount(
+                                      answers.objectifs.length,
+                                    ),
                                     excludeSemantics: true,
                                     child: DsfrTag(
-                                      backgroundColor:
-                                          DsfrColorDecisions.backgroundContrastGrey(
-                                            context,
-                                          ),
-                                      textColor:
-                                          DsfrColorDecisions.textTitleGrey(
-                                            context,
-                                          ),
-                                      label:
-                                          Strings.onboardingQuestionnaireLoaderObjectifsCount(
-                                            answers.objectifs.length,
-                                          ),
+                                      backgroundColor: DsfrColorDecisions.backgroundContrastGrey(
+                                        context,
+                                      ),
+                                      textColor: DsfrColorDecisions.textTitleGrey(
+                                        context,
+                                      ),
+                                      label: Strings.onboardingQuestionnaireLoaderObjectifsCount(
+                                        answers.objectifs.length,
+                                      ),
                                       size: DsfrComponentSize.sm,
                                     ),
                                   ),
@@ -463,9 +450,7 @@ class _LoaderProgressLine extends StatelessWidget {
   Widget build(BuildContext context) {
     // A11y 2.2 : le gris « désactivé » (3,1:1) passe au gris de mention DSFR, au-dessus de 4,5:1 ;
     // l'icône (coche ou horloge) continue de distinguer les étapes faites et à venir.
-    final textColor = done
-        ? DsfrColorDecisions.textTitleGrey(context)
-        : DsfrColorDecisions.textMentionGrey(context);
+    final textColor = done ? DsfrColorDecisions.textTitleGrey(context) : DsfrColorDecisions.textMentionGrey(context);
     // A11y 1.2 et 8.1 : l'état de l'étape, donné par l'icône, est restitué avec son libellé.
     return Semantics(
       container: true,

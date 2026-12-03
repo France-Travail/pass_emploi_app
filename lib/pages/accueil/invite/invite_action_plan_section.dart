@@ -14,6 +14,8 @@ import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.d
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
@@ -98,20 +100,23 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   static const _initialVisible = 5;
   static const _animationCurve = Curves.ease;
 
-  // POC : suggestion choisie sur « C'est prêt » (« Commencer par cette suggestion »), dépliée, montrée et entourée.
-  String? _suggestionChoisieId;
+  // POC : la suggestion choisie sur « C'est prêt » (« Commencer par cette suggestion ») porte l'encart « Ta première
+  // suggestion » tant qu'elle n'est ni cochée ni supprimée, et son objectif s'ouvre déplié. En arrivant du
+  // questionnaire, elle défile aussi à l'écran et le lecteur d'écran s'y place.
   final GlobalKey _suggestionChoisieTuileKey = GlobalKey();
   final GlobalKey _suggestionChoisieFocusKey = GlobalKey();
+  bool _ouvertOuFermeParLeJeune = false;
 
   @override
   void initState() {
     super.initState();
+    PocSuggestionChoisie.instance.addListener(_premiereSuggestionChangee);
     final actions = widget.objective.actions;
-    final choisie = PocSuggestionChoisie.reprendreSiPresente(actions.map((action) => action.id));
-    if (choisie == null) return;
-    _suggestionChoisieId = choisie;
-    _expanded = true;
-    _showAll = actions.indexWhere((action) => action.id == choisie) >= _initialVisible;
+    final premiere = _premiereSuggestion();
+    if (premiere != null) _deplierSur(premiere);
+    _oublierLaPremiereSuggestionSiCochee();
+    final arrivee = PocSuggestionChoisie.instance.arriveeSiPresente(actions.map((action) => action.id));
+    if (arrivee == null || premiere?.id != arrivee) return;
     // Après le dépliage : la suggestion défile à l'écran, puis le lecteur d'écran s'y place.
     Future<void>.delayed(AnimationDurations.slow, () {
       final tuileContext = _suggestionChoisieTuileKey.currentContext;
@@ -127,13 +132,57 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   }
 
   @override
+  void didUpdateWidget(covariant _ObjectiveAccordion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _oublierLaPremiereSuggestionSiCochee();
+  }
+
+  @override
+  void dispose() {
+    PocSuggestionChoisie.instance.removeListener(_premiereSuggestionChangee);
+    super.dispose();
+  }
+
+  /// La suggestion choisie sur « C'est prêt », si elle est dans cet objectif et pas encore cochée.
+  ActionPlanAction? _premiereSuggestion() {
+    final id = PocSuggestionChoisie.instance.value;
+    if (id == null) return null;
+    return widget.objective.actions.where((action) => action.id == id && !action.done).firstOrNull;
+  }
+
+  void _deplierSur(ActionPlanAction premiere) {
+    _expanded = true;
+    _showAll = _showAll || widget.objective.actions.indexOf(premiere) >= _initialVisible;
+  }
+
+  // Lue sur le téléphone après le premier affichage de l'accueil, ou oubliée : l'objectif se redessine, et se déplie
+  // si le jeune ne l'a pas encore ouvert ou fermé lui-même.
+  void _premiereSuggestionChangee() {
+    if (!mounted) return;
+    setState(() {
+      final premiere = _premiereSuggestion();
+      if (premiere != null && !_ouvertOuFermeParLeJeune) _deplierSur(premiere);
+    });
+  }
+
+  // Cochée ici ou ailleurs (par exemple après une déclaration) : elle redevient une suggestion comme les autres, même
+  // si elle est décochée ensuite. Après la construction, car l'oubli redessine les autres objectifs.
+  void _oublierLaPremiereSuggestionSiCochee() {
+    final id = PocSuggestionChoisie.instance.value;
+    if (id == null || !widget.objective.actions.any((action) => action.id == id && action.done)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => PocSuggestionChoisie.instance.oublier(id));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final objective = widget.objective;
     final visibleActions = _showAll ? objective.actions : objective.actions.take(_initialVisible).toList();
     final hasMore = objective.actions.length > _initialVisible;
+    final premiereSuggestionId = _premiereSuggestion()?.id;
 
     void toggle() {
       final willExpand = !_expanded;
+      _ouvertOuFermeParLeJeune = true;
       setState(() => _expanded = willExpand);
       if (willExpand) widget.onExpanded?.call();
       ActionPlanTrackingEvent(
@@ -261,14 +310,17 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
                 children: [
                   for (var i = 0; i < visibleActions.length; i++) ...[
                     const SizedBox(height: Margins.spacing_s),
-                    if (visibleActions[i].id == _suggestionChoisieId)
+                    if (visibleActions[i].id == premiereSuggestionId)
                       InviteActionPlanActionTile(
                         key: _suggestionChoisieTuileKey,
                         focusKey: _suggestionChoisieFocusKey,
                         miseEnAvant: true,
                         action: visibleActions[i],
                         onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
-                        onDelete: () => widget.onDelete(visibleActions[i].id),
+                        onDelete: () {
+                          PocSuggestionChoisie.instance.oublier(visibleActions[i].id);
+                          widget.onDelete(visibleActions[i].id);
+                        },
                       )
                     else
                       InviteActionPlanActionTile(
@@ -333,7 +385,9 @@ class InviteActionPlanActionTile extends StatefulWidget {
   final VoidCallback onDelete;
   final GlobalKey? focusKey;
 
-  /// POC : la suggestion choisie sur « C'est prêt » est entourée en bleu France, comme une carte radio choisie.
+  /// POC : la suggestion choisie sur « C'est prêt » prend l'encart de la maquette « Action · piste choisie » (Figma
+  /// POC-DSFR 411:18643) : fond bleu France 975, bordure bleu France de 2 px, badge « Ta première suggestion », libellé
+  /// en gras.
   final bool miseEnAvant;
 
   @override
@@ -425,6 +479,8 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
         decoration: BoxDecoration(
           color: action.done
               ? DsfrColorDecisions.artworkDecorativeBlueFrance(context)
+              : widget.miseEnAvant
+              ? DsfrColorDecisions.backgroundAltBlueFrance(context)
               : DsfrColorDecisions.backgroundDefaultGrey(context),
           borderRadius: BorderRadius.circular(8),
           border: widget.miseEnAvant
@@ -463,7 +519,10 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                         // Sans `enabled: true` explicite, iOS annonce la case « estompé » (désactivée).
                         enabled: true,
                         checked: action.done,
-                        label: action.label,
+                        // POC : le badge de l'encart est lu avec le libellé, avant lui.
+                        label: widget.miseEnAvant
+                            ? '${PocOnboardingTextes.premiereSuggestion}, ${action.label}'
+                            : action.label,
                         hint: _hintCase,
                         onTap: () {
                           widget.onToggleDone();
@@ -482,13 +541,26 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // A11y : libellé déjà porté par la case à cocher.
+                          // A11y : badge et libellé déjà portés par la case à cocher.
+                          if (widget.miseEnAvant) ...[
+                            const ExcludeSemantics(
+                              child: PocBadge(
+                                DsfrBadge(
+                                  label: PocOnboardingTextes.premiereSuggestion,
+                                  type: DsfrBadgeType.information,
+                                  size: DsfrComponentSize.sm,
+                                  withIcon: true,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                          ],
                           ExcludeSemantics(
                             child: Text(
                               action.label,
-                              style: DsfrTextStyle.bodyMd(
-                                color: DsfrColorDecisions.textLabelGrey(context),
-                              ),
+                              style: widget.miseEnAvant
+                                  ? DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textLabelGrey(context))
+                                  : DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textLabelGrey(context)),
                             ),
                           ),
                           if (_hasLink)

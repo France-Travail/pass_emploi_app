@@ -16,7 +16,8 @@ abstract final class PocOnboardingTextes {
 
   static const benefice2Debut = "Les aides\nauxquelles\n";
   static const benefice2Surligne = "tu as droit.";
-  static const benefice2Description = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const benefice2Description =
+      "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
   static const benefice2Logement = "Logement";
   static const benefice2Mobilite = "Mobilité";
   static const benefice2Sante = "Santé";
@@ -41,21 +42,9 @@ abstract final class PocOnboardingTextes {
   static const benefice4RendezVous = "Jeudi · 14h";
   static const benefice4RendezVousAjoute = "Ajouté à ton agenda";
 
-  // « Tu commences comment ? » (page de connexion).
-  static const connexionDebut = "Dis-nous\noù tu en es.\nOn te trouve\n";
-  static const connexionSurligne = "des suggestions.";
-  static const connexionCarte1 = "Je me renseigne sur les aides au permis";
-  static const connexionCarte2 = "Je consulte les offres d'emploi en alternance";
-  static const connexionCarte3 = "J'échange avec des pros du métier qui m'intéresse";
-  static const connexionChoixTitre = "Comment veux-tu continuer ?";
-  static const connexionChoixDescription =
-      "Dis-nous si un conseiller France Travail ou Mission Locale t’accompagne déjà. On adapte la suite pour toi.";
-  static const connexionAvecConseiller = "J’ai un conseiller : me connecter";
-  static const connexionSansConseiller = "Je n’ai pas de conseiller";
-
-  // Fenêtre du bas « Choisis ton organisme ».
-  static const organismeTitre = "Choisis ton organisme";
-  static const organismeDescription = "Utilise le compte de ton accompagnement.";
+  // Page de connexion classique (maquette « L - Login · Choisis un compte », 03/12/2026) : les autres textes sont ceux
+  // de la page de connexion de l'app.
+  static const connexionTitre = "Choisis ton compte.";
 
   // Écran d'avant le questionnaire.
   static String promesseDebut(String? prenom) {
@@ -85,7 +74,8 @@ abstract final class PocOnboardingTextes {
 
   // Chargement.
   static const chargementBadge = "⏳ Analyse en cours";
-  static String chargementTitreDebut(int nombre) => nombre > 1 ? "suggestions d’actions\ntrouvées " : "suggestion d’action\ntrouvée ";
+  static String chargementTitreDebut(int nombre) =>
+      nombre > 1 ? "suggestions d’actions\ntrouvées " : "suggestion d’action\ntrouvée ";
   static const chargementTitreSurligne = "pour toi.";
   static const chargementTexte = "Encore quelques secondes : on les trie pour que les plus utiles arrivent en premier.";
   static const chargementEtapeProfil = "On lit ton profil";
@@ -114,4 +104,8 @@ abstract final class PocOnboardingTextes {
   static const pretEncartTexte = "Elle s’ajoute à ton agenda et ton conseiller est prévenu.";
   static const pretCommencer = "Commencer par cette suggestion";
   static const pretGroupeA11y = "Par laquelle tu commences ?";
+
+  // Accueil : la suggestion choisie sur « C'est prêt » (maquette « Action · piste choisie », 03/12/2026 ; « piste »
+  // devient « suggestion », choix de Steph).
+  static const premiereSuggestion = "Ta première suggestion";
 }

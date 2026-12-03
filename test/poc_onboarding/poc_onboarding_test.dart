@@ -40,12 +40,60 @@ final _plan = ActionPlan(
   ],
 );
 
+ActionPlan _planAvecF({required bool done}) {
+  return ActionPlan(
+    id: 'plan',
+    greeting: '',
+    objectives: [
+      for (final objectif in _plan.objectives)
+        objectif.id == '4' ? _objectif('4', 'FIN_DE_MOIS', [_action('e'), _action('f', done: done)]) : objectif,
+    ],
+  );
+}
+
+InviteActionPlanActionTile _tuile(WidgetTester tester, String actionId) {
+  return tester.widget<InviteActionPlanActionTile>(
+    find.ancestor(of: find.text('Action $actionId'), matching: find.byType(InviteActionPlanActionTile)),
+  );
+}
+
+Future<void> _pumpPlan(WidgetTester tester, ActionPlan plan, {void Function(String)? onDelete}) async {
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    StoreProvider<AppState>(
+      store: Store<AppState>((state, action) => state, initialState: givenState()),
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: InviteActionPlanSection(
+              plan: plan,
+              onToggleDone: (_) {},
+              onDelete: onDelete ?? (_) {},
+              onFeedback: (_) {},
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
 Future<StoreSpy> _pump(WidgetTester tester, Widget page, {AppState? state}) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final store = StoreSpy.withState(state ?? AppState.initialState());
-  await tester.pumpWidget(StoreProvider<AppState>(store: store, child: MaterialApp(home: page)));
+  await tester.pumpWidget(
+    StoreProvider<AppState>(
+      store: store,
+      child: MaterialApp(home: page),
+    ),
+  );
   await tester.pumpAndSettle();
   return store;
 }
@@ -104,7 +152,9 @@ void main() {
     testWidgets("l'invité n'a pas l'encart sur l'agenda et le conseiller", (tester) async {
       await _pump(
         tester,
-        Scaffold(body: PocSuggestionsPretes(plan: _plan, prenom: null, accompagne: false, onCommencer: (_) {})),
+        Scaffold(
+          body: PocSuggestionsPretes(plan: _plan, prenom: null, accompagne: false, onCommencer: (_) {}),
+        ),
       );
 
       expect(find.text(PocOnboardingTextes.pretEncartTexte), findsNothing);
@@ -113,47 +163,100 @@ void main() {
     });
   });
 
-  group('suggestion choisie', () {
-    test("n'est reprise qu'une fois, par l'objectif qui la contient", () {
-      PocSuggestionChoisie.choisir('b');
+  group('suggestion choisie (encart « Ta première suggestion »)', () {
+    final choisie = PocSuggestionChoisie.instance;
+    setUp(choisie.reinitialiser);
+    tearDown(choisie.reinitialiser);
 
-      expect(PocSuggestionChoisie.reprendreSiPresente(['a']), isNull);
-      expect(PocSuggestionChoisie.reprendreSiPresente(['a', 'b']), 'b');
-      expect(PocSuggestionChoisie.reprendreSiPresente(['a', 'b']), isNull);
+    test("n'est montrée en arrivant du questionnaire qu'une fois, mais reste la première suggestion", () {
+      choisie.choisir('b');
+
+      expect(choisie.arriveeSiPresente(['a']), isNull);
+      expect(choisie.arriveeSiPresente(['a', 'b']), 'b');
+      expect(choisie.arriveeSiPresente(['a', 'b']), isNull);
+      expect(choisie.value, 'b');
     });
 
-    testWidgets("l'accueil déplie l'objectif de la suggestion choisie et laisse les autres repliés", (tester) async {
-      PocSuggestionChoisie.choisir('f');
-      tester.view.physicalSize = const Size(390, 844) * 3;
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        StoreProvider<AppState>(
-          store: Store<AppState>((state, action) => state, initialState: givenState()),
-          child: MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: InviteActionPlanSection(
-                  plan: _plan,
-                  onToggleDone: (_) {},
-                  onDelete: (_) {},
-                  onFeedback: (_) {},
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+    test('est gardée sur le téléphone, relue au démarrage, puis effacée quand elle est oubliée', () async {
+      final stockage = FlutterSecureStorageSpy(delay: Duration.zero);
+      await choisie.utiliser(stockage, modeDemo: () => false);
+      choisie.choisir('f');
+      await Future<void>.delayed(Duration.zero);
+
+      choisie.reinitialiser();
+      await choisie.utiliser(stockage, modeDemo: () => false);
+      expect(choisie.value, 'f');
+
+      choisie.oublier('autre');
+      expect(choisie.value, 'f');
+      choisie.oublier('f');
+      await Future<void>.delayed(Duration.zero);
+      expect(choisie.value, isNull);
+      expect(await stockage.readAll(), isEmpty);
+    });
+
+    test("en démo, n'écrit rien sur le téléphone", () async {
+      final stockage = FlutterSecureStorageSpy(delay: Duration.zero);
+      await choisie.utiliser(stockage, modeDemo: () => true);
+
+      choisie.choisir('f');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(choisie.value, 'f');
+      expect(await stockage.readAll(), isEmpty);
+    });
+
+    testWidgets("l'accueil déplie l'objectif de la suggestion choisie, avec l'encart, et laisse les autres repliés", (
+      tester,
+    ) async {
+      choisie.choisir('f');
+      await _pumpPlan(tester, _plan);
 
       expect(find.text('Action f').hitTestable(), findsOneWidget);
       expect(find.text('Action b').hitTestable(), findsNothing);
-      final tuile = tester.widget<InviteActionPlanActionTile>(
-        find.ancestor(of: find.text('Action f'), matching: find.byType(InviteActionPlanActionTile)),
+      expect(find.text('Action g').hitTestable(), findsNothing);
+      expect(_tuile(tester, 'f').miseEnAvant, isTrue);
+      expect(_tuile(tester, 'e').miseEnAvant, isFalse);
+      expect(find.text(PocOnboardingTextes.premiereSuggestion.toUpperCase()), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('^${RegExp.escape('${PocOnboardingTextes.premiereSuggestion}, Action f')}')),
+        findsOneWidget,
       );
-      expect(tuile.miseEnAvant, isTrue);
+    });
+
+    testWidgets("l'encart reste sur un nouvel accueil, puis disparaît pour de bon une fois la suggestion cochée", (
+      tester,
+    ) async {
+      choisie.choisir('f');
+      await _pumpPlan(tester, _plan);
+      await tester.pumpWidget(const SizedBox());
+
+      // Nouvel accueil (app relancée, par exemple) : l'encart est toujours là, sans arriver du questionnaire.
+      await _pumpPlan(tester, _plan);
+      expect(_tuile(tester, 'f').miseEnAvant, isTrue);
+
+      await _pumpPlan(tester, _planAvecF(done: true));
+      await tester.pumpAndSettle();
+      expect(choisie.value, isNull);
+      expect(find.text(PocOnboardingTextes.premiereSuggestion.toUpperCase()), findsNothing);
+
+      // Décochée ensuite : c'est une suggestion comme les autres.
+      await _pumpPlan(tester, _planAvecF(done: false));
+      expect(_tuile(tester, 'f').miseEnAvant, isFalse);
+    });
+
+    testWidgets('supprimer la suggestion choisie retire son encart', (tester) async {
+      String? supprimee;
+      choisie.choisir('f');
+      await _pumpPlan(tester, _plan, onDelete: (id) => supprimee = id);
+
+      await tester.tap(find.byTooltip(Strings.inviteAccueilDeleteActionA11y('Action f')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(Strings.suppressionLabel));
+      await tester.pumpAndSettle();
+
+      expect(supprimee, 'f');
+      expect(choisie.value, isNull);
     });
   });
 
@@ -189,42 +292,69 @@ void main() {
     });
   });
 
-  group('« Tu commences comment ? »', () {
-    testWidgets("« Je n'ai pas de conseiller » crée le compte invité", (tester) async {
+  group('page de connexion classique (maquette « L - Login · Choisis un compte »)', () {
+    testWidgets('montre le titre de la maquette et les deux organismes, sans « Tu commences comment ? »', (
+      tester,
+    ) async {
+      await _pump(tester, const LoginPage());
+
+      expect(find.text(PocOnboardingTextes.connexionTitre), findsOneWidget);
+      expect(find.text(Strings.loginChooseAccountTitle), findsNothing);
+      expect(find.text(Strings.loginChooseAccountDescription), findsOneWidget);
+      expect(find.text(Strings.loginBottomSeetFranceTravailButton), findsOneWidget);
+      expect(find.text(Strings.loginBottomSeetMissionLocaleButton), findsOneWidget);
+      expect(find.text(Strings.loginNoAccountLabel), findsOneWidget);
+      expect(find.text(Strings.legalInformation), findsOneWidget);
+      expect(find.text(Strings.accessibilityPartiallyConform), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('« France Travail » connecte directement, sans fenêtre intermédiaire', (tester) async {
       final store = await _pump(tester, const LoginPage());
 
-      await tester.ensureVisible(find.text(PocOnboardingTextes.connexionSansConseiller));
-      await tester.tap(find.text(PocOnboardingTextes.connexionSansConseiller));
+      await tester.tap(find.text(Strings.loginBottomSeetFranceTravailButton));
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(store.dispatchedActions.whereType<RequestLoginAction>().single.mode, LoginMode.POLE_EMPLOI);
+    });
+
+    testWidgets('« Mission Locale » connecte directement', (tester) async {
+      final store = await _pump(tester, const LoginPage());
+
+      await tester.tap(find.text(Strings.loginBottomSeetMissionLocaleButton));
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(store.dispatchedActions.whereType<RequestLoginAction>().single.mode, LoginMode.MILO);
+    });
+
+    testWidgets("« C'est parti, sans compte » crée le compte invité", (tester) async {
+      final store = await _pump(tester, const LoginPage());
+
+      await tester.ensureVisible(find.text(Strings.loginInviteActionCta));
+      await tester.tap(find.text(Strings.loginInviteActionCta));
       await tester.pump(const Duration(seconds: 2));
 
       expect(store.dispatchedActions.whereType<RequestLoginAction>().single.mode, LoginMode.INVITE);
     });
 
-    testWidgets("« J'ai un conseiller » ouvre « Choisis ton organisme », qui connecte avec France Travail", (
-      tester,
-    ) async {
-      final store = await _pump(tester, const LoginPage());
-
-      await tester.ensureVisible(find.text(PocOnboardingTextes.connexionAvecConseiller));
-      await tester.tap(find.text(PocOnboardingTextes.connexionAvecConseiller));
+    testWidgets('tient sur un petit écran avec le texte agrandi, sans débordement', (tester) async {
+      tester.view.physicalSize = const Size(320, 568) * 2;
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: StoreSpy.withState(AppState.initialState()),
+          child: const MaterialApp(home: LoginPage()),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.text(PocOnboardingTextes.organismeTitre), findsOneWidget);
-      expect(find.text(PocOnboardingTextes.organismeDescription), findsOneWidget);
-      expect(find.text(Strings.loginBottomSeetMissionLocaleButton), findsOneWidget);
 
-      await tester.tap(find.text(Strings.loginBottomSeetFranceTravailButton));
+      await tester.ensureVisible(find.text(Strings.accessibilityPartiallyConform));
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 2));
 
-      expect(find.text(PocOnboardingTextes.organismeTitre), findsNothing);
-      expect(store.dispatchedActions.whereType<RequestLoginAction>().single.mode, LoginMode.POLE_EMPLOI);
-    });
-
-    testWidgets("la page garde les informations légales et la mention d'accessibilité", (tester) async {
-      await _pump(tester, const LoginPage());
-
-      expect(find.text(Strings.legalInformation), findsOneWidget);
-      expect(find.text(Strings.accessibilityPartiallyConform), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 2));
     });
   });
