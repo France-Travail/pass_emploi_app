@@ -159,7 +159,7 @@ void main() {
           type: '1',
           code: '1006',
           error: 'temporarily_unavailable',
-          legacyDetails: 'Trop de requêtes, réessayez dans 60 minutes.',
+          legacyDetails: 'description contenant minutes',
         ),
       );
       expect(
