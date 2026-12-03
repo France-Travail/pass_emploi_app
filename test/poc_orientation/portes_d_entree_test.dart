@@ -31,7 +31,7 @@ final _plan = ActionPlan(
   ],
 );
 
-Future<void> _suggestionsPretes(WidgetTester tester, {required bool proposerLeTest, ValueChanged<String?>? onCommencer}) async {
+Future<void> _suggestionsPretes(WidgetTester tester, {ValueChanged<String?>? onCommencer}) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -40,13 +40,7 @@ Future<void> _suggestionsPretes(WidgetTester tester, {required bool proposerLeTe
       store: StoreSpy.withState(AppState.initialState()),
       child: MaterialApp(
         home: Scaffold(
-          body: PocSuggestionsPretes(
-            plan: _plan,
-            prenom: 'Léa',
-            accompagne: false,
-            proposerLeTest: proposerLeTest,
-            onCommencer: onCommencer ?? (_) {},
-          ),
+          body: PocSuggestionsPretes(plan: _plan, prenom: 'Léa', accompagne: false, onCommencer: onCommencer ?? (_) {}),
         ),
       ),
     ),
@@ -56,29 +50,21 @@ Future<void> _suggestionsPretes(WidgetTester tester, {required bool proposerLeTe
 
 void main() {
   group('Fin du questionnaire', () {
-    testWidgets('« Je ne sais pas encore » : le test est proposé en premier, déjà choisi, à la place des métiers', (
-      tester,
-    ) async {
+    // Choix de Steph (03/12) : le test s'ouvre seulement quand le jeune touche une de ses portes (tuile du plan,
+    // assistant IA, offres), jamais tout seul après le questionnaire, même si le jeune ne sait pas encore quel métier.
+    testWidgets('« C’est prêt » ne propose pas le test : le bouton mène à la 1re suggestion du plan', (tester) async {
       String? choisie;
-      await _suggestionsPretes(tester, proposerLeTest: true, onCommencer: (actionId) => choisie = actionId);
+      await _suggestionsPretes(tester, onCommencer: (actionId) => choisie = actionId);
 
-      expect(find.text(ParcoursMetiersTextes.questionnaireProposition), findsOneWidget);
-      expect(find.text(ParcoursMetiersTextes.questionnairePropositionDetail), findsOneWidget);
-      expect(find.text('Action a'), findsNothing);
+      expect(find.textContaining('métiers faits pour'), findsNothing);
+      expect(find.text('Action a'), findsOneWidget);
       expect(find.text('Action b'), findsOneWidget);
       expect(find.text('Action c'), findsOneWidget);
 
       await tester.tap(find.text(PocOnboardingTextes.pretCommencer));
       await tester.pump(const Duration(seconds: 2));
 
-      expect(choisie, PocSuggestionsPretes.idTest);
-    });
-
-    testWidgets('avec un métier en tête, pas de test : les 3 suggestions habituelles', (tester) async {
-      await _suggestionsPretes(tester, proposerLeTest: false);
-
-      expect(find.text(ParcoursMetiersTextes.questionnaireProposition), findsNothing);
-      expect(find.text('Action a'), findsOneWidget);
+      expect(choisie, 'a');
     });
   });
 
@@ -108,10 +94,13 @@ void main() {
         final reponse = assistant.fil.whereType<PocAssistantMessageIa>().last;
         expect(reponse.texte, ParcoursMetiersTextes.assistantReponse);
         expect(reponse.pieces.single, isA<PocAssistantPieceTestMetiers>());
-        expect([for (final choix in assistant.choix) choix.libelle], [
-          PocAssistantTextes.plusTard,
-          ParcoursMetiersTextes.introMetierEnTete,
-        ]);
+        expect(
+          [for (final choix in assistant.choix) choix.libelle],
+          [
+            PocAssistantTextes.plusTard,
+            ParcoursMetiersTextes.introMetierEnTete,
+          ],
+        );
 
         await assistant.choisir(assistant.choix.last, contexte);
 

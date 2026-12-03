@@ -19,8 +19,6 @@ abstract final class ParcoursMetiersTextes {
       "${tentent > 1 ? "$tentent qui me tentent" : "$tentent qui me tente"} · $aDecouvrir à découvrir";
   static const offresTitre = "Tu ne sais pas quoi chercher ?";
   static const offresTexte = "Trouve des métiers faits pour toi, en 3 minutes.";
-  static const questionnaireProposition = "Je trouve des métiers faits pour moi";
-  static const questionnairePropositionDetail = "3 minutes, dans l’application";
   static const assistantReponse =
       "C’est normal de ne pas savoir. En 3 minutes, je peux te proposer des métiers qui te ressemblent.";
 
@@ -78,7 +76,8 @@ abstract final class ParcoursMetiersTextes {
   static const introThemesSuite = " qui vont avec ce que tu aimes";
   static const introVoici = "Voici ";
   static const introCoeur = ". Touche le cœur de ceux qui te tentent.";
-  static const introVarie = "Voici des métiers très différents, pour te donner des idées. Touche le cœur de ceux qui te tentent.";
+  static const introVarie =
+      "Voici des métiers très différents, pour te donner des idées. Touche le cœur de ceux qui te tentent.";
   static const aucunMetierTrouve = "On n’a pas trouvé de nouveau métier à te proposer.";
   static const pourquoiCesMetiers = "Pourquoi ces métiers ?";
   static const pourquoiIntro = "Dans tes 24 choix, voici ce que tu as choisi le plus souvent :";
@@ -209,8 +208,7 @@ abstract final class ParcoursMetiersTextes {
   static const themesTitre = "Qu’est-ce que tu aimes ?";
   static const themesIntro = "Choisis jusqu’à 3 thèmes. On te propose les métiers qui vont avec.";
   static const themesGroupe = "Thèmes";
-  static String themesChoisis(int nombre) =>
-      nombre > 1 ? "$nombre thèmes choisis sur 3" : "$nombre thème choisi sur 3";
+  static String themesChoisis(int nombre) => nombre > 1 ? "$nombre thèmes choisis sur 3" : "$nombre thème choisi sur 3";
   static const themesMaximum = "Tu as déjà choisi 3 thèmes. Retire-en un pour en choisir un autre.";
   static const voirLesMetiers = "Voir les métiers";
 

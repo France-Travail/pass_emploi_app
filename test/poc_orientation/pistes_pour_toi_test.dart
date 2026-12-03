@@ -123,8 +123,19 @@ void main() {
   });
 
   group('Ça recrute près de chez toi', () {
-    test('les chiffres de Lille disent quels métiers recrutent (au moins 100 offres en un an)', () {
+    test('le badge suit la fiche : au moins 100 offres en un an et une difficulté de recrutement au moins moyenne', () {
+      // Boulanger : 560 offres, « Les entreprises ont parfois du mal à recruter ».
       expect(_marcheDeLille.caRecrute('D1102'), isTrue);
+      // Technicien de laboratoire : 140 offres, « Les entreprises ont du mal à recruter ».
+      expect(_marcheDeLille.caRecrute('J1302'), isTrue);
+      // Conseiller clientèle à distance : 1 520 offres, mais « il faudra te démarquer » (difficulté très faible).
+      expect(_marcheDeLille.caRecrute('D1408'), isFalse);
+      // Assistant commercial : 760 offres, difficulté faible.
+      expect(_marcheDeLille.caRecrute('D1401'), isFalse);
+      // Conducteur d'engins agricoles : difficulté très élevée, mais 30 offres seulement.
+      expect(_marcheDeLille.caRecrute('A1101'), isFalse);
+      // Coiffeur : 230 offres, difficulté inconnue.
+      expect(_marcheDeLille.caRecrute('D1202'), isFalse);
       expect(_marcheDeLille.caRecrute('C1201'), isFalse);
       expect(_marcheDeLille.chiffres('D1102')!.principalesOrigines, [
         'Conditions de travail',

@@ -112,7 +112,7 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
 
   Widget _body(MainPageViewModel viewModel, BuildContext context) {
     _setInitIndexPage(viewModel);
-    return ModeDemoWrapper(
+    return _ModeDemoWrapper(
       child: Scaffold(
         backgroundColor: context.bg,
         body: FocusTraversalGroup(
@@ -269,43 +269,16 @@ class _ChatAwareBottomNavigationBarState extends State<_ChatAwareBottomNavigatio
   }
 }
 
-/// En mode démo, le navigateur des pages ouvertes depuis l'app, sous le bandeau « Version démo conseiller ».
-/// POC parcours métiers : le test lancé depuis « C'est prêt » s'y ouvre, comme depuis l'accueil.
-NavigatorState? get modeDemoNavigateur => _ModeDemoWrapperState._courant?.currentState;
-
-@visibleForTesting
-class ModeDemoWrapper extends StatefulWidget {
+class _ModeDemoWrapper extends StatelessWidget {
   final Widget child;
 
-  const ModeDemoWrapper({super.key, required this.child});
-
-  @override
-  State<ModeDemoWrapper> createState() => _ModeDemoWrapperState();
-}
-
-class _ModeDemoWrapperState extends State<ModeDemoWrapper> {
-  // Une clé par page principale, jamais partagée : un lien profond recrée la page principale, et le navigateur d'une
-  // clé partagée passerait à la nouvelle page en gardant l'ancien écran (l'onglet ne changerait plus).
-  static GlobalKey<NavigatorState>? _courant;
-  final _navigateur = GlobalKey<NavigatorState>();
-
-  @override
-  void initState() {
-    super.initState();
-    _courant = _navigateur;
-  }
-
-  @override
-  void dispose() {
-    if (_courant == _navigateur) _courant = null;
-    super.dispose();
-  }
+  const _ModeDemoWrapper({required this.child});
 
   @override
   Widget build(BuildContext context) {
     final store = StoreProvider.of<AppState>(context);
     final isDemo = store.state.demoState;
-    if (!isDemo) return widget.child;
+    if (!isDemo) return child;
     final themeState = store.state.themeState;
     final themeMode = themeState is ThemeSuccessState ? themeState.themeMode : ThemeMode.light;
     return Scaffold(
@@ -313,7 +286,6 @@ class _ModeDemoWrapperState extends State<ModeDemoWrapper> {
       appBar: ModeDemoAppBar(),
       body: PassEmploiMaterialApp(
         themeMode: themeMode,
-        navigatorKey: _navigateur,
         scaffoldMessengerKey: modeDemoSnackBarKey,
         debugShowCheckedModeBanner: false,
         builder: (context, materialAppChild) => MediaQuery.removePadding(
@@ -321,7 +293,7 @@ class _ModeDemoWrapperState extends State<ModeDemoWrapper> {
           removeTop: true,
           child: materialAppChild ?? Container(),
         ),
-        home: widget.child,
+        home: child,
       ),
     );
   }

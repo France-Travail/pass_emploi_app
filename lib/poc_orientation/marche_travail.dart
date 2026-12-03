@@ -106,7 +106,7 @@ class MarcheTravail {
     required this.metiersProches,
   });
 
-  // Seuil retenu pour le POC : au moins 100 offres en un an sur le territoire.
+  // « Ça recrute près de chez toi » : au moins 100 offres en un an sur le territoire (seuil du POC).
   static const seuilCaRecrute = 100;
 
   final String typeTerritoire;
@@ -143,7 +143,13 @@ class MarcheTravail {
 
   ChiffresMetier? chiffres(String code) => metiers[code];
 
-  bool caRecrute(String code) => (chiffres(code)?.offres12Mois ?? 0) >= seuilCaRecrute;
+  // Le badge suit la fiche (choix de Steph, 03/12) : il faut aussi que les entreprises aient au moins parfois du mal à
+  // recruter. Quand la difficulté est faible, la fiche dit « il faudra te démarquer » : pas de badge, ni sans difficulté.
+  bool caRecrute(String code) {
+    final chiffres = this.chiffres(code);
+    if (chiffres == null) return false;
+    return (chiffres.offres12Mois ?? 0) >= seuilCaRecrute && (chiffres.difficulte?.auMoinsMoyenne ?? false);
+  }
 
   String lienDataEmploi(String codeRome) => lienDataEmploiMetier(typeTerritoire, codeTerritoire, codeRome);
 }

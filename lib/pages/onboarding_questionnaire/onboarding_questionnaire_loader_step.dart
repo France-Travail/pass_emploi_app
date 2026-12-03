@@ -9,11 +9,9 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
-import 'package:pass_emploi_app/pages/main_page.dart';
 import 'package:pass_emploi_app/poc_onboarding/chargement_et_pret.dart';
 import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
 import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
-import 'package:pass_emploi_app/poc_orientation/parcours_metiers.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
@@ -125,29 +123,8 @@ class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionna
   // POC : « Commencer par cette suggestion » mène à l'accueil, sur la suggestion choisie (encart « Ta première
   // suggestion »).
   void _commencer(String? actionId) {
-    if (actionId == PocSuggestionsPretes.idTest) {
-      _commencerParLeTest();
-      return;
-    }
     PocSuggestionChoisie.instance.choisir(actionId);
     StoreProvider.of<AppState>(context).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
-  }
-
-  // POC parcours métiers : « Je trouve des métiers faits pour moi ». L'accueil remplace d'abord le questionnaire (et
-  // ferme les écrans au-dessus), puis le test s'ouvre par-dessus : « Quitter » ramène à l'accueil.
-  Future<void> _commencerParLeTest() async {
-    final racine = Navigator.of(context, rootNavigator: true);
-    final demo = StoreProvider.of<AppState>(context).state.demoState;
-    PocSuggestionChoisie.instance.choisir(null);
-    StoreProvider.of<AppState>(context).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
-    await WidgetsBinding.instance.endOfFrame;
-    // En démo, l'accueil vit sous le bandeau « Version démo conseiller », dans son propre navigateur : le test s'y ouvre
-    // aussi, dès que l'accueil est là (au plus une seconde). Sinon, au-dessus de tout.
-    for (var image = 0; demo && modeDemoNavigateur == null && image < 60; image++) {
-      await Future<void>.delayed(const Duration(milliseconds: 16));
-    }
-    final navigateur = modeDemoNavigateur ?? racine;
-    if (navigateur.mounted) await ouvrirLeTest(navigateur.context);
   }
 
   // POC : l'estimation du questionnaire, puis le vrai nombre de suggestions dès que le plan est arrivé.
@@ -169,7 +146,6 @@ class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionna
         prenom: widget.answers.prenom,
         accompagne: !StoreProvider.of<AppState>(context).state.isInviteLoginMode(),
         onCommencer: _commencer,
-        proposerLeTest: widget.answers.domaineInconnu,
       );
     }
     return PocChargementSuggestions(nombre: _nombreAffiche(), progression: _progress);

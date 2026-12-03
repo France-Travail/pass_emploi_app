@@ -7,7 +7,6 @@ import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
-import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
@@ -252,18 +251,13 @@ class PocPropositionDeDepart {
   final ActionPlanObjective objectif;
   final ActionPlanAction action;
 
-  /// Une proposition par objectif, dans l'ordre du plan, [maximum] au plus, sans les objectifs de [themesExclus].
-  static List<PocPropositionDeDepart> depuis(
-    ActionPlan plan, {
-    int maximum = 3,
-    Set<String> themesExclus = const {},
-  }) {
+  /// Une proposition par objectif, dans l'ordre du plan, 3 au plus.
+  static List<PocPropositionDeDepart> depuis(ActionPlan plan) {
     final propositions = <PocPropositionDeDepart>[];
     for (final objectif in plan.objectives) {
-      if (propositions.length == maximum) break;
-      if (themesExclus.contains(objectif.theme)) continue;
       final action = objectif.actions.where((action) => !action.done).firstOrNull;
       if (action != null) propositions.add(PocPropositionDeDepart(objectif, action));
+      if (propositions.length == 3) break;
     }
     return propositions;
   }
@@ -271,10 +265,6 @@ class PocPropositionDeDepart {
 
 /// Écran « C'est prêt » (maquettes U7 invité et A7 accompagné) : le nombre de suggestions par thème, puis le choix
 /// de la première. Le bouton mène à l'accueil, sur la suggestion choisie.
-///
-/// [proposerLeTest] (le jeune ne sait pas encore quel métier, maquette A-Questionnaire du parcours métiers) : « Je
-/// trouve des métiers faits pour moi » vient en premier, choisi d'avance, à la place de la suggestion « Des métiers ».
-/// Le bouton donne alors [idTest].
 class PocSuggestionsPretes extends StatefulWidget {
   const PocSuggestionsPretes({
     super.key,
@@ -282,28 +272,20 @@ class PocSuggestionsPretes extends StatefulWidget {
     required this.prenom,
     required this.accompagne,
     required this.onCommencer,
-    this.proposerLeTest = false,
   });
-
-  static const idTest = 'poc-parcours-metiers';
 
   final ActionPlan plan;
   final String? prenom;
   final bool accompagne;
   final void Function(String? actionId) onCommencer;
-  final bool proposerLeTest;
 
   @override
   State<PocSuggestionsPretes> createState() => _PocSuggestionsPretesState();
 }
 
 class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
-  static const _themeMetiers = 'DECOUVRIR_METIERS';
-
-  late final List<PocPropositionDeDepart> _propositions = widget.proposerLeTest
-      ? PocPropositionDeDepart.depuis(widget.plan, maximum: 2, themesExclus: const {_themeMetiers})
-      : PocPropositionDeDepart.depuis(widget.plan);
-  late String? _choix = widget.proposerLeTest ? PocSuggestionsPretes.idTest : _propositions.firstOrNull?.action.id;
+  late final List<PocPropositionDeDepart> _propositions = PocPropositionDeDepart.depuis(widget.plan);
+  late String? _choix = _propositions.firstOrNull?.action.id;
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +331,7 @@ class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
                       ),
                   ],
                 ),
-                if (_propositions.isNotEmpty || widget.proposerLeTest) ...[
+                if (_propositions.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Semantics(
                     headingLevel: 2,
@@ -360,26 +342,6 @@ class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (widget.proposerLeTest)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: GroupLabelSemantics(
-                        groupLabel: PocOnboardingTextes.pretGroupeA11y,
-                        child: DsfrRadioRichButton<String>(
-                          title: ParcoursMetiersTextes.questionnaireProposition,
-                          description: ParcoursMetiersTextes.questionnairePropositionDetail,
-                          value: PocSuggestionsPretes.idTest,
-                          groupValue: _choix,
-                          size: DsfrComponentSize.md,
-                          isExpanded: true,
-                          trailingIcon: OnboardingQuestionnaireEmojiIllustration(
-                            emoji: actionPlanEmojiForTheme(_themeMetiers),
-                            backgroundColor: actionPlanColorForTheme(_themeMetiers),
-                          ),
-                          onChanged: (valeur) => setState(() => _choix = valeur),
-                        ),
-                      ),
-                    ),
                   for (final proposition in _propositions)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
