@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/models/suggestion_recherche.dart';
 import 'package:pass_emploi_app/poc_orientation/contexte_jeune.dart';
 import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/romeo_simule.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
@@ -124,8 +125,8 @@ String _texte(SourcePiste source, List<String> details) => switch (source) {
   SourcePiste.franceTravail => PocOrientationStrings.raisonFranceTravail,
   SourcePiste.parcoursFranceTravail => PocOrientationStrings.raisonParcours(details.first),
   SourcePiste.questionnaire => PocOrientationStrings.raisonQuestionnaire(details.first),
-  SourcePiste.test => PocOrientationStrings.raisonTest(details.first),
-  SourcePiste.centresInteret => PocOrientationStrings.raisonCentres,
+  SourcePiste.test => ParcoursMetiersTextes.dApresTesChoix,
+  SourcePiste.centresInteret => ParcoursMetiersTextes.dApresCeQueTuAimes,
   SourcePiste.favori => PocOrientationStrings.raisonFavori(details.length),
   SourcePiste.recherche => PocOrientationStrings.raisonRecherche(details.length),
   SourcePiste.diagoriente => PocOrientationStrings.raisonDiagoriente,

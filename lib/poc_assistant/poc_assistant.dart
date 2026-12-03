@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
 
 // POC « assistant IA », mode démo. Il n'y a pas d'IA derrière : ce fichier reconnaît quelques demandes à leurs mots
 // et répond avec des phrases écrites à l'avance et les vraies actions du plan du jeune. Le fil, les réglages et les
@@ -319,7 +320,7 @@ class PocAssistant extends ChangeNotifier {
         return demander(choix.libelle, contexte);
       case PocAssistantGeste.ecrireConseiller:
         return;
-      case PocAssistantGeste.dejaFait || PocAssistantGeste.evenementOui:
+      case PocAssistantGeste.dejaFait || PocAssistantGeste.evenementOui || PocAssistantGeste.metierEnTete:
         _proposer(const []);
         _jeune(choix.libelle);
         notifyListeners();
@@ -643,12 +644,12 @@ class PocAssistant extends ChangeNotifier {
           theme: 'PAS_DE_PERMIS',
         );
       case PocAssistantIntention.metier:
-        _repondreActions(
-          contexte,
-          intro: PocAssistantTextes.introMetier,
-          ids: const ['demo-tache-28', 'demo-tache-29'],
-          theme: 'DECOUVRIR_METIERS',
-        );
+        // POC parcours métiers (maquette A-Assistant) : la tuile du test, plutôt que des actions du plan.
+        _ia(ParcoursMetiersTextes.assistantReponse, pieces: const [PocAssistantPieceTestMetiers()]);
+        _proposer(const [
+          PocAssistantChoix(PocAssistantTextes.plusTard, PocAssistantGeste.plusTard),
+          PocAssistantChoix(ParcoursMetiersTextes.introMetierEnTete, PocAssistantGeste.metierEnTete),
+        ]);
       case PocAssistantIntention.benevolat:
         _repondreActions(
           contexte,

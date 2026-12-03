@@ -7,6 +7,9 @@ import 'package:pass_emploi_app/pages/offre_emploi/offre_emploi_details_page.dar
 import 'package:pass_emploi_app/pages/offre_emploi/offre_emploi_filtres_page.dart';
 import 'package:pass_emploi_app/pages/offre_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_page.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
+import 'package:pass_emploi_app/poc_orientation/widgets/metiers_widgets.dart';
 import 'package:pass_emploi_app/widgets/recherche/recherche_criteres_full_screen.dart';
 import 'package:pass_emploi_app/presentation/offre_emploi/offre_emploi_item_view_model.dart';
 import 'package:pass_emploi_app/presentation/recherche/actions_recherche_view_model.dart';
@@ -74,6 +77,17 @@ class RechercheOffreEmploiPage extends RechercheOffrePage<OffreEmploi> {
 
   @override
   Future<bool?>? buildFiltresBottomSheet(BuildContext context) => OffreEmploiFiltresPage.show(context, onlyAlternance);
+
+  // POC parcours métiers (maquette A-Offres) : le jeune qui ne sait pas quoi chercher passe le test.
+  @override
+  Widget? buildSousLesCriteres(BuildContext context) {
+    if (onlyAlternance) return null;
+    return TuileFine(
+      titre: ParcoursMetiersTextes.offresTitre,
+      texte: ParcoursMetiersTextes.offresTexte,
+      onTap: () => ouvrirLeTest(context),
+    );
+  }
 
   @override
   Widget buildCriteresContentWidget({required Function(int) onNumberOfCriteresChanged}) {

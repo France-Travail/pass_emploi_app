@@ -20,6 +20,9 @@ String pocOrientationFicheDeDemo(String code) {
 // La fiche par défaut (poc_orientation_fiche_metier) est celle du boulanger, D1102.
 bool aUneFicheDeDemo(String code) => code == 'D1102' || _fichesDeDemo.contains(code);
 
+// Tous les métiers qui ont une fiche dans la démo, boulanger compris : « Ce que j'aime » les parcourt en démo.
+const codesDesFichesDeDemo = {'D1102', ..._fichesDeDemo};
+
 enum DifficulteRecrutement {
   tresFaible('Très faible'),
   faible('Faible'),

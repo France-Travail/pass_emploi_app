@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pass_emploi_app/poc_orientation/riasec.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
+import 'package:pass_emploi_app/poc_orientation/tu_preferes.dart';
 
 enum AvisMetier { meTente, pasPourMoi }
 
@@ -116,7 +117,7 @@ RomeMetierResume? _metierDepuisJson(dynamic metier) {
   );
 }
 
-// Le test et les centres d'intérêt n'ont plus leurs propres listes : leurs meilleurs métiers rejoignent le tri.
+// Les métiers proposés par le test et par « Ce que j'aime » rejoignent « À découvrir », avec ceux du conseiller.
 enum SourceAjout { test, centresInteret }
 
 class AjoutAuTri extends Equatable {
@@ -125,7 +126,7 @@ class AjoutAuTri extends Equatable {
   final RomeMetierResume metier;
   final SourceAjout source;
 
-  // « Social et Réaliste » pour le test ; les centres d'intérêt choisis, sinon.
+  // « Social et Entreprenant » pour le test ; les thèmes choisis, sinon.
   final String detail;
 
   Map<String, dynamic> toJson() => {'metier': _metierVersJson(metier), 'source': source.name, 'detail': detail};
@@ -147,12 +148,16 @@ class MesPistesEtat extends Equatable {
     this.scoresRiasec,
     this.centresInteret = const [],
     this.ajouts = const [],
+    this.testEnCours,
   });
 
   final List<Piste> pistes;
   final Map<Riasec, int>? scoresRiasec;
   final List<String> centresInteret;
   final List<AjoutAuTri> ajouts;
+
+  // Le test commencé et pas fini : le jeune le reprend où il en était.
+  final TestTuPreferes? testEnCours;
 
   List<Piste> get quiTentent => pistes.where((piste) => piste.avis == AvisMetier.meTente).toList();
 
@@ -162,19 +167,19 @@ class MesPistesEtat extends Equatable {
 
   RiasecProfil? get profilRiasec => scoresRiasec == null ? null : RiasecProfil.depuisScores(scoresRiasec!);
 
-  bool get aQuelqueChoseAPartager => pistes.isNotEmpty || (profilRiasec != null && !profilRiasec!.estPlat);
-
   MesPistesEtat copyWith({
     List<Piste>? pistes,
     Map<Riasec, int>? scoresRiasec,
     List<String>? centresInteret,
     List<AjoutAuTri>? ajouts,
+    TestTuPreferes? Function()? testEnCours,
   }) {
     return MesPistesEtat(
       pistes: pistes ?? this.pistes,
       scoresRiasec: scoresRiasec ?? this.scoresRiasec,
       centresInteret: centresInteret ?? this.centresInteret,
       ajouts: ajouts ?? this.ajouts,
+      testEnCours: testEnCours == null ? this.testEnCours : testEnCours(),
     );
   }
 
@@ -184,6 +189,7 @@ class MesPistesEtat extends Equatable {
       'riasec': {for (final entree in scores.entries) entree.key.lettre: entree.value},
     'centresInteret': centresInteret,
     'ajouts': [for (final ajout in ajouts) ajout.toJson()],
+    if (testEnCours case final test?) 'testEnCours': test.toJson(),
   };
 
   static MesPistesEtat lire(String? brut) {
@@ -193,10 +199,12 @@ class MesPistesEtat extends Equatable {
       final riasec = json['riasec'];
       return MesPistesEtat(
         pistes: [for (final piste in (json['pistes'] as List? ?? const [])) ?Piste.fromJson(piste)],
+        // Dans l'ordre gardé : à égalité, il départage les familles (voir RiasecProfil).
         scoresRiasec: riasec is Map
             ? {
-                for (final type in Riasec.values)
-                  if (riasec[type.lettre] case final int score) type: score,
+                for (final entree in riasec.entries)
+                  if ((Riasec.deLettre(entree.key as String?), entree.value) case (final type?, final int score))
+                    type: score,
               }
             : null,
         centresInteret: [
@@ -204,6 +212,7 @@ class MesPistesEtat extends Equatable {
             if (centre is String) centre,
         ],
         ajouts: [for (final ajout in (json['ajouts'] as List? ?? const [])) ?AjoutAuTri.fromJson(ajout)],
+        testEnCours: TestTuPreferes.fromJson(json['testEnCours']),
       );
     } catch (_) {
       return const MesPistesEtat();
@@ -211,7 +220,7 @@ class MesPistesEtat extends Equatable {
   }
 
   @override
-  List<Object?> get props => [pistes, scoresRiasec, centresInteret, ajouts];
+  List<Object?> get props => [pistes, scoresRiasec, centresInteret, ajouts, testEnCours];
 }
 
 // Les pistes du jeune : gardées sur son téléphone, au nom de son compte, jamais envoyées à un serveur (sauf s'il les
@@ -257,12 +266,22 @@ class MesPistes extends ValueNotifier<MesPistesEtat> {
     );
   }
 
-  void pasPourMoi(RomeMetierResume metier, Set<RaisonPasPourMoi> raisons) {
+  void pasPourMoi(RomeMetierResume metier, {Set<RaisonPasPourMoi> raisons = const {}}) {
     _modifier(metier, (piste) => piste.copyWith(avis: AvisMetier.pasPourMoi, raisons: raisons));
   }
 
   void oublier(String code) {
     _changer(value.copyWith(pistes: value.pistes.where((piste) => piste.code != code).toList()));
+  }
+
+  // « Annuler » après un retrait : la piste revient telle qu'elle était (avis, étapes faites), à sa [place] si elle
+  // avait quitté la liste.
+  void remettre(Piste piste, {int? place}) {
+    if (place == null || value.piste(piste.code) != null) {
+      _remplacer(piste);
+    } else {
+      _changer(value.copyWith(pistes: [...value.pistes]..insert(place.clamp(0, value.pistes.length), piste)));
+    }
   }
 
   void marquer(String code, ActionPiste action, {required bool faite}) {
@@ -274,15 +293,20 @@ class MesPistes extends ValueNotifier<MesPistesEtat> {
 
   void enregistrerProfilRiasec(Map<Riasec, int> scores) => _changer(value.copyWith(scoresRiasec: {...scores}));
 
+  // Gardé à chaque choix : le jeune reprend le test où il en était. null quand le test est fini ou abandonné.
+  void enregistrerTest(TestTuPreferes? test) => _changer(value.copyWith(testEnCours: () => test));
+
   void enregistrerCentresInteret(List<String> centres) => _changer(value.copyWith(centresInteret: [...centres]));
 
-  // Un nouveau test (ou un nouveau choix de centres d'intérêt) remplace les métiers que le précédent avait ajoutés.
-  void ajouterAuTri(SourceAjout source, List<RomeMetierResume> metiers, String detail) {
+  // Un nouveau test (ou un nouveau choix de thèmes) remplace les métiers que le précédent avait proposés ; les métiers
+  // gardés restent. « Voir 6 autres métiers » ajoute les nouveaux aux précédents ([remplacer] à false).
+  void ajouterADecouvrir(SourceAjout source, List<RomeMetierResume> metiers, String detail, {bool remplacer = true}) {
+    final codes = {for (final metier in metiers) metier.code};
     _changer(
       value.copyWith(
         ajouts: [
           for (final ajout in value.ajouts)
-            if (ajout.source != source) ajout,
+            if ((!remplacer || ajout.source != source) && !codes.contains(ajout.metier.code)) ajout,
           for (final metier in metiers) AjoutAuTri(metier: metier, source: source, detail: detail),
         ],
       ),
@@ -320,3 +344,4 @@ class MesPistes extends ValueNotifier<MesPistesEtat> {
     value = const MesPistesEtat();
   }
 }
+

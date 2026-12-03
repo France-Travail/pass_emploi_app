@@ -22,6 +22,10 @@ import 'package:pass_emploi_app/poc_assistant/poc_assistant_intro.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_saisie.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
+import 'package:pass_emploi_app/poc_orientation/pages/chercher_metier_page.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
+import 'package:pass_emploi_app/poc_orientation/widgets/metiers_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
@@ -257,6 +261,9 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
       case PocAssistantGeste.evenementOui:
         await _assistant.choisir(choix, contexte);
         if (cible != null && mounted) await _ouvrirEvenement(cible);
+      case PocAssistantGeste.metierEnTete:
+        await _assistant.choisir(choix, contexte);
+        if (mounted) await Navigator.of(context).push(ChercherMetierPage.route());
       default:
         await _assistant.choisir(choix, contexte);
     }
@@ -455,6 +462,14 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
             reponse: _assistant.objectifRepondu(objectif.id),
             onAjouter: () => _ajouterObjectif(objectif),
             onRefuser: () => _assistant.objectifRefuse(objectif),
+          ),
+        ];
+      case PocAssistantPieceTestMetiers():
+        return [
+          TuileTest(
+            badge: const TagParcours(ParcoursMetiersTextes.tuileDansLApplication),
+            avecFormes: false,
+            onTap: () => ouvrirLeTest(context),
           ),
         ];
     }

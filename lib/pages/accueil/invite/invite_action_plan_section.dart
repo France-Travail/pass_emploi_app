@@ -17,6 +17,8 @@ import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
+import 'package:pass_emploi_app/poc_orientation/parcours_metiers.dart';
+import 'package:pass_emploi_app/poc_orientation/widgets/entree_parcours_metiers.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/external_links.dart';
@@ -107,11 +109,16 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   final GlobalKey _suggestionChoisieFocusKey = GlobalKey();
   bool _ouvertOuFermeParLeJeune = false;
 
+  // POC parcours métiers : l'objectif « Découvrir des métiers » commence par la tuile du test (ou « Mes métiers »).
+  static const _themeDecouvrirMetiers = 'DECOUVRIR_METIERS';
+
   @override
   void initState() {
     super.initState();
     PocSuggestionChoisie.instance.addListener(_premiereSuggestionChangee);
+    tacheAjouteeAuPlan.addListener(_tacheAjouteeChangee);
     final actions = widget.objective.actions;
+    if (_contientLaTacheAjoutee(actions)) _expanded = true;
     final premiere = _premiereSuggestion();
     if (premiere != null) _deplierSur(premiere);
     _oublierLaPremiereSuggestionSiCochee();
@@ -135,12 +142,29 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   void didUpdateWidget(covariant _ObjectiveAccordion oldWidget) {
     super.didUpdateWidget(oldWidget);
     _oublierLaPremiereSuggestionSiCochee();
+    // La suggestion ajoutée depuis la fiche d'un métier arrive avec le plan rechargé : l'objectif s'ouvre dessus.
+    if (_contientLaTacheAjoutee(widget.objective.actions) && !_contientLaTacheAjoutee(oldWidget.objective.actions)) {
+      _expanded = true;
+    }
   }
 
   @override
   void dispose() {
     PocSuggestionChoisie.instance.removeListener(_premiereSuggestionChangee);
+    tacheAjouteeAuPlan.removeListener(_tacheAjouteeChangee);
     super.dispose();
+  }
+
+  bool _contientLaTacheAjoutee(List<ActionPlanAction> actions) {
+    final id = tacheAjouteeAuPlan.value;
+    return id != null && actions.any((action) => action.id == id && !action.done);
+  }
+
+  void _tacheAjouteeChangee() {
+    if (!mounted) return;
+    setState(() {
+      if (_contientLaTacheAjoutee(widget.objective.actions)) _expanded = true;
+    });
   }
 
   /// La suggestion choisie sur « C'est prêt », si elle est dans cet objectif et pas encore cochée.
@@ -308,6 +332,10 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
               alignment: Alignment.topCenter,
               child: Column(
                 children: [
+                  if (objective.theme == _themeDecouvrirMetiers) ...[
+                    const SizedBox(height: Margins.spacing_s),
+                    const SizedBox(width: double.infinity, child: EntreeParcoursMetiers()),
+                  ],
                   for (var i = 0; i < visibleActions.length; i++) ...[
                     const SizedBox(height: Margins.spacing_s),
                     if (visibleActions[i].id == premiereSuggestionId)
@@ -325,6 +353,7 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
                     else
                       InviteActionPlanActionTile(
                         focusKey: _showAll && i == _initialVisible ? _firstRevealedActionKey : null,
+                        encadree: visibleActions[i].id == tacheAjouteeAuPlan.value,
                         action: visibleActions[i],
                         onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
                         onDelete: () => widget.onDelete(visibleActions[i].id),
@@ -378,12 +407,17 @@ class InviteActionPlanActionTile extends StatefulWidget {
     required this.onDelete,
     this.focusKey,
     this.miseEnAvant = false,
+    this.encadree = false,
   });
 
   final ActionPlanAction action;
   final VoidCallback onToggleDone;
   final VoidCallback onDelete;
   final GlobalKey? focusKey;
+
+  /// POC parcours métiers : la suggestion que le jeune vient d'ajouter depuis la fiche d'un métier est encadrée en bleu
+  /// France (2 px), le temps qu'il la voie (maquette D-Accueil).
+  final bool encadree;
 
   /// POC : la suggestion choisie sur « C'est prêt » prend l'encart de la maquette « Action · piste choisie » (Figma
   /// POC-DSFR 411:18643) : fond bleu France 975, bordure bleu France de 2 px, badge « Ta première suggestion », libellé
@@ -483,7 +517,7 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
               ? DsfrColorDecisions.backgroundAltBlueFrance(context)
               : DsfrColorDecisions.backgroundDefaultGrey(context),
           borderRadius: BorderRadius.circular(8),
-          border: widget.miseEnAvant
+          border: widget.miseEnAvant || (widget.encadree && !action.done)
               ? Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context), width: 2)
               : Border.all(color: DsfrColorDecisions.borderDefaultGrey(context)),
         ),

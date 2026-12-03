@@ -57,6 +57,10 @@ abstract class RechercheOffrePage<Result> extends StatefulWidget {
 
   Future<bool?>? buildFiltresBottomSheet(BuildContext context);
 
+  /// Sous « Filtrer les résultats », au-dessus du nombre d'offres (POC parcours métiers : « Tu ne sais pas quoi
+  /// chercher ? »).
+  Widget? buildSousLesCriteres(BuildContext context) => null;
+
   Widget buildCriteresContentWidget({required Function(int) onNumberOfCriteresChanged});
 
   Widget buildResultItem(
@@ -174,6 +178,10 @@ class _RechercheOffrePageState<Result> extends State<RechercheOffrePage<Result>>
                                         onFiltreApplied: _onFiltreApplied,
                                       ),
                                     ),
+                                    if (widget.buildSousLesCriteres(context) case final sousLesCriteres?) ...[
+                                      const SizedBox(height: DsfrSpacings.s3v),
+                                      sousLesCriteres,
+                                    ],
                                     BlocResultatRecherche<Result>(
                                       listResultatKey: _listResultatKey,
                                       rechercheState: widget.rechercheState,

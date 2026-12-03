@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
-import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
-import 'package:pass_emploi_app/poc_orientation/pages/fiche_metier_page.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
-import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 
@@ -139,88 +136,6 @@ class _PocErreur extends StatelessWidget {
       ],
     );
   }
-}
-
-class PocMetierTuile extends StatelessWidget {
-  const PocMetierTuile({super.key, required this.metier, this.detail, this.avecStatut = true});
-
-  final RomeMetierResume metier;
-  final String? detail;
-  final bool avecStatut;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<MesPistesEtat>(
-      valueListenable: MesPistes.instance,
-      builder: (context, etat, _) => _tuile(context, avecStatut ? etat.piste(metier.code)?.avis : null),
-    );
-  }
-
-  // Dans les listes, le jeune voit d'un coup d'œil les métiers qu'il a déjà triés.
-  Widget _tuile(BuildContext context, AvisMetier? avis) {
-    final statut = switch (avis) {
-      AvisMetier.meTente => PocOrientationStrings.pisteDansMesPistes,
-      AvisMetier.pasPourMoi => PocOrientationStrings.pisteMiseDeCote,
-      null => null,
-    };
-    return Semantics(
-      button: true,
-      label: [metier.libelle, ?statut, ?detail].join('. '),
-      excludeSemantics: true,
-      onTap: () => _ouvrir(context),
-      child: Material(
-        color: DsfrColorDecisions.backgroundDefaultGrey(context),
-        child: InkWell(
-          onTap: () => _ouvrir(context),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: DsfrColorDecisions.borderDefaultGrey(context))),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: DsfrSpacings.s2w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          metier.libelle,
-                          style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleBlueFrance(context)),
-                        ),
-                        if (statut != null) ...[
-                          const SizedBox(height: DsfrSpacings.s1v),
-                          DsfrBadge(
-                            label: statut,
-                            type: avis == AvisMetier.meTente ? DsfrBadgeType.success : DsfrBadgeType.custom,
-                            backgroundCustomColor: DsfrColorDecisions.backgroundContrastGrey(context),
-                            textCustomColor: DsfrColorDecisions.textMentionGrey(context),
-                            size: DsfrComponentSize.sm,
-                          ),
-                        ],
-                        if (detail != null) ...[
-                          const SizedBox(height: DsfrSpacings.s1v),
-                          Text(detail!, style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context))),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: DsfrSpacings.s1w),
-                  Icon(
-                    DsfrIcons.systemArrowRightSLine,
-                    size: 16,
-                    color: DsfrColorDecisions.textTitleBlueFrance(context),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _ouvrir(BuildContext context) => Navigator.push(context, FicheMetierPage.route(metier));
 }
 
 class PocLienExterne extends StatelessWidget {

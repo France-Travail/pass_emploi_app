@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/models/favori.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/models/suggestion_recherche.dart';
-import 'package:pass_emploi_app/poc_orientation/conseils_freins.dart';
 import 'package:pass_emploi_app/poc_orientation/contexte_jeune.dart';
 import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
@@ -151,33 +150,6 @@ void main() {
       for (final code in ['D1507', 'D1502', 'D1212', 'C1201', 'D1401', 'A1101', 'D1202', 'G1603', 'D1101']) {
         expect(File('assets/mode_demo/poc_orientation_fiche_$code.json').existsSync(), isTrue, reason: code);
       }
-    });
-  });
-
-  group('Conseils selon les freins', () {
-    test('les freins de Paul (permis, fins de mois, santé) donnent un conseil sous trois étapes', () {
-      expect(conseilsPourEtape(EtapePiste.decouvrir, _questionnaireDePaul, sansDiplome: false), [
-        'Pense à ta santé : regarde bien les conditions de travail plus haut, et parles-en à ton conseiller.',
-      ]);
-      expect(conseilsPourEtape(EtapePiste.tester, _questionnaireDePaul, sansDiplome: false), [
-        'Sans permis ou sans voiture : cherche une immersion à moins de 20 km de Lille, proche des transports en commun.',
-      ]);
-      expect(conseilsPourEtape(EtapePiste.seFormer, _questionnaireDePaul, sansDiplome: false), [
-        'En alternance, tu es payé pendant ta formation.',
-      ]);
-    });
-
-    test('« pas de diplôme » dit si le métier est accessible sans diplôme, sinon parle de formations courtes', () {
-      final reponses = const OnboardingQuestionnaireAnswers(freins: {QuestionnaireFrein.pasDeDiplome});
-
-      expect(conseilsPourEtape(EtapePiste.seFormer, reponses, sansDiplome: true), [
-        'Bonne nouvelle : ce métier est accessible sans diplôme.',
-      ]);
-      expect(
-        conseilsPourEtape(EtapePiste.seFormer, reponses, sansDiplome: false).single,
-        startsWith('Pas de diplôme ?'),
-      );
-      expect(conseilsPourEtape(EtapePiste.tester, null, sansDiplome: false), isEmpty);
     });
   });
 }

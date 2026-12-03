@@ -6,7 +6,7 @@ import 'package:pass_emploi_app/poc_orientation/marche_travail.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_passerelles.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
-import 'package:pass_emploi_app/poc_orientation/widgets/carte_a_trier.dart';
+import 'package:pass_emploi_app/poc_orientation/widgets/faits_metier.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 
@@ -18,48 +18,6 @@ String? lienDataEmploiPourLeJeune(AppState state, MarcheTravail? marche, String 
   if (marche != null) return marche.lienDataEmploi(codeRome);
   final departement = departementDe(communeDuJeune(state));
   return departement == null ? null : lienDataEmploiMetier('DEP', departement, codeRome);
-}
-
-// Dans le résumé de la fiche : « Ça recrute », les offres et le salaire. Le reste est dans « Tous les chiffres ».
-class ResumePresDeChezToi extends StatelessWidget {
-  const ResumePresDeChezToi({super.key, required this.fiche, required this.marche});
-
-  final RomeFicheMetier fiche;
-  final MarcheTravail? marche;
-
-  @override
-  Widget build(BuildContext context) {
-    final marche = this.marche;
-    final chiffres = marche?.chiffres(fiche.code);
-    if (marche == null || chiffres == null) {
-      final lien = lienDataEmploiPourLeJeune(StoreProvider.of<AppState>(context).state, marche, fiche.code);
-      if (lien == null) return const SizedBox.shrink();
-      return PocLienExterne(label: PocOrientationStrings.ficheVoirSiCaRecrute, onTap: () => ouvrirDansLApp(lien));
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (marche.caRecrute(fiche.code)) ...[
-          Align(
-            alignment: Alignment.centerLeft,
-            child: DsfrBadge(
-              label: PocOrientationStrings.caRecrute,
-              type: DsfrBadgeType.success,
-              size: DsfrComponentSize.sm,
-            ),
-          ),
-          const SizedBox(height: DsfrSpacings.s2w),
-        ],
-        if (chiffres.offres12Mois case final offres?)
-          FaitCourt(DsfrIcons.businessBriefcaseLine, PocOrientationStrings.faitOffres(nombreFrancais(offres), marche.ville)),
-        if ((chiffres.salaireMin, chiffres.salaireMax) case (final min?, final max?))
-          FaitCourt(
-            DsfrIcons.financeMoneyEuroCircleLine,
-            PocOrientationStrings.faitSalaire(nombreFrancais(min), nombreFrancais(max)),
-          ),
-      ],
-    );
-  }
 }
 
 // Tous les chiffres du métier près de chez le jeune, ou le lien vers Data Emploi quand le POC n'en a pas.

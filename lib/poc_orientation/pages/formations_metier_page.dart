@@ -10,7 +10,7 @@ import 'package:pass_emploi_app/poc_orientation/poc_orientation_strings.dart';
 import 'package:pass_emploi_app/poc_orientation/poc_passerelles.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_api_client.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
-import 'package:pass_emploi_app/poc_orientation/widgets/carte_a_trier.dart';
+import 'package:pass_emploi_app/poc_orientation/widgets/faits_metier.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/widgets/text_form_fields/location_autocomplete.dart';

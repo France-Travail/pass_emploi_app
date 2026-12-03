@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_state.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/criteres_recherche_utilisateur.dart';
 import 'package:pass_emploi_app/models/metier.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
@@ -11,15 +10,6 @@ import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
 import 'package:pass_emploi_app/poc_orientation/rome_models.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-const _accompagnementsAvecAlternance = [Accompagnement.cej, Accompagnement.aij, Accompagnement.avenirPro];
-
-const nomRouteExplorerMetiers = '/poc_orientation/explorer_metiers';
-
-// Après le tri, retour à l'accueil « Explorer les métiers » (ou au premier écran, s'il n'est pas ouvert).
-void revenirAExplorerMetiers(NavigatorState navigateur) {
-  navigateur.popUntil((route) => route.settings.name == nomRouteExplorerMetiers || route.isFirst);
-}
 
 // Les sites sans API (vidéos, échange avec un pro, chiffres Data Emploi…) s'ouvrent dans un navigateur intégré à
 // l'app, avec un bouton retour, plutôt que de faire sortir le jeune de l'app.
@@ -32,12 +22,6 @@ Future<bool> ouvrirMessagerie(String courriel) => launchUrl(Uri(scheme: 'mailto'
 void ouvrirMesPistes(BuildContext context) {
   final state = StoreProvider.of<AppState>(context, listen: false).state;
   MesPistes.instance.ouvrirSession(jeune: state.userId(), demo: state.demoState);
-}
-
-bool peutPartagerAuConseiller(BuildContext context) => StoreProvider.of<AppState>(context).state.hasChat();
-
-bool peutChercherAlternance(BuildContext context) {
-  return _accompagnementsAvecAlternance.contains(StoreProvider.of<AppState>(context).state.accompagnement());
 }
 
 void ouvrirRechercheOffres(BuildContext context, RomeMetierResume metier, {required bool alternance}) {

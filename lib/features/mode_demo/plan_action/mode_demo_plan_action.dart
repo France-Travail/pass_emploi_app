@@ -49,6 +49,8 @@ class ModeDemoPlanAction {
   final _deletedTaskIds = <String>{};
   // POC assistant IA : objectifs que le jeune ajoute à son plan en parlant à l'assistant, avec leurs tâches.
   final _objectifsAjoutes = <Map<String, dynamic>>[];
+  // POC parcours métiers : tâches que le jeune ajoute depuis la fiche d'un métier, en tête de l'objectif de leur thème.
+  final _tachesAjoutees = <String, List<Map<String, dynamic>>>{};
   // POC onboarding : chaque entrée en démo passe par le questionnaire, comme un jeune qui se connecte pour la première
   // fois. Le plan et les réponses n'existent qu'une fois la génération demandée.
   bool _planGenere = false;
@@ -59,7 +61,17 @@ class ModeDemoPlanAction {
     _checkedTasks.clear();
     _deletedTaskIds.clear();
     _objectifsAjoutes.clear();
+    _tachesAjoutees.clear();
     _planGenere = false;
+  }
+
+  /// POC parcours métiers : ajoute une tâche en tête de l'objectif du thème donné (« DECOUVRIR_METIERS »), au format
+  /// du fichier du plan. Si elle y est déjà, rien ne change ; si elle avait été supprimée, elle revient.
+  void ajouterTache(String theme, Map<String, dynamic> tache) {
+    _deletedTaskIds.remove(tache["id"]);
+    final taches = _tachesAjoutees.putIfAbsent(theme, () => []);
+    if (taches.any((ajoutee) => ajoutee["id"] == tache["id"])) return;
+    taches.insert(0, tache);
   }
 
   /// POC assistant IA : remet dans le plan une tâche que le jeune avait supprimée.
@@ -123,6 +135,15 @@ class ModeDemoPlanAction {
     // POC assistant IA : un objectif ajouté se place en 2e, là où le jeune le voit sans faire défiler l'accueil.
     for (final ajoute in _objectifsAjoutes) {
       objectives.insert(objectives.isEmpty ? 0 : 1, ajoute);
+    }
+    // POC parcours métiers : les tâches ajoutées depuis une fiche métier passent en tête de leur objectif.
+    for (final MapEntry(key: theme, value: taches) in _tachesAjoutees.entries) {
+      final index = objectives.indexWhere((objective) => objective["theme"] == theme);
+      if (index < 0 || taches.isEmpty) continue;
+      objectives[index] = {
+        ...objectives[index],
+        "actions": [...taches, ...(objectives[index]["actions"] as List).cast<Map<String, dynamic>>()],
+      };
     }
     return {
       "id": planId,

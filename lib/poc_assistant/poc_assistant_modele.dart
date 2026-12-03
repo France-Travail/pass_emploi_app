@@ -175,6 +175,11 @@ class PocAssistantPieceObjectif extends PocAssistantPiece {
   final PocAssistantObjectifPropose objectif;
 }
 
+/// La tuile du test « Trouve des métiers faits pour toi » (POC parcours métiers, maquette A-Assistant).
+class PocAssistantPieceTestMetiers extends PocAssistantPiece {
+  const PocAssistantPieceTestMetiers();
+}
+
 /// Un élément du fil. [id] sert de clé d'affichage et retient l'avis donné sur une réponse.
 sealed class PocAssistantElement {
   const PocAssistantElement(this.id);
@@ -243,6 +248,9 @@ enum PocAssistantGeste {
   ecrireConseiller,
   autreQuestion,
   suite,
+
+  /// « J'ai déjà un métier en tête » : la page ouvre « Chercher un métier » (POC parcours métiers).
+  metierEnTete,
 }
 
 class PocAssistantChoix {
