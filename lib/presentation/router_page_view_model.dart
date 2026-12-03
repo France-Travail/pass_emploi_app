@@ -129,7 +129,8 @@ MainPageDisplayState _toMainPageDisplayState(Store<AppState> store) {
     if (store.state.isInviteLoginMode() &&
         (displayState == MainPageDisplayState.monSuivi ||
             displayState == MainPageDisplayState.chat ||
-            displayState == MainPageDisplayState.chatActualiteMissionLocale)) {
+            displayState == MainPageDisplayState.chatActualiteMissionLocale ||
+            displayState == MainPageDisplayState.chatAssistant)) {
       return MainPageDisplayState.accueil;
     }
     return displayState;
@@ -143,6 +144,7 @@ MainPageDisplayState _toMainPageDisplayStateByDeepLink(DeepLink deepLink) {
     MonSuiviDeepLink() => MainPageDisplayState.monSuivi,
     NouveauMessageDeepLink() => MainPageDisplayState.chat,
     ActualiteMissionLocaleDeepLink() => MainPageDisplayState.chatActualiteMissionLocale,
+    PocAssistantDeepLink() => MainPageDisplayState.chatAssistant,
     EventListDeepLink() => MainPageDisplayState.evenements,
     EventSearchDeepLink() => MainPageDisplayState.evenementsRecherche,
     RechercheDeepLink() => MainPageDisplayState.solutionsRecherche,

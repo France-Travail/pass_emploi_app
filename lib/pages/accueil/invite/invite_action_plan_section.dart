@@ -12,6 +12,8 @@ import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
@@ -143,9 +145,22 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
       ).send();
     }
 
+    // POC assistant IA : un objectif ajouté « en parlant » à l'assistant porte le badge « Nouveau ».
+    final nouveau = PocAssistant.instance.estNouveau(objective.id);
+    final title = Text(
+      objective.title,
+      style: DsfrTextStyle.bodyMdMedium(
+        color: DsfrColorDecisions.textTitleBlueFrance(context),
+      ),
+    );
+
     // A11y : un seul nœud bouton, avec la progression explicitée et l'état déplié/replié (A11y 5.5).
     final header = ExpandableHeaderSemantics(
-      label: '${objective.title}, ${Strings.inviteAccueilProgressA11y(objective.doneCount, objective.totalCount)}',
+      label: [
+        objective.title,
+        if (nouveau) PocAssistantTextes.nouveau,
+        Strings.inviteAccueilProgressA11y(objective.doneCount, objective.totalCount),
+      ].join(', '),
       expanded: _expanded,
       onTap: toggle,
       child: InkWell(
@@ -174,12 +189,21 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
                   ),
                   const SizedBox(width: Margins.spacing_base),
                   Expanded(
-                    child: Text(
-                      objective.title,
-                      style: DsfrTextStyle.bodyMdMedium(
-                        color: DsfrColorDecisions.textTitleBlueFrance(context),
-                      ),
-                    ),
+                    child: nouveau
+                        ? Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: DsfrSpacings.s1w,
+                            runSpacing: DsfrSpacings.s1v,
+                            children: [
+                              title,
+                              const DsfrBadge(
+                                label: PocAssistantTextes.nouveau,
+                                type: DsfrBadgeType.success,
+                                size: DsfrComponentSize.sm,
+                              ),
+                            ],
+                          )
+                        : title,
                   ),
                   DsfrBadge(
                     label: Strings.inviteAccueilProgressBadge(

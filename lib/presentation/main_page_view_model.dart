@@ -19,6 +19,8 @@ enum MainPageDisplayState {
   solutionsAlertes,
   actualisationPoleEmploi,
   chatActualiteMissionLocale,
+  // POC « assistant IA » (mode démo) : Messages, sur l'onglet « Assistant ».
+  chatAssistant,
 }
 
 class MainPageViewModel extends Equatable {

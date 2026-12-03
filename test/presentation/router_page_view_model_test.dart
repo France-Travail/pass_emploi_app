@@ -261,6 +261,51 @@ void main() {
       expect(viewModel.mainPageDisplayState, MainPageDisplayState.chat);
     });
 
+    test("POC assistant IA : le lien interne de l'assistant ouvre Messages sur son onglet", () {
+      final store =
+          givenState() //
+              .loggedIn()
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withHandleDeepLink(PocAssistantDeepLink())
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.chatAssistant);
+    });
+
+    test("POC assistant IA : le lien interne de l'accueil ramène sur l'accueil", () {
+      final store =
+          givenState() //
+              .loggedIn()
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withHandleDeepLink(PocAccueilDeepLink())
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.accueil);
+    });
+
+    test("POC assistant IA : un invité n'a pas l'onglet Messages, le lien de l'assistant le laisse sur l'accueil", () {
+      final store =
+          givenState() //
+              .copyWith(
+                loginState: successUserState(loginMode: LoginMode.INVITE, accompagnement: Accompagnement.cej),
+              )
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withOnboardingQuestionnaire(finished: true)
+              .withHandleDeepLink(PocAssistantDeepLink())
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.accueil);
+    });
+
     test('…and deep link is set to recherche should display main page with recherche', () {
       final store =
           givenState() //

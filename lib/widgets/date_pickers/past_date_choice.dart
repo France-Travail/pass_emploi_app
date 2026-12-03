@@ -15,13 +15,23 @@ import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 /// - 5.1 / 5.2 / 9.2 : « Autre date » est un bouton nommé par son étiquette visible, atteignable et activable au
 ///   clavier (Entrée, Espace), au lecteur d'écran et au toucher, y compris en touchant l'étiquette.
 class PastDateChoice extends StatefulWidget {
-  const PastDateChoice({super.key, required this.title, required this.onDateChanged, this.aide, this.firstDate});
+  const PastDateChoice({
+    super.key,
+    required this.title,
+    required this.onDateChanged,
+    this.aide,
+    this.firstDate,
+    this.preselectToday = false,
+  });
 
   final String title;
   final String? aide;
 
   /// Date la plus ancienne proposée (suggestions et calendrier). Par défaut, un an avant aujourd'hui.
   final DateTime? firstDate;
+
+  /// « Aujourd'hui » est déjà choisi à l'ouverture : le jeune vient de dire qu'il a fait l'action.
+  final bool preselectToday;
   final void Function(DateInputSource) onDateChanged;
 
   @override
@@ -31,6 +41,21 @@ class PastDateChoice extends StatefulWidget {
 class _PastDateChoiceState extends State<PastDateChoice> {
   DateInputSource _date = DateNotInitialized();
   DateTime? _displayedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.preselectToday) return;
+    final suggestions = DateSuggestionListViewModel.createPast(DateTime.now(), widget.firstDate).suggestions;
+    final today = suggestions.where((suggestion) => suggestion.date.isToday()).firstOrNull;
+    if (today == null) return;
+    _date = DateFromSuggestion(today.date, today.label);
+    _displayedDate = today.date;
+    // Le parent apprend le choix après sa propre construction.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onDateChanged(_date);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

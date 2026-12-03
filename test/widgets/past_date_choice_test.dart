@@ -7,14 +7,19 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/date_pickers/past_date_choice.dart';
 
 void main() {
-  Future<List<DateInputSource>> pump(WidgetTester tester, {String? aide}) async {
+  Future<List<DateInputSource>> pump(WidgetTester tester, {String? aide, bool preselectToday = false}) async {
     final changes = <DateInputSource>[];
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('fr', 'FR')],
         home: Scaffold(
-          body: PastDateChoice(title: 'Quand ?', aide: aide, onDateChanged: changes.add),
+          body: PastDateChoice(
+            title: 'Quand ?',
+            aide: aide,
+            preselectToday: preselectToday,
+            onDateChanged: changes.add,
+          ),
         ),
       ),
     );
@@ -39,6 +44,45 @@ void main() {
     final yesterday = DateUtils.dateOnly(DateTime.now().subtract(const Duration(days: 1)));
     expect(DateUtils.dateOnly(changes.last.selectedDate), yesterday);
     expect(changes.last.isValid, isTrue);
+  });
+
+  testWidgets('sans présélection, aucune date n’est remontée à l’ouverture', (tester) async {
+    final changes = await pump(tester);
+    await tester.pump();
+
+    expect(changes, isEmpty);
+  });
+
+  testWidgets('avec « Aujourd’hui » présélectionné, la date du jour est choisie et remontée dès l’ouverture', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final changes = await pump(tester, preselectToday: true);
+    await tester.pump();
+
+    expect(changes, hasLength(1));
+    expect(DateUtils.dateOnly(changes.single.selectedDate), DateUtils.dateOnly(DateTime.now()));
+    expect(changes.single.isValid, isTrue);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^${Strings.dateSuggestionAujourdhui} \\('))),
+      isSemantics(isButton: true, hasSelectedState: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^${Strings.dateSuggestionHier} \\('))),
+      isSemantics(isButton: true, hasSelectedState: true, isSelected: false),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('« Aujourd’hui » présélectionné : le jeune peut encore choisir une autre date', (tester) async {
+    final changes = await pump(tester, preselectToday: true);
+    await tester.pump();
+
+    await tester.tap(find.text(Strings.dateSuggestionHier));
+    await tester.pump();
+
+    final yesterday = DateUtils.dateOnly(DateTime.now().subtract(const Duration(days: 1)));
+    expect(DateUtils.dateOnly(changes.last.selectedDate), yesterday);
   });
 
   testWidgets('sans aide, le texte d’aide n’est pas affiché', (tester) async {

@@ -47,6 +47,8 @@ class ModeDemoPlanAction {
   bool _missionLocale = false;
   final _checkedTasks = <String, bool>{};
   final _deletedTaskIds = <String>{};
+  // POC assistant IA : objectifs que le jeune ajoute à son plan en parlant à l'assistant, avec leurs tâches.
+  final _objectifsAjoutes = <Map<String, dynamic>>[];
   // POC onboarding : chaque entrée en démo passe par le questionnaire, comme un jeune qui se connecte pour la première
   // fois. Le plan et les réponses n'existent qu'une fois la génération demandée.
   bool _planGenere = false;
@@ -56,7 +58,32 @@ class ModeDemoPlanAction {
     _missionLocale = missionLocale;
     _checkedTasks.clear();
     _deletedTaskIds.clear();
+    _objectifsAjoutes.clear();
     _planGenere = false;
+  }
+
+  /// POC assistant IA : remet dans le plan une tâche que le jeune avait supprimée.
+  void restaurerTache(String id) => _deletedTaskIds.remove(id);
+
+  /// POC assistant IA : ajoute un objectif au plan, au format de l'API. S'il y est déjà, seules ses tâches nouvelles
+  /// s'ajoutent.
+  void ajouterObjectif(Map<String, dynamic> objectif) {
+    final taches = (objectif["actions"] as List).cast<Map<String, dynamic>>();
+    _deletedTaskIds.removeAll([for (final tache in taches) tache["id"]]);
+    for (final ajoute in _objectifsAjoutes) {
+      if (ajoute["id"] != objectif["id"]) continue;
+      final presentes = (ajoute["actions"] as List).cast<Map<String, dynamic>>();
+      final ids = {for (final tache in presentes) tache["id"]};
+      presentes.addAll([
+        for (final tache in taches)
+          if (!ids.contains(tache["id"])) tache,
+      ]);
+      return;
+    }
+    _objectifsAjoutes.add({
+      ...objectif,
+      "actions": <Map<String, dynamic>>[...taches],
+    });
   }
 
   bool isGeneration(RequestOptions options) => options.method == "POST" && _plan.hasMatch(options.uri.path);
@@ -92,10 +119,15 @@ class ModeDemoPlanAction {
 
   Future<Map<String, dynamic>> planJson() async {
     final plan = await _load(_planFile) as Map<String, dynamic>;
+    final objectives = [...(plan["objectives"] as List).cast<Map<String, dynamic>>()];
+    // POC assistant IA : un objectif ajouté se place en 2e, là où le jeune le voit sans faire défiler l'accueil.
+    for (final ajoute in _objectifsAjoutes) {
+      objectives.insert(objectives.isEmpty ? 0 : 1, ajoute);
+    }
     return {
       "id": planId,
       "objectives": [
-        for (final objective in (plan["objectives"] as List).cast<Map<String, dynamic>>())
+        for (final objective in objectives)
           if (_remainingTasks(objective).isNotEmpty)
             {
               ...objective,

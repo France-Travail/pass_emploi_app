@@ -19,16 +19,36 @@ import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
 
 class ActionPlanDeclarationBottomSheet extends StatefulWidget {
-  const ActionPlanDeclarationBottomSheet({super.key, required this.actionId});
+  const ActionPlanDeclarationBottomSheet({
+    super.key,
+    required this.actionId,
+    this.aujourdhuiPreselectionne = false,
+    this.libelleRetour,
+  });
 
   final String actionId;
 
-  static Future<void> show(BuildContext context, String actionId) {
+  /// « Aujourd'hui » est déjà choisi à l'ouverture (le jeune vient de répondre « Oui, c'est fait »).
+  final bool aujourdhuiPreselectionne;
+
+  /// Libellé du bouton de retour après l'enregistrement ; par défaut « Retour à mon plan d'action ».
+  final String? libelleRetour;
+
+  static Future<void> show(
+    BuildContext context,
+    String actionId, {
+    bool aujourdhuiPreselectionne = false,
+    String? libelleRetour,
+  }) {
     StoreProvider.of<AppState>(context).dispatch(ActionPlanDeclarationResetAction());
     return showDsfrBottomSheet<void>(
       context: context,
       name: AnalyticsScreenNames.actionPlanDeclaration,
-      builder: (context) => ActionPlanDeclarationBottomSheet(actionId: actionId),
+      builder: (context) => ActionPlanDeclarationBottomSheet(
+        actionId: actionId,
+        aujourdhuiPreselectionne: aujourdhuiPreselectionne,
+        libelleRetour: libelleRetour,
+      ),
     );
   }
 
@@ -79,7 +99,7 @@ class _ActionPlanDeclarationBottomSheetState extends State<ActionPlanDeclaration
           child: DsfrBottomSheet(
             isDismissible: !enChargement,
             actions: succes ? null : _actions(viewModel),
-            child: succes ? _Succes(viewModel: viewModel) : _formulaire(viewModel),
+            child: succes ? _Succes(viewModel: viewModel, libelleRetour: widget.libelleRetour) : _formulaire(viewModel),
           ),
         );
       },
@@ -110,6 +130,7 @@ class _ActionPlanDeclarationBottomSheetState extends State<ActionPlanDeclaration
         const SizedBox(height: DsfrSpacings.s3w),
         PastDateChoice(
           title: Strings.actionPlanDeclarationQuand,
+          preselectToday: widget.aujourdhuiPreselectionne,
           onDateChanged: (date) => setState(() => _date = date),
         ),
         if (viewModel.commentaireRequis) ...[
@@ -158,9 +179,10 @@ class _ActionPlanDeclarationBottomSheetState extends State<ActionPlanDeclaration
 }
 
 class _Succes extends StatelessWidget {
-  const _Succes({required this.viewModel});
+  const _Succes({required this.viewModel, this.libelleRetour});
 
   final ActionPlanDeclarationViewModel viewModel;
+  final String? libelleRetour;
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +224,7 @@ class _Succes extends StatelessWidget {
         ),
         const SizedBox(height: DsfrSpacings.s2w),
         DsfrButton(
-          label: Strings.actionPlanDeclarationRetourPlan,
+          label: libelleRetour ?? Strings.actionPlanDeclarationRetourPlan,
           variant: DsfrButtonVariant.secondary,
           size: DsfrComponentSize.lg,
           onPressed: () => Navigator.of(context).pop(),

@@ -13,6 +13,7 @@ import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/user.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_orientation/mes_pistes.dart';
 import 'package:pass_emploi_app/poc_orientation/partage_conseiller.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -64,6 +65,7 @@ class LoginMiddleware extends MiddlewareClass<AppState> {
       ModeDemoPlanAction.instance.start(missionLocale: mode == LoginMode.DEMO_MILO);
       MesPistes.instance.demarrerDemo();
       PocMessagesDemo.vider();
+      PocAssistant.instance.demarrerDemo();
       final user = _modeDemoUser(mode);
       store.dispatch(LoginSuccessAction(user));
       _matomoTracker.setOptOut(optOut: true);

@@ -13,11 +13,26 @@ class DsfrTertiaryNavigation extends StatelessWidget {
     required this.labels,
     this.controller,
     this.badgeCountByTabIndex = const {},
+    this.tagByTabIndex = const {},
+    this.compact = false,
   });
 
   final List<String> labels;
   final TabController? controller;
   final Map<int, int> badgeCountByTabIndex;
+
+  /// Courte étiquette affichée après le libellé d'un onglet (ex. « IA ») et lue avec lui.
+  final Map<int, String> tagByTabIndex;
+
+  /// Onglets plus serrés (texte de 14 px), quand trois libellés ne tiennent pas sur la largeur.
+  final bool compact;
+
+  double get _labelPadding => compact ? DsfrSpacings.s1w : DsfrSpacings.s2w;
+
+  TextStyle _labelStyle(Color color, {required bool selected}) {
+    if (compact) return selected ? DsfrTextStyle.bodySmBold(color: color) : DsfrTextStyle.bodySm(color: color);
+    return selected ? DsfrTextStyle.bodyMdBold(color: color) : DsfrTextStyle.bodyMd(color: color);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +46,7 @@ class DsfrTertiaryNavigation extends StatelessWidget {
           labels: labels,
           controller: controller ?? DefaultTabController.of(context),
           badgeCountByTabIndex: badgeCountByTabIndex,
+          tagByTabIndex: tagByTabIndex,
         );
       },
     );
@@ -38,20 +54,26 @@ class DsfrTertiaryNavigation extends StatelessWidget {
 
   double _tabsWidth(BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
-    var width = 0.0;
-    for (var i = 0; i < labels.length; i++) {
+    double textWidth(String text, TextStyle style) {
       final painter = TextPainter(
-        text: TextSpan(
-          text: labels[i],
-          style: DsfrTextStyle.bodyMdBold(color: Colors.black),
-        ),
+        text: TextSpan(text: text, style: style),
         textScaler: textScaler,
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout();
-      width += painter.width + 2 * DsfrSpacings.s2w;
-      if ((badgeCountByTabIndex[i] ?? 0) > 0) width += DsfrSpacings.s1w + textScaler.scale(DsfrSpacings.s3w);
+      final width = painter.width;
       painter.dispose();
+      return width;
+    }
+
+    var width = 0.0;
+    for (var i = 0; i < labels.length; i++) {
+      width += textWidth(labels[i], _labelStyle(Colors.black, selected: true)) + 2 * _labelPadding;
+      if ((badgeCountByTabIndex[i] ?? 0) > 0) width += DsfrSpacings.s1w + textScaler.scale(DsfrSpacings.s3w);
+      final tag = tagByTabIndex[i];
+      if (tag != null) {
+        width += DsfrSpacings.s1w + textWidth(tag, _TabTag.style(Colors.black)) + 2 * _TabTag.padding;
+      }
     }
     return width;
   }
@@ -67,7 +89,7 @@ class DsfrTertiaryNavigation extends StatelessWidget {
       isScrollable: true,
       tabAlignment: TabAlignment.start,
       padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s1w),
-      labelPadding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s2w),
+      labelPadding: EdgeInsets.symmetric(horizontal: _labelPadding),
       indicatorSize: TabBarIndicatorSize.label,
       indicator: UnderlineTabIndicator(
         borderSide: BorderSide(color: activeColor, width: 2),
@@ -76,8 +98,8 @@ class DsfrTertiaryNavigation extends StatelessWidget {
       dividerHeight: 1,
       labelColor: activeColor,
       unselectedLabelColor: inactiveColor,
-      labelStyle: DsfrTextStyle.bodyMdBold(color: activeColor),
-      unselectedLabelStyle: DsfrTextStyle.bodyMd(color: inactiveColor),
+      labelStyle: _labelStyle(activeColor, selected: true),
+      unselectedLabelStyle: _labelStyle(inactiveColor, selected: false),
       // A11y 2.3 : au focus clavier, contour DSFR autour du libellé (voir _tab) à la place du fond bleu pâle (1,3:1).
       overlayColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)) {
@@ -86,13 +108,13 @@ class DsfrTertiaryNavigation extends StatelessWidget {
         return Colors.transparent;
       }),
       tabs: [
-        for (var i = 0; i < labels.length; i++) _tab(labels[i], badgeCountByTabIndex[i] ?? 0),
+        for (var i = 0; i < labels.length; i++) _tab(labels[i], badgeCountByTabIndex[i] ?? 0, tagByTabIndex[i]),
       ],
     );
   }
 
-  Tab _tab(String label, int badgeCount) {
-    final content = _tabContent(label, badgeCount);
+  Tab _tab(String label, int badgeCount, String? tag) {
+    final content = _tabContent(label, badgeCount, tag: tag);
     // Le focus clavier est porté par l'InkWell de l'onglet, juste au-dessus : on le lit pour tracer le contour DSFR.
     return Tab(
       child: Builder(
@@ -105,32 +127,69 @@ class DsfrTertiaryNavigation extends StatelessWidget {
   }
 }
 
-Widget _tabContent(String label, int badgeCount, {TextStyle? style}) {
-  if (badgeCount <= 0) return Text(label, style: style);
+Widget _tabContent(String label, int badgeCount, {TextStyle? style, String? tag}) {
+  if (badgeCount <= 0 && tag == null) return Text(label, style: style);
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Flexible(child: Text(label, style: style)),
-      const SizedBox(width: DsfrSpacings.s1w),
-      DsfrBadge(
-        label: badgeCount > 9 ? '9+' : '$badgeCount',
-        type: DsfrBadgeType.news,
-        size: DsfrComponentSize.sm,
-        backgroundCustomColor: DsfrColors.purpleGlycine950,
-        textCustomColor: DsfrColors.purpleGlycineSun319,
-      ),
+      if (tag != null) ...[
+        const SizedBox(width: DsfrSpacings.s1w),
+        _TabTag(tag),
+      ],
+      if (badgeCount > 0) ...[
+        const SizedBox(width: DsfrSpacings.s1w),
+        DsfrBadge(
+          label: badgeCount > 9 ? '9+' : '$badgeCount',
+          type: DsfrBadgeType.news,
+          size: DsfrComponentSize.sm,
+          backgroundCustomColor: DsfrColors.purpleGlycine950,
+          textCustomColor: DsfrColors.purpleGlycineSun319,
+        ),
+      ],
     ],
   );
+}
+
+/// Étiquette grise après le libellé d'un onglet.
+class _TabTag extends StatelessWidget {
+  const _TabTag(this.label);
+
+  static const double padding = DsfrSpacings.s1v5;
+
+  static TextStyle style(Color color) => DsfrTextStyle.bodyXsBold(color: color);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: DsfrColorDecisions.backgroundContrastGrey(context),
+        borderRadius: BorderRadius.circular(DsfrSpacings.s1v),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: padding),
+        child: Text(label, style: style(DsfrColorDecisions.textDefaultGrey(context))),
+      ),
+    );
+  }
 }
 
 /// Onglets sur plusieurs lignes, synchronisés avec le [TabController] (même restitution que le TabBar Material :
 /// « sélectionné », libellé, « Onglet 2 sur 3 »).
 class _WrappedTabs extends StatelessWidget {
-  const _WrappedTabs({required this.labels, required this.controller, required this.badgeCountByTabIndex});
+  const _WrappedTabs({
+    required this.labels,
+    required this.controller,
+    required this.badgeCountByTabIndex,
+    required this.tagByTabIndex,
+  });
 
   final List<String> labels;
   final TabController controller;
   final Map<int, int> badgeCountByTabIndex;
+  final Map<int, String> tagByTabIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +207,7 @@ class _WrappedTabs extends StatelessWidget {
                 _WrappedTab(
                   label: labels[i],
                   badgeCount: badgeCountByTabIndex[i] ?? 0,
+                  tag: tagByTabIndex[i],
                   selected: controller.index == i,
                   semanticsLabel: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: labels.length),
                   onTap: () => controller.animateTo(i),
@@ -164,6 +224,7 @@ class _WrappedTab extends StatefulWidget {
   const _WrappedTab({
     required this.label,
     required this.badgeCount,
+    required this.tag,
     required this.selected,
     required this.semanticsLabel,
     required this.onTap,
@@ -171,6 +232,7 @@ class _WrappedTab extends StatefulWidget {
 
   final String label;
   final int badgeCount;
+  final String? tag;
   final bool selected;
   final String semanticsLabel;
   final VoidCallback onTap;
@@ -189,7 +251,7 @@ class _WrappedTabState extends State<_WrappedTab> with MaterialStateMixin<_Wrapp
     return Semantics(
       container: true,
       selected: widget.selected,
-      label: '${widget.label}, ${widget.semanticsLabel}',
+      label: '${[widget.label, ?widget.tag].join(' ')}, ${widget.semanticsLabel}',
       onTap: widget.onTap,
       excludeSemantics: true,
       child: InkWell(
@@ -214,7 +276,7 @@ class _WrappedTabState extends State<_WrappedTab> with MaterialStateMixin<_Wrapp
                 padding: const EdgeInsets.symmetric(vertical: DsfrSpacings.s3v),
                 child: DsfrFocusWidget(
                   isFocused: isFocused,
-                  child: _tabContent(widget.label, widget.badgeCount, style: style),
+                  child: _tabContent(widget.label, widget.badgeCount, style: style, tag: widget.tag),
                 ),
               ),
             ),

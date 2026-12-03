@@ -75,3 +75,9 @@ class CreationActionDeepLink extends DeepLink {}
 class CampagneDeepLink extends DeepLink {}
 
 class ActualiteMissionLocaleDeepLink extends DeepLink {}
+
+// POC « assistant IA » (mode démo) : ouvre Messages sur l'onglet « Assistant ».
+class PocAssistantDeepLink extends DeepLink {}
+
+// POC « assistant IA » (mode démo) : revient sur l'accueil, depuis les réglages de l'assistant.
+class PocAccueilDeepLink extends DeepLink {}

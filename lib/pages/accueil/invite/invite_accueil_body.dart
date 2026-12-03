@@ -11,6 +11,7 @@ import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.
 import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/onboarding_questionnaire_progress_card.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_accueil.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/poc_explorer_metiers_card.dart';
 import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
@@ -142,6 +143,8 @@ class _Content extends StatelessWidget {
             const SizedBox(height: Margins.spacing_s),
           ],
           if (viewModel.showPlanSection) ...[
+            // POC « assistant IA » (mode démo) : rappel de rendez-vous et ligne de l'assistant, juste avant le plan.
+            const PocAssistantAccueil(),
             Semantics(
               headingLevel: 2,
               child: Text(

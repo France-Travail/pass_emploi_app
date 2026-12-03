@@ -40,13 +40,24 @@ void main() {
         ],
       );
 
-  Future<StoreSpy> pump(WidgetTester tester, AppState state) async {
+  Future<StoreSpy> pump(
+    WidgetTester tester,
+    AppState state, {
+    bool aujourdhuiPreselectionne = false,
+    String? libelleRetour,
+  }) async {
     final store = StoreSpy.withState(state);
     await tester.pumpWidget(
       StoreProvider<AppState>(
         store: store,
-        child: const MaterialApp(
-          home: Scaffold(body: ActionPlanDeclarationBottomSheet(actionId: actionId)),
+        child: MaterialApp(
+          home: Scaffold(
+            body: ActionPlanDeclarationBottomSheet(
+              actionId: actionId,
+              aujourdhuiPreselectionne: aujourdhuiPreselectionne,
+              libelleRetour: libelleRetour,
+            ),
+          ),
         ),
       ),
     );
@@ -186,6 +197,81 @@ void main() {
 
     expect(store.dispatchedActions.whereType<ActionPlanDeclarationResetAction>(), hasLength(1));
     expect(find.byType(ActionPlanDeclarationBottomSheet), findsOneWidget);
+  });
+
+  group("POC assistant IA : la fenêtre ouverte depuis la conversation", () {
+    const retourConversation = 'Retour à la conversation';
+
+    testWidgets("« Aujourd'hui » déjà choisi : « Marquer comme terminé » déclare à la date du jour", (tester) async {
+      final store = await pump(tester, franceTravail(), aujourdhuiPreselectionne: true);
+
+      await tester.tap(find.text(Strings.markActionAsDone));
+      await tester.pump();
+
+      final declaration = store.dispatchedActions.whereType<ActionPlanDeclareAction>().single;
+      expect(declaration.actionId, actionId);
+      expect(DateUtils.dateOnly(declaration.date), DateUtils.dateOnly(DateTime.now()));
+    });
+
+    testWidgets("sans date déjà choisie, rien n'est déclaré tant que le jeune n'a pas donné de date", (tester) async {
+      final store = await pump(tester, franceTravail());
+
+      await tester.tap(find.text(Strings.markActionAsDone), warnIfMissed: false);
+      await tester.pump();
+
+      expect(store.dispatchedActions.whereType<ActionPlanDeclareAction>(), isEmpty);
+    });
+
+    testWidgets("Mission Locale : avec « Aujourd'hui » déjà choisi, la description reste obligatoire", (tester) async {
+      final store = await pump(tester, milo(), aujourdhuiPreselectionne: true);
+
+      await tester.tap(find.text(Strings.markActionAsDone), warnIfMissed: false);
+      await tester.pump();
+      expect(store.dispatchedActions.whereType<ActionPlanDeclareAction>(), isEmpty);
+
+      await tester.enterText(find.byType(TextField).last, 'Mon CV');
+      await tester.pump();
+      await tester.tap(find.text(Strings.markActionAsDone));
+      await tester.pump();
+
+      expect(store.dispatchedActions.whereType<ActionPlanDeclareAction>().single.commentaire, 'Mon CV');
+    });
+
+    testWidgets("après l'enregistrement, le bouton de retour porte le libellé demandé", (tester) async {
+      await pump(tester, milo(ActionPlanDeclarationSuccessState(actionId)), libelleRetour: retourConversation);
+
+      expect(find.text(retourConversation), findsOneWidget);
+      expect(find.text(Strings.actionPlanDeclarationRetourPlan), findsNothing);
+    });
+
+    testWidgets("show transmet la date déjà choisie et le libellé de retour", (tester) async {
+      final store = StoreSpy.withState(franceTravail());
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => ActionPlanDeclarationBottomSheet.show(
+                  context,
+                  actionId,
+                  aujourdhuiPreselectionne: true,
+                  libelleRetour: retourConversation,
+                ),
+                child: const Text('ouvrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+
+      final fenetre = tester.widget<ActionPlanDeclarationBottomSheet>(find.byType(ActionPlanDeclarationBottomSheet));
+      expect(fenetre.aujourdhuiPreselectionne, isTrue);
+      expect(fenetre.libelleRetour, retourConversation);
+    });
   });
 
   group("annonces pour lecteur d'écran", () {

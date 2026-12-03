@@ -10,6 +10,7 @@ import 'package:pass_emploi_app/pages/chat/chat_home_page.dart';
 import 'package:pass_emploi_app/pages/events_tab_page.dart';
 import 'package:pass_emploi_app/pages/mon_suivi_page.dart';
 import 'package:pass_emploi_app/pages/solutions_tabs_page.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_accueil.dart';
 import 'package:pass_emploi_app/presentation/events/event_tab_page_view_model.dart';
 import 'package:pass_emploi_app/presentation/main_page_view_model.dart';
 import 'package:pass_emploi_app/presentation/solutions_tabs_page_view_model.dart';
@@ -117,7 +118,8 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
         body: FocusTraversalGroup(
           child: Container(
             color: context.grey100,
-            child: _content(_selectedIndex, viewModel),
+            // POC « assistant IA » : en mode démo, la notification du lendemain est imitée par-dessus la page.
+            child: PocAssistantNotificationHote(child: _content(_selectedIndex, viewModel)),
           ),
         ),
         bottomNavigationBar: FocusTraversalGroup(
@@ -183,6 +185,7 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
   ChatTab? _initialChatTab() {
     return switch (widget.displayState) {
       MainPageDisplayState.chatActualiteMissionLocale => ChatTab.missionLocale,
+      MainPageDisplayState.chatAssistant => ChatTab.assistant,
       _ => null,
     };
   }
@@ -197,6 +200,7 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
       MainPageDisplayState.monSuivi => tabs.indexOf(MainTab.monSuivi),
       MainPageDisplayState.chat => tabs.indexOf(MainTab.chat),
       MainPageDisplayState.chatActualiteMissionLocale => tabs.indexOf(MainTab.chat),
+      MainPageDisplayState.chatAssistant => tabs.indexOf(MainTab.chat),
       MainPageDisplayState.solutionsRecherche => tabs.indexOf(MainTab.solutions),
       MainPageDisplayState.solutionsOffresEnregistrees => tabs.indexOf(MainTab.solutions),
       MainPageDisplayState.solutionsAlertes => tabs.indexOf(MainTab.solutions),

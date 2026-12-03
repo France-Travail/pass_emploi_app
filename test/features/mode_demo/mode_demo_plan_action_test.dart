@@ -202,6 +202,70 @@ void main() {
     expect(await repondre("GET", "/jeunes/SEVP/mon-suivi"), isNull);
   });
 
+  group("POC assistant IA : le plan complété en parlant à l'assistant", () {
+    Map<String, dynamic> objectifEmploi(List<String> idsDesTaches) {
+      return {
+        "id": "demo-objectif-emploi",
+        "titre": "Trouver un emploi",
+        "theme": "EMPLOI",
+        "actions": [
+          for (final id in idsDesTaches) {"id": id, "libelle": "Tâche $id", "type": "CONSEIL"},
+        ],
+      };
+    }
+
+    test("un objectif ajouté se place en 2e, avec ses tâches à déclarer comme les autres", () async {
+      demo.ajouterObjectif(objectifEmploi(["emploi-1", "emploi-2"]));
+
+      final plan = await lirePlan();
+
+      expect(
+        progression(plan),
+        startsWith("Découvrir des métiers 2/8 | Trouver un emploi 0/2 | M'engager 1/3 | Passer mon permis 0/6"),
+      );
+      expect(plan.objectives[1].actions.every((action) => action.declarationRequise), isTrue);
+    });
+
+    test("ajouté une 2e fois, l'objectif n'est pas doublé : seules ses tâches nouvelles s'ajoutent", () async {
+      demo.ajouterObjectif(objectifEmploi(["emploi-1"]));
+      demo.ajouterObjectif(objectifEmploi(["emploi-1", "emploi-2"]));
+
+      final plan = await lirePlan();
+
+      expect(plan.objectives.where((objectif) => objectif.title == "Trouver un emploi"), hasLength(1));
+      expect(plan.objectives[1].actions.map((action) => action.id), ["emploi-1", "emploi-2"]);
+    });
+
+    test("une tâche ajoutée se coche et se supprime comme les autres ; la rajouter la fait revenir", () async {
+      demo.ajouterObjectif(objectifEmploi(["emploi-1", "emploi-2"]));
+      await repondre("PATCH", "/jeunes/SEVP/plan-action/taches/emploi-1", {"terminee": true});
+      await repondre("DELETE", "/jeunes/SEVP/plan-action/taches/emploi-2");
+
+      expect(progression(await lirePlan()), contains("Trouver un emploi 1/1"));
+
+      demo.ajouterObjectif(objectifEmploi(["emploi-2"]));
+
+      expect(progression(await lirePlan()), contains("Trouver un emploi 1/2"));
+    });
+
+    test("« Annuler » remet dans le plan la tâche retirée", () async {
+      await repondre("DELETE", "/jeunes/SEVP/plan-action/taches/demo-tache-178");
+      expect(progression(await lirePlan()), contains("Passer mon permis 0/5"));
+
+      demo.restaurerTache("demo-tache-178");
+
+      expect(progression(await lirePlan()), contains("Passer mon permis 0/6"));
+    });
+
+    test("la démo suivante repart sans les objectifs ajoutés", () async {
+      demo.ajouterObjectif(objectifEmploi(["emploi-1"]));
+
+      demo.start(missionLocale: false);
+
+      expect(progression(await lirePlan()), isNot(contains("Trouver un emploi")));
+    });
+  });
+
   group("au lancement de l'app", () {
     late MockOnboardingQuestionnaireRepository questionnaireRepository;
     late MockActionPlanRepository actionPlanRepository;
