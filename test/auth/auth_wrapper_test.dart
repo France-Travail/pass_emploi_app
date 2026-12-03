@@ -121,6 +121,53 @@ void main() {
       );
     });
 
+    test('refus de connect à l\'autorisation sur iOS : refus temporaire, non remonté dans Crashlytics', () async {
+      when(() => appAuth.authorizeAndExchangeCode(any())).thenThrow(
+        _appAuthException(
+          platformCode: 'authorize_and_exchange_code_failed',
+          type: 'org.openid.appauth.oauth_authorization',
+          code: '-8',
+          error: 'temporarily_unavailable',
+        ),
+      );
+      await expectLater(
+        authWrapper.login(_loginRequest()),
+        throwsA(isA<AuthWrapperLoginTemporarilyRefusedException>()),
+      );
+      verifyNever(() => crashlytics.recordNonNetworkException(any(), any()));
+    });
+
+    test('refus de connect à l\'autorisation sur Android : refus temporaire', () {
+      when(() => appAuth.authorizeAndExchangeCode(any())).thenThrow(
+        _appAuthException(
+          platformCode: 'authorize_and_exchange_code_failed',
+          type: '1',
+          code: '1006',
+          error: 'temporarily_unavailable',
+        ),
+      );
+      expect(
+        () => authWrapper.login(_loginRequest()),
+        throwsA(isA<AuthWrapperLoginTemporarilyRefusedException>()),
+      );
+    });
+
+    test('refus à l\'autorisation dont la description parle de minutes : pas pris pour une horloge déréglée', () {
+      when(() => appAuth.authorizeAndExchangeCode(any())).thenThrow(
+        _appAuthException(
+          platformCode: 'authorize_and_exchange_code_failed',
+          type: '1',
+          code: '1006',
+          error: 'temporarily_unavailable',
+          legacyDetails: 'Trop de requêtes, réessayez dans 60 minutes.',
+        ),
+      );
+      expect(
+        () => authWrapper.login(_loginRequest()),
+        throwsA(isA<AuthWrapperLoginTemporarilyRefusedException>()),
+      );
+    });
+
     test('erreur OAuth à l\'échange du code : pas un refus temporaire', () {
       when(() => appAuth.authorizeAndExchangeCode(any())).thenThrow(
         _appAuthException(platformCode: 'authorize_and_exchange_code_failed', type: '2', code: '2', error: 'invalid_grant'),
