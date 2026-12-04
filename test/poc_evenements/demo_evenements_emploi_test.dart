@@ -36,7 +36,7 @@ void main() {
     expect(jobDating.fin, DateTime(2026, 12, 4, 15));
   });
 
-  group('« Près de chez moi »', () {
+  group('« Près de moi »', () {
     test('par défaut : en présentiel, à 10 km au plus de Lille, du plus proche dans le temps au plus lointain', () {
       final reponse = rechercherEvenementsDemo(evenements, {'limit': '50'});
 

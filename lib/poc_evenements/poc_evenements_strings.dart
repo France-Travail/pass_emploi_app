@@ -1,7 +1,7 @@
 // Textes du POC « événements France Travail » (branche poc, app 1jeune1solution, tutoiement).
 class PocEvenementsStrings {
   // Onglets
-  static const String ongletPresDeChezMoi = "Près de chez moi";
+  static const String ongletPresDeMoi = "Près de moi";
   static const String ongletADistance = "À distance";
 
   // Carte

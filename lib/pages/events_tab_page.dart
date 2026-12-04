@@ -88,7 +88,12 @@ class _Body extends StatelessWidget {
               ? viewModel.tabs._pages()[0]
               : Column(
                   children: [
-                    DsfrTertiaryNavigation(labels: viewModel.tabs._titles(ongletsPoc: viewModel.ongletsPoc)),
+                    // POC événements : en démo Mission Locale, les 3 onglets tiennent sur une ligne en 14 px,
+                    // même sur un téléphone de 360 dp de large (comme Messages avec l'assistant).
+                    DsfrTertiaryNavigation(
+                      labels: viewModel.tabs._titles(ongletsPoc: viewModel.ongletsPoc),
+                      compact: viewModel.tabs.length > 2,
+                    ),
                     Expanded(
                       child: TabBarView(
                         children: viewModel.tabs._pages(),
@@ -123,7 +128,7 @@ extension _Tabs on List<EventTab> {
     return map((tab) {
       return switch (tab) {
         EventTab.maMissionLocale => Strings.eventTabMaMissionLocale,
-        EventTab.rechercheExternes => ongletsPoc ? PocEvenementsStrings.ongletPresDeChezMoi : Strings.eventTabExternes,
+        EventTab.rechercheExternes => ongletsPoc ? PocEvenementsStrings.ongletPresDeMoi : Strings.eventTabExternes,
         EventTab.aDistance => PocEvenementsStrings.ongletADistance,
       };
     }).toList();

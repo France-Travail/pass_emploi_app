@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/evenement_emploi/details/evenement_emploi_details_state.dart';
 import 'package:pass_emploi_app/features/recherche/evenement_emploi/evenement_emploi_filtres_recherche.dart';
@@ -7,12 +9,15 @@ import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_details
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_modalite.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_places.dart';
 import 'package:pass_emploi_app/models/evenement_emploi/evenement_emploi_type.dart';
+import 'package:pass_emploi_app/pages/events_tab_page.dart';
 import 'package:pass_emploi_app/poc_evenements/filtres_poc_evenements.dart';
 import 'package:pass_emploi_app/poc_evenements/poc_evenements_strings.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_details_page_view_model.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_filtres_view_model.dart';
 import 'package:pass_emploi_app/presentation/evenement_emploi/evenement_emploi_item_view_model.dart';
 import 'package:pass_emploi_app/presentation/events/event_tab_page_view_model.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/widgets/dsfr/dsfr_tertiary_navigation.dart';
 
 import '../doubles/fixtures.dart';
 import '../dsl/app_state_dsl.dart';
@@ -267,13 +272,43 @@ void main() {
       expect(vm.ongletsPoc, isFalse);
     });
 
-    test('en démo : « Près de chez moi » et « À distance », après « Ma Mission Locale » pour un jeune ML', () {
+    test('en démo : « Près de moi » et « À distance », après « Ma Mission Locale » pour un jeune ML', () {
       final ft = EventsTabPageViewModel.create(givenState().loggedInPoleEmploiUser().withDemoMode().store());
       final ml = EventsTabPageViewModel.create(givenState().loggedInMiloUser().withDemoMode().store());
 
       expect(ft.tabs, [EventTab.rechercheExternes, EventTab.aDistance]);
       expect(ft.ongletsPoc, isTrue);
       expect(ml.tabs, [EventTab.maMissionLocale, EventTab.rechercheExternes, EventTab.aDistance]);
+    });
+
+    testWidgets('en démo Mission Locale : 3 onglets en 14 px, pour tenir sur une ligne même sur un petit téléphone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: givenState().loggedInMiloUser().withDemoMode().succeedEventList().spyStore(),
+          child: MaterialApp(home: EventsTabPage()),
+        ),
+      );
+
+      final onglets = tester.widget<DsfrTertiaryNavigation>(find.byType(DsfrTertiaryNavigation));
+      expect(onglets.labels, ['Ma Mission Locale', 'Près de moi', 'À distance']);
+      expect(onglets.compact, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('en démo France Travail : 2 onglets, à la taille habituelle (16 px)', (tester) async {
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: givenState().loggedInPoleEmploiUser().withDemoMode().spyStore(),
+          child: MaterialApp(home: EventsTabPage()),
+        ),
+      );
+
+      final onglets = tester.widget<DsfrTertiaryNavigation>(find.byType(DsfrTertiaryNavigation));
+      expect(onglets.labels, ['Près de moi', 'À distance']);
+      expect(onglets.compact, isFalse);
+      await tester.pump(const Duration(seconds: 1));
     });
 
     test('les filtres du POC ne s’affichent qu’en démo, rayon de 10 km par défaut', () {

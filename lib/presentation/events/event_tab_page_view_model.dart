@@ -8,7 +8,7 @@ enum EventTab { maMissionLocale, rechercheExternes, aDistance }
 
 class EventsTabPageViewModel extends Equatable {
   final List<EventTab> tabs;
-  // POC événements : onglets « Près de chez moi » et « À distance », en mode démo seulement (notre API exige
+  // POC événements : onglets « Près de moi » et « À distance », en mode démo seulement (notre API exige
   // encore une ville).
   final bool ongletsPoc;
 
