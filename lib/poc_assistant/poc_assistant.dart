@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
@@ -658,10 +659,12 @@ class PocAssistant extends ChangeNotifier {
           theme: 'ENGAGER',
         );
       case PocAssistantIntention.finDeMois:
+        // POC Aides Jeunes : le simulateur d'aides d'abord (il s'ouvre dans l'app), puis les Restos du cœur. Le lien des
+        // épiceries solidaires (demo-tache-205, episol.net) ne répond plus.
         _repondreActions(
           contexte,
           intro: PocAssistantTextes.introFinDeMois,
-          ids: const ['demo-tache-205', 'demo-tache-206'],
+          ids: const ['demo-tache-204', 'demo-tache-207'],
           theme: 'FIN_DE_MOIS',
         );
       case PocAssistantIntention.sante:
@@ -851,7 +854,13 @@ class PocAssistant extends ChangeNotifier {
   ActionPlanObjective? _objectifPasCommence(PocAssistantContexte contexte) {
     for (final objectif in contexte.plan?.objectives ?? const <ActionPlanObjective>[]) {
       final dejaVu = _objectifsEcartes.contains(objectif.id) || _objectifsProposes.contains(objectif.id);
-      if (objectif.doneCount == 0 && objectif.totalCount > 0 && !dejaVu && !estNouveau(objectif.id)) return objectif;
+      if (objectif.doneCount == 0 && objectif.totalCount > 0 && !dejaVu && !estNouveau(objectif.id)) {
+        // POC Aides Jeunes : le simulateur arrive quand le jeune parle d'argent, jamais par un rappel ni une
+        // notification. Un objectif qui commencerait par lui n'est pas relancé.
+        final premiere = _premiereDuFil(objectif);
+        if (premiere != null && pocEstLaTacheAidesJeunes(premiere)) continue;
+        return objectif;
+      }
     }
     return null;
   }

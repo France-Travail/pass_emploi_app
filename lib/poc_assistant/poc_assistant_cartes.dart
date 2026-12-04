@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -129,7 +130,10 @@ class PocAssistantCarteService extends StatelessWidget {
         onTap: onOuvrir,
         child: DsfrButton(
           label: PocAssistantTextes.ouvrir,
-          icon: DsfrIcons.systemExternalLinkLine,
+          // POC Aides Jeunes : le simulateur s'ouvre dans l'app, pas dans le navigateur.
+          icon: pocEstLeSimulateurAidesJeunes(service.url)
+              ? DsfrIcons.systemArrowRightSLine
+              : DsfrIcons.systemExternalLinkLine,
           iconLocation: DsfrButtonIconLocation.right,
           variant: variante,
           size: DsfrComponentSize.md,

@@ -146,6 +146,8 @@ class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionna
         prenom: widget.answers.prenom,
         accompagne: !StoreProvider.of<AppState>(context).state.isInviteLoginMode(),
         onCommencer: _commencer,
+        // POC Aides Jeunes : « Fin de mois difficile » fait passer le simulateur d'aides en premier.
+        freins: widget.answers.freins,
       );
     }
     return PocChargementSuggestions(nombre: _nombreAffiche(), progression: _progress);

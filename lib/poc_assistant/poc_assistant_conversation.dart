@@ -13,6 +13,7 @@ import 'package:pass_emploi_app/pages/offre_emploi/offre_emploi_details_page.dar
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_cartes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
@@ -167,6 +168,13 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
     final url = service.url;
     if (url == null || url.isEmpty) return;
     if (aSuivre) _assistant.lienOuvert(service.id);
+    // POC Aides Jeunes : le simulateur s'ouvre dans l'app. « Tu as pu le faire ? » part de sa fermeture, et non du
+    // retour dans l'app (un lien « Faire la demande » ouvert depuis le simulateur fait sortir de l'app, puis y revenir).
+    if (pocEstLeSimulateurAidesJeunes(url)) {
+      await PocAidesJeunes.ouvrirSimulateur(context);
+      if (mounted) await _demanderSiFait();
+      return;
+    }
     var ouvert = false;
     try {
       ouvert = await PocAssistantConversation.ouvrirLien(url);

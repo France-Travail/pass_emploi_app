@@ -87,6 +87,8 @@ dev_dependencies:
   mocktail: ^1.0.5
   http_mock_adapter: "0.6.1"
   async: "2.13.1"
+  # POC Aides Jeunes : fausse WebView pour tester l'écran du simulateur
+  webview_flutter_platform_interface: ^2.15.1
   # Static analysis
   flutter_lints: ^6.0.0
 

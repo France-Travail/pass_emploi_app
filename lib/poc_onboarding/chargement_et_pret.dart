@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
@@ -252,14 +254,35 @@ class PocPropositionDeDepart {
   final ActionPlanAction action;
 
   /// Une proposition par objectif, dans l'ordre du plan, 3 au plus.
-  static List<PocPropositionDeDepart> depuis(ActionPlan plan) {
-    final propositions = <PocPropositionDeDepart>[];
+  ///
+  /// POC Aides Jeunes : si le jeune a coché le frein « Fin de mois difficile », le simulateur d'aides passe en premier
+  /// (la page le choisit d'avance). Un manque d'argent bloque tout le reste, et la simulation prend 5 minutes. Les
+  /// autres objectifs suivent, dans l'ordre du plan.
+  static List<PocPropositionDeDepart> depuis(ActionPlan plan, {Set<QuestionnaireFrein> freins = const {}}) {
+    final aidesJeunes = freins.contains(QuestionnaireFrein.finDeMois) ? _aidesJeunes(plan) : null;
+    final propositions = <PocPropositionDeDepart>[?aidesJeunes];
     for (final objectif in plan.objectives) {
-      final action = objectif.actions.where((action) => !action.done).firstOrNull;
-      if (action != null) propositions.add(PocPropositionDeDepart(objectif, action));
       if (propositions.length == 3) break;
+      if (aidesJeunes != null && objectif.id == aidesJeunes.objectif.id) continue;
+      final action = objectif.actions
+          .where((action) => !action.done && (aidesJeunes == null || !pocEstLaTacheAidesJeunes(action)))
+          .firstOrNull;
+      if (action != null) propositions.add(PocPropositionDeDepart(objectif, action));
     }
     return propositions;
+  }
+
+  /// La tâche du simulateur encore à faire, de préférence dans l'objectif « Boucler mes fins de mois ».
+  static PocPropositionDeDepart? _aidesJeunes(ActionPlan plan) {
+    final objectifs = [
+      ...plan.objectives.where((objectif) => objectif.theme == 'FIN_DE_MOIS'),
+      ...plan.objectives.where((objectif) => objectif.theme != 'FIN_DE_MOIS'),
+    ];
+    for (final objectif in objectifs) {
+      final action = objectif.actions.where((action) => !action.done && pocEstLaTacheAidesJeunes(action)).firstOrNull;
+      if (action != null) return PocPropositionDeDepart(objectif, action);
+    }
+    return null;
   }
 }
 
@@ -272,6 +295,7 @@ class PocSuggestionsPretes extends StatefulWidget {
     required this.prenom,
     required this.accompagne,
     required this.onCommencer,
+    this.freins = const {},
   });
 
   final ActionPlan plan;
@@ -279,12 +303,18 @@ class PocSuggestionsPretes extends StatefulWidget {
   final bool accompagne;
   final void Function(String? actionId) onCommencer;
 
+  /// Les freins cochés dans le questionnaire : « Fin de mois difficile » fait passer le simulateur d'aides en premier.
+  final Set<QuestionnaireFrein> freins;
+
   @override
   State<PocSuggestionsPretes> createState() => _PocSuggestionsPretesState();
 }
 
 class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
-  late final List<PocPropositionDeDepart> _propositions = PocPropositionDeDepart.depuis(widget.plan);
+  late final List<PocPropositionDeDepart> _propositions = PocPropositionDeDepart.depuis(
+    widget.plan,
+    freins: widget.freins,
+  );
   late String? _choix = _propositions.firstOrNull?.action.id;
 
   @override

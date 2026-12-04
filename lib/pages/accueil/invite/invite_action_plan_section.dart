@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -12,6 +14,8 @@ import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_fenetre_retour.dart';
+import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
@@ -26,7 +30,6 @@ import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
-import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/expandable_header_semantics.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
@@ -702,7 +705,8 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
             // manually ajusted to match the text
             padding: const EdgeInsets.only(top: 2.0),
             child: Icon(
-              DsfrIcons.systemExternalLinkLine,
+              // POC Aides Jeunes : le simulateur s'ouvre dans l'app, pas dans le navigateur.
+              pocEstLaTacheAidesJeunes(action) ? DsfrIcons.systemArrowRightSLine : DsfrIcons.systemExternalLinkLine,
               size: 12,
               color: DsfrColorDecisions.textActionHighBlueFrance(
                 context,
@@ -748,7 +752,18 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
         if (action.serviceName != null) action.serviceName,
       ].join(' | '),
     ).send();
-    launchExternalUrl(action.url!);
+    unawaited(_ouvrirLeLien(action));
+  }
+
+  // POC Aides Jeunes : le simulateur s'ouvre dans l'app (les autres sites, dans le navigateur). Quand le jeune le
+  // referme, « Tu as pu faire la simulation ? » ; « Oui, c'est fait » suit la même règle qu'une coche.
+  Future<void> _ouvrirLeLien(ActionPlanAction ouverte) async {
+    final simulateurReferme = await PocAidesJeunes.ouvrirLienDuPlan(context, ouverte.url!);
+    // Le plan a pu être relu pendant la simulation : la question porte sur la même suggestion, si elle reste à faire.
+    bool resteAFaire() => widget.action.id == ouverte.id && !widget.action.done;
+    if (!simulateurReferme || !mounted || !resteAFaire()) return;
+    final reponse = await PocAidesFenetreRetour.show(context, widget.action);
+    if (reponse == PocAidesReponseRetour.oui && mounted && resteAFaire()) widget.onToggleDone();
   }
 }
 

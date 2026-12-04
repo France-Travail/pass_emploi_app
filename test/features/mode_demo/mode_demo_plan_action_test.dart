@@ -64,7 +64,7 @@ void main() {
 
       expect(
         progression(plan),
-        "Découvrir des métiers 2/8 | M'engager 1/3 | Passer mon permis 0/6 | Boucler mes fins de mois 1/5 | "
+        "Découvrir des métiers 2/8 | M'engager 1/3 | Passer mon permis 0/6 | Boucler mes fins de mois 0/5 | "
         "Prendre soin de ma santé 0/3",
       );
       expect(plan.objectives.map((objectif) => objectif.theme), [
@@ -140,7 +140,7 @@ void main() {
 
       expect(
         progression(await lirePlan()),
-        "Découvrir des métiers 1/8 | M'engager 1/2 | Passer mon permis 1/6 | Boucler mes fins de mois 1/5 | "
+        "Découvrir des métiers 1/8 | M'engager 1/2 | Passer mon permis 1/6 | Boucler mes fins de mois 0/5 | "
         "Prendre soin de ma santé 0/3",
       );
 

@@ -256,7 +256,7 @@ void main() {
       await toucher(tester, find.text(PocAssistantTextes.demandeBilan));
       await attendreLaReponse(tester);
 
-      expect(find.text(PocAssistantTextes.bilan(4, 25)), findsOneWidget);
+      expect(find.text(PocAssistantTextes.bilan(3, 25)), findsOneWidget);
       expect(find.text(PocAssistantTextes.queFaireEnsuite), findsOneWidget);
       // Une ligne par objectif du plan, avec son avancement.
       expect(find.text(Strings.inviteAccueilProgressBadge(0, 6)), findsOneWidget);

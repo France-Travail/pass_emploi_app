@@ -207,12 +207,12 @@ void main() {
 
       await assistant.demander(PocAssistantTextes.demandeBilan, plan);
 
-      expect(reponses().last.texte, PocAssistantTextes.bilan(4, 25));
+      expect(reponses().last.texte, PocAssistantTextes.bilan(3, 25));
       expect(reponses().last.pieces.whereType<PocAssistantPieceProgression>().map((p) => '${p.faites}/${p.total}'), [
         '2/8',
         '1/3',
         '0/6',
-        '1/5',
+        '0/5',
         '0/3',
       ]);
       expect(libelles(), [PocAssistantTextes.queFaireEnsuite]);
