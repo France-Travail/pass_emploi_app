@@ -42,7 +42,7 @@ class _CejStrings {
   static String modeDemoExplicationPremierPoint3 = " l’application 1jeune1solution utilisée par vos bénéficiaires.";
   static String legalNoticeUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_mentions_legales";
   static String privacyPolicyUrl =
-      "https://travail-emploi.gouv.fr/application-contrat-dengagement-jeune-cej-traitement-des-donnees-personnelles";
+      "https://www.francetravail.fr/informations/informations-legales-et-conditio/protection-des-donnees-personnel.html";
   static String termsOfServiceUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_conditions_generales";
   static String accessibilityUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_accessibilite_application";
 }
