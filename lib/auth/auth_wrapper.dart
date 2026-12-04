@@ -45,6 +45,9 @@ class AuthWrapper {
     } on PlatformException catch (e, stack) {
       final message = e.toString();
       if (e.isNetworkException()) throw AuthWrapperNetworkException(message);
+      if (e.isCodeExchangeFailing() && e.isAuthorizationTemporarilyUnavailable()) {
+        throw AuthWrapperLoginTemporarilyRefusedException(message);
+      }
       if (e.isDeviceClockWrong()) throw AuthWrapperWrongDeviceClockException(message);
       if (e.isCodeExchangeFailing() && e.isUserCancellation()) throw UserCanceledLoginException(message);
       if (e.isCodeExchangeFailing() && e.isRefusedWithoutOAuthError()) {
@@ -195,6 +198,10 @@ extension on PlatformException {
   // Android : AppAuth perd le statut HTTP. Un corps sans `error` ni `token_type`, ou qui n'est
   // pas du JSON, donne JSON_DESERIALIZATION_ERROR (5) : impossible de distinguer un 429 d'un 5xx.
   bool isRefusedWithoutOAuthError() => _isAppAuthGeneralError(iosCode: '-6', androidCode: '5');
+
+  // Refus de connect à l'étape d'autorisation, dans le navigateur (rate limit) : connect renvoie
+  // vers l'app avec l'erreur OAuth `temporarily_unavailable` (RFC 6749 §4.1.2.1).
+  bool isAuthorizationTemporarilyUnavailable() => _appAuthError().error == 'temporarily_unavailable';
 
   bool _isAppAuthGeneralError({required String iosCode, required String androidCode}) {
     if (code != "token_failed" && !isCodeExchangeFailing()) return false;
