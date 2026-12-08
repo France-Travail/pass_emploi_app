@@ -65,6 +65,10 @@ class ModeDemoPlanAction {
     _planGenere = false;
   }
 
+  /// POC « Comment ça marche ? » : le jeune a coché au moins une tâche depuis son entrée en démo. Les tâches déjà
+  /// faites du plan de la démo ne comptent pas.
+  bool get aCocheUneTache => _checkedTasks.values.any((done) => done);
+
   /// POC parcours métiers : ajoute une tâche en tête de l'objectif du thème donné (« DECOUVRIR_METIERS »), au format
   /// du fichier du plan. Si elle y est déjà, rien ne change ; si elle avait été supprimée, elle revient.
   void ajouterTache(String theme, Map<String, dynamic> tache) {

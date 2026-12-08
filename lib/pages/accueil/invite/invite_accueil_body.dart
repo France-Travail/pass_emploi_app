@@ -4,6 +4,7 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
@@ -12,6 +13,7 @@ import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/onboarding_questionnaire_progress_card.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_accueil.dart';
+import 'package:pass_emploi_app/poc_onboarding/comment_ca_marche.dart';
 import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
@@ -171,7 +173,9 @@ class _Content extends StatelessWidget {
                   viewModel.resumeOnboarding(OnboardingQuestionnaireEntryPoint.planVideModifier);
                 },
               )
-            else
+            else ...[
+              // POC « Comment ça marche ? » (maquette 420:2515) : jusqu'à la première coche d'une tâche.
+              if (Brand.isCej()) PocCommentCaMarcheAccueil(plan: viewModel.plan),
               InviteActionPlanSection(
                 plan: viewModel.plan,
                 onToggleDone: (id) => viewModel.doitDeclarer(id)
@@ -181,6 +185,7 @@ class _Content extends StatelessWidget {
                 onFeedback: viewModel.giveObjectiveFeedback,
                 onObjectiveExpanded: viewModel.onPlanActionExpanded,
               ),
+            ],
           ],
           if (viewModel.showQuestionnaireCard && viewModel.mode == InviteAccueilMode.partiel) ...[
             const SizedBox(height: Margins.spacing_base),

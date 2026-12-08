@@ -6,12 +6,11 @@ import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
-import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
+import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
-import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 
 /// Écran de chargement (maquette Q9) : le nombre de suggestions trouvées, la progression et 4 étapes.
 /// [nombre] est l'estimation du questionnaire, puis le vrai nombre dès que le plan est arrivé.
@@ -208,7 +207,9 @@ class _EtapeDuChargement extends StatelessWidget {
         children: [
           pastille,
           const SizedBox(width: 10),
-          Expanded(child: Text(libelle, style: style.copyWith(height: 24 / 16))),
+          Expanded(
+            child: Text(libelle, style: style.copyWith(height: 24 / 16)),
+          ),
         ],
       ),
     );
@@ -246,81 +247,30 @@ class _CercleEnTirets extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Une suggestion proposée sur « C'est prêt » : la première non faite d'un objectif.
-class PocPropositionDeDepart {
-  const PocPropositionDeDepart(this.objectif, this.action);
-
-  final ActionPlanObjective objectif;
-  final ActionPlanAction action;
-
-  /// Une proposition par objectif, dans l'ordre du plan, 3 au plus.
-  ///
-  /// POC Aides Jeunes : si le jeune a coché le frein « Fin de mois difficile », le simulateur d'aides passe en premier
-  /// (la page le choisit d'avance). Un manque d'argent bloque tout le reste, et la simulation prend 5 minutes. Les
-  /// autres objectifs suivent, dans l'ordre du plan.
-  static List<PocPropositionDeDepart> depuis(ActionPlan plan, {Set<QuestionnaireFrein> freins = const {}}) {
-    final aidesJeunes = freins.contains(QuestionnaireFrein.finDeMois) ? _aidesJeunes(plan) : null;
-    final propositions = <PocPropositionDeDepart>[?aidesJeunes];
-    for (final objectif in plan.objectives) {
-      if (propositions.length == 3) break;
-      if (aidesJeunes != null && objectif.id == aidesJeunes.objectif.id) continue;
-      final action = objectif.actions
-          .where((action) => !action.done && (aidesJeunes == null || !pocEstLaTacheAidesJeunes(action)))
-          .firstOrNull;
-      if (action != null) propositions.add(PocPropositionDeDepart(objectif, action));
-    }
-    return propositions;
-  }
-
-  /// La tâche du simulateur encore à faire, de préférence dans l'objectif « Boucler mes fins de mois ».
-  static PocPropositionDeDepart? _aidesJeunes(ActionPlan plan) {
-    final objectifs = [
-      ...plan.objectives.where((objectif) => objectif.theme == 'FIN_DE_MOIS'),
-      ...plan.objectives.where((objectif) => objectif.theme != 'FIN_DE_MOIS'),
-    ];
-    for (final objectif in objectifs) {
-      final action = objectif.actions.where((action) => !action.done && pocEstLaTacheAidesJeunes(action)).firstOrNull;
-      if (action != null) return PocPropositionDeDepart(objectif, action);
-    }
-    return null;
-  }
-}
-
-/// Écran « C'est prêt » (maquettes U7 invité et A7 accompagné) : le nombre de suggestions par thème, puis le choix
-/// de la première. Le bouton mène à l'accueil, sur la suggestion choisie.
+/// Écran « C'est prêt » (maquette U7 du 08/12/2026, 420:2270) : tous les objectifs et freins cochés qui ont des
+/// suggestions, dans l'ordre du plan (celui du questionnaire, que l'API applique), avec leur nombre de suggestions. Le
+/// premier est choisi d'avance (choix de Steph : plus de simulateur d'aides mis en premier). Le bouton mène à
+/// l'accueil, sur l'objectif choisi, ouvert.
 class PocSuggestionsPretes extends StatefulWidget {
-  const PocSuggestionsPretes({
-    super.key,
-    required this.plan,
-    required this.prenom,
-    required this.accompagne,
-    required this.onCommencer,
-    this.freins = const {},
-  });
+  const PocSuggestionsPretes({super.key, required this.plan, required this.prenom, required this.onCommencer});
 
   final ActionPlan plan;
   final String? prenom;
-  final bool accompagne;
-  final void Function(String? actionId) onCommencer;
-
-  /// Les freins cochés dans le questionnaire : « Fin de mois difficile » fait passer le simulateur d'aides en premier.
-  final Set<QuestionnaireFrein> freins;
+  final void Function(String? objectifId) onCommencer;
 
   @override
   State<PocSuggestionsPretes> createState() => _PocSuggestionsPretesState();
 }
 
 class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
-  late final List<PocPropositionDeDepart> _propositions = PocPropositionDeDepart.depuis(
-    widget.plan,
-    freins: widget.freins,
-  );
-  late String? _choix = _propositions.firstOrNull?.action.id;
+  late final List<ActionPlanObjective> _objectifs = [
+    for (final objectif in widget.plan.objectives)
+      if (objectif.actions.isNotEmpty) objectif,
+  ];
+  late String? _choix = _objectifs.firstOrNull?.id;
 
   @override
   Widget build(BuildContext context) {
-    final objectifs = widget.plan.objectives.where((objectif) => objectif.actions.isNotEmpty).toList();
-    final total = objectifs.fold<int>(0, (somme, objectif) => somme + objectif.totalCount);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -338,86 +288,46 @@ class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
                     withIcon: true,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 AutoFocusA11y(
                   child: PocTitreSurligne(
                     debut: PocOnboardingTextes.pretTitreDebut(widget.prenom),
-                    surligne: PocOnboardingTextes.pretTitreSurligne(total),
+                    surligne: PocOnboardingTextes.pretTitreSurligne,
                     fontSize: 28,
                     lineHeight: 36,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final objectif in objectifs)
-                      _EtiquetteTheme(
-                        libelle: PocOnboardingTextes.pretTheme(
-                          '${actionPlanEmojiForTheme(objectif.theme)} ${_libelleCourt(objectif)}',
-                          objectif.totalCount,
-                        ),
-                      ),
-                  ],
-                ),
-                if (_propositions.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  Semantics(
-                    headingLevel: 2,
-                    child: Text(
-                      PocOnboardingTextes.pretQuestion,
-                      style: DsfrTextStyle.headline5(color: DsfrColorDecisions.textTitleGrey(context))
-                          .copyWith(height: 28 / 20),
-                    ),
+                const SizedBox(height: 16),
+                Text(
+                  PocOnboardingTextes.pretTexte(
+                    avecObjectifs: _objectifs.any((objectif) => !_estUnFrein(objectif)),
+                    avecFreins: _objectifs.any(_estUnFrein),
                   ),
-                  const SizedBox(height: 12),
-                  for (final proposition in _propositions)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: GroupLabelSemantics(
-                        groupLabel: PocOnboardingTextes.pretGroupeA11y,
-                        child: DsfrRadioRichButton<String>(
-                          title: proposition.action.label,
-                          value: proposition.action.id,
-                          groupValue: _choix,
-                          size: DsfrComponentSize.md,
-                          isExpanded: true,
-                          trailingIcon: OnboardingQuestionnaireEmojiIllustration(
-                            emoji: actionPlanEmojiForTheme(proposition.objectif.theme),
-                            backgroundColor: actionPlanColorForTheme(proposition.objectif.theme),
-                          ),
-                          onChanged: (valeur) => setState(() => _choix = valeur),
+                  style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))
+                      .copyWith(height: 24 / 16),
+                ),
+                const SizedBox(height: 16),
+                for (final objectif in _objectifs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: GroupLabelSemantics(
+                      groupLabel: PocOnboardingTextes.pretGroupeA11y,
+                      child: DsfrRadioRichButton<String>(
+                        title: _libelle(objectif),
+                        description: _estUnFrein(objectif)
+                            ? PocOnboardingTextes.pretFrein(objectif.totalCount)
+                            : PocOnboardingTextes.pretObjectif(objectif.totalCount),
+                        value: objectif.id,
+                        groupValue: _choix,
+                        size: DsfrComponentSize.md,
+                        isExpanded: true,
+                        trailingIcon: OnboardingQuestionnaireEmojiIllustration(
+                          emoji: actionPlanEmojiForTheme(objectif.theme),
+                          backgroundColor: actionPlanColorForTheme(objectif.theme),
                         ),
+                        onChanged: (valeur) => setState(() => _choix = valeur),
                       ),
                     ),
-                ],
-                const SizedBox(height: 8),
-                if (widget.accompagne)
-                  PocEncart(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          PocOnboardingTextes.pretEncartTitre,
-                          semanticsLabel: PocOnboardingTextes.pretEncartTitre.removeEmojisForScreenReaders(),
-                          style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))
-                              .copyWith(height: 24 / 16),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          PocOnboardingTextes.pretEncartTexte,
-                          style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context))
-                              .copyWith(height: 20 / 14),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Text(
-                    PocOnboardingTextes.pretNoteInvite,
-                    style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textMentionGrey(context))
-                        .copyWith(height: 24 / 14),
                   ),
               ],
             ),
@@ -440,51 +350,18 @@ class _PocSuggestionsPretesState extends State<PocSuggestionsPretes> {
   }
 }
 
-/// Étiquette DSFR non cliquable (fond gris contrasté) : restituée comme un simple texte (A11y 6.2).
-class _EtiquetteTheme extends StatelessWidget {
-  const _EtiquetteTheme({required this.libelle});
-
-  final String libelle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: libelle.removeEmojisForScreenReaders(),
-      excludeSemantics: true,
-      child: DsfrTag(
-        label: libelle,
-        size: DsfrComponentSize.sm,
-        backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
-        textColor: DsfrColorDecisions.textLabelGrey(context),
-      ),
-    );
+/// Le libellé coché dans le questionnaire (« Découvrir des métiers », « Pas de permis »), retrouvé par le thème ;
+/// sinon le titre de l'objectif.
+String _libelle(ActionPlanObjective objectif) {
+  for (final questionnaire in QuestionnaireObjectif.values) {
+    if (questionnaire.pocTheme == objectif.theme) return questionnaire.label;
   }
+  for (final questionnaire in QuestionnaireFrein.values) {
+    if (questionnaire.pocTheme == objectif.theme) return questionnaire.label;
+  }
+  return objectif.title;
 }
 
-/// Nom court du thème, comme dans la maquette (« Un emploi · 9 ») ; sinon le titre de l'objectif.
-String _libelleCourt(ActionPlanObjective objectif) => switch (objectif.theme) {
-  'EMPLOI' => 'Un emploi',
-  'DECOUVRIR_METIERS' => 'Des métiers',
-  'ORIENTER' => 'M’orienter',
-  'FORMER' => 'Me former',
-  'STAGE_IMMERSION' => 'Un stage',
-  'ALTERNANCE' => 'Une alternance',
-  'ENGAGER' => 'M’engager',
-  'MOBILITE_INTERNATIONALE' => 'L’international',
-  'ACCOMPAGNE' => 'Mes démarches',
-  'CREER_ACTIVITE' => 'Mon activité',
-  'VIE_QUOTIDIENNE' => 'Mon quotidien',
-  'PAS_DE_PERMIS' => 'Mon permis',
-  'PAS_DE_TRANSPORT' => 'Mes trajets',
-  'PAS_DE_LOGEMENT' => 'Mon logement',
-  'MANQUE_CONFIANCE' => 'Ma confiance',
-  'FIN_DE_MOIS' => 'Mes fins de mois',
-  'PAS_DE_DIPLOME' => 'Un diplôme',
-  'PEU_EXPERIENCE' => 'De l’expérience',
-  'SANTE' => 'Ma santé',
-  'GARDE_ENFANT' => 'Mes enfants',
-  'NUMERIQUE' => 'Le numérique',
-  'FRANCAIS' => 'Le français',
-  _ => objectif.title,
-};
+bool _estUnFrein(ActionPlanObjective objectif) {
+  return QuestionnaireFrein.values.any((frein) => frein.pocTheme == objectif.theme);
+}

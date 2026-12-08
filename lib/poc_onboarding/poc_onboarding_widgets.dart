@@ -310,7 +310,7 @@ class PocIndicateurPages extends StatelessWidget {
 }
 
 /// Badge DSFR qui rapetisse au lieu de déborder : le badge de flutter_dsfr ne passe pas à la ligne (le DSFR le
-/// tronque), et « Indispensable pour tes suggestions » ne tient pas sur un petit écran ou avec un texte agrandi.
+/// tronque), et « Obligatoire pour tes suggestions » ne tient pas sur un petit écran ou avec un texte agrandi.
 class PocBadge extends StatelessWidget {
   const PocBadge(this.badge, {super.key, this.alignment = Alignment.centerLeft});
 
@@ -323,22 +323,19 @@ class PocBadge extends StatelessWidget {
   }
 }
 
-/// Encart DSFR « mise en avant » sans barre, sur fond glycine 975 comme dans la maquette (« Comment ça marche »).
-class PocEncart extends StatelessWidget {
-  const PocEncart({super.key, required this.child});
-
-  final Widget child;
+/// Badge « Obligatoire pour tes suggestions » (maquette Q5 du 08/12/2026, 420:2046), sous la question des étapes
+/// « situation » et « objectifs » : sans elles, l'API ne propose aucune suggestion.
+class PocBadgeObligatoire extends StatelessWidget {
+  const PocBadgeObligatoire({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DsfrColors.purpleGlycine975,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: child,
+    return const PocBadge(
+      DsfrBadge(
+        label: PocOnboardingTextes.questionnaireObligatoire,
+        type: DsfrBadgeType.news,
+        size: DsfrComponentSize.md,
+        withIcon: true,
       ),
     );
   }

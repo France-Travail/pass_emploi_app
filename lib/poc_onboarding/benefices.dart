@@ -60,9 +60,9 @@ class _PocBeneficesScreenState extends State<PocBeneficesScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      _Benefice1(titreKey: _titreKeys[0], onPasser: _terminer),
-      _Benefice2(titreKey: _titreKeys[1], onPasser: _terminer),
-      _Benefice3(titreKey: _titreKeys[2], onPasser: _terminer),
+      _Benefice1(titreKey: _titreKeys[0]),
+      _Benefice2(titreKey: _titreKeys[1]),
+      _Benefice3(titreKey: _titreKeys[2]),
       _Benefice4(titreKey: _titreKeys[3]),
     ];
     return Scaffold(
@@ -116,7 +116,8 @@ class _PocBeneficesScreenState extends State<PocBeneficesScreen> {
   }
 }
 
-/// Une page de présentation : en-tête « 1jeune1solution » (et « Passer »), titre surligné, illustration, description.
+/// Une page de présentation : en-tête « 1jeune1solution », titre surligné, illustration, description. Plus de
+/// « Passer » depuis la maquette du 08/12/2026 : le jeune voit les 4 pages.
 class _PageBenefice extends StatelessWidget {
   const _PageBenefice({
     required this.titreKey,
@@ -125,7 +126,7 @@ class _PageBenefice extends StatelessWidget {
     required this.titreSurligne,
     required this.illustration,
     required this.description,
-    this.onPasser,
+    this.descriptionSousLeTitre = false,
     this.focusALOuverture = false,
   });
 
@@ -135,7 +136,9 @@ class _PageBenefice extends StatelessWidget {
   final String titreSurligne;
   final Widget illustration;
   final String description;
-  final VoidCallback? onPasser;
+
+  /// Maquette B4 du 08/12/2026 : la description suit le titre, au-dessus de l'illustration.
+  final bool descriptionSousLeTitre;
 
   /// A11y : seule la 1re page prend le focus à l'ouverture ; les suivantes le reçoivent au changement de page.
   final bool focusALOuverture;
@@ -156,19 +159,11 @@ class _PageBenefice extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            PocOnboardingTextes.marque,
-                            style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))
-                                .copyWith(height: 24 / 16),
-                          ),
-                        ),
-                        if (onPasser != null)
-                          DsfrLink(label: PocOnboardingTextes.passer, onTap: onPasser),
-                      ],
+                    child: Text(
+                      PocOnboardingTextes.marque,
+                      textAlign: TextAlign.center,
+                      style: DsfrTextStyle.headline2(color: DsfrColorDecisions.textTitleGrey(context))
+                          .copyWith(height: 36 / 28),
                     ),
                   ),
                   Expanded(
@@ -192,6 +187,10 @@ class _PageBenefice extends StatelessWidget {
                                       surligne: titreSurligne,
                                     ),
                                   ),
+                                  if (descriptionSousLeTitre) ...[
+                                    const SizedBox(height: 10),
+                                    _Description(description),
+                                  ],
                                   const SizedBox(height: 20),
                                   illustration,
                                   // Place des points et de la vague, sous l'illustration.
@@ -204,14 +203,11 @@ class _PageBenefice extends StatelessWidget {
                       },
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: Text(
-                      description,
-                      style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))
-                          .copyWith(height: 24 / 16),
+                  if (!descriptionSousLeTitre)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: _Description(description),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -222,17 +218,29 @@ class _PageBenefice extends StatelessWidget {
   }
 }
 
+class _Description extends StatelessWidget {
+  const _Description(this.texte);
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      texte,
+      style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)).copyWith(height: 24 / 16),
+    );
+  }
+}
+
 class _Benefice1 extends StatelessWidget {
-  const _Benefice1({required this.titreKey, required this.onPasser});
+  const _Benefice1({required this.titreKey});
 
   final GlobalKey titreKey;
-  final VoidCallback onPasser;
 
   @override
   Widget build(BuildContext context) {
     return _PageBenefice(
       titreKey: titreKey,
-      onPasser: onPasser,
       focusALOuverture: true,
       formeHautDroite: PocDeco.formeVerteGrande,
       titreDebut: PocOnboardingTextes.benefice1Debut,
@@ -253,16 +261,14 @@ class _Benefice1 extends StatelessWidget {
 }
 
 class _Benefice2 extends StatelessWidget {
-  const _Benefice2({required this.titreKey, required this.onPasser});
+  const _Benefice2({required this.titreKey});
 
   final GlobalKey titreKey;
-  final VoidCallback onPasser;
 
   @override
   Widget build(BuildContext context) {
     return _PageBenefice(
       titreKey: titreKey,
-      onPasser: onPasser,
       formeHautDroite: PocDeco.formeRoseGrande,
       titreDebut: PocOnboardingTextes.benefice2Debut,
       titreSurligne: PocOnboardingTextes.benefice2Surligne,
@@ -368,16 +374,14 @@ class _TuileAide extends StatelessWidget {
 }
 
 class _Benefice3 extends StatelessWidget {
-  const _Benefice3({required this.titreKey, required this.onPasser});
+  const _Benefice3({required this.titreKey});
 
   final GlobalKey titreKey;
-  final VoidCallback onPasser;
 
   @override
   Widget build(BuildContext context) {
     return _PageBenefice(
       titreKey: titreKey,
-      onPasser: onPasser,
       formeHautDroite: PocDeco.formeVerteGrande,
       titreDebut: PocOnboardingTextes.benefice3Debut,
       titreSurligne: PocOnboardingTextes.benefice3Surligne,
@@ -415,8 +419,16 @@ class _MiniCarte extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              Positioned(left: x(-20), top: 120, child: Container(width: x(400), height: 14, color: blanc)),
-              Positioned(left: x(150), top: -20, child: Container(width: 14, height: 280, color: blanc)),
+              Positioned(
+                left: x(-20),
+                top: 120,
+                child: Container(width: x(400), height: 14, color: blanc),
+              ),
+              Positioned(
+                left: x(150),
+                top: -20,
+                child: Container(width: 14, height: 280, color: blanc),
+              ),
               Positioned(
                 left: x(-21.66),
                 top: 40,
@@ -431,7 +443,11 @@ class _MiniCarte extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(left: x(240), top: 0, child: Container(width: 8, height: 260, color: blanc)),
+              Positioned(
+                left: x(240),
+                top: 0,
+                child: Container(width: 8, height: 260, color: blanc),
+              ),
               Positioned(
                 left: x(102),
                 top: 72,
@@ -497,7 +513,10 @@ class _Epingle extends StatelessWidget {
               borderRadius: 14,
             ),
             const SizedBox(width: 6),
-            Text(libelle, style: DsfrTextStyle.bodySmBold(color: DsfrColors.grey50).copyWith(height: 20 / 14)),
+            Text(
+              libelle,
+              style: DsfrTextStyle.bodySmBold(color: DsfrColors.grey50).copyWith(height: 20 / 14),
+            ),
           ],
         ),
       ),
@@ -518,6 +537,7 @@ class _Benefice4 extends StatelessWidget {
       titreDebut: PocOnboardingTextes.benefice4Debut,
       titreSurligne: PocOnboardingTextes.benefice4Surligne,
       description: PocOnboardingTextes.benefice4Description,
+      descriptionSousLeTitre: true,
       illustration: const PocIllustrationDecoree(
         formePetite: PocDeco.formeVertePetite,
         illustration: ExcludeSemantics(child: _Conversation()),

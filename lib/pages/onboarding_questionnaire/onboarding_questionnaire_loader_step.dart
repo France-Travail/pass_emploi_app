@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
@@ -11,7 +12,7 @@ import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/poc_onboarding/chargement_et_pret.dart';
 import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
-import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
+import 'package:pass_emploi_app/poc_onboarding/objectif_choisi.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
@@ -120,20 +121,25 @@ class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionna
     store.dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
   }
 
-  // POC : « Commencer par cette suggestion » mène à l'accueil, sur la suggestion choisie (encart « Ta première
-  // suggestion »).
-  void _commencer(String? actionId) {
-    PocSuggestionChoisie.instance.choisir(actionId);
+  // POC : « Commencer par cet objectif » mène à l'accueil, sur l'objectif choisi, ouvert.
+  void _commencer(String? objectifId) {
+    PocObjectifChoisi.instance.choisir(objectifId);
     StoreProvider.of<AppState>(context).dispatch(OnboardingQuestionnaireFinishAction(widget.answers));
   }
 
-  // POC : l'estimation du questionnaire, puis le vrai nombre de suggestions dès que le plan est arrivé.
+  // POC : le nombre du bouton « Continuer », puis le vrai nombre de suggestions dès que le plan est arrivé.
   int _nombreAffiche() {
-    final actionPlanState = StoreProvider.of<AppState>(context, listen: false).state.actionPlanState;
+    final state = StoreProvider.of<AppState>(context, listen: false).state;
+    final actionPlanState = state.actionPlanState;
     if (_seenNonTerminalState && actionPlanState is ActionPlanSuccessState) {
       return actionPlanState.plan.objectives.fold(0, (total, objective) => total + objective.totalCount);
     }
-    return estimerNombreDeSuggestions(objectifs: widget.answers.objectifs, freins: widget.answers.freins);
+    return estimerNombreDeSuggestions(
+      objectifs: widget.answers.objectifs,
+      freins: widget.answers.freins,
+      profil: PocProfilSuggestions.depuisLesReponses(widget.answers, state),
+      maintenant: clock.now(),
+    );
   }
 
   @override
@@ -141,14 +147,7 @@ class _OnboardingQuestionnaireLoaderStepState extends State<OnboardingQuestionna
     if (!Brand.isCej()) return _ancienChargement(context);
     final planPret = _planPret;
     if (planPret != null) {
-      return PocSuggestionsPretes(
-        plan: planPret,
-        prenom: widget.answers.prenom,
-        accompagne: !StoreProvider.of<AppState>(context).state.isInviteLoginMode(),
-        onCommencer: _commencer,
-        // POC Aides Jeunes : « Fin de mois difficile » fait passer le simulateur d'aides en premier.
-        freins: widget.answers.freins,
-      );
+      return PocSuggestionsPretes(plan: planPret, prenom: widget.answers.prenom, onCommencer: _commencer);
     }
     return PocChargementSuggestions(nombre: _nombreAffiche(), progression: _progress);
   }

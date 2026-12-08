@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
+import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -86,6 +88,11 @@ class _OnboardingQuestionnaireSituationStepState extends State<OnboardingQuestio
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
+        // POC (demande de Steph, 08/12/2026) : sans situation, l'API ne propose aucune suggestion.
+        if (Brand.isCej()) ...[
+          const SizedBox(height: Margins.spacing_s),
+          const PocBadgeObligatoire(),
+        ],
         const SizedBox(height: Margins.spacing_base),
         ...QuestionnaireSituation.values.map(
           (situation) => Padding(

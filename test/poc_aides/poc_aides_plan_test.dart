@@ -6,14 +6,12 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
-import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_accueil_body.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_aides/poc_aides_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/chargement_et_pret.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
-import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/widgets/bottom_sheets/action_plan_declaration_bottom_sheet.dart';
 import 'package:redux/redux.dart';
@@ -42,8 +40,8 @@ ActionPlanObjective _objectif(String id, String theme, List<ActionPlanAction> ac
   return ActionPlanObjective(id: id, title: 'Objectif $id', theme: theme, actions: actions);
 }
 
-/// Un plan dont le simulateur (« aj ») est dans le 4e objectif : sans le frein, il n'est pas dans les 3 propositions.
-ActionPlan _plan({bool simulationFaite = false, bool avecSimulateur = true}) {
+/// Un plan dont le simulateur (« aj ») est dans le 4e objectif, « Fin de mois difficile ».
+ActionPlan _plan({bool simulationFaite = false}) {
   return ActionPlan(
     id: 'plan',
     greeting: '',
@@ -52,7 +50,7 @@ ActionPlan _plan({bool simulationFaite = false, bool avecSimulateur = true}) {
       _objectif('2', 'PAS_DE_PERMIS', [_conseil('d')]),
       _objectif('3', 'SANTE', [_conseil('g')]),
       _objectif('4', 'FIN_DE_MOIS', [
-        if (avecSimulateur) _lien('aj', _simulateur, done: simulationFaite),
+        _lien('aj', _simulateur, done: simulationFaite),
         _lien('restos', _restos),
       ]),
     ],
@@ -118,7 +116,6 @@ void main() {
   setUp(() {
     simulateursOuverts = 0;
     liensDuNavigateur.clear();
-    PocSuggestionChoisie.instance.reinitialiser();
     PocAidesJeunes.ouvrirSimulateur = (context) {
       simulateursOuverts++;
       return Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const _FauxSimulateur()));
@@ -132,7 +129,6 @@ void main() {
   tearDown(() {
     PocAidesJeunes.ouvrirSimulateur = ouvrirSimulateurDOrigine;
     PocAidesJeunes.ouvrirDansLeNavigateur = ouvrirDansLeNavigateurDOrigine;
-    PocSuggestionChoisie.instance.reinitialiser();
   });
 
   void ecranDeTelephone(WidgetTester tester) {
@@ -198,20 +194,6 @@ void main() {
       expect(liensDuNavigateur, [_restos]);
       expect(simulateursOuverts, 0);
       expect(find.text(PocAidesTextes.retourTitre), findsNothing);
-    });
-
-    testWidgets('l’encart « Ta première suggestion » ouvre lui aussi le simulateur', (tester) async {
-      PocSuggestionChoisie.instance.choisir('aj');
-      await afficherLePlan(tester, _plan());
-      final tuile = tester.widget<InviteActionPlanActionTile>(
-        find.ancestor(of: find.text('Action aj'), matching: find.byType(InviteActionPlanActionTile)),
-      );
-      expect(tuile.miseEnAvant, isTrue);
-
-      await toucher(tester, find.text('Service aj'));
-
-      expect(simulateursOuverts, 1);
-      expect(liensDuNavigateur, isEmpty);
     });
   });
 
@@ -349,60 +331,41 @@ void main() {
     });
   });
 
-  group('« C’est prêt » : le simulateur en premier quand le jeune a du mal à boucler ses fins de mois', () {
-    List<String> propositions(ActionPlan plan, [Set<QuestionnaireFrein> freins = const {}]) {
-      return [for (final proposition in PocPropositionDeDepart.depuis(plan, freins: freins)) proposition.action.id];
-    }
-
-    test('sans le frein « Fin de mois difficile », l’ordre ne change pas', () {
-      expect(propositions(_plan()), ['b', 'd', 'g']);
-      expect(propositions(_plan(), {QuestionnaireFrein.pasDePermis, QuestionnaireFrein.sante}), ['b', 'd', 'g']);
-    });
-
-    test('avec lui, le simulateur passe en premier, puis les autres objectifs dans l’ordre, 3 au plus', () {
-      expect(propositions(_plan(), {QuestionnaireFrein.finDeMois}), ['aj', 'b', 'd']);
-    });
-
-    test('simulation déjà faite, ou absente du plan : l’ordre ne change pas', () {
-      expect(propositions(_plan(simulationFaite: true), {QuestionnaireFrein.finDeMois}), ['b', 'd', 'g']);
-      expect(propositions(_plan(avecSimulateur: false), {QuestionnaireFrein.finDeMois}), ['b', 'd', 'g']);
-    });
-
-    test('avec le plan de la démo, France Travail comme Mission Locale', () {
-      for (final plan in [planDemoFranceTravail, planDemoMissionLocale]) {
-        final sans = propositions(plan);
-        final avec = propositions(plan, {QuestionnaireFrein.finDeMois});
-
-        expect(sans, isNot(contains('demo-tache-204')));
-        expect(avec, ['demo-tache-204', ...sans.take(2)]);
-      }
-    });
-
-    testWidgets('la page choisit d’avance le simulateur', (tester) async {
+  // Choix de Steph (08/12) : « C’est prêt » montre les objectifs et freins dans l’ordre du questionnaire, le premier
+  // choisi d’avance. Le simulateur n’est plus mis en premier quand le jeune a du mal à boucler ses fins de mois.
+  group('« C’est prêt » : l’ordre du questionnaire, même avec « Fin de mois difficile »', () {
+    Future<String?> commencerSansRienChoisir(WidgetTester tester, ActionPlan plan) async {
       ecranDeTelephone(tester);
-      String? choisie;
+      String? choisi;
       await tester.pumpWidget(
         StoreProvider<AppState>(
           store: Store<AppState>((state, action) => state, initialState: AppState.initialState()),
           child: MaterialApp(
             home: Scaffold(
-              body: PocSuggestionsPretes(
-                plan: _plan(),
-                prenom: 'Léa',
-                accompagne: true,
-                freins: const {QuestionnaireFrein.finDeMois},
-                onCommencer: (actionId) => choisie = actionId,
-              ),
+              body: PocSuggestionsPretes(plan: plan, prenom: 'Léa', onCommencer: (id) => choisi = id),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-
       await tester.tap(find.text(PocOnboardingTextes.pretCommencer));
       await tester.pump(const Duration(seconds: 2));
+      return choisi;
+    }
 
-      expect(choisie, 'aj');
+    testWidgets('le premier objectif du plan est choisi d’avance, pas celui du simulateur', (tester) async {
+      expect(await commencerSansRienChoisir(tester, _plan()), '1');
     });
+
+    for (final missionLocale in [false, true]) {
+      testWidgets('plan de la démo ${missionLocale ? 'Mission Locale' : 'France Travail'} : son premier objectif', (
+        tester,
+      ) async {
+        final plan = missionLocale ? planDemoMissionLocale : planDemoFranceTravail;
+        expect(plan.objectives.first.theme, isNot('FIN_DE_MOIS'));
+
+        expect(await commencerSansRienChoisir(tester, plan), plan.objectives.first.id);
+      });
+    }
   });
 }

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
@@ -18,9 +18,7 @@ import 'package:pass_emploi_app/poc_aides/poc_aides_fenetre_retour.dart';
 import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
-import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
-import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
-import 'package:pass_emploi_app/poc_onboarding/suggestion_choisie.dart';
+import 'package:pass_emploi_app/poc_onboarding/objectif_choisi.dart';
 import 'package:pass_emploi_app/poc_orientation/parcours_metiers.dart';
 import 'package:pass_emploi_app/poc_orientation/widgets/entree_parcours_metiers.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -105,12 +103,9 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   static const _initialVisible = 5;
   static const _animationCurve = Curves.ease;
 
-  // POC : la suggestion choisie sur « C'est prêt » (« Commencer par cette suggestion ») porte l'encart « Ta première
-  // suggestion » tant qu'elle n'est ni cochée ni supprimée, et son objectif s'ouvre déplié. En arrivant du
-  // questionnaire, elle défile aussi à l'écran et le lecteur d'écran s'y place.
-  final GlobalKey _suggestionChoisieTuileKey = GlobalKey();
-  final GlobalKey _suggestionChoisieFocusKey = GlobalKey();
-  bool _ouvertOuFermeParLeJeune = false;
+  // POC : l'objectif choisi sur « C'est prêt » (« Commencer par cet objectif ») s'ouvre à sa place en arrivant du
+  // questionnaire ; l'écran défile jusqu'à lui et le lecteur d'écran se place sur son en-tête.
+  final GlobalKey _enTeteKey = GlobalKey();
 
   // POC parcours métiers : l'objectif « Découvrir des métiers » commence par la tuile du test (ou « Mes métiers »).
   static const _themeDecouvrirMetiers = 'DECOUVRIR_METIERS';
@@ -118,33 +113,48 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
   @override
   void initState() {
     super.initState();
-    PocSuggestionChoisie.instance.addListener(_premiereSuggestionChangee);
     tacheAjouteeAuPlan.addListener(_tacheAjouteeChangee);
-    final actions = widget.objective.actions;
-    if (_contientLaTacheAjoutee(actions)) _expanded = true;
-    final premiere = _premiereSuggestion();
-    if (premiere != null) _deplierSur(premiere);
-    _oublierLaPremiereSuggestionSiCochee();
-    final arrivee = PocSuggestionChoisie.instance.arriveeSiPresente(actions.map((action) => action.id));
-    if (arrivee == null || premiere?.id != arrivee) return;
-    // Après le dépliage : la suggestion défile à l'écran, puis le lecteur d'écran s'y place.
-    Future<void>.delayed(AnimationDurations.slow, () {
-      final tuileContext = _suggestionChoisieTuileKey.currentContext;
-      if (!mounted || tuileContext == null || !tuileContext.mounted) return;
-      Scrollable.ensureVisible(
-        tuileContext,
-        alignment: 0.3,
-        duration: AnimationDurations.slow,
-        curve: Curves.easeInOut,
-      );
-      _suggestionChoisieFocusKey.requestFocusDelayed(duration: AnimationDurations.slow);
-    });
+    if (_contientLaTacheAjoutee(widget.objective.actions)) _expanded = true;
+    if (PocObjectifChoisi.instance.ouvrirALArrivee(widget.objective.id)) {
+      _expanded = true;
+      // Une fois l'accueil affiché : l'écran défile jusqu'à l'objectif, puis le lecteur d'écran s'y place.
+      Future<void>.delayed(AnimationDurations.slow, _montrerLObjectifChoisi);
+    }
+  }
+
+  // L'écran défile juste assez pour montrer l'en-tête de l'objectif et le début de ses suggestions, en gardant le plus
+  // possible du haut de l'accueil (« Comment ça marche ? ») ; l'en-tête ne remonte pas sous la barre du haut.
+  void _montrerLObjectifChoisi() {
+    final enTeteContext = _enTeteKey.currentContext;
+    if (!mounted || enTeteContext == null || !enTeteContext.mounted) return;
+    final enTete = enTeteContext.findRenderObject();
+    final objectif = context.findRenderObject();
+    final defilement = Scrollable.maybeOf(enTeteContext)?.position;
+    final viewport = enTete == null ? null : RenderAbstractViewport.maybeOf(enTete);
+    if (enTete != null && objectif is RenderBox && defilement != null && viewport != null) {
+      final ecran = defilement.viewportDimension;
+      final hautDeLEnTete = viewport.getOffsetToReveal(enTete, 0).offset - defilement.pixels;
+      final aMontrer = objectif.size.height < ecran * 0.6 ? objectif.size.height : ecran * 0.6;
+      final depassement = hautDeLEnTete + aMontrer - ecran;
+      final plafond = hautDeLEnTete - ecran * 0.2;
+      final deplacement = depassement < plafond ? depassement : plafond;
+      if (deplacement > 0) {
+        final cible = defilement.pixels + deplacement;
+        unawaited(
+          defilement.animateTo(
+            cible > defilement.maxScrollExtent ? defilement.maxScrollExtent : cible,
+            duration: AnimationDurations.slow,
+            curve: Curves.easeInOut,
+          ),
+        );
+      }
+    }
+    _enTeteKey.requestFocusDelayed(duration: AnimationDurations.slow);
   }
 
   @override
   void didUpdateWidget(covariant _ObjectiveAccordion oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _oublierLaPremiereSuggestionSiCochee();
     // La suggestion ajoutée depuis la fiche d'un métier arrive avec le plan rechargé : l'objectif s'ouvre dessus.
     if (_contientLaTacheAjoutee(widget.objective.actions) && !_contientLaTacheAjoutee(oldWidget.objective.actions)) {
       _expanded = true;
@@ -153,7 +163,6 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
 
   @override
   void dispose() {
-    PocSuggestionChoisie.instance.removeListener(_premiereSuggestionChangee);
     tacheAjouteeAuPlan.removeListener(_tacheAjouteeChangee);
     super.dispose();
   }
@@ -170,46 +179,14 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
     });
   }
 
-  /// La suggestion choisie sur « C'est prêt », si elle est dans cet objectif et pas encore cochée.
-  ActionPlanAction? _premiereSuggestion() {
-    final id = PocSuggestionChoisie.instance.value;
-    if (id == null) return null;
-    return widget.objective.actions.where((action) => action.id == id && !action.done).firstOrNull;
-  }
-
-  void _deplierSur(ActionPlanAction premiere) {
-    _expanded = true;
-    _showAll = _showAll || widget.objective.actions.indexOf(premiere) >= _initialVisible;
-  }
-
-  // Lue sur le téléphone après le premier affichage de l'accueil, ou oubliée : l'objectif se redessine, et se déplie
-  // si le jeune ne l'a pas encore ouvert ou fermé lui-même.
-  void _premiereSuggestionChangee() {
-    if (!mounted) return;
-    setState(() {
-      final premiere = _premiereSuggestion();
-      if (premiere != null && !_ouvertOuFermeParLeJeune) _deplierSur(premiere);
-    });
-  }
-
-  // Cochée ici ou ailleurs (par exemple après une déclaration) : elle redevient une suggestion comme les autres, même
-  // si elle est décochée ensuite. Après la construction, car l'oubli redessine les autres objectifs.
-  void _oublierLaPremiereSuggestionSiCochee() {
-    final id = PocSuggestionChoisie.instance.value;
-    if (id == null || !widget.objective.actions.any((action) => action.id == id && action.done)) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => PocSuggestionChoisie.instance.oublier(id));
-  }
-
   @override
   Widget build(BuildContext context) {
     final objective = widget.objective;
     final visibleActions = _showAll ? objective.actions : objective.actions.take(_initialVisible).toList();
     final hasMore = objective.actions.length > _initialVisible;
-    final premiereSuggestionId = _premiereSuggestion()?.id;
 
     void toggle() {
       final willExpand = !_expanded;
-      _ouvertOuFermeParLeJeune = true;
       setState(() => _expanded = willExpand);
       if (willExpand) widget.onExpanded?.call();
       ActionPlanTrackingEvent(
@@ -232,6 +209,7 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
 
     // A11y : un seul nœud bouton, avec la progression explicitée et l'état déplié/replié (A11y 5.5).
     final header = ExpandableHeaderSemantics(
+      key: _enTeteKey,
       label: [
         objective.title,
         if (nouveau) PocAssistantTextes.nouveau,
@@ -341,26 +319,13 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
                   ],
                   for (var i = 0; i < visibleActions.length; i++) ...[
                     const SizedBox(height: Margins.spacing_s),
-                    if (visibleActions[i].id == premiereSuggestionId)
-                      InviteActionPlanActionTile(
-                        key: _suggestionChoisieTuileKey,
-                        focusKey: _suggestionChoisieFocusKey,
-                        miseEnAvant: true,
-                        action: visibleActions[i],
-                        onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
-                        onDelete: () {
-                          PocSuggestionChoisie.instance.oublier(visibleActions[i].id);
-                          widget.onDelete(visibleActions[i].id);
-                        },
-                      )
-                    else
-                      InviteActionPlanActionTile(
-                        focusKey: _showAll && i == _initialVisible ? _firstRevealedActionKey : null,
-                        encadree: visibleActions[i].id == tacheAjouteeAuPlan.value,
-                        action: visibleActions[i],
-                        onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
-                        onDelete: () => widget.onDelete(visibleActions[i].id),
-                      ),
+                    InviteActionPlanActionTile(
+                      focusKey: _showAll && i == _initialVisible ? _firstRevealedActionKey : null,
+                      encadree: visibleActions[i].id == tacheAjouteeAuPlan.value,
+                      action: visibleActions[i],
+                      onToggleDone: () => widget.onToggleDone(visibleActions[i].id),
+                      onDelete: () => widget.onDelete(visibleActions[i].id),
+                    ),
                   ],
                   if (hasMore && !_showAll) ...[
                     const SizedBox(height: Margins.spacing_s),
@@ -409,7 +374,6 @@ class InviteActionPlanActionTile extends StatefulWidget {
     required this.onToggleDone,
     required this.onDelete,
     this.focusKey,
-    this.miseEnAvant = false,
     this.encadree = false,
   });
 
@@ -421,11 +385,6 @@ class InviteActionPlanActionTile extends StatefulWidget {
   /// POC parcours métiers : la suggestion que le jeune vient d'ajouter depuis la fiche d'un métier est encadrée en bleu
   /// France (2 px), le temps qu'il la voie (maquette D-Accueil).
   final bool encadree;
-
-  /// POC : la suggestion choisie sur « C'est prêt » prend l'encart de la maquette « Action · piste choisie » (Figma
-  /// POC-DSFR 411:18643) : fond bleu France 975, bordure bleu France de 2 px, badge « Ta première suggestion », libellé
-  /// en gras.
-  final bool miseEnAvant;
 
   @override
   State<InviteActionPlanActionTile> createState() => _InviteActionPlanActionTileState();
@@ -516,11 +475,9 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
         decoration: BoxDecoration(
           color: action.done
               ? DsfrColorDecisions.artworkDecorativeBlueFrance(context)
-              : widget.miseEnAvant
-              ? DsfrColorDecisions.backgroundAltBlueFrance(context)
               : DsfrColorDecisions.backgroundDefaultGrey(context),
           borderRadius: BorderRadius.circular(8),
-          border: widget.miseEnAvant || (widget.encadree && !action.done)
+          border: widget.encadree && !action.done
               ? Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context), width: 2)
               : Border.all(color: DsfrColorDecisions.borderDefaultGrey(context)),
         ),
@@ -556,10 +513,7 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                         // Sans `enabled: true` explicite, iOS annonce la case « estompé » (désactivée).
                         enabled: true,
                         checked: action.done,
-                        // POC : le badge de l'encart est lu avec le libellé, avant lui.
-                        label: widget.miseEnAvant
-                            ? '${PocOnboardingTextes.premiereSuggestion}, ${action.label}'
-                            : action.label,
+                        label: action.label,
                         hint: _hintCase,
                         onTap: () {
                           widget.onToggleDone();
@@ -578,26 +532,11 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // A11y : badge et libellé déjà portés par la case à cocher.
-                          if (widget.miseEnAvant) ...[
-                            const ExcludeSemantics(
-                              child: PocBadge(
-                                DsfrBadge(
-                                  label: PocOnboardingTextes.premiereSuggestion,
-                                  type: DsfrBadgeType.information,
-                                  size: DsfrComponentSize.sm,
-                                  withIcon: true,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
+                          // A11y : libellé déjà porté par la case à cocher.
                           ExcludeSemantics(
                             child: Text(
                               action.label,
-                              style: widget.miseEnAvant
-                                  ? DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textLabelGrey(context))
-                                  : DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textLabelGrey(context)),
+                              style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textLabelGrey(context)),
                             ),
                           ),
                           if (_hasLink)

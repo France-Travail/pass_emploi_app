@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
@@ -22,7 +23,6 @@ import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questi
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_under_age_page.dart';
 import 'package:pass_emploi_app/poc_onboarding/estimation_suggestions.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
-import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/poc_onboarding/promesse_questionnaire.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
@@ -126,7 +126,8 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     if (_promesseDecidee || _form.isLoading) return;
     _promesseDecidee = true;
     final questionnaireState = StoreProvider.of<AppState>(context, listen: false).state.onboardingQuestionnaireState;
-    final dejaPasse = questionnaireState is OnboardingQuestionnaireSuccessState &&
+    final dejaPasse =
+        questionnaireState is OnboardingQuestionnaireSuccessState &&
         (questionnaireState.resumedFromApp || questionnaireState.everFinished);
     final sansReponse = _form.savedAnswers.answeredStepsCount(withPrenom: _form.withPrenomStep) == 0;
     _promessePossible = Brand.isCej() && !widget.editMode && !dejaPasse && sansReponse;
@@ -280,9 +281,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => Theme(
-        data: Theme.of(context).brightness == Brightness.dark
-            ? PassEmploiTheme.darkData
-            : PassEmploiTheme.data,
+        data: Theme.of(context).brightness == Brightness.dark ? PassEmploiTheme.darkData : PassEmploiTheme.data,
         child: DsfrModal(
           isDismissible: true,
           closeLabel: Strings.close,
@@ -485,10 +484,9 @@ class _BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // POC (maquette Q5 à Q8) : estimation du nombre de suggestions, en badge vert « succès » du DSFR.
-    final estimation = Brand.isCej()
-        ? estimerNombreDeSuggestions(objectifs: form.draftObjectifs, freins: form.draftFreins)
-        : 0;
+    // POC (maquette Q5 du 08/12/2026, 420:2046) : le nombre de suggestions est dans le bouton « Continuer ». Il est
+    // compté comme l'API le fera, avec les réponses déjà données : jamais plus que ce que le chargement montrera.
+    final estimation = Brand.isCej() ? _estimation(context) : 0;
     // A11y 5.3 : plus aucune étape n'avance seule, « Continuer » est donc toujours proposé.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -504,27 +502,18 @@ class _BottomActions extends StatelessWidget {
         key: ValueKey(form.step),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (estimation > 0) ...[
-            // A11y : le nombre est relu à chaque coche.
-            Semantics(
-              liveRegion: true,
-              child: PocBadge(
-                DsfrBadge(
-                  label: PocOnboardingTextes.compteur(estimation),
-                  type: DsfrBadgeType.success,
-                  size: DsfrComponentSize.sm,
-                  withIcon: true,
-                ),
-                alignment: Alignment.center,
-              ),
+          // A11y : le bouton est relu quand le nombre change (région « live » limitée au bouton).
+          Semantics(
+            container: true,
+            liveRegion: estimation > 0,
+            child: DsfrButton(
+              label: estimation > 0
+                  ? PocOnboardingTextes.continuerAvecSuggestions(estimation)
+                  : Strings.onboardingQuestionnaireContinue,
+              variant: DsfrButtonVariant.primary,
+              size: DsfrComponentSize.lg,
+              onPressed: form.canContinue ? () => _onContinue(context) : null,
             ),
-            const SizedBox(height: Margins.spacing_s),
-          ],
-          DsfrButton(
-            label: Strings.onboardingQuestionnaireContinue,
-            variant: DsfrButtonVariant.primary,
-            size: DsfrComponentSize.lg,
-            onPressed: form.canContinue ? () => _onContinue(context) : null,
           ),
           const SizedBox(height: Margins.spacing_s),
           Center(
@@ -537,6 +526,23 @@ class _BottomActions extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  int _estimation(BuildContext context) {
+    final state = StoreProvider.of<AppState>(context, listen: false).state;
+    return estimerNombreDeSuggestions(
+      objectifs: form.draftObjectifs,
+      freins: form.draftFreins,
+      profil: PocProfilSuggestions(
+        structure: PocStructure.depuis(state),
+        situation: form.draftSituation,
+        dateNaissance: form.parsedBirthDate,
+        communeRecherche: form.draftVilleRecherche,
+        communeHabitation: form.draftHabitation,
+        modeDemo: state.demoState,
+      ),
+      maintenant: clock.now(),
     );
   }
 

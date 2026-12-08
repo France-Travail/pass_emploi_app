@@ -2,9 +2,8 @@
 // 02/12/2026). Vocabulaire de l'app : « suggestions d'actions », jamais « pistes ». « Mes pistes à explorer », titre de
 // l'accueil, ne change pas.
 abstract final class PocOnboardingTextes {
-  // Écrans de présentation, après la photo d'accueil.
+  // Écrans de présentation, après la photo d'accueil (plus de « Passer » depuis le 08/12/2026).
   static const marque = "1jeune1solution";
-  static const passer = "Passer";
   static String pageA11y(int page, int total) => "Page $page sur $total";
 
   static const benefice1Debut = "Des suggestions\nd’actions\n";
@@ -32,10 +31,11 @@ abstract final class PocOnboardingTextes {
   static const benefice3Salon = "Salon · 2 km";
   static const benefice3Toi = "Toi";
 
-  static const benefice4Debut = "Un conseiller\n";
-  static const benefice4Surligne = "à tes côtés.";
-  static const benefice4Description =
-      "Si tu es accompagné par France Travail ou une Mission Locale, échange avec ton conseiller et avance avec lui.";
+  // Maquette « B4 - Bénéfice 4/4 » du 08/12/2026 (420:1918). La bulle garde « l’alternance t’intéresse » : jamais
+  // « piste » dans le POC.
+  static const benefice4Debut = "Déjà accompagné ?\n";
+  static const benefice4Surligne = "Retrouve ton\nconseiller.";
+  static const benefice4Description = "Avec France Travail ou une Mission Locale, échange avec lui dans l’app.";
   static const benefice4Conseillere = "Samia, ta conseillère";
   static const benefice4MessageConseillere = "Salut Léa ! J’ai vu que l’alternance t’intéresse. On en parle jeudi ?";
   static const benefice4MessageJeune = "Oui, carrément ! 👍";
@@ -68,7 +68,9 @@ abstract final class PocOnboardingTextes {
 
   // Questionnaire.
   static const questionnairePlusTard = "Plus tard";
-  static const questionnaireIndispensable = "Indispensable pour tes suggestions";
+  static const questionnaireObligatoire = "Obligatoire pour tes suggestions";
+  static String continuerAvecSuggestions(int nombre) =>
+      nombre > 1 ? "Continuer · $nombre suggestions" : "Continuer · $nombre suggestion";
   static String compteur(int nombre) =>
       nombre > 1 ? "$nombre suggestions trouvées pour toi" : "$nombre suggestion trouvée pour toi";
 
@@ -87,25 +89,41 @@ abstract final class PocOnboardingTextes {
   static String etapeEnCoursA11y(String etape) => "$etape, en cours";
   static String etapeAVenirA11y(String etape) => "$etape, à venir";
 
-  // « C'est prêt ».
+  // « C'est prêt » : les objectifs et freins cochés (maquette « U7 », 08/12/2026, 420:2270).
   static const pretBadge = "C’est prêt";
   static String pretTitreDebut(String? prenom) {
     final prenomNettoye = prenom?.trim() ?? '';
-    return prenomNettoye.isEmpty ? "Voici tes\n" : "$prenomNettoye, voici tes\n";
+    return prenomNettoye.isEmpty ? "Par quoi\n" : "$prenomNettoye, par quoi\n";
   }
 
-  static String pretTitreSurligne(int nombre) =>
-      nombre > 1 ? "$nombre suggestions\nd’actions." : "$nombre suggestion\nd’action.";
-  static String pretTheme(String libelle, int nombre) => "$libelle · $nombre";
-  static const pretQuestion = "Par laquelle tu commences ?";
-  static const pretNoteInvite = "Coche une suggestion quand tu l’as faite : tu vois où tu en es.";
-  static const pretEncartTitre = "✅ Coche une suggestion quand tu l’as faite";
-  static const pretEncartTitreA11y = "Coche une suggestion quand tu l’as faite";
-  static const pretEncartTexte = "Elle s’ajoute à ton agenda et ton conseiller est prévenu.";
-  static const pretCommencer = "Commencer par cette suggestion";
-  static const pretGroupeA11y = "Par laquelle tu commences ?";
+  static const pretTitreSurligne = "tu commences ?";
+  static String pretTexte({required bool avecObjectifs, required bool avecFreins}) => switch ((
+    avecObjectifs,
+    avecFreins,
+  )) {
+    (true, true) => "Tes suggestions sont prêtes pour chacun de tes objectifs et freins.",
+    (false, true) => "Tes suggestions sont prêtes pour chacun de tes freins.",
+    _ => "Tes suggestions sont prêtes pour chacun de tes objectifs.",
+  };
+  static String pretObjectif(int nombre) => "Objectif · ${_suggestions(nombre)}";
+  static String pretFrein(int nombre) => "Frein · ${_suggestions(nombre)}";
+  static const pretCommencer = "Commencer par cet objectif";
+  static const pretGroupeA11y = "Par quoi tu commences ?";
 
-  // Accueil : la suggestion choisie sur « C'est prêt » (maquette « Action · piste choisie », 03/12/2026 ; « piste »
-  // devient « suggestion », choix de Steph).
-  static const premiereSuggestion = "Ta première suggestion";
+  static String _suggestions(int nombre) => nombre > 1 ? "$nombre suggestions" : "$nombre suggestion";
+
+  // Accueil : bloc « Comment ça marche ? » (maquettes 420:2336 et 420:2515), jusqu'à la 1re coche d'une tâche.
+  static const commentCaMarcheTitre = "Comment ça marche ?";
+  static const commentCaMarcheFermerA11y = "Fermer « Comment ça marche ? »";
+  static const commentCaMarcheAvecConseiller = [
+    ('✅', "Coche une action quand tu l’as faite."),
+    ('📅', "Elle s’ajoute à ton agenda."),
+    ('👩🏽‍💼', "Ton conseiller en est informé."),
+    ('🗑️', "Tu peux supprimer celles qui ne t’intéressent pas."),
+  ];
+  static const commentCaMarcheSansConseiller = [
+    ('✅', "Coche une action quand tu l’as faite."),
+    ('📈', "Tu vois tes progrès sur chaque objectif."),
+    ('🗑️', "Tu peux supprimer celles qui ne t’intéressent pas."),
+  ];
 }

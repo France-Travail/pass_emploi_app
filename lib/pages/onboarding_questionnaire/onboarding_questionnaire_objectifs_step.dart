@@ -4,7 +4,6 @@ import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_checkbox_rich.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
-import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_textes.dart';
 import 'package:pass_emploi_app/poc_onboarding/poc_onboarding_widgets.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
@@ -21,24 +20,17 @@ class OnboardingQuestionnaireObjectifsStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // POC (maquette Q5) : les objectifs font les suggestions d'actions.
-        if (Brand.isCej()) ...[
-          const PocBadge(
-            DsfrBadge(
-              label: PocOnboardingTextes.questionnaireIndispensable,
-              type: DsfrBadgeType.news,
-              size: DsfrComponentSize.sm,
-              withIcon: true,
-            ),
-          ),
-          const SizedBox(height: Margins.spacing_s),
-        ],
         Text(
           Strings.onboardingQuestionnaireObjectifsSubtitle,
           style: DsfrTextStyle.bodyMdBold(
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
+        // POC (maquette Q5 du 08/12/2026) : les objectifs font les suggestions d'actions.
+        if (Brand.isCej()) ...[
+          const SizedBox(height: Margins.spacing_s),
+          const PocBadgeObligatoire(),
+        ],
         const SizedBox(height: Margins.spacing_base),
         ...QuestionnaireObjectif.values.map(
           (objectif) => Padding(

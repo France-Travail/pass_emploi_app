@@ -3,6 +3,7 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
@@ -40,7 +41,7 @@ Future<void> _suggestionsPretes(WidgetTester tester, {ValueChanged<String?>? onC
       store: StoreSpy.withState(AppState.initialState()),
       child: MaterialApp(
         home: Scaffold(
-          body: PocSuggestionsPretes(plan: _plan, prenom: 'Léa', accompagne: false, onCommencer: onCommencer ?? (_) {}),
+          body: PocSuggestionsPretes(plan: _plan, prenom: 'Léa', onCommencer: onCommencer ?? (_) {}),
         ),
       ),
     ),
@@ -52,19 +53,19 @@ void main() {
   group('Fin du questionnaire', () {
     // Choix de Steph (03/12) : le test s'ouvre seulement quand le jeune touche une de ses portes (tuile du plan,
     // assistant IA, offres), jamais tout seul après le questionnaire, même si le jeune ne sait pas encore quel métier.
-    testWidgets('« C’est prêt » ne propose pas le test : le bouton mène à la 1re suggestion du plan', (tester) async {
-      String? choisie;
-      await _suggestionsPretes(tester, onCommencer: (actionId) => choisie = actionId);
+    testWidgets('« C’est prêt » ne propose pas le test : le bouton mène au 1er objectif du plan', (tester) async {
+      String? choisi;
+      await _suggestionsPretes(tester, onCommencer: (objectifId) => choisi = objectifId);
 
       expect(find.textContaining('métiers faits pour'), findsNothing);
-      expect(find.text('Action a'), findsOneWidget);
-      expect(find.text('Action b'), findsOneWidget);
-      expect(find.text('Action c'), findsOneWidget);
+      expect(find.text(QuestionnaireObjectif.decouvrirMetiers.label), findsOneWidget);
+      expect(find.text(QuestionnaireFrein.pasDePermis.label), findsOneWidget);
+      expect(find.text(QuestionnaireFrein.finDeMois.label), findsOneWidget);
 
       await tester.tap(find.text(PocOnboardingTextes.pretCommencer));
       await tester.pump(const Duration(seconds: 2));
 
-      expect(choisie, 'a');
+      expect(choisi, '1');
     });
   });
 
