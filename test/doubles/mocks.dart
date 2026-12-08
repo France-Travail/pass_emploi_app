@@ -66,6 +66,7 @@ import 'package:pass_emploi_app/wrappers/connectivity_wrapper.dart';
 
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
+import 'package:pass_emploi_app/repositories/changement_profil_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-IMPORT*/
 
 import 'dio_mock.dart';
@@ -443,5 +444,12 @@ class MockFonctionnalitesRepository extends Mock implements FonctionnalitesRepos
 class MockRepriseCompteInviteRepository extends Mock implements RepriseCompteInviteRepository {}
 
 class MockStructuresAccompagnementRepository extends Mock implements StructuresAccompagnementRepository {}
+
+class MockChangementProfilRepository extends Mock implements ChangementProfilRepository {
+  MockChangementProfilRepository() {
+    when(() => get()).thenAnswer((_) async => null);
+    when(() => delete()).thenAnswer((_) async {});
+  }
+}
 
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-DECLARATION*/

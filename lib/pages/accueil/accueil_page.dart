@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/pages/accueil/accueil_alertes.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_cette_semaine.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_evenements.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_loading.dart';
+import 'package:pass_emploi_app/pages/accueil/accueil_changement_profil.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_onboarding_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_prochain_rendezvous.dart';
@@ -258,6 +259,7 @@ class _Blocs extends StatelessWidget {
 
   Widget _buildItem(AccueilItem item) {
     return switch (item) {
+      final AccueilChangementProfilItem item => AccueilChangementProfil(item.changement),
       final AccueilMessageInformatifItem item => AccueilMessageInformatif(
         messageInformatif: item.messageInformatif,
       ),

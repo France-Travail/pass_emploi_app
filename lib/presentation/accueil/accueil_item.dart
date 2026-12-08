@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
 import 'package:pass_emploi_app/models/accueil_zenith_message.dart';
 import 'package:pass_emploi_app/models/alerte/alerte.dart';
+import 'package:pass_emploi_app/models/changement_profil.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
@@ -142,6 +143,15 @@ class AccueilZenithMessageItem extends AccueilItem {
   final AccueilZenithMessage accueilZenithMessage;
 
   AccueilZenithMessageItem(this.accueilZenithMessage);
+}
+
+class AccueilChangementProfilItem extends AccueilItem {
+  final ChangementProfil changement;
+
+  AccueilChangementProfilItem(this.changement);
+
+  @override
+  List<Object?> get props => [changement];
 }
 
 class AccueilMessageInformatifItem extends AccueilItem {

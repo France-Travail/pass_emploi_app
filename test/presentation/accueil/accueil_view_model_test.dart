@@ -1,5 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/changement_profil/changement_profil_state.dart';
+import 'package:pass_emploi_app/models/changement_profil.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_state.dart';
 import 'package:pass_emploi_app/features/date_consultation_notification/date_consultation_notification_state.dart';
@@ -869,6 +871,35 @@ void main() {
 
       // Then
       expect(viewModel.items.first, OnboardingItem(completedSteps: 1, totalSteps: 5));
+    });
+  });
+
+  group('changementProfil', () {
+    test('affiche l’annonce en premier, avant le message informatif', () {
+      // Given
+      final store = givenState()
+          .loggedInMiloUser()
+          .withAccueilMiloSuccess()
+          .withCommunicationsSuccess(mockMessageInformatif())
+          .copyWith(changementProfilState: ChangementProfilState(aAnnoncer: ChangementProfil.devenuEspaceCandidat))
+          .store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.items.first, AccueilChangementProfilItem(ChangementProfil.devenuEspaceCandidat));
+    });
+
+    test('n’affiche rien quand aucun changement n’est à annoncer', () {
+      // Given
+      final store = givenState().loggedInMiloUser().withAccueilMiloSuccess().store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.items.whereType<AccueilChangementProfilItem>(), isEmpty);
     });
   });
 

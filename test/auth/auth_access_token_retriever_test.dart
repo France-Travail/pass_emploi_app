@@ -4,7 +4,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/auth/auth_access_token_retriever.dart';
 import 'package:pass_emploi_app/auth/auth_id_token.dart';
 import 'package:pass_emploi_app/auth/authenticator.dart';
+import 'package:pass_emploi_app/features/changement_profil/changement_profil_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 
 import '../doubles/mocks.dart';
@@ -47,6 +49,67 @@ void main() {
 
     // When-Then
     expect(await tokenRetriever.accessToken(), "Access token");
+  });
+
+  group("au refresh réussi", () {
+    AuthIdToken idTokenFT({required bool valide, required String dispositif}) => AuthIdToken(
+      userId: "id",
+      firstName: "F",
+      lastName: "L",
+      email: null,
+      issuedAt: 0,
+      expiresAt: valide ? (DateTime.now().millisecondsSinceEpoch ~/ 1000) + 1000 : 0,
+      structure: 'FT_ESPACE_CANDIDAT',
+      profil: AuthProfil(structure: 'FRANCE_TRAVAIL', dispositif: dispositif),
+    );
+
+    StoreSpy storeAvecUtilisateur(Accompagnement accompagnement) {
+      return StoreSpy.withState(
+        givenState().loggedInUser(loginMode: LoginMode.POLE_EMPLOI, accompagnement: accompagnement),
+      );
+    }
+
+    test("signale le changement de profil porté par le nouvel id token", () async {
+      // Given
+      final store = storeAvecUtilisateur(Accompagnement.ftEspaceCandidat);
+      final idTokens = [
+        idTokenFT(valide: false, dispositif: 'ESPACE_CANDIDAT'),
+        idTokenFT(valide: true, dispositif: 'DEMANDEUR_D_EMPLOI'),
+      ];
+      when(() => authenticator.idToken()).thenAnswer((_) async => idTokens.removeAt(0));
+      when(() => authenticator.refreshStoredSession()).thenAnswer((_) async => RefreshTokenStatus.SUCCESSFUL);
+      when(() => authenticator.accessToken()).thenAnswer((_) async => "Access token");
+      tokenRetriever.setStore(store);
+
+      // When
+      final accessToken = await tokenRetriever.accessToken();
+
+      // Then
+      expect(accessToken, "Access token");
+      final action = store.dispatchedAction as ProfilModifieAction;
+      expect(action.accompagnementAvant, Accompagnement.ftEspaceCandidat);
+      expect(action.accompagnement, Accompagnement.ftDemandeurDEmploi);
+      expect(action.loginMode, LoginMode.POLE_EMPLOI);
+    });
+
+    test("ne signale rien quand le profil est inchangé", () async {
+      // Given
+      final store = storeAvecUtilisateur(Accompagnement.ftEspaceCandidat);
+      final idTokens = [
+        idTokenFT(valide: false, dispositif: 'ESPACE_CANDIDAT'),
+        idTokenFT(valide: true, dispositif: 'ESPACE_CANDIDAT'),
+      ];
+      when(() => authenticator.idToken()).thenAnswer((_) async => idTokens.removeAt(0));
+      when(() => authenticator.refreshStoredSession()).thenAnswer((_) async => RefreshTokenStatus.SUCCESSFUL);
+      when(() => authenticator.accessToken()).thenAnswer((_) async => "Access token");
+      tokenRetriever.setStore(store);
+
+      // When
+      await tokenRetriever.accessToken();
+
+      // Then
+      expect(store.dispatchedActions, isEmpty);
+    });
   });
 
   test("Throws WITHOUT logout on a SINGLE GENERIC_ERROR (hoquet transitoire toléré)", () async {

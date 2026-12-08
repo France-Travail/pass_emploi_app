@@ -114,6 +114,7 @@ List<AccueilItem> _items(Store<AppState> store) {
   if (accueilState is! AccueilSuccessState || user == null) return [];
 
   return [
+    _changementProfilItem(store.state),
     _messageInformatifItem(store.state),
     _accueilZenithMessageItem(store.state),
     _errorDegradeeItem(accueilState),
@@ -131,6 +132,11 @@ List<AccueilItem> _items(Store<AppState> store) {
     _suiviDesOffresItem(),
     _evenementsItem(accueilState),
   ].nonNulls.toList();
+}
+
+AccueilItem? _changementProfilItem(AppState state) {
+  final changement = state.changementProfilState.aAnnoncer;
+  return changement == null ? null : AccueilChangementProfilItem(changement);
 }
 
 AccueilItem? _messageInformatifItem(AppState state) {

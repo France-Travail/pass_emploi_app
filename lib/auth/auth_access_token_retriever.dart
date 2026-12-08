@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pass_emploi_app/auth/authenticator.dart';
 import 'package:pass_emploi_app/auth/token_refresh_pause.dart';
+import 'package:pass_emploi_app/features/changement_profil/changement_profil_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/remote_config_repository.dart';
@@ -48,6 +49,7 @@ class AuthAccessTokenRetriever {
       case RefreshTokenStatus.SUCCESSFUL:
         _refreshPause.reset();
         await _resetFailureCount();
+        await _signalerUnChangementDeProfil();
         return (await _authenticator.accessToken())!;
       case RefreshTokenStatus.TEMPORARILY_REFUSED:
         final retryNotBefore = _refreshPause.start(clock.now());
@@ -76,6 +78,30 @@ class AuthAccessTokenRetriever {
         await _resetFailureCount();
         _store.dispatch(RequestLogoutAction(LogoutReason.expiredRefreshToken));
         throw Exception("Cannot refresh token: $refreshTokenStatus");
+    }
+  }
+
+  /// Connect réécrit l'id token à chaque refresh : un dispositif revérifié
+  /// auprès de France Travail arrive ainsi sans reconnexion. On compare à
+  /// l'utilisateur du store, celui que l'app affiche.
+  Future<void> _signalerUnChangementDeProfil() async {
+    try {
+      final user = _store.state.user();
+      final idToken = await _authenticator.idToken();
+      if (user == null || idToken == null || user.loginMode.isDemo()) return;
+      final loginMode = idToken.getLoginMode();
+      final accompagnement = idToken.getAccompagnement();
+      if (loginMode == user.loginMode && accompagnement == user.accompagnement) return;
+      _store.dispatch(
+        ProfilModifieAction(
+          loginMode: loginMode,
+          accompagnementAvant: user.accompagnement,
+          accompagnement: accompagnement,
+        ),
+      );
+    } on Object {
+      // Le refresh a réussi : un profil illisible ne doit pas le faire échouer.
+      return;
     }
   }
 

@@ -15,6 +15,11 @@ class AuthIdToken extends Equatable {
   final int expiresAt;
   final String structure;
 
+  /// Claim `userProfile` (structure × dispositif). Absent des tokens émis avant
+  /// son introduction : on retombe alors sur `structure` (claim `userStructure`).
+  /// Seul ce claim suit un changement de dispositif sans reconnexion.
+  final AuthProfil? profil;
+
   AuthIdToken({
     required this.userId,
     required this.firstName,
@@ -23,6 +28,7 @@ class AuthIdToken extends Equatable {
     required this.issuedAt,
     required this.expiresAt,
     required this.structure,
+    this.profil,
   });
 
   factory AuthIdToken.parse(String idToken) {
@@ -48,6 +54,7 @@ class AuthIdToken extends Equatable {
       issuedAt: json["iat"] as int,
       expiresAt: json["exp"] as int,
       structure: json["userStructure"] as String,
+      profil: AuthProfil.fromJson(json["userProfile"]),
     );
   }
 
@@ -57,6 +64,8 @@ class AuthIdToken extends Equatable {
   List<Object?> get props => [userId, firstName, lastName, issuedAt, expiresAt];
 
   LoginMode getLoginMode() {
+    final profil = this.profil;
+    if (profil != null) return profil.loginMode();
     return switch (structure) {
       'INVITE' => LoginMode.INVITE,
       'MILO' => LoginMode.MILO,
@@ -75,6 +84,8 @@ class AuthIdToken extends Equatable {
   }
 
   Accompagnement getAccompagnement() {
+    final profil = this.profil;
+    if (profil != null) return profil.accompagnement();
     return switch (structure) {
       'POLE_EMPLOI_AIJ' => Accompagnement.aij,
       'POLE_EMPLOI_BRSA' => Accompagnement.rsaFranceTravail,
@@ -88,6 +99,51 @@ class AuthIdToken extends Equatable {
       _ => Accompagnement.cej,
     };
   }
+}
+
+class AuthProfil extends Equatable {
+  static const _structures = {'MILO', 'FRANCE_TRAVAIL', 'CONSEIL_DEPARTEMENTAL', 'INVITE'};
+
+  final String structure;
+  final String? dispositif;
+
+  AuthProfil({required this.structure, required this.dispositif});
+
+  /// null si le claim est absent ou porte une structure inconnue de cette version
+  static AuthProfil? fromJson(dynamic json) {
+    if (json is! Map<String, dynamic>) return null;
+    final structure = json["structure"];
+    if (structure is! String || !_structures.contains(structure)) return null;
+    final dispositif = json["dispositif"];
+    return AuthProfil(structure: structure, dispositif: dispositif is String ? dispositif : null);
+  }
+
+  LoginMode loginMode() {
+    return switch (structure) {
+      'INVITE' => LoginMode.INVITE,
+      'MILO' => LoginMode.MILO,
+      _ => LoginMode.POLE_EMPLOI,
+    };
+  }
+
+  Accompagnement accompagnement() {
+    if (structure == 'CONSEIL_DEPARTEMENTAL') return Accompagnement.rsaConseilsDepartementaux;
+    if (structure != 'FRANCE_TRAVAIL') return Accompagnement.cej;
+    return switch (dispositif) {
+      'BRSA' => Accompagnement.rsaFranceTravail,
+      'AIJ' => Accompagnement.aij,
+      'AVENIR_PRO' => Accompagnement.avenirPro,
+      'ACCOMPAGNEMENT_INTENSIF' => Accompagnement.accompagnementIntensif,
+      'ACCOMPAGNEMENT_GLOBAL' => Accompagnement.accompagnementGlobal,
+      'EQUIP_EMPLOI_RECRUT' => Accompagnement.equipEmploiRecrut,
+      'DEMANDEUR_D_EMPLOI' => Accompagnement.ftDemandeurDEmploi,
+      'ESPACE_CANDIDAT' => Accompagnement.ftEspaceCandidat,
+      _ => Accompagnement.cej,
+    };
+  }
+
+  @override
+  List<Object?> get props => [structure, dispositif];
 }
 
 extension _DateTimeExtension on DateTime {

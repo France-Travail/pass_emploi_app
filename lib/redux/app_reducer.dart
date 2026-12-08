@@ -101,6 +101,7 @@ import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_in
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_reducer.dart';
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_reducer.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_reducer.dart';
+import 'package:pass_emploi_app/features/changement_profil/changement_profil_reducer.dart';
 /*AUTOGENERATE-REDUX-APP-REDUCER-IMPORT*/
 
 AppState reducer(AppState current, dynamic action) {
@@ -239,6 +240,7 @@ AppState reducer(AppState current, dynamic action) {
     repriseCompteInviteState: repriseCompteInviteReducer(current.repriseCompteInviteState, action),
     structuresAccompagnementState: structuresAccompagnementReducer(current.structuresAccompagnementState, action),
     tooManyRequestsState: tooManyRequestsReducer(current.tooManyRequestsState, action),
+    changementProfilState: changementProfilReducer(current.changementProfilState, action),
     /*AUTOGENERATE-REDUX-APP-REDUCER-STATE*/
   );
 }
