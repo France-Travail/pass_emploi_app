@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
+import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actions.dart';
 import 'package:pass_emploi_app/features/rendezvous/details/rendezvous_details_actions.dart';
 import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_actions.dart';
 import 'package:pass_emploi_app/pages/auto_desinscription_page.dart';
 import 'package:pass_emploi_app/pages/auto_inscription_page.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_bottom_sheet.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_event_page.dart';
+import 'package:pass_emploi_app/presentation/auto_inscription_conflit_horaire_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_details_view_model.dart';
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_state_source.dart';
@@ -70,9 +72,10 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
         widget._source == RendezvousStateSource.noSource
             ? store.dispatch(RendezvousDetailsResetAction())
             : {};
-        widget._source == RendezvousStateSource.sessionMiloDetails
-            ? store.dispatch(SessionMiloDetailsResetAction())
-            : {};
+        if (widget._source == RendezvousStateSource.sessionMiloDetails) {
+          store.dispatch(SessionMiloDetailsResetAction());
+          store.dispatch(AutoInscriptionResetAction());
+        }
       },
       distinct: true,
     );
@@ -159,6 +162,7 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
         ),
         const SizedBox(height: DsfrSpacings.s1w),
         _Header(viewModel),
+        _ConflitHoraireAlert(viewModel.id),
         if (viewModel.withModalityPart) _Modality(viewModel),
         if (viewModel.withDescriptionPart) _DescriptionPart(viewModel),
         _Separator(),
@@ -229,6 +233,53 @@ class _Header extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ConflitHoraireAlert extends StatelessWidget {
+  final String sessionId;
+
+  const _ConflitHoraireAlert(this.sessionId);
+
+  @override
+  Widget build(BuildContext context) {
+    return StoreConnector<AppState, AutoInscriptionConflitHoraireViewModel?>(
+      converter: (store) =>
+          AutoInscriptionConflitHoraireViewModel.create(store, sessionId),
+      distinct: true,
+      builder: (context, viewModel) {
+        if (viewModel == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: DsfrSpacings.s2w),
+          child: DsfrAlert(
+            type: DsfrAlertType.error,
+            title: viewModel.titre,
+            description: DsfrAlertDescriptionWidget(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    viewModel.description,
+                    style: DsfrTextStyle.bodyMd(
+                      color: DsfrColorDecisions.textDefaultGrey(context),
+                    ),
+                  ),
+                  const SizedBox(height: DsfrSpacings.s1w),
+                  DsfrLink(
+                    label: Strings.voirMonAgenda,
+                    icon: DsfrIcons.systemArrowRightSLine,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      viewModel.onVoirAgenda();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

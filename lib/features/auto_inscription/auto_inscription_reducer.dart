@@ -5,5 +5,6 @@ AutoInscriptionState autoInscriptionReducer(AutoInscriptionState current, dynami
   if (action is AutoInscriptionLoadingAction) return AutoInscriptionLoadingState();
   if (action is AutoInscriptionFailureAction) return AutoInscriptionFailureState(error: action.error);
   if (action is AutoInscriptionSuccessAction) return AutoInscriptionSuccessState();
+  if (action is AutoInscriptionResetAction) return AutoInscriptionNotInitializedState();
   return current;
 }

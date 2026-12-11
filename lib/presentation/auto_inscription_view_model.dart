@@ -11,12 +11,15 @@ class AutoInscriptionViewModel extends Equatable {
   final DisplayState displayState;
   final String? errorMessage;
   final String eventTitle;
+  final bool estConflitHoraire;
 
   factory AutoInscriptionViewModel.create(Store<AppState> store) {
+    final state = store.state.autoInscriptionState;
     return AutoInscriptionViewModel(
       displayState: _displayState(store),
       errorMessage: _errorMessage(store),
       eventTitle: _eventTitle(store),
+      estConflitHoraire: state is AutoInscriptionFailureState && state.error is AutoInscriptionConflitHoraire,
     );
   }
 
@@ -24,6 +27,7 @@ class AutoInscriptionViewModel extends Equatable {
     required this.displayState,
     required this.errorMessage,
     required this.eventTitle,
+    this.estConflitHoraire = false,
   });
 
   @override
@@ -31,6 +35,7 @@ class AutoInscriptionViewModel extends Equatable {
         displayState,
         errorMessage,
         eventTitle,
+        estConflitHoraire,
       ];
 }
 
@@ -56,6 +61,7 @@ String? _errorMessage(Store<AppState> store) {
     return switch (state.error) {
       AutoInscriptionNombrePlacesInsuffisantes() => Strings.nombreDePlacesInssufisantesError,
       AutoInscriptionConseillerInactif() => Strings.conseillerInactifError,
+      AutoInscriptionConflitHoraire() => Strings.autoInscriptionConflitHoraireTitre,
       AutoInscriptionGenericError() => null,
     };
   }

@@ -54,8 +54,44 @@ void main() {
       "Ton conseiller est inactif",
     );
     assertErrorMessage(
+      AutoInscriptionFailureState(error: AutoInscriptionConflitHoraire(sessionId: "id-session")),
+      "Tu ne peux pas t’inscrire à cet événement",
+    );
+    assertErrorMessage(
       AutoInscriptionSuccessState(),
       null,
     );
+  });
+
+  group('conflit horaire', () {
+    test('est vrai quand l’inscription échoue pour conflit horaire', () {
+      // Given
+      final store = givenState()
+          .copyWith(
+            autoInscriptionState: AutoInscriptionFailureState(
+              error: AutoInscriptionConflitHoraire(sessionId: "id-session"),
+            ),
+          )
+          .store();
+
+      // When
+      final viewModel = AutoInscriptionViewModel.create(store);
+
+      // Then
+      expect(viewModel.estConflitHoraire, isTrue);
+    });
+
+    test('est faux pour une autre erreur', () {
+      // Given
+      final store = givenState()
+          .copyWith(autoInscriptionState: AutoInscriptionFailureState(error: AutoInscriptionGenericError()))
+          .store();
+
+      // When
+      final viewModel = AutoInscriptionViewModel.create(store);
+
+      // Then
+      expect(viewModel.estConflitHoraire, isFalse);
+    });
   });
 }

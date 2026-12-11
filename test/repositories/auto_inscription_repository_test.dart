@@ -42,6 +42,39 @@ void main() {
         });
       });
 
+      group('when response has CONFLIT_HORAIRE code', () {
+        sut.givenResponseCode(
+          400,
+          responseData: {
+            "code": "CONFLIT_HORAIRE",
+            "evenement": {
+              "id": "id-rdv",
+              "titre": "Atelier CV",
+              "type": "RENDEZ_VOUS",
+              "dateHeureDebut": "2026-07-17T07:00:00.000Z",
+              "dateHeureFin": "2026-07-17T08:00:00.000Z",
+            },
+          },
+        );
+
+        test('response should contain the conflicting event', () async {
+          await sut.expectResult<AutoInscriptionConflitHoraire>((result) {
+            return result.sessionId == "eventId" &&
+                result.evenement?.titre == "Atelier CV" &&
+                result.evenement?.debut == DateTime.utc(2026, 7, 17, 7).toLocal() &&
+                result.evenement?.fin == DateTime.utc(2026, 7, 17, 8).toLocal();
+          });
+        });
+      });
+
+      group('when response has CONFLIT_HORAIRE code without event', () {
+        sut.givenResponseCode(400, responseData: {"code": "CONFLIT_HORAIRE"});
+
+        test('response should still be a conflict', () async {
+          await sut.expectResult<AutoInscriptionConflitHoraire>((result) => result.evenement == null);
+        });
+      });
+
       group('when response is invalid with 422', () {
         sut.givenResponseCode(422);
 
