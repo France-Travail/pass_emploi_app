@@ -59,9 +59,42 @@ void main() {
 
         sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldFailWithGenericError()]);
       });
+
+      test('should load then fail when request fails with conflit horaire', () {
+        when(() => repository.inscrire(any(), any()))
+            .thenAnswer((_) async => AutoInscriptionConflitHoraire(sessionId: "1"));
+
+        sut.givenStore = givenState() //
+            .loggedInUser()
+            .store((f) => {f.autoInscriptionRepository = repository});
+
+        sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldFailWithConflitHoraire()]);
+      });
+    });
+
+    group("when resetting", () {
+      sut.whenDispatchingAction(() => AutoInscriptionResetAction());
+
+      test('should forget the previous failure', () {
+        sut.givenStore = givenState() //
+            .loggedInUser()
+            .copyWith(
+              autoInscriptionState: AutoInscriptionFailureState(error: AutoInscriptionConflitHoraire(sessionId: "1")),
+            )
+            .store();
+
+        sut.thenExpectChangingStatesThroughOrder([
+          StateIs<AutoInscriptionNotInitializedState>((state) => state.autoInscriptionState),
+        ]);
+      });
     });
   });
 }
+
+Matcher _shouldFailWithConflitHoraire() => StateIs<AutoInscriptionFailureState>(
+      (state) => state.autoInscriptionState,
+      (state) => state.error is AutoInscriptionConflitHoraire,
+    );
 
 Matcher _shouldLoad() => StateIs<AutoInscriptionLoadingState>((state) => state.autoInscriptionState);
 

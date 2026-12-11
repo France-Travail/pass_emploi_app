@@ -31,7 +31,7 @@ class AutoInscriptionPage extends StatelessWidget {
         return StoreConnector<AppState, AutoInscriptionViewModel>(
           converter: (store) => AutoInscriptionViewModel.create(store),
           builder: (context, vm) => _Builder(vm),
-          onWillChange: (oldVm, newVm) => _onWillChange(oldVm, newVm, confettiController),
+          onWillChange: (oldVm, newVm) => _onWillChange(context, oldVm, newVm, confettiController),
           onDispose: (store) => store.dispatch(EventListRequestAction(DateTime.now(), forceRefresh: true)),
           distinct: true,
         );
@@ -40,12 +40,17 @@ class AutoInscriptionPage extends StatelessWidget {
   }
 
   void _onWillChange(
+    BuildContext context,
     AutoInscriptionViewModel? oldVm,
     AutoInscriptionViewModel newVm,
     ConfettiController confettiController,
   ) {
     if (newVm.displayState == DisplayState.CONTENT && oldVm?.displayState != DisplayState.CONTENT) {
       confettiController.play();
+    }
+    // Le conflit d'horaire s'affiche sur le détail de l'événement, comme sur la maquette.
+    if (newVm.estConflitHoraire && oldVm?.estConflitHoraire != true && context.mounted) {
+      Navigator.of(context).pop(false);
     }
   }
 }
