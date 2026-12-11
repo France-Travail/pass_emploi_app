@@ -74,6 +74,9 @@ class PocAssistantSaisie extends StatefulWidget {
     required this.focusNode,
     required this.onEnvoyer,
     this.enAttente = false,
+    this.avecPhoto = false,
+    this.onPhoto,
+    this.enEntretien = false,
   });
 
   final TextEditingController controller;
@@ -82,6 +85,14 @@ class PocAssistantSaisie extends StatefulWidget {
 
   /// L'assistant cherche déjà une réponse : une seconde demande attend.
   final bool enAttente;
+
+  /// Essai « Albert » : le bouton qui envoie une photo du CV s'affiche à gauche du champ. Il est désactivé pendant
+  /// que l'assistant cherche une réponse, et pendant une dictée.
+  final bool avecPhoto;
+  final VoidCallback? onPhoto;
+
+  /// Essai « Albert » : le jeune répond au recruteur. Sa réponse peut tenir sur plusieurs lignes.
+  final bool enEntretien;
 
   @override
   State<PocAssistantSaisie> createState() => _PocAssistantSaisieState();
@@ -176,6 +187,15 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                if (widget.avecPhoto) ...[
+                  PocBoutonIcone(
+                    icone: DsfrIcons.businessAttachmentLine,
+                    libelle: PocAssistantTextes.cvJoindre,
+                    variante: PocBoutonIconeVariante.secondaire,
+                    onPressed: widget.enAttente || _ecoute ? null : widget.onPhoto,
+                  ),
+                  const SizedBox(width: DsfrSpacings.s1w),
+                ],
                 // A11y 9.1 : l'étiquette reste visible au-dessus du champ et lui sert de nom.
                 Expanded(
                   child: MergeSemantics(
@@ -187,7 +207,11 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
                           children: [
                             Flexible(
                               child: Text(
-                                _ecoute ? PocAssistantTextes.saisieEcoute : PocAssistantTextes.saisieLabel,
+                                _ecoute
+                                    ? PocAssistantTextes.saisieEcoute
+                                    : widget.enEntretien
+                                    ? PocAssistantTextes.entretienLabel
+                                    : PocAssistantTextes.saisieLabel,
                                 style: DsfrTextStyle.bodySm(color: couleurLabel),
                               ),
                             ),
@@ -201,15 +225,29 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
                         GestureDetector(
                           behavior: HitTestBehavior.translucent,
                           onTap: () => widget.focusNode.requestFocusWithA11y(),
-                          child: DsfrInputHeadless(
-                            controller: widget.controller,
-                            focusNode: widget.focusNode,
-                            placeholder: PocAssistantTextes.saisiePlaceholder,
-                            keyboardType: TextInputType.text,
-                            textCapitalization: TextCapitalization.sentences,
-                            textInputAction: TextInputAction.send,
-                            onFieldSubmitted: (_) => _envoyer(),
-                          ),
+                          // Une réponse au recruteur fait souvent plusieurs phrases : le champ grandit jusqu'à
+                          // 4 lignes, et « Entrée » va à la ligne. Une demande à l'assistant tient sur une ligne.
+                          child: widget.enEntretien
+                              ? DsfrInputHeadless(
+                                  key: const ValueKey('reponse-entretien'),
+                                  controller: widget.controller,
+                                  focusNode: widget.focusNode,
+                                  placeholder: PocAssistantTextes.entretienPlaceholder,
+                                  keyboardType: TextInputType.multiline,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  minLines: 1,
+                                  maxLines: 4,
+                                )
+                              : DsfrInputHeadless(
+                                  key: const ValueKey('demande'),
+                                  controller: widget.controller,
+                                  focusNode: widget.focusNode,
+                                  placeholder: PocAssistantTextes.saisiePlaceholder,
+                                  keyboardType: TextInputType.text,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  textInputAction: TextInputAction.send,
+                                  onFieldSubmitted: (_) => _envoyer(),
+                                ),
                         ),
                       ],
                     ),

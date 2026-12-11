@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_marque.dart';
@@ -10,7 +12,14 @@ import 'package:pass_emploi_app/widgets/chat/chat_message_container.dart';
 // retrouve ses repères ; la signature « Assistant IA » rappelle à chaque réponse qu'il parle à une machine.
 
 class PocAssistantBulle extends StatelessWidget {
-  const PocAssistantBulle({super.key, required this.texte, required this.deMoi, this.annonce = false, this.avant});
+  const PocAssistantBulle({
+    super.key,
+    required this.texte,
+    required this.deMoi,
+    this.annonce = false,
+    this.avant,
+    this.surtitre,
+  });
 
   final String texte;
   final bool deMoi;
@@ -21,9 +30,27 @@ class PocAssistantBulle extends StatelessWidget {
   /// Ce qui précède le texte dans la bulle (les points de « Je cherche… »).
   final Widget? avant;
 
+  /// Essai « Albert » : ce qui situe le message, au-dessus du texte (« Question 2 sur 4 »).
+  final String? surtitre;
+
   @override
   Widget build(BuildContext context) {
     final style = chatBubbleTextStyle(context, isMyMessage: deMoi);
+    final surtitre = this.surtitre;
+    final contenu = surtitre == null
+        ? Text(texte, style: style)
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                surtitre,
+                style: DsfrTextStyle.bodyXsBold(color: chatBubbleForeground(context, isMyMessage: deMoi)),
+              ),
+              const SizedBox(height: DsfrSpacings.s0v5),
+              Text(texte, style: style),
+            ],
+          );
     return Align(
       alignment: deMoi ? Alignment.centerRight : Alignment.centerLeft,
       child: Padding(
@@ -41,15 +68,74 @@ class PocAssistantBulle extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s2w, vertical: DsfrSpacings.s3v),
               child: avant == null
-                  ? Text(texte, style: style)
+                  ? contenu
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         avant!,
                         const SizedBox(width: DsfrSpacings.s1w),
-                        Flexible(child: Text(texte, style: style)),
+                        Flexible(child: contenu),
                       ],
                     ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Essai « Albert » : la photo de son CV que le jeune vient d'envoyer, en vignette, du côté de ses messages.
+class PocAssistantPhotoBulle extends StatelessWidget {
+  const PocAssistantPhotoBulle({super.key, required this.image});
+
+  static const _largeur = 132.0;
+  static const _hauteur = 176.0;
+
+  final Uint8List image;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      // A11y : une image, nommée ; ce qui est écrit sur le CV n'est pas lu.
+      child: Semantics(
+        container: true,
+        image: true,
+        label: PocAssistantTextes.cvPhotoA11y,
+        child: ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: chatBubbleBackground(context, isMyMessage: true),
+              borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s1v)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(DsfrSpacings.s1v),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s0v5)),
+                child: ColoredBox(
+                  color: DsfrColorDecisions.backgroundDefaultGrey(context),
+                  // Le haut du CV, là où on le reconnaît ; l'image est décodée à la taille de la vignette.
+                  child: Image.memory(
+                    image,
+                    width: _largeur,
+                    height: _hauteur,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    cacheWidth: (_largeur * 3).round(),
+                    gaplessPlayback: true,
+                    errorBuilder: (context, _, _) => SizedBox(
+                      width: _largeur,
+                      height: _hauteur,
+                      child: Icon(
+                        DsfrIcons.mediaImageLine,
+                        size: 32,
+                        color: DsfrColorDecisions.textMentionGrey(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -204,7 +290,10 @@ class PocAssistantLigneSystemeVue extends StatelessWidget {
         spacing: DsfrSpacings.s1v5,
         children: [
           ExcludeSemantics(
-            child: Icon(DsfrIcons.systemCheckLine, size: 16, color: DsfrColorDecisions.textDefaultSuccess(context)),
+            // Essai « Albert » : une ligne d'information ne confirme rien, elle n'a pas la coche verte.
+            child: ligne.information
+                ? Icon(DsfrIcons.systemInformationLine, size: 16, color: DsfrColorDecisions.textDefaultInfo(context))
+                : Icon(DsfrIcons.systemCheckLine, size: 16, color: DsfrColorDecisions.textDefaultSuccess(context)),
           ),
           // A11y : la confirmation est annoncée dès qu'elle s'affiche.
           Semantics(
@@ -221,7 +310,10 @@ class PocAssistantLigneSystemeVue extends StatelessWidget {
 
 /// « Je cherche dans les services… », le temps que la réponse arrive.
 class PocAssistantRecherche extends StatefulWidget {
-  const PocAssistantRecherche({super.key});
+  const PocAssistantRecherche({super.key, this.texte = PocAssistantTextes.recherche});
+
+  /// Essai « Albert » : « Je lis ton CV… », « Je lis ta réponse… ».
+  final String texte;
 
   @override
   State<PocAssistantRecherche> createState() => _PocAssistantRechercheState();
@@ -254,7 +346,7 @@ class _PocAssistantRechercheState extends State<PocAssistantRecherche> with Sing
   Widget build(BuildContext context) {
     final couleur = DsfrColorDecisions.textMentionGrey(context);
     return PocAssistantBulle(
-      texte: PocAssistantTextes.recherche,
+      texte: widget.texte,
       deMoi: false,
       annonce: true,
       avant: ExcludeSemantics(

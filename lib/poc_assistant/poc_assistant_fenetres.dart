@@ -146,6 +146,66 @@ class PocAssistantFenetreDonnees extends StatelessWidget {
   }
 }
 
+/// Essai « Albert » : avant de choisir une photo de son CV, le jeune lit où elle part et ce qui en est fait. Rien ne
+/// quitte le téléphone tant qu'il n'a pas choisi de photo.
+class PocAssistantFenetreCv extends StatelessWidget {
+  const PocAssistantFenetreCv({super.key});
+
+  /// Vrai si le jeune veut choisir une photo.
+  static Future<bool> show(BuildContext context) async {
+    final accord = await showDsfrBottomSheet<bool>(
+      context: context,
+      name: 'assistant-ia/avis-cv',
+      builder: (context) => const PocAssistantFenetreCv(),
+    );
+    return accord == true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texte = DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context));
+    return DsfrBottomSheet(
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DsfrButton(
+            label: PocAssistantTextes.cvFenetreChoisir,
+            icon: DsfrIcons.mediaImageLine,
+            variant: DsfrButtonVariant.primary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+          const SizedBox(height: DsfrSpacings.s1w),
+          DsfrButton(
+            label: Strings.cancelLabel,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _Titre(PocAssistantTextes.cvFenetreTitre),
+          const SizedBox(height: DsfrSpacings.s2w),
+          Text(PocAssistantTextes.cvFenetreTexte, style: texte),
+          const SizedBox(height: DsfrSpacings.s3v),
+          Text(PocAssistantTextes.cvFenetreEssai, style: texte),
+          const SizedBox(height: DsfrSpacings.s3v),
+          Text(PocAssistantTextes.cvFenetrePdf, style: texte),
+          const SizedBox(height: DsfrSpacings.s3v),
+          Text(
+            PocAssistantTextes.cvFenetrePrudence,
+            style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textDefaultGrey(context)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Confirmation avant d'effacer la conversation : ce qui disparaît, et ce qui ne change pas.
 class PocAssistantFenetreEffacer extends StatelessWidget {
   const PocAssistantFenetreEffacer({super.key});

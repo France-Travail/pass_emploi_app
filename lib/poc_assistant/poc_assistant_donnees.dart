@@ -92,12 +92,94 @@ const pocAssistantObjectifEmploi = <String, dynamic>{
   ],
 };
 
+/// Essai « Albert » : une carte du référentiel absente du plan de la démo porte cet identifiant une fois ajoutée au
+/// plan, et se range dans l'objectif de son thème. Sans objectif de ce thème, l'assistant en crée un.
+const pocAssistantPrefixeAlbert = "albert-";
+const pocAssistantPrefixeObjectifAlbert = "demo-objectif-assistant-";
+
+// Thématique de la démarche France Travail et catégorie de l'action Mission Locale, par thème du référentiel : la
+// fenêtre de déclaration en a besoin quand le jeune dit qu'il a fait l'action.
+const _categoriesParTheme = <String, (String, String)>{
+  "ORIENTER": ("Mon (nouveau) métier", "Projet pro"),
+  "DECOUVRIR_METIERS": ("Mon (nouveau) métier", "Projet pro"),
+  "STAGE_IMMERSION": ("Mon (nouveau) métier", "Projet pro"),
+  "FORMER": ("Ma formation professionnelle", "Formation"),
+  "ALTERNANCE": ("Ma formation professionnelle", "Formation"),
+  "PAS_DE_DIPLOME": ("Ma formation professionnelle", "Formation"),
+  "EMPLOI": ("Mes candidatures", "Emploi"),
+  "MOBILITE_INTERNATIONALE": ("Mes candidatures", "Emploi"),
+  "PEU_EXPERIENCE": ("Mes candidatures", "Emploi"),
+  "ENGAGER": ("Mes candidatures", "Citoyenneté"),
+  "CREER_ACTIVITE": ("Ma création ou reprise d'entreprise", "Emploi"),
+  "PAS_DE_LOGEMENT": ("Mes contraintes personnelles", "Logement"),
+  "SANTE": ("Mes contraintes personnelles", "Santé"),
+  "HANDICAP": ("Mes contraintes personnelles", "Santé"),
+};
+const _categoriesParDefaut = ("Mes contraintes personnelles", "Citoyenneté");
+
+/// Essai « Albert » : la tâche à ajouter au plan de la démo pour une carte du référentiel, au format du fichier du
+/// plan ; null si la carte vient déjà du plan de la démo.
+Map<String, dynamic>? pocAssistantTacheDuReferentiel(PocAssistantService service) {
+  final theme = service.theme;
+  if (theme == null) return null;
+  final (franceTravail, missionLocale) = _categoriesParTheme[theme] ?? _categoriesParDefaut;
+  final ecran = switch (service.ecran) {
+    ActionPlanScreen.offresEmploi => "OFFRES_EMPLOI",
+    ActionPlanScreen.offresAlternance => "OFFRES_ALTERNANCE",
+    ActionPlanScreen.offresServiceCivique => "OFFRES_SERVICE_CIVIQUE",
+    ActionPlanScreen.offresImmersions => "OFFRES_IMMERSIONS",
+    ActionPlanScreen.evenements => "EVENEMENTS",
+    null => null,
+  };
+  return {
+    "id": service.id,
+    "libelle": service.libelle,
+    "type": switch (service.type) {
+      ActionPlanActionKind.link => "LIEN",
+      ActionPlanActionKind.app => "NAVIGATION",
+      ActionPlanActionKind.advice => "CONSEIL",
+    },
+    "url": ?service.url,
+    "ecranApp": ?ecran,
+    "nomService": ?service.nomService,
+    "idSolution": ?service.idReferentiel,
+    "terminee": false,
+    "categorieFranceTravail": franceTravail,
+    "categorieMissionLocale": missionLocale,
+  };
+}
+
+/// Essai « Albert » : un événement de la démo, avec ce qui sert à le retrouver quand l'assistant comprend une
+/// recherche d'événements.
+class PocAssistantEvenementDeDemo {
+  const PocAssistantEvenementDeDemo({
+    required this.evenement,
+    required this.type,
+    required this.enPhysique,
+    required this.distanceKm,
+  });
+
+  final PocAssistantEvenement evenement;
+
+  /// « Job dating », « Atelier », « Forum »…
+  final String type;
+  final bool enPhysique;
+
+  /// Distance depuis Lille, la ville du jeune de la démo.
+  final int distanceKm;
+}
+
 /// Deux offres de la démo ouvertes aux débutants, et le webinaire sur les aides au permis.
 const _offresProposees = ["133BDDF", "3599356"];
 const _evenementPermis = "poc-ev-32";
 
 class PocAssistantDonnees {
-  const PocAssistantDonnees({required this.catalogue, required this.offres, required this.evenement});
+  const PocAssistantDonnees({
+    required this.catalogue,
+    required this.offres,
+    required this.evenement,
+    this.evenements = const [],
+  });
 
   static const vide = PocAssistantDonnees(catalogue: {}, offres: [], evenement: null);
 
@@ -112,6 +194,9 @@ class PocAssistantDonnees {
   final List<PocAssistantOffre> offres;
   final PocAssistantEvenement? evenement;
 
+  /// Essai « Albert » : tous les événements de la démo (autour de Lille, et en ligne).
+  final List<PocAssistantEvenementDeDemo> evenements;
+
   PocAssistantObjectifPropose get objectifEmploi {
     final actions = (pocAssistantObjectifEmploi["actions"] as List).cast<Map<String, dynamic>>();
     return PocAssistantObjectifPropose(
@@ -123,10 +208,12 @@ class PocAssistantDonnees {
   }
 
   static Future<PocAssistantDonnees> _lire(DateTime maintenant) async {
+    final evenements = await _evenements(maintenant);
     return PocAssistantDonnees(
       catalogue: await _catalogue(),
       offres: await _offres(),
-      evenement: await _evenement(maintenant),
+      evenement: evenements.where((demo) => demo.evenement.id == _evenementPermis).firstOrNull?.evenement,
+      evenements: evenements,
     );
   }
 
@@ -175,24 +262,32 @@ class PocAssistantDonnees {
     }
   }
 
-  static Future<PocAssistantEvenement?> _evenement(DateTime maintenant) async {
+  static Future<List<PocAssistantEvenementDeDemo>> _evenements(DateTime maintenant) async {
     try {
       final fichier = jsonDecode(await rootBundle.loadDemoAsset("poc_evenements_emploi")) as Map<String, dynamic>;
-      for (final json in (fichier["evenements"] as List).cast<Map<String, dynamic>>()) {
-        if (json["id"] != _evenementPermis) continue;
-        final evenement = PocEvenementDemo.fromJson(json, maintenant);
-        return PocAssistantEvenement(
-          id: evenement.id,
-          titre: json["titre"] as String,
-          debut: evenement.debut,
-          fin: evenement.fin,
-          aDistance: evenement.aDistance,
-          organisateur: json["organisateur"] as String?,
-        );
-      }
+      return [
+        for (final json in (fichier["evenements"] as List).cast<Map<String, dynamic>>())
+          _evenementDeDemo(json, PocEvenementDemo.fromJson(json, maintenant)),
+      ];
     } catch (_) {
       // Sans le fichier, l'assistant ne propose pas d'événement.
+      return const [];
     }
-    return null;
+  }
+
+  static PocAssistantEvenementDeDemo _evenementDeDemo(Map<String, dynamic> json, PocEvenementDemo evenement) {
+    return PocAssistantEvenementDeDemo(
+      evenement: PocAssistantEvenement(
+        id: evenement.id,
+        titre: json["titre"] as String,
+        debut: evenement.debut,
+        fin: evenement.fin,
+        aDistance: evenement.aDistance,
+        organisateur: json["organisateur"] as String?,
+      ),
+      type: evenement.type,
+      enPhysique: evenement.enPhysique,
+      distanceKm: evenement.distanceKm,
+    );
   }
 }

@@ -4,14 +4,22 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_albert.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_photo.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/poc_orientation/parcours_metiers_textes.dart';
 
 // POC « assistant IA », mode démo. Il n'y a pas d'IA derrière : ce fichier reconnaît quelques demandes à leurs mots
 // et répond avec des phrases écrites à l'avance et les vraies actions du plan du jeune. Le fil, les réglages et les
 // rappels vivent en mémoire jusqu'à la prochaine entrée en démo. Rien ne part sur le réseau.
+//
+// Seule exception, l'essai « Albert » (07/12/2026), dans une version compilée exprès avec l'adresse d'un serveur
+// local : la demande du jeune part à ce serveur, qui fait rédiger la réponse par Albert (voir
+// poc_assistant_albert.dart). Le message de sécurité, le point sur le plan, les rappels et les bravos restent écrits
+// ici. Dans cet essai, le jeune peut aussi envoyer une photo de son CV pour avoir un avis, et s'entraîner à un
+// entretien : l'app pose le cadre (quel poste, où il en est), Albert rédige les conseils et les questions.
 
 enum PocAssistantIntention {
   detresse,
@@ -117,6 +125,31 @@ const _sansAccent = <String, String>{
 final _lettreOuChiffre = RegExp(r'[a-z0-9]');
 final _espaces = RegExp(r'\s+');
 
+// Essai « Albert » : nombre de messages passés renvoyés au serveur, et mots qui ne disent rien d'un événement.
+const _toursAlbertAuPlus = 8;
+const _motsSansSens = {
+  'de',
+  'du',
+  'des',
+  'le',
+  'la',
+  'les',
+  'un',
+  'une',
+  'et',
+  'en',
+  'au',
+  'aux',
+  'pour',
+  'sur',
+  'dans',
+  'pres',
+  'chez',
+  'moi',
+  'evenement',
+  'evenements',
+};
+
 /// Minuscules, sans accent ni ponctuation, entouré d'espaces : « J'en peux plus ! » → « j en peux plus ».
 String _normaliser(String texte) {
   final sortie = StringBuffer();
@@ -147,6 +180,28 @@ class _Relance {
   /// Vrai quand le jeune a demandé ce rappel (« Oui, demain ») pour une action pas encore faite.
   final bool rappel;
 }
+
+/// Essai « Albert » : un entraînement à un entretien en cours. Le serveur ne garde rien : l'app retient le poste
+/// visé, les questions déjà posées et les réponses du jeune, et lui renvoie le tout à chaque étape.
+class _Entretien {
+  /// null tant que le jeune n'a pas dit pour quel poste il s'entraîne.
+  String? poste;
+
+  /// La question à laquelle le jeune est en train de répondre.
+  String? question;
+  List<PocAssistantAlbertEchange> echanges = const [];
+}
+
+// Essai « Albert » : ce que l'assistant propose en plus de ses réponses, et qui n'existe pas dans la démo.
+const _choixCvEntretien = [
+  PocAssistantChoix(PocAssistantTextes.cvChoix, PocAssistantGeste.avisCv),
+  PocAssistantChoix(PocAssistantTextes.entretienChoix, PocAssistantGeste.entretien),
+];
+const _choixArretEntretien = [
+  PocAssistantChoix(PocAssistantTextes.entretienArreter, PocAssistantGeste.arreterEntretien),
+];
+const _gestesDAlbert = {PocAssistantGeste.avisCv, PocAssistantGeste.entretien, PocAssistantGeste.arreterEntretien};
+const _posteAuPlus = 80;
 
 class PocAssistant extends ChangeNotifier {
   PocAssistant._();
@@ -192,6 +247,55 @@ class PocAssistant extends ChangeNotifier {
   final _objectifsRepondus = <String, bool>{};
   final _objectifsNouveaux = <String>{};
 
+  // Essai « Albert » : null dans toutes les versions distribuées, l'assistant est alors celui de la démo.
+  PocAssistantAlbertClient? _albert = pocAssistantAlbertParDefaut();
+  bool _albertActif = true;
+  // Les seuls messages renvoyés au serveur comme contexte : ceux échangés avec Albert. Les phrases écrites à
+  // l'avance, qui contiennent le prénom du jeune, n'en font pas partie.
+  final _toursAlbert = <PocAssistantAlbertTour>[];
+  _Entretien? _entretien;
+  // Ce que dit la bulle d'attente quand ce n'est pas « Je cherche dans les services… ».
+  String? _attente;
+
+  /// Vrai dans une version de l'app compilée avec l'adresse du serveur de l'essai.
+  bool get albertDisponible => _albert != null;
+
+  /// Vrai quand les demandes du jeune partent au serveur ; faux quand l'assistant lit ses réponses écrites à l'avance.
+  bool get albertActif => _albert != null && _albertActif;
+
+  /// Essai « Albert » : vrai pendant un entraînement à un entretien. Chaque message du jeune est alors le poste visé,
+  /// puis une réponse au recruteur.
+  bool get entretienEnCours => _entretien != null;
+
+  /// Ce que dit la bulle d'attente : « Je cherche dans les services… », « Je lis ton CV… », « Je lis ta réponse… ».
+  String get texteRecherche => _attente ?? PocAssistantTextes.recherche;
+
+  /// Les tests branchent un faux serveur ; null remet l'assistant de la démo.
+  @visibleForTesting
+  void brancherAlbert(PocAssistantAlbertClient? client) {
+    _albert = client;
+    _albertActif = true;
+    _entretien = null;
+  }
+
+  /// Réglage « Réponses rédigées par Albert », pour comparer avec les réponses de la démo.
+  void reglerAlbert(bool actif) {
+    if (_albert == null || _albertActif == actif) return;
+    _albertActif = actif;
+    if (!actif) {
+      // L'avis sur un CV et l'entraînement à un entretien n'existent qu'avec Albert.
+      _entretien = null;
+      _proposer([
+        for (final choix in _choix)
+          if (!_gestesDAlbert.contains(choix.geste)) choix,
+      ], titre: _titreChoix);
+    }
+    if (_fil.isNotEmpty) {
+      _ligne(actif ? PocAssistantTextes.albertActive : PocAssistantTextes.albertCoupe, information: true);
+    }
+    notifyListeners();
+  }
+
   bool get introVue => _introVue;
 
   bool get rappelsAccueil => _rappelsAccueil;
@@ -235,6 +339,7 @@ class PocAssistant extends ChangeNotifier {
     _rappelsAccueil = true;
     _rappelsNotification = true;
     _panneSimulee = false;
+    _albertActif = true;
     _jour = 0;
     _objectifsRepondus.clear();
     _objectifsNouveaux.clear();
@@ -278,15 +383,30 @@ class PocAssistant extends ChangeNotifier {
       _panneSimulee = false;
       _ajouter(PocAssistantMessageJeune(_id(), texte: demande, date: clock.now(), nonEnvoye: true));
       _ajouter(PocAssistantPanne(_id(), demande: demande));
+      if (_entretien != null) _proposer(_choixArretEntretien);
       notifyListeners();
       return;
     }
-    _jeune(demande);
+    final messageId = _jeune(demande);
     final intention = pocAssistantIntention(demande);
-    // Le message de sécurité est fixe et s'affiche tout de suite : l'assistant ne « cherche » pas.
+    // Le message de sécurité est fixe et s'affiche tout de suite : l'assistant ne « cherche » pas. Dans l'essai
+    // « Albert », une telle demande ne quitte pas le téléphone, et l'assistant ne joue plus le recruteur.
     if (intention == PocAssistantIntention.detresse) {
+      _entretien = null;
       _ajouter(PocAssistantMessageSecurite(_id(), date: clock.now()));
       notifyListeners();
+      return;
+    }
+    // Essai « Albert » : pendant un entraînement à un entretien, le message est le poste visé, puis une réponse au
+    // recruteur.
+    if (albertActif && _entretien != null) {
+      await _continuerLEntretien(demande, messageId, contexte);
+      return;
+    }
+    // Essai « Albert » : la demande part au serveur. Le point sur le plan reste écrit ici, le serveur ne connaît pas
+    // le plan du jeune.
+    if (albertActif && intention != PocAssistantIntention.bilan) {
+      await _demanderAAlbert(demande, messageId, contexte);
       return;
     }
     await _chercher(() => _repondre(intention, contexte));
@@ -300,16 +420,73 @@ class PocAssistant extends ChangeNotifier {
     }
   }
 
-  /// Après une panne : le message resté « non envoyé » repart.
+  /// Après une panne : le message resté « non envoyé » repart. Dans l'essai « Albert », la photo d'un CV aussi.
   Future<void> reessayer(PocAssistantPanne panne, PocAssistantContexte contexte) async {
     final index = _fil.indexOf(panne);
-    if (index < 0) return;
+    final photo = panne.photo;
+    // Pendant une recherche, rien ne repart : le message resté sans réponse ne doit pas disparaître pour autant.
+    if (index < 0 || _recherche || (photo != null && !albertActif)) return;
     _fil.removeAt(index);
     if (index > 0) {
-      final precedent = _fil[index - 1];
-      if (precedent is PocAssistantMessageJeune && precedent.nonEnvoye) _fil.removeAt(index - 1);
+      final nonEnvoye = switch (_fil[index - 1]) {
+        PocAssistantMessageJeune(:final nonEnvoye) || PocAssistantPhotoJeune(:final nonEnvoye) => nonEnvoye,
+        _ => false,
+      };
+      if (nonEnvoye) _fil.removeAt(index - 1);
     }
+    if (photo != null) return envoyerCv(photo, contexte);
     await demander(panne.demande, contexte);
+  }
+
+  /// Essai « Albert » : la photo d'un CV part au serveur, qui la fait lire par Albert, masque les coordonnées, puis
+  /// fait rédiger un avis. Sans réponse, la photo reste « non envoyée », avec de quoi réessayer.
+  Future<void> envoyerCv(Uint8List image, PocAssistantContexte contexte) async {
+    final client = _albert;
+    if (client == null || !_albertActif || _recherche || _entretien != null || image.isEmpty) return;
+    final generation = _generation;
+    _proposer(const []);
+    final photoId = _id();
+    if (_panneSimulee) {
+      _panneSimulee = false;
+      _ajouter(PocAssistantPhotoJeune(photoId, image: image, date: clock.now(), nonEnvoye: true));
+      _ajouter(PocAssistantPanne(_id(), demande: PocAssistantTextes.cvPhotoA11y, photo: image));
+      notifyListeners();
+      return;
+    }
+    // Trop lourde, la photo ne part pas : le serveur la refuserait.
+    if (image.length > pocAssistantPhotoPoidsMax) {
+      _ajouter(PocAssistantPhotoJeune(photoId, image: image, date: clock.now(), nonEnvoye: true));
+      _ia(PocAssistantTextes.cvTropLourd);
+      _proposer(const [PocAssistantChoix(PocAssistantTextes.cvAutrePhoto, PocAssistantGeste.avisCv)]);
+      notifyListeners();
+      return;
+    }
+    _ajouter(PocAssistantPhotoJeune(photoId, image: image, date: clock.now()));
+    _recherche = true;
+    _attente = PocAssistantTextes.cvLecture;
+    notifyListeners();
+    PocAssistantAlbertAvisCv? avis;
+    try {
+      avis = await client.avisSurCv(profil: contexte.profil, image: image);
+    } catch (_) {
+      avis = null;
+    }
+    // La conversation a été effacée, ou la démo relancée, pendant l'attente.
+    if (generation != _generation) return;
+    _recherche = false;
+    _attente = null;
+    if (avis == null) {
+      _signalerLaPanne(photoId, PocAssistantTextes.cvPhotoA11y, photo: image);
+    } else {
+      _afficherLAvis(avis, contexte);
+    }
+    notifyListeners();
+  }
+
+  /// Essai « Albert » : les photos du téléphone ne se sont pas ouvertes (accès refusé, par exemple).
+  void photosIndisponibles() {
+    _ia(PocAssistantTextes.cvPhotosIndisponibles);
+    notifyListeners();
   }
 
   /// Réponse rapide touchée sous le fil. Les gestes qui ouvrent un écran sont menés par la page ; ici, la suite de
@@ -355,7 +532,164 @@ class PocAssistant extends ChangeNotifier {
         _proposer(const []);
         _jeune(choix.libelle);
         return _chercher(() => _repondreLaSuite(contexte), delai: delaiSuite);
+      case PocAssistantGeste.avisCv:
+        // La page ouvre le choix de la photo : rien ne change ici tant que le jeune n'en a pas choisi une.
+        return;
+      case PocAssistantGeste.entretien:
+        return _demarrerLEntretien(choix);
+      case PocAssistantGeste.arreterEntretien:
+        return _arreterLEntretien(choix);
     }
+  }
+
+  /// Essai « Albert » : avant de jouer le recruteur, l'assistant demande pour quel poste le jeune s'entraîne.
+  Future<void> _demarrerLEntretien(PocAssistantChoix choix) async {
+    if (!albertActif) return;
+    _entretien = _Entretien();
+    _proposer(const []);
+    _jeune(choix.libelle);
+    await _chercher(() {
+      _ia(PocAssistantTextes.entretienPoste);
+      _proposer(_choixArretEntretien);
+    }, delai: delaiSuite);
+  }
+
+  Future<void> _arreterLEntretien(PocAssistantChoix choix) {
+    _entretien = null;
+    // Une réponse restée sans retour ne repartira pas : il n'y a plus d'entretien pour la recevoir.
+    _fil.removeWhere((element) => element is PocAssistantPanne);
+    return _repondreAuChoix(
+      choix,
+      PocAssistantTextes.entretienArrete,
+      puis: () => _proposer(albertActif ? _choixCvEntretien : const []),
+    );
+  }
+
+  /// Le premier message dit le poste ; les suivants répondent à la question posée. Le serveur reçoit le profil, le
+  /// poste et tout l'entretien jusqu'ici. Sans réponse de sa part, le message reste « non envoyé » et l'entretien
+  /// attend au même endroit.
+  Future<void> _continuerLEntretien(String demande, int messageId, PocAssistantContexte contexte) async {
+    final client = _albert;
+    final entretien = _entretien;
+    if (client == null || entretien == null) return;
+    final question = entretien.question;
+    final poste = entretien.poste ?? _posteDe(demande);
+    if (poste.length < 2) {
+      _ia(PocAssistantTextes.entretienPosteVide);
+      _proposer(_choixArretEntretien);
+      notifyListeners();
+      return;
+    }
+    final echanges = [
+      ...entretien.echanges,
+      if (question != null) PocAssistantAlbertEchange(question: question, reponse: demande),
+    ];
+    final generation = _generation;
+    _recherche = true;
+    _attente = question == null ? PocAssistantTextes.entretienPreparation : PocAssistantTextes.entretienLecture;
+    notifyListeners();
+    PocAssistantAlbertEtape? etape;
+    try {
+      etape = await client.entretien(profil: contexte.profil, poste: poste, echanges: echanges);
+    } catch (_) {
+      etape = null;
+    }
+    // La conversation a été effacée, ou la démo relancée, pendant l'attente.
+    if (generation != _generation) return;
+    _recherche = false;
+    _attente = null;
+    // L'essai a été coupé dans les réglages pendant l'attente : il n'y a plus d'entretien à continuer.
+    if (!identical(_entretien, entretien)) {
+      notifyListeners();
+      return;
+    }
+    if (etape == null) {
+      _signalerLaPanne(messageId, demande);
+      _proposer(_choixArretEntretien);
+    } else {
+      _afficherLEtape(etape, entretien, poste: poste, echanges: echanges, contexte: contexte);
+    }
+    notifyListeners();
+  }
+
+  void _afficherLEtape(
+    PocAssistantAlbertEtape etape,
+    _Entretien entretien, {
+    required String poste,
+    required List<PocAssistantAlbertEchange> echanges,
+    required PocAssistantContexte contexte,
+  }) {
+    // Le message de sécurité reste celui de l'app, et l'entraînement s'arrête.
+    if (etape.detresse) {
+      _entretien = null;
+      _ajouter(PocAssistantMessageSecurite(_id(), date: clock.now()));
+      return;
+    }
+    entretien
+      ..poste = poste
+      ..echanges = echanges;
+    final retour = etape.retour;
+    final bilan = etape.bilan;
+    if (bilan != null) {
+      _entretien = null;
+      _retenirPourAlbert(
+        PocAssistantTextes.entretienPourAlbert(poste),
+        [?retour, bilan.pointsForts, bilan.aTravailler].join(' '),
+      );
+      _ia(
+        retour ?? PocAssistantTextes.entretienFini,
+        parAlbert: retour != null,
+        pieces: [
+          PocAssistantPieceBilanEntretien(bilan),
+          for (final service in _servicesDe(etape.cartes, contexte)) PocAssistantPieceService(service),
+        ],
+      );
+      _proposer(_choixCvEntretien);
+      return;
+    }
+    final suivante = etape.question;
+    if (suivante == null) return;
+    entretien.question = suivante;
+    final piece = PocAssistantPieceQuestion(numero: etape.numero, sur: etape.sur, texte: suivante);
+    // La première question est fixe : seul le retour sur une réponse est rédigé par Albert.
+    if (retour == null) {
+      _ia(PocAssistantTextes.entretienDebut(poste), pieces: [piece]);
+    } else {
+      _ia(retour, parAlbert: true, pieces: [piece]);
+    }
+    _proposer(_choixArretEntretien);
+  }
+
+  /// Le poste visé, tel que le jeune l'a écrit : une ligne, 80 caractères au plus.
+  String _posteDe(String demande) {
+    final poste = demande.replaceAll(_espaces, ' ').trim();
+    return poste.length > _posteAuPlus ? poste.substring(0, _posteAuPlus).trim() : poste;
+  }
+
+  void _afficherLAvis(PocAssistantAlbertAvisCv avis, PocAssistantContexte contexte) {
+    // L'image n'a pas été reconnue comme un CV : la phrase vient du serveur, pas d'Albert.
+    if (!avis.lu) {
+      _ia(avis.texte);
+      _proposer(const [PocAssistantChoix(PocAssistantTextes.cvAutrePhoto, PocAssistantGeste.avisCv)]);
+      return;
+    }
+    // Le contexte gardé pour la suite : une phrase fixe et les conseils d'Albert, jamais le contenu du CV.
+    _retenirPourAlbert(
+      PocAssistantTextes.cvPourAlbert,
+      [avis.texte, for (final conseil in avis.conseils) conseil.quoi].join(' '),
+    );
+    _ia(
+      avis.texte,
+      parAlbert: true,
+      pieces: [
+        PocAssistantPieceAvisCv(conseils: avis.conseils, question: avis.question, finNonLue: avis.finNonLue),
+        for (final service in _servicesDe(avis.cartes, contexte)) PocAssistantPieceService(service),
+      ],
+    );
+    _proposer(const [
+      PocAssistantChoix(PocAssistantTextes.cvAutrePhoto, PocAssistantGeste.avisCv),
+      PocAssistantChoix(PocAssistantTextes.entretienChoix, PocAssistantGeste.entretien),
+    ]);
   }
 
   /// Le jeune ouvre le lien ou l'écran d'une action : l'assistant lui demandera s'il a pu la faire.
@@ -555,6 +889,9 @@ class PocAssistant extends ChangeNotifier {
     _objectifsEcartes.clear();
     _objectifsProposes.clear();
     _evenementPropose = false;
+    _toursAlbert.clear();
+    _entretien = null;
+    _attente = null;
   }
 
   int _id() => _prochainId++;
@@ -571,13 +908,20 @@ class PocAssistant extends ChangeNotifier {
     if (dernier == null || dernier.jour != _jour) _fil.add(PocAssistantJour(_id(), jour: _jour));
   }
 
-  void _jeune(String texte) => _ajouter(PocAssistantMessageJeune(_id(), texte: texte, date: clock.now()));
-
-  void _ia(String texte, {List<PocAssistantPiece> pieces = const []}) {
-    _ajouter(PocAssistantMessageIa(_id(), texte: texte, date: clock.now(), pieces: pieces));
+  /// Rend l'identifiant du message, pour le marquer « non envoyé » si le serveur de l'essai ne répond pas.
+  int _jeune(String texte) {
+    final id = _id();
+    _ajouter(PocAssistantMessageJeune(id, texte: texte, date: clock.now()));
+    return id;
   }
 
-  void _ligne(String texte) => _ajouter(PocAssistantLigneSysteme(_id(), texte: texte));
+  void _ia(String texte, {List<PocAssistantPiece> pieces = const [], bool parAlbert = false}) {
+    _ajouter(PocAssistantMessageIa(_id(), texte: texte, date: clock.now(), pieces: pieces, parAlbert: parAlbert));
+  }
+
+  void _ligne(String texte, {bool information = false}) {
+    _ajouter(PocAssistantLigneSysteme(_id(), texte: texte, information: information));
+  }
 
   void _proposer(List<PocAssistantChoix> choix, {String? titre}) {
     _choix = choix;
@@ -607,7 +951,185 @@ class PocAssistant extends ChangeNotifier {
 
   void _saluer(PocAssistantContexte contexte) {
     _ia(PocAssistantTextes.bonjour(contexte.prenom));
-    _proposer(_departs(contexte), titre: PocAssistantTextes.ideesPlan);
+    if (!albertActif) {
+      _proposer(_departs(contexte), titre: PocAssistantTextes.ideesPlan);
+      return;
+    }
+    _ligne(PocAssistantTextes.albertActive, information: true);
+    // Essai « Albert » : l'avis sur un CV et l'entraînement à un entretien se proposent dès le bonjour.
+    _proposer([..._departs(contexte), ..._choixCvEntretien], titre: PocAssistantTextes.ideesAlbert);
+  }
+
+  /// Essai « Albert » : la demande part au serveur, avec le profil du jeune et les derniers échanges avec Albert.
+  /// Sans réponse (serveur éteint, Albert indisponible, réponse illisible), le message reste « non envoyé ».
+  Future<void> _demanderAAlbert(String demande, int messageId, PocAssistantContexte contexte) async {
+    final client = _albert;
+    if (client == null) return;
+    final generation = _generation;
+    _recherche = true;
+    notifyListeners();
+    PocAssistantAlbertReponse? reponse;
+    try {
+      reponse = await client.demander(profil: contexte.profil, historique: List.of(_toursAlbert), message: demande);
+    } catch (_) {
+      reponse = null;
+    }
+    // La conversation a été effacée, ou la démo relancée, pendant l'attente.
+    if (generation != _generation) return;
+    _recherche = false;
+    if (reponse == null) {
+      _signalerLaPanne(messageId, demande);
+    } else {
+      _afficherAlbert(reponse, demande, contexte);
+    }
+    notifyListeners();
+  }
+
+  /// L'alerte se place juste sous le message (ou la photo) resté sans réponse : « Réessayer » le renvoie.
+  void _signalerLaPanne(int messageId, String demande, {Uint8List? photo}) {
+    final index = _fil.indexWhere((element) => element.id == messageId);
+    final nonEnvoye = switch (index < 0 ? null : _fil[index]) {
+      PocAssistantMessageJeune(:final id, :final texte, :final date) => PocAssistantMessageJeune(
+        id,
+        texte: texte,
+        date: date,
+        nonEnvoye: true,
+      ),
+      PocAssistantPhotoJeune(:final id, :final image, :final date) => PocAssistantPhotoJeune(
+        id,
+        image: image,
+        date: date,
+        nonEnvoye: true,
+      ),
+      _ => null,
+    };
+    if (nonEnvoye == null) return;
+    _fil[index] = nonEnvoye;
+    _fil.insert(index + 1, PocAssistantPanne(_id(), demande: demande, photo: photo));
+  }
+
+  /// Ce qui est renvoyé au serveur comme contexte : les derniers échanges avec Albert, et rien d'autre.
+  void _retenirPourAlbert(String jeune, String assistant) {
+    _toursAlbert
+      ..add(PocAssistantAlbertTour.jeune(jeune))
+      ..add(PocAssistantAlbertTour.assistant(assistant));
+    if (_toursAlbert.length > _toursAlbertAuPlus) {
+      _toursAlbert.removeRange(0, _toursAlbert.length - _toursAlbertAuPlus);
+    }
+  }
+
+  /// Deux lignes du référentiel qui mènent à la même action du plan ne font qu'une carte.
+  Iterable<PocAssistantService> _servicesDe(List<PocAssistantAlbertCarte> cartes, PocAssistantContexte contexte) {
+    final services = <String, PocAssistantService>{};
+    for (final carte in cartes) {
+      final service = _serviceDe(carte, contexte);
+      services.putIfAbsent(service.id, () => service);
+    }
+    return services.values;
+  }
+
+  void _afficherAlbert(PocAssistantAlbertReponse reponse, String demande, PocAssistantContexte contexte) {
+    // Le message de sécurité reste celui de l'app : ni le serveur ni Albert ne le rédigent.
+    if (reponse.categorie == PocAssistantAlbertCategorie.detresse) {
+      _ajouter(PocAssistantMessageSecurite(_id(), date: clock.now()));
+      return;
+    }
+    _retenirPourAlbert(demande, reponse.texte);
+    final recherche = reponse.recherche;
+    _ia(
+      reponse.texte,
+      parAlbert: true,
+      pieces: [
+        if (recherche != null) ...[
+          for (final evenement in _evenementsPour(recherche, demande)) PocAssistantPieceEvenement(evenement),
+          PocAssistantPieceRecherche(recherche),
+        ],
+        for (final service in _servicesDe(reponse.cartes, contexte)) PocAssistantPieceService(service),
+      ],
+    );
+    switch (reponse.categorie) {
+      case PocAssistantAlbertCategorie.rienTrouve:
+        _proposer(const [
+          PocAssistantChoix(PocAssistantTextes.ecrireConseiller, PocAssistantGeste.ecrireConseiller),
+          PocAssistantChoix(PocAssistantTextes.autreQuestion, PocAssistantGeste.autreQuestion),
+        ]);
+      case PocAssistantAlbertCategorie.horsSujet:
+        _proposer(_departs(contexte).take(3).toList());
+      case PocAssistantAlbertCategorie.salutation:
+        _proposer(_departs(contexte));
+      case PocAssistantAlbertCategorie.cvEntretien:
+        // Le jeune parle de son CV ou d'un entretien : l'assistant propose de regarder l'un, ou de s'entraîner à
+        // l'autre.
+        _proposer(_choixCvEntretien);
+      case PocAssistantAlbertCategorie.services ||
+          PocAssistantAlbertCategorie.recherche ||
+          PocAssistantAlbertCategorie.precision ||
+          PocAssistantAlbertCategorie.detresse:
+        break;
+    }
+  }
+
+  /// La carte suit le plan du jeune quand la ligne du référentiel y est déjà (« Dans ton plan », « Fait »), ou
+  /// quand il l'en a retirée. Sinon, c'est une action qu'il peut ajouter à son plan.
+  PocAssistantService _serviceDe(PocAssistantAlbertCarte carte, PocAssistantContexte contexte) {
+    final libelle = _normaliser(carte.libelle);
+    for (final objectif in contexte.plan?.objectives ?? const <ActionPlanObjective>[]) {
+      for (final action in objectif.actions) {
+        if (action.idSolution == carte.id || _normaliser(action.label) == libelle) {
+          return PocAssistantService.depuisAction(action);
+        }
+      }
+    }
+    for (final service in _donnees.catalogue.values) {
+      if (_normaliser(service.libelle) == libelle) return service;
+    }
+    return PocAssistantService(
+      id: '$pocAssistantPrefixeAlbert${carte.id}',
+      libelle: carte.libelle,
+      type: carte.type,
+      nomService: carte.nomService,
+      url: carte.url,
+      ecran: carte.ecran,
+      idReferentiel: carte.id,
+      theme: carte.theme,
+      titreObjectif: carte.titreObjectif,
+    );
+  }
+
+  /// Démo : deux événements du jeu de démonstration qui collent à la recherche comprise par Albert. Ce jeu ne
+  /// contient que des événements autour de Lille et en ligne : ailleurs, seule la carte de la recherche s'affiche.
+  /// Avec un vrai compte, c'est le serveur qui lancerait la recherche.
+  List<PocAssistantEvenement> _evenementsPour(PocAssistantRechercheComprise recherche, String demande) {
+    if (recherche.type != PocAssistantTypeRecherche.evenements) return const [];
+    final commune = _normaliser(recherche.commune).trim();
+    if (commune.isNotEmpty && commune != 'lille') return const [];
+    final mots = [
+      for (final mot in _normaliser(recherche.motsCles).trim().split(' '))
+        if (mot.length >= 2 && !_motsSansSens.contains(mot)) mot,
+    ];
+    // « Y a des job dating ? » : le type d'événement nommé par le jeune compte, même sans mot-clé.
+    final demandeNormalisee = _normaliser(demande);
+    final typesDemandes = {
+      for (final demo in _donnees.evenements)
+        if (demandeNormalisee.contains(_normaliser(demo.type).trimRight())) demo.type,
+    };
+    // Tous les mots de la recherche doivent se retrouver dans le type ou le titre de l'événement.
+    bool colle(PocAssistantEvenementDeDemo demo) {
+      if (typesDemandes.isNotEmpty && !typesDemandes.contains(demo.type)) return false;
+      final texte = _normaliser('${demo.type} ${demo.evenement.titre}');
+      return mots.every((mot) => texte.contains(' $mot'));
+    }
+
+    final retenus = [
+      for (final demo in _donnees.evenements)
+        if ((demo.evenement.aDistance || (demo.enPhysique && demo.distanceKm <= 30)) && colle(demo)) demo,
+    ];
+    // Près de chez lui d'abord, puis en ligne ; les plus proches dans le temps en premier.
+    retenus.sort((a, b) {
+      if (a.enPhysique != b.enPhysique) return a.enPhysique ? -1 : 1;
+      return a.evenement.debut.compareTo(b.evenement.debut);
+    });
+    return [for (final demo in retenus.take(2)) demo.evenement];
   }
 
   /// Premières demandes proposées : une par objectif du plan (quatre au plus), puis le point sur le plan.

@@ -1,5 +1,6 @@
 // Textes du POC « assistant IA » (maquettes du 03/12/2026). Mode démo seulement : les réponses sont écrites à
-// l'avance, aucun service d'IA n'est appelé et rien ne part sur le réseau. Vocabulaire de l'app : « suggestions
+// l'avance, aucun service d'IA n'est appelé et rien ne part sur le réseau. Seule exception, l'essai « Albert » du
+// 07/12/2026, dans une version compilée exprès (voir poc_assistant_albert.dart). Vocabulaire de l'app : « suggestions
 // d'actions », jamais « pistes ». « Mes pistes à explorer », titre de l'accueil, ne change pas.
 abstract final class PocAssistantTextes {
   static const badgeIa = "IA";
@@ -289,6 +290,79 @@ abstract final class PocAssistantTextes {
   static const demoLendemainSansRappel = "Aucun rappel prévu pour ce jour-là.";
   static const demoPanne = "Simuler une panne";
   static const demoPanneAide = "Le prochain message restera sans réponse.";
+
+  // Essai « Albert » (07/12/2026) : ces textes ne s'affichent que dans une version compilée avec l'adresse du serveur
+  // local (voir poc_assistant_albert.dart).
+  static const signatureAlbert = "Albert (essai)";
+  static const albertActive = "Essai\u{00A0}: les réponses sont rédigées par Albert, depuis ton PC";
+  static const albertCoupe = "Les réponses sont de nouveau celles de la démo";
+  static const demoAlbert = "Réponses rédigées par Albert";
+  static const demoAlbertAide =
+      "Essai sur ton PC\u{00A0}: tes messages partent au serveur local, puis à Albert. Coupé, l’assistant reprend "
+      "ses réponses écrites à l’avance.";
+  static const rechercheSurtitre = "Recherche dans l’application";
+  static const rechercheOffresEmploi = "Offres d’emploi";
+  static const rechercheOffresAlternance = "Offres en alternance";
+  static const rechercheServiceCivique = "Missions de service civique";
+  static const rechercheImmersion = "Offres d’immersion";
+  static const rechercheEvenements = "Événements";
+
+  // Essai « Albert », suite : un avis sur son CV envoyé en photo, et un entraînement à un entretien, à l'écrit.
+  static const ideesAlbert = "Des idées pour commencer\u{00A0}:";
+  static const cvChoix = "Avoir un avis sur mon CV";
+  static const entretienChoix = "M’entraîner à un entretien";
+
+  static const cvJoindre = "Envoyer une photo de mon CV";
+  static const cvFenetreTitre = "Avoir un avis sur mon CV";
+  static const cvFenetreTexte =
+      "Envoie une photo ou une capture d’écran de ton CV\u{00A0}: je te donne des conseils pour l’améliorer.";
+  static const cvFenetreEssai =
+      "Essai\u{00A0}: la photo part au serveur de ton PC, puis à Albert, qui lit le texte. Ton nom, ton adresse "
+      "e-mail, ton téléphone et ton adresse sont ensuite masqués, avant la rédaction des conseils.";
+  static const cvFenetrePdf =
+      "Les fichiers PDF et Word ne sont pas lus\u{00A0}: fais d’abord une capture d’écran de ton CV.";
+  static const cvFenetrePrudence = "N’envoie que ton propre CV.";
+  static const cvFenetreChoisir = "Choisir une photo";
+  static const cvPhotoA11y = "Photo de mon CV";
+  static const cvLecture = "Je lis ton CV…";
+  static const cvTropLourd = "Cette image est trop lourde pour moi. Essaie avec une capture d’écran de ton CV.";
+  static const cvPhotosIndisponibles =
+      "Je n’ai pas pu ouvrir tes photos. Vérifie que l’application a le droit d’y accéder, puis réessaie.";
+  static const cvAutrePhoto = "Envoyer une autre photo";
+  static const cvAvisSurtitre = "Avis sur ton CV";
+  static String cvConseils(int nombre) =>
+      nombre == 1 ? "1 conseil pour l’améliorer" : "$nombre conseils pour l’améliorer";
+  static const cvExemple = "Exemple";
+  static const cvQuestion = "Une question pour le compléter";
+  static const cvFinNonLue = "Ton CV est long\u{00A0}: je n’ai pas pu lire la fin.";
+  static const cvEtApres = "Corrige ton CV, puis renvoie-moi une photo\u{00A0}: je te redonne mon avis.";
+
+  /// Ce que le serveur reçoit comme contexte après un avis : une phrase fixe, jamais le contenu du CV.
+  static const cvPourAlbert = "J’ai envoyé une photo de mon CV pour avoir un avis.";
+
+  static const entretienPoste =
+      "D’accord. Je joue le recruteur\u{00A0}: je te pose quelques questions, une par une, et je te donne un conseil "
+      "après chaque réponse. Pour quel poste veux-tu t’entraîner\u{00A0}?";
+  static const entretienPosteVide =
+      "Écris le métier ou le poste que tu vises, par exemple «\u{00A0}vendeur en magasin\u{00A0}».";
+  static String entretienDebut(String poste) =>
+      "C’est parti\u{00A0}! Poste visé\u{00A0}: «\u{00A0}$poste\u{00A0}». Réponds comme si tu étais devant le "
+      "recruteur.";
+  static String entretienQuestion(int numero, int sur) => "Question $numero sur $sur";
+  static const entretienPreparation = "Je prépare l’entretien…";
+  static const entretienLecture = "Je lis ta réponse…";
+  static const entretienArreter = "Arrêter l’entretien";
+  static const entretienArrete = "D’accord, on arrête là. Tu peux reprendre un entretien quand tu veux.";
+  static const entretienLabel = "Ta réponse";
+  static const entretienPlaceholder = "Écris ta réponse…";
+  static const entretienFini = "L’entretien est terminé. Voici ton bilan\u{00A0}:";
+  static const entretienBilanSurtitre = "Bilan de ton entretien";
+  static const entretienPointsForts = "Tes points forts";
+  static const entretienATravailler = "À travailler";
+
+  /// Ce que le serveur reçoit comme contexte après un entraînement.
+  static String entretienPourAlbert(String poste) =>
+      "J’ai fait un entraînement à un entretien pour le poste «\u{00A0}$poste\u{00A0}».";
 
   // Mots propres à chaque objectif du plan, pour des phrases naturelles : « ton permis », « pour ton permis ».
   static String nomCourt(String theme, String titre) => switch (theme) {

@@ -174,14 +174,227 @@ class PocAssistantCarteService extends StatelessWidget {
       ),
     };
   }
+}
 
-  static String _libelleEcran(ActionPlanScreen ecran) => switch (ecran) {
-    ActionPlanScreen.offresImmersions => PocAssistantTextes.voirOffresImmersion,
-    ActionPlanScreen.offresEmploi => PocAssistantTextes.voirOffresEmploi,
-    ActionPlanScreen.offresAlternance => PocAssistantTextes.voirOffresAlternance,
-    ActionPlanScreen.offresServiceCivique => PocAssistantTextes.voirOffresServiceCivique,
-    ActionPlanScreen.evenements => PocAssistantTextes.voirEvenements,
+String _libelleEcran(ActionPlanScreen ecran) => switch (ecran) {
+  ActionPlanScreen.offresImmersions => PocAssistantTextes.voirOffresImmersion,
+  ActionPlanScreen.offresEmploi => PocAssistantTextes.voirOffresEmploi,
+  ActionPlanScreen.offresAlternance => PocAssistantTextes.voirOffresAlternance,
+  ActionPlanScreen.offresServiceCivique => PocAssistantTextes.voirOffresServiceCivique,
+  ActionPlanScreen.evenements => PocAssistantTextes.voirEvenements,
+};
+
+/// Essai « Albert » : la recherche que l'assistant a comprise (quoi, avec quels mots, où), et le bouton qui ouvre
+/// l'écran de recherche de l'application.
+class PocAssistantCarteRecherche extends StatelessWidget {
+  const PocAssistantCarteRecherche({super.key, required this.recherche, required this.onVoir});
+
+  final PocAssistantRechercheComprise recherche;
+  final VoidCallback onVoir;
+
+  String get _titre => switch (recherche.type) {
+    PocAssistantTypeRecherche.offresEmploi => PocAssistantTextes.rechercheOffresEmploi,
+    PocAssistantTypeRecherche.offresAlternance => PocAssistantTextes.rechercheOffresAlternance,
+    PocAssistantTypeRecherche.offresServiceCivique => PocAssistantTextes.rechercheServiceCivique,
+    PocAssistantTypeRecherche.immersion => PocAssistantTextes.rechercheImmersion,
+    PocAssistantTypeRecherche.evenements => PocAssistantTextes.rechercheEvenements,
   };
+
+  @override
+  Widget build(BuildContext context) {
+    final motsCles = recherche.motsCles.trim();
+    final commune = recherche.commune.trim();
+    return _Cadre(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            PocAssistantTextes.rechercheSurtitre,
+            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
+          ),
+          const SizedBox(height: DsfrSpacings.s0v5),
+          Text(_titre, style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))),
+          if (motsCles.isNotEmpty || commune.isNotEmpty) ...[
+            const SizedBox(height: DsfrSpacings.s1w),
+            Wrap(
+              spacing: DsfrSpacings.s1v5,
+              runSpacing: DsfrSpacings.s1v5,
+              children: [
+                if (motsCles.isNotEmpty) _Etiquette(motsCles, icone: DsfrIcons.systemSearchLine),
+                if (commune.isNotEmpty) _Etiquette(commune, icone: DsfrIcons.mapMapPin2Line),
+              ],
+            ),
+          ],
+          const SizedBox(height: DsfrSpacings.s3v),
+          DsfrButton(
+            label: _libelleEcran(recherche.type.ecran),
+            icon: DsfrIcons.systemArrowRightSLine,
+            iconLocation: DsfrButtonIconLocation.right,
+            variant: DsfrButtonVariant.primary,
+            size: DsfrComponentSize.md,
+            onPressed: onVoir,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Essai « Albert » : les conseils sur le CV envoyé en photo. Chaque conseil dit quoi changer et donne un exemple de
+/// formulation à reprendre : le jeune corrige son CV lui-même.
+class PocAssistantCarteAvisCv extends StatelessWidget {
+  const PocAssistantCarteAvisCv({super.key, required this.avis});
+
+  final PocAssistantPieceAvisCv avis;
+
+  @override
+  Widget build(BuildContext context) {
+    final question = avis.question;
+    final mention = DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context));
+    return _Cadre(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(PocAssistantTextes.cvAvisSurtitre, style: mention),
+          const SizedBox(height: DsfrSpacings.s0v5),
+          Semantics(
+            headingLevel: 3,
+            child: Text(
+              PocAssistantTextes.cvConseils(avis.conseils.length),
+              style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),
+            ),
+          ),
+          for (final (rang, conseil) in avis.conseils.indexed) ...[
+            const SizedBox(height: DsfrSpacings.s3v),
+            _Conseil(numero: rang + 1, conseil: conseil),
+          ],
+          if (question != null) ...[
+            const SizedBox(height: DsfrSpacings.s2w),
+            _Rubrique(titre: PocAssistantTextes.cvQuestion, texte: question),
+          ],
+          const SizedBox(height: DsfrSpacings.s2w),
+          if (avis.finNonLue) ...[
+            Text(PocAssistantTextes.cvFinNonLue, style: mention),
+            const SizedBox(height: DsfrSpacings.s1v),
+          ],
+          Text(PocAssistantTextes.cvEtApres, style: mention),
+        ],
+      ),
+    );
+  }
+}
+
+class _Conseil extends StatelessWidget {
+  const _Conseil({required this.numero, required this.conseil});
+
+  final int numero;
+  final PocAssistantConseilCv conseil;
+
+  @override
+  Widget build(BuildContext context) {
+    final exemple = conseil.exemple;
+    final texte = DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: DsfrSpacings.s3w,
+          child: Text(
+            '$numero.',
+            style: DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textActionHighBlueFrance(context)),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(conseil.quoi, style: texte),
+              if (exemple != null) ...[
+                const SizedBox(height: DsfrSpacings.s1v5),
+                // La formulation à reprendre se détache du conseil, comme une citation.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: DsfrColorDecisions.backgroundAltGrey(context),
+                    border: Border(
+                      left: BorderSide(color: DsfrColorDecisions.borderDefaultBlueFrance(context), width: 2),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s3v, vertical: DsfrSpacings.s1w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          PocAssistantTextes.cvExemple,
+                          style: DsfrTextStyle.bodyXsBold(color: DsfrColorDecisions.textMentionGrey(context)),
+                        ),
+                        Text(exemple, style: texte),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Un petit titre et son texte, dans une carte de l'essai « Albert ».
+class _Rubrique extends StatelessWidget {
+  const _Rubrique({required this.titre, required this.texte});
+
+  final String titre;
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titre, style: DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textTitleGrey(context))),
+        const SizedBox(height: DsfrSpacings.s0v5),
+        Text(texte, style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context))),
+      ],
+    );
+  }
+}
+
+/// Essai « Albert » : le bilan d'un entraînement à un entretien. Ce que le jeune a bien fait, le point à travailler
+/// en priorité, et un encouragement.
+class PocAssistantCarteBilanEntretien extends StatelessWidget {
+  const PocAssistantCarteBilanEntretien({super.key, required this.bilan});
+
+  final PocAssistantBilanEntretien bilan;
+
+  @override
+  Widget build(BuildContext context) {
+    final encouragement = bilan.encouragement;
+    return _Cadre(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            headingLevel: 3,
+            child: Text(
+              PocAssistantTextes.entretienBilanSurtitre,
+              style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),
+            ),
+          ),
+          const SizedBox(height: DsfrSpacings.s3v),
+          _Rubrique(titre: PocAssistantTextes.entretienPointsForts, texte: bilan.pointsForts),
+          const SizedBox(height: DsfrSpacings.s3v),
+          _Rubrique(titre: PocAssistantTextes.entretienATravailler, texte: bilan.aTravailler),
+          if (encouragement != null) ...[
+            const SizedBox(height: DsfrSpacings.s3v),
+            Text(encouragement, style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context))),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// L'avancement d'un objectif, comme sur l'accueil : sa tuile, son titre, « 1/6 ».

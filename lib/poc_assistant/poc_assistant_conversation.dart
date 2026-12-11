@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
@@ -21,6 +23,7 @@ import 'package:pass_emploi_app/poc_assistant/poc_assistant_fenetres.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_fil.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_intro.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_photo.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_saisie.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/poc_orientation/pages/chercher_metier_page.dart';
@@ -77,6 +80,10 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
 
   // Actions que le jeune vient d'ajouter à son plan : leur carte le montre sans attendre que le plan soit relu.
   final Set<String> _ajoutsEnAttente = {};
+
+  // Essai « Albert » : le choix d'une photo du CV.
+  late final PocAssistantPhoto _photo = PocAssistantPhoto.fabrique();
+  bool _choixDePhotoOuvert = false;
 
   Store<AppState> get _store => StoreProvider.of<AppState>(context, listen: false);
 
@@ -272,8 +279,34 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
       case PocAssistantGeste.metierEnTete:
         await _assistant.choisir(choix, contexte);
         if (mounted) await Navigator.of(context).push(ChercherMetierPage.route());
+      case PocAssistantGeste.avisCv:
+        await _joindreCv();
       default:
         await _assistant.choisir(choix, contexte);
+    }
+  }
+
+  /// Essai « Albert » : le jeune lit où part sa photo, puis la choisit parmi les photos du téléphone. Rien ne part
+  /// avant qu'il en ait choisi une.
+  Future<void> _joindreCv() async {
+    if (_choixDePhotoOuvert || !_assistant.albertActif || _assistant.recherche || _assistant.entretienEnCours) return;
+    _choixDePhotoOuvert = true;
+    try {
+      _focusSaisie.unfocus();
+      final accord = await PocAssistantFenetreCv.show(context);
+      if (!accord || !mounted) return;
+      Uint8List? image;
+      try {
+        image = await _photo.choisir();
+      } catch (_) {
+        // Accès aux photos refusé, ou pas de photos sur cet appareil : l'assistant le dit dans la conversation.
+        _assistant.photosIndisponibles();
+        return;
+      }
+      if (image == null || !mounted) return;
+      await _assistant.envoyerCv(image, _contexte());
+    } finally {
+      _choixDePhotoOuvert = false;
     }
   }
 
@@ -282,16 +315,37 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
   void _ajouterService(PocAssistantService service) {
     // Un second toucher, pendant que le plan se relit, n'ajoute pas l'action deux fois.
     if (!_ajoutsEnAttente.add(service.id)) return;
+    final tacheDuReferentiel = pocAssistantTacheDuReferentiel(service);
     if (service.id == pocAssistantSmvId) {
       ModeDemoPlanAction.instance.ajouterObjectif({
         ...pocAssistantSmvObjectif,
         "actions": [pocAssistantSmvTache],
       });
+    } else if (tacheDuReferentiel != null) {
+      _ajouterAuPlan(service, tacheDuReferentiel);
     } else {
       ModeDemoPlanAction.instance.restaurerTache(service.id);
     }
     _rafraichirLePlan();
     _assistant.serviceAjoute();
+  }
+
+  /// Essai « Albert » : une action du référentiel absente du plan de la démo va en tête de l'objectif de son thème.
+  /// Si le plan n'a pas cet objectif, l'assistant le crée, avec cette seule action.
+  void _ajouterAuPlan(PocAssistantService service, Map<String, dynamic> tache) {
+    final theme = service.theme;
+    if (theme == null) return;
+    final objectif = _contexte().objectifDuTheme(theme);
+    if (objectif != null && !objectif.id.startsWith(pocAssistantPrefixeObjectifAlbert)) {
+      ModeDemoPlanAction.instance.ajouterTache(theme, tache);
+      return;
+    }
+    ModeDemoPlanAction.instance.ajouterObjectif({
+      "id": "$pocAssistantPrefixeObjectifAlbert$theme",
+      "titre": service.titreObjectif ?? service.libelle,
+      "theme": theme,
+      "actions": [tache],
+    });
   }
 
   void _ajouterObjectif(PocAssistantObjectifPropose objectif) {
@@ -329,6 +383,9 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
     return Navigator.of(context).push(EvenementEmploiDetailsPage.materialPageRoute(evenementId));
   }
 
+  /// Essai « Albert » : la carte de la recherche ouvre l'écran de recherche de l'application.
+  Future<void> _ouvrirRecherche(PocAssistantRechercheComprise recherche) => _ouvrirEcran(recherche.type.ecran);
+
   @override
   Widget build(BuildContext context) {
     return StoreConnector<AppState, PocAssistantContexte>(
@@ -346,6 +403,11 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
               focusNode: _focusSaisie,
               enAttente: _assistant.recherche,
               onEnvoyer: (demande) => _assistant.demander(demande, _contexte()),
+              // Essai « Albert » : une photo du CV pour avoir un avis. Pendant un entretien, le jeune répond au
+              // recruteur : le bouton de la photo laisse sa place au champ, plus large pour écrire.
+              avecPhoto: _assistant.albertActif && !_assistant.entretienEnCours,
+              onPhoto: _joindreCv,
+              enEntretien: _assistant.entretienEnCours,
             ),
           ],
         ),
@@ -373,7 +435,7 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
               key: ValueKey(element.id),
               child: _element(element, contexte, derniere: identical(element, derniereReponse)),
             ),
-          if (_assistant.recherche) const PocAssistantRecherche(),
+          if (_assistant.recherche) PocAssistantRecherche(texte: _assistant.texteRecherche),
           if (choix.isNotEmpty) PocAssistantChoixRapides(choix: choix, titre: _assistant.titreChoix, onChoix: _choisir),
         ],
       ),
@@ -393,17 +455,31 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
             PocAssistantLegende(heure: date.toHour(), nonEnvoye: nonEnvoye),
           ],
         );
-      case PocAssistantMessageIa(:final id, :final texte, :final date, :final pieces):
-        // Les pouces notent une réponse qui propose quelque chose ; pas une simple phrase, ni une demande d'accord.
-        final avecAvis = pieces.isNotEmpty && !pieces.any((piece) => piece is PocAssistantPieceObjectif);
+      case PocAssistantPhotoJeune(:final image, :final date, :final nonEnvoye):
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DsfrSpacings.s1v,
+          children: [
+            PocAssistantPhotoBulle(image: image),
+            PocAssistantLegende(heure: date.toHour(), nonEnvoye: nonEnvoye),
+          ],
+        );
+      case PocAssistantMessageIa(:final id, :final texte, :final date, :final pieces, :final parAlbert):
+        // Les pouces notent une réponse qui propose quelque chose ; pas une simple phrase, ni une demande d'accord, ni
+        // la première question d'un entretien (elle est fixe).
+        // Essai « Albert » : toute réponse rédigée par Albert peut être notée, même sans carte.
+        final avecAvis =
+            parAlbert ||
+            (pieces.isNotEmpty &&
+                !pieces.any((piece) => piece is PocAssistantPieceObjectif || piece is PocAssistantPieceQuestion));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: DsfrSpacings.s1w,
           children: [
             PocAssistantBulle(texte: texte, deMoi: false, annonce: derniere),
-            for (final piece in pieces) ..._piece(piece, contexte),
+            for (final piece in pieces) ..._piece(piece, contexte, derniere: derniere),
             PocAssistantSignature(
-              libelle: PocAssistantTextes.signature,
+              libelle: parAlbert ? PocAssistantTextes.signatureAlbert : PocAssistantTextes.signature,
               heure: date.toHour(),
               avis: _assistant.avis(id),
               onAvis: avecAvis ? (utile) => _donnerAvis(id, utile) : null,
@@ -438,8 +514,22 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
     }
   }
 
-  List<Widget> _piece(PocAssistantPiece piece, PocAssistantContexte contexte) {
+  List<Widget> _piece(PocAssistantPiece piece, PocAssistantContexte contexte, {required bool derniere}) {
     switch (piece) {
+      case PocAssistantPieceAvisCv():
+        return [PocAssistantCarteAvisCv(avis: piece)];
+      case PocAssistantPieceQuestion(:final numero, :final sur, :final texte):
+        // La question du recruteur est une bulle de l'assistant, annoncée comme sa réponse.
+        return [
+          PocAssistantBulle(
+            texte: texte,
+            deMoi: false,
+            annonce: derniere,
+            surtitre: PocAssistantTextes.entretienQuestion(numero, sur),
+          ),
+        ];
+      case PocAssistantPieceBilanEntretien(:final bilan):
+        return [PocAssistantCarteBilanEntretien(bilan: bilan)];
       case PocAssistantPieceService(:final service):
         return [
           PocAssistantCarteService(
@@ -480,6 +570,8 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
             onTap: () => ouvrirLeTest(context),
           ),
         ];
+      case PocAssistantPieceRecherche(:final recherche):
+        return [PocAssistantCarteRecherche(recherche: recherche, onVoir: () => _ouvrirRecherche(recherche))];
     }
   }
 

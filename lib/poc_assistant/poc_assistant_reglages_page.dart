@@ -166,6 +166,9 @@ class _PocAssistantReglagesPageState extends State<PocAssistantReglagesPage> {
                   sansRappel: _sansRappel,
                   onLendemain: _passerAuLendemain,
                   onPanne: _assistant.simulerPanne,
+                  albertDisponible: _assistant.albertDisponible,
+                  albertActif: _assistant.albertActif,
+                  onAlbert: _assistant.reglerAlbert,
                 ),
               ],
             ),
@@ -213,12 +216,20 @@ class _Demonstration extends StatelessWidget {
     required this.sansRappel,
     required this.onLendemain,
     required this.onPanne,
+    required this.albertDisponible,
+    required this.albertActif,
+    required this.onAlbert,
   });
 
   final bool panneSimulee;
   final bool sansRappel;
   final VoidCallback onLendemain;
   final ValueChanged<bool> onPanne;
+
+  /// Essai « Albert » : l'interrupteur n'existe que dans une version compilée avec l'adresse du serveur local.
+  final bool albertDisponible;
+  final bool albertActif;
+  final ValueChanged<bool> onAlbert;
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +271,17 @@ class _Demonstration extends StatelessWidget {
               status: panneSimulee ? Strings.notificationsToggleEnabled : Strings.notificationsToggleDisabled,
               onChanged: onPanne,
             ),
+            if (albertDisponible) ...[
+              const SizedBox(height: DsfrSpacings.s3w),
+              DsfrAccessibleToggleSwitch(
+                label: PocAssistantTextes.demoAlbert,
+                description: PocAssistantTextes.demoAlbertAide,
+                labelLocation: DsfrToggleSwitchLabelLocation.right,
+                value: albertActif,
+                status: albertActif ? Strings.notificationsToggleEnabled : Strings.notificationsToggleDisabled,
+                onChanged: onAlbert,
+              ),
+            ],
           ],
         ),
       ),
