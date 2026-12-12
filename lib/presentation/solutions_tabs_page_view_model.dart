@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:redux/redux.dart';
@@ -7,9 +8,11 @@ enum SolutionsTab { recherche, offresEnregistrees, alertes }
 
 class SolutionsTabPageViewModel extends Equatable {
   final List<SolutionsTab> tabs;
+  final String title;
 
   SolutionsTabPageViewModel._({
     required this.tabs,
+    required this.title,
   });
 
   bool get withTabBar => tabs.length > 1;
@@ -26,11 +29,13 @@ class SolutionsTabPageViewModel extends Equatable {
           SolutionsTab.alertes,
         ],
       ],
+      // POC « assistant IA » (mode démo) : la page porte le nom de son onglet, « Solutions ».
+      title: store.state.demoState ? PocAssistantTextes.ongletSolutions : Strings.solutionsAppBarTitle,
     );
   }
 
   @override
-  List<Object?> get props => [tabs];
+  List<Object?> get props => [tabs, title];
 }
 
 extension SolutionsTabTitles on List<SolutionsTab> {

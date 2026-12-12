@@ -151,6 +151,74 @@ void main() {
     ]);
   });
 
+  group('POC assistant IA : la barre du bas du mode démo', () {
+    test('Accueil, Agenda, Messages, Solutions, Lumo : les événements quittent la barre', () {
+      final store = givenState().loggedInUser(loginMode: LoginMode.DEMO_PE).withDemoMode().store();
+
+      final viewModel = MainPageViewModel.create(store);
+
+      expect(viewModel.modeDemo, isTrue);
+      expect(viewModel.tabs, [
+        MainTab.accueil,
+        MainTab.monSuivi,
+        MainTab.chat,
+        MainTab.solutions,
+        MainTab.lumo,
+      ]);
+    });
+
+    test('la démo Mission Locale a les mêmes onglets', () {
+      final store = givenState().loggedInUser(loginMode: LoginMode.DEMO_MILO).withDemoMode().store();
+
+      final viewModel = MainPageViewModel.create(store);
+
+      expect(viewModel.tabs, [
+        MainTab.accueil,
+        MainTab.monSuivi,
+        MainTab.chat,
+        MainTab.solutions,
+        MainTab.lumo,
+      ]);
+    });
+
+    test('Agenda et Messages suivent les mêmes règles que hors démo, Lumo reste en dernier', () {
+      final sansMessages = givenState()
+          .loggedInUser(loginMode: LoginMode.DEMO_PE, accompagnement: Accompagnement.ftDemandeurDEmploi)
+          .withDemoMode()
+          .store();
+      final sansAgenda = givenState()
+          .loggedInUser(loginMode: LoginMode.DEMO_PE, accompagnement: Accompagnement.avenirPro)
+          .withDemoMode()
+          .store();
+
+      expect(MainPageViewModel.create(sansMessages).tabs, [
+        MainTab.accueil,
+        MainTab.monSuivi,
+        MainTab.solutions,
+        MainTab.lumo,
+      ]);
+      expect(MainPageViewModel.create(sansAgenda).tabs, [
+        MainTab.accueil,
+        MainTab.chat,
+        MainTab.solutions,
+        MainTab.lumo,
+      ]);
+    });
+
+    test('hors démo, ni Lumo ni changement d’ordre', () {
+      final viewModel = MainPageViewModel.create(givenState().loggedInPoleEmploiUser().store());
+
+      expect(viewModel.modeDemo, isFalse);
+      expect(viewModel.tabs, [
+        MainTab.accueil,
+        MainTab.monSuivi,
+        MainTab.solutions,
+        MainTab.evenements,
+        MainTab.chat,
+      ]);
+    });
+  });
+
   test('resetDeeplink should trigger ResetDeeplinkAction', () {
     // Given
     final store = StoreSpy();

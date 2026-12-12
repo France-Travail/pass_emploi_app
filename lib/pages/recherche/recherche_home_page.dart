@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/models/offre_type.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_emploi_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_immersion_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_offre_service_civique_page.dart';
+import 'package:pass_emploi_app/poc_evenements/evenements_dans_solutions.dart';
 import 'package:pass_emploi_app/poc_offres/widgets/poc_offres_tuiles.dart';
 import 'package:pass_emploi_app/presentation/recherche/recherche_home_page_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -39,6 +40,8 @@ class _RechercheHomePageState extends State<RechercheHomePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: DsfrSpacings.s2w),
+            // POC « assistant IA » (mode démo) : les événements ont quitté la barre du bas, ce bloc y mène.
+            const PocEvenementsBlocSolutions(),
             _CriteresUtilisateur(metierLabel: viewModel.metierLabel, lieuLabel: viewModel.lieuLabel),
             const SizedBox(height: DsfrSpacings.s3v),
             _NosOffres(viewModel: viewModel),

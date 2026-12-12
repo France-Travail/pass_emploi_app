@@ -21,7 +21,7 @@ import 'package:pass_emploi_app/widgets/snack_bar/show_snack_bar.dart';
 // POC « assistant IA » : les réglages de l'assistant. Le jeune choisit ses rappels, relit ce que fait l'assistant et
 // peut effacer sa conversation. La partie « Démonstration » sert à montrer les rappels sans attendre le lendemain.
 
-/// Le bouton de la barre de titre de Messages, visible sur l'onglet « Assistant ».
+/// Le bouton de l'en-tête de l'onglet « Lumo ».
 IconButton pocAssistantBoutonReglages(BuildContext context) {
   return IconButton(
     onPressed: () => Navigator.of(context).push(PocAssistantReglagesPage.route()),

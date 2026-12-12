@@ -37,8 +37,13 @@ abstract final class PocAssistantTextes {
   static const donneesEffacer = "Tu peux effacer ta conversation quand tu veux, depuis les réglages de l’assistant.";
   static const donneesProvisoire = "Cette page sera complétée avant la mise en service de l’assistant.";
 
-  // Messages : onglet, réglages, zone de saisie.
-  static const onglet = "Assistant";
+  // Lumo (maquettes du 11/12/2026) : la barre du bas du mode démo. L'assistant a son onglet, « Lumo », et « Offres »
+  // s'y appelle « Solutions ».
+  static const lumo = "Lumo";
+  static const lumoOngletRappelA11y = "Lumo, un rappel t’attend";
+  static const ongletSolutions = "Solutions";
+
+  // Onglet Lumo : réglages, zone de saisie.
   static const reglagesA11y = "Réglages de mon assistant";
   static const saisieLabel = "Écris à ton assistant";
   static const saisieEcoute = "Je t’écoute…";

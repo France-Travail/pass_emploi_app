@@ -261,10 +261,11 @@ void main() {
       expect(viewModel.mainPageDisplayState, MainPageDisplayState.chat);
     });
 
-    test("POC assistant IA : le lien interne de l'assistant ouvre Messages sur son onglet", () {
+    test("POC assistant IA : en mode démo, le lien interne de l'assistant ouvre l'onglet Lumo", () {
       final store =
           givenState() //
               .loggedIn()
+              .withDemoMode()
               .withFirstLaunchOnboardingSuccessState(false)
               .withHandleDeepLink(PocAssistantDeepLink())
               .store();
@@ -272,15 +273,15 @@ void main() {
       final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
 
       expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
-      expect(viewModel.mainPageDisplayState, MainPageDisplayState.chatAssistant);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.lumo);
     });
 
-    test("POC assistant IA : le lien interne de l'accueil ramène sur l'accueil", () {
+    test("POC assistant IA : hors mode démo, pas d'onglet Lumo, le lien de l'assistant laisse sur l'accueil", () {
       final store =
           givenState() //
               .loggedIn()
               .withFirstLaunchOnboardingSuccessState(false)
-              .withHandleDeepLink(PocAccueilDeepLink())
+              .withHandleDeepLink(PocAssistantDeepLink())
               .store();
 
       final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
@@ -289,15 +290,12 @@ void main() {
       expect(viewModel.mainPageDisplayState, MainPageDisplayState.accueil);
     });
 
-    test("POC assistant IA : un invité n'a pas l'onglet Messages, le lien de l'assistant le laisse sur l'accueil", () {
+    test("POC assistant IA : le lien interne de l'accueil ramène sur l'accueil", () {
       final store =
           givenState() //
-              .copyWith(
-                loginState: successUserState(loginMode: LoginMode.INVITE, accompagnement: Accompagnement.cej),
-              )
+              .loggedIn()
               .withFirstLaunchOnboardingSuccessState(false)
-              .withOnboardingQuestionnaire(finished: true)
-              .withHandleDeepLink(PocAssistantDeepLink())
+              .withHandleDeepLink(PocAccueilDeepLink())
               .store();
 
       final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);

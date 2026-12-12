@@ -22,7 +22,11 @@ import 'package:redux/redux.dart';
 class EventsTabPage extends StatefulWidget {
   final EventTab? initialTab;
 
-  EventsTabPage({this.initialTab});
+  // POC « assistant IA » (mode démo) : les événements s'ouvrent depuis Solutions, par-dessus la page. La barre de
+  // titre porte alors un retour.
+  final bool avecRetour;
+
+  EventsTabPage({this.initialTab, this.avecRetour = false});
 
   @override
   State<EventsTabPage> createState() => _EventsTabPageState();
@@ -33,7 +37,7 @@ class _EventsTabPageState extends State<EventsTabPage> {
   Widget build(BuildContext context) {
     return AutoFocusA11y(
       child: StoreConnector<AppState, EventsTabPageViewModel>(
-        builder: (context, viewModel) => _Body(viewModel, widget.initialTab),
+        builder: (context, viewModel) => _Body(viewModel, widget.initialTab, avecRetour: widget.avecRetour),
         converter: (store) => EventsTabPageViewModel.create(store),
         onInit: _initializeRechercheEvenementEmploi,
       ),
@@ -72,8 +76,9 @@ EvenementEmploiAlerte? _lastEvenementEmploiSearch(List<Object?> recentSearches) 
 class _Body extends StatelessWidget {
   final EventsTabPageViewModel viewModel;
   final EventTab? initialTab;
+  final bool avecRetour;
 
-  _Body(this.viewModel, this.initialTab);
+  _Body(this.viewModel, this.initialTab, {required this.avecRetour});
 
   @override
   Widget build(BuildContext context) {
@@ -82,14 +87,16 @@ class _Body extends StatelessWidget {
       length: viewModel.tabs.length,
       child: Scaffold(
         backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
-        appBar: PrimaryAppBar(title: Strings.eventAppBarTitle, withAutofocusA11y: true),
+        appBar: avecRetour
+            ? SecondaryAppBar(title: Strings.eventAppBarTitle)
+            : PrimaryAppBar(title: Strings.eventAppBarTitle, withAutofocusA11y: true),
         body: ConnectivityContainer(
           child: viewModel.tabs.length == 1
               ? viewModel.tabs._pages()[0]
               : Column(
                   children: [
                     // POC événements : en démo Mission Locale, les 3 onglets tiennent sur une ligne en 14 px,
-                    // même sur un téléphone de 360 dp de large (comme Messages avec l'assistant).
+                    // même sur un téléphone de 360 dp de large.
                     DsfrTertiaryNavigation(
                       labels: viewModel.tabs._titles(ongletsPoc: viewModel.ongletsPoc),
                       compact: viewModel.tabs.length > 2,

@@ -12,7 +12,7 @@ import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_ac
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
-import 'package:pass_emploi_app/pages/chat/chat_home_page.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_page.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_accueil.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_cartes.dart';
@@ -593,15 +593,14 @@ void main() {
     });
   });
 
-  group('Messages', () {
-    testWidgets('en démo : un onglet « Assistant » marqué IA, et ses réglages une fois la présentation passée', (
-      tester,
-    ) async {
-      await afficher(tester, _Magasin(etat()), const ChatHomePage(initialTab: ChatTab.assistant), pleinePage: true);
+  group('l’onglet Lumo', () {
+    testWidgets('l’en-tête « Lumo » et son tag IA, puis les réglages une fois la présentation passée', (tester) async {
+      await afficher(tester, _Magasin(etat()), const PocLumoPage(), pleinePage: true);
       await tester.pump();
 
-      expect(find.text(Strings.chatTabMonConseiller), findsOneWidget);
-      expect(find.text(PocAssistantTextes.onglet), findsOneWidget);
+      expect(tester.getSize(find.byType(PocLumoEnTete)).height, 56);
+      expect(find.text(PocAssistantTextes.lumo), findsOneWidget);
+      // Le tag de l'en-tête, et le badge de la présentation.
       expect(find.text(PocAssistantTextes.badgeIa), findsNWidgets(2));
       expect(find.text(PocAssistantTextes.introTitre), findsOneWidget);
       expect(find.byTooltip(PocAssistantTextes.reglagesA11y), findsNothing);
@@ -617,6 +616,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(PocAssistantTextes.reglagesTitre), findsOneWidget);
+      await laisserFinir(tester);
+    });
+
+    testWidgets('A11y : l’en-tête est le titre de la page, lu avec son tag « Lumo IA »', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await afficher(tester, _Magasin(etat()), const PocLumoPage(), pleinePage: true);
+      await tester.pump();
+
+      final titre = tester.getSemantics(find.bySemanticsLabel('Lumo IA'));
+
+      expect(titre.headingLevel, 1);
+      await laisserFinir(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('« Écrire à mon conseiller » ouvre l’onglet Messages', (tester) async {
+      final magasin = _Magasin(etat());
+      assistant.accepterIntro();
+      await afficher(tester, magasin, const PocLumoPage(), pleinePage: true);
+      await tester.pump();
+      await demander(tester, 'zzz');
+      expect(find.text(PocAssistantTextes.rien), findsOneWidget);
+
+      await toucher(tester, find.text(PocAssistantTextes.ecrireConseiller));
+
+      expect(magasin.liens, [HandleDeepLinkAction(NouveauMessageDeepLink(), DeepLinkOrigin.inAppNavigation)]);
       await laisserFinir(tester);
     });
   });
@@ -678,7 +703,7 @@ void main() {
       expect(magasin.liens, [HandleDeepLinkAction(MonSuiviDeepLink(), DeepLinkOrigin.inAppNavigation)]);
     });
 
-    testWidgets('la ligne : la présentation la première fois, puis Messages s’ouvre sur l’assistant', (tester) async {
+    testWidgets('la ligne : la présentation la première fois, puis l’onglet Lumo s’ouvre', (tester) async {
       final magasin = _Magasin(etat());
       await afficher(tester, magasin, const PocAssistantAccueil());
 

@@ -28,4 +28,13 @@ void main() {
     expect(viewModel.tabs, [SolutionsTab.recherche]);
     expect(viewModel.withTabBar, isFalse);
   });
+
+  test('POC assistant IA : la page s’appelle « Solutions » en mode démo, « Offres » sinon', () {
+    final horsDemo = SolutionsTabPageViewModel.create(givenState().loggedInPoleEmploiUser().store());
+    final demo = SolutionsTabPageViewModel.create(givenState().loggedInPoleEmploiUser().withDemoMode().store());
+
+    expect(horsDemo.title, 'Offres');
+    expect(demo.title, 'Solutions');
+    expect(demo.tabs, horsDemo.tabs);
+  });
 }

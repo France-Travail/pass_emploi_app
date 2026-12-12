@@ -6,7 +6,8 @@ import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
 
-enum MainTab { accueil, monSuivi, chat, solutions, evenements }
+// « lumo » : POC « assistant IA », l'onglet de Lumo n'existe qu'en mode démo.
+enum MainTab { accueil, monSuivi, chat, solutions, evenements, lumo }
 
 enum MainPageDisplayState {
   accueil,
@@ -19,19 +20,23 @@ enum MainPageDisplayState {
   solutionsAlertes,
   actualisationPoleEmploi,
   chatActualiteMissionLocale,
-  // POC « assistant IA » (mode démo) : Messages, sur l'onglet « Assistant ».
-  chatAssistant,
+  // POC « assistant IA » (mode démo) : l'onglet « Lumo ».
+  lumo,
 }
 
 class MainPageViewModel extends Equatable {
   final List<MainTab> tabs;
   final bool withChatBadge;
+
+  /// POC « assistant IA » : en mode démo, la barre du bas devient Accueil, Agenda, Messages, Solutions, Lumo.
+  final bool modeDemo;
   final Function resetDeeplink;
   final String actualisationPoleEmploiUrl;
 
   MainPageViewModel({
     required this.tabs,
     required this.withChatBadge,
+    this.modeDemo = false,
     required this.resetDeeplink,
     required this.actualisationPoleEmploiUrl,
   });
@@ -45,22 +50,33 @@ class MainPageViewModel extends Equatable {
       store.state.dateConsultationActualiteMissionLocaleState,
     );
 
+    final modeDemo = store.state.demoState;
     return MainPageViewModel(
-      tabs: [
-        MainTab.accueil,
-        if (store.state.hasMonSuivi()) MainTab.monSuivi,
-        MainTab.solutions,
-        MainTab.evenements,
-        if (store.state.hasChat()) MainTab.chat,
-      ],
+      tabs: modeDemo
+          // Les événements quittent la barre : ils s'ouvrent depuis Solutions.
+          ? [
+              MainTab.accueil,
+              if (store.state.hasMonSuivi()) MainTab.monSuivi,
+              if (store.state.hasChat()) MainTab.chat,
+              MainTab.solutions,
+              MainTab.lumo,
+            ]
+          : [
+              MainTab.accueil,
+              if (store.state.hasMonSuivi()) MainTab.monSuivi,
+              MainTab.solutions,
+              MainTab.evenements,
+              if (store.state.hasChat()) MainTab.chat,
+            ],
       withChatBadge: store.state.hasChat() && (hasUnreadChat || hasNewActualite),
+      modeDemo: modeDemo,
       resetDeeplink: () => store.dispatch(ResetDeeplinkAction()),
       actualisationPoleEmploiUrl: store.state.configurationState.configuration?.actualisationPoleEmploiUrl ?? "",
     );
   }
 
   @override
-  List<Object?> get props => [tabs, withChatBadge];
+  List<Object?> get props => [tabs, withChatBadge, modeDemo];
 }
 
 bool _hasNewActualite(

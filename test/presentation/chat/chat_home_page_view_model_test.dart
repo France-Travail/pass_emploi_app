@@ -31,15 +31,15 @@ void main() {
       expect(viewModel.tabs, [ChatHomePageTab.conseiller, ChatHomePageTab.missionLocale]);
     });
 
-    test("POC assistant IA : en mode démo, l'onglet Assistant s'ajoute après celui du conseiller", () {
+    test("POC assistant IA : en mode démo, Messages n'a pas d'onglet Assistant (Lumo a le sien, en bas)", () {
       final store = givenState().loggedInUser(loginMode: LoginMode.DEMO_PE).withDemoMode().store();
 
       final viewModel = ChatHomePageViewModel.create(store);
 
-      expect(viewModel.tabs, [ChatHomePageTab.conseiller, ChatHomePageTab.assistant]);
+      expect(viewModel.tabs, [ChatHomePageTab.conseiller]);
     });
 
-    test("POC assistant IA : en démo Mission Locale, l'onglet Assistant vient en dernier", () {
+    test("POC assistant IA : en démo Mission Locale, Messages garde ses deux onglets, sans Assistant", () {
       final store = givenState()
           .loggedInUser(loginMode: LoginMode.DEMO_MILO)
           .withFeatureFlip(isActualiteMissionLocaleEnabled: true)
@@ -48,15 +48,7 @@ void main() {
 
       final viewModel = ChatHomePageViewModel.create(store);
 
-      expect(viewModel.tabs, [ChatHomePageTab.conseiller, ChatHomePageTab.missionLocale, ChatHomePageTab.assistant]);
-    });
-
-    test("POC assistant IA : hors mode démo, pas d'onglet Assistant", () {
-      final store = givenState().loggedInUser(loginMode: LoginMode.POLE_EMPLOI).store();
-
-      final viewModel = ChatHomePageViewModel.create(store);
-
-      expect(viewModel.tabs, [ChatHomePageTab.conseiller]);
+      expect(viewModel.tabs, [ChatHomePageTab.conseiller, ChatHomePageTab.missionLocale]);
     });
 
     test('should display 0 unread when actualites are not loaded', () {

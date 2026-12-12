@@ -10,7 +10,12 @@ import 'package:pass_emploi_app/pages/chat/chat_home_page.dart';
 import 'package:pass_emploi_app/pages/events_tab_page.dart';
 import 'package:pass_emploi_app/pages/mon_suivi_page.dart';
 import 'package:pass_emploi_app/pages/solutions_tabs_page.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_page.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_accueil.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
+import 'package:pass_emploi_app/poc_evenements/evenements_dans_solutions.dart';
 import 'package:pass_emploi_app/presentation/events/event_tab_page_view_model.dart';
 import 'package:pass_emploi_app/presentation/main_page_view_model.dart';
 import 'package:pass_emploi_app/presentation/solutions_tabs_page_view_model.dart';
@@ -122,16 +127,26 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
             child: PocAssistantNotificationHote(child: _content(_selectedIndex, viewModel)),
           ),
         ),
-        bottomNavigationBar: FocusTraversalGroup(
-          child: _ChatAwareBottomNavigationBar(
-            hideWhenKeyboardVisible: viewModel.tabs[_selectedIndex] == MainTab.chat,
-            currentIndex: _selectedIndex,
-            onTap: (index) => _onItemTapped(index, viewModel),
-            items: viewModel.tabs.map((e) => e.asNavItem(viewModel)).toList(),
-          ),
-        ),
+        bottomNavigationBar: FocusTraversalGroup(child: _bottomNavigationBar(viewModel)),
       ),
     );
+  }
+
+  Widget _bottomNavigationBar(MainPageViewModel viewModel) {
+    final tab = viewModel.tabs[_selectedIndex];
+    Widget bar() {
+      return _ChatAwareBottomNavigationBar(
+        // POC « assistant IA » : sur l'onglet « Lumo » aussi, la barre laisse la place au clavier.
+        hideWhenKeyboardVisible: tab == MainTab.chat || tab == MainTab.lumo,
+        currentIndex: _selectedIndex,
+        onTap: (index) => _onItemTapped(index, viewModel),
+        items: viewModel.tabs.map((e) => e.asNavItem(viewModel)).toList(),
+      );
+    }
+
+    if (!viewModel.modeDemo) return bar();
+    // POC « assistant IA » (mode démo) : la pastille de l'onglet « Lumo » suit les rappels de l'assistant.
+    return ListenableBuilder(listenable: PocAssistant.instance, builder: (context, _) => bar());
   }
 
   void _onItemTapped(int index, MainPageViewModel viewModel) {
@@ -146,13 +161,23 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
       MainTab.chat => _chatPage(),
       MainTab.solutions => _solutionsPage(viewModel),
       MainTab.evenements => _eventsPage(viewModel),
+      MainTab.lumo => const PocLumoPage(),
     };
   }
 
   Widget _solutionsPage(MainPageViewModel viewModel) {
-    final initialTab = !_deepLinkHandled ? _initialSolutionsTab() : null;
+    final firstDisplay = !_deepLinkHandled;
+    final initialTab = firstDisplay ? _initialSolutionsTab() : null;
     _deepLinkHandled = true;
-    return SolutionsTabPage(initialTab: initialTab);
+    final page = SolutionsTabPage(initialTab: initialTab);
+    if (!viewModel.modeDemo) return page;
+    // POC « assistant IA » (mode démo) : sans onglet « Événements », un lien interne vers les événements affiche
+    // Solutions, puis ouvre leur page par-dessus.
+    return PocEvenementsOuvertureAuto(
+      ouvrir: firstDisplay && _isEventsDisplayState(),
+      onglet: _initialEventsTab(),
+      child: page,
+    );
   }
 
   Widget _chatPage() {
@@ -185,8 +210,14 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
   ChatTab? _initialChatTab() {
     return switch (widget.displayState) {
       MainPageDisplayState.chatActualiteMissionLocale => ChatTab.missionLocale,
-      MainPageDisplayState.chatAssistant => ChatTab.assistant,
       _ => null,
+    };
+  }
+
+  bool _isEventsDisplayState() {
+    return switch (widget.displayState) {
+      MainPageDisplayState.evenements || MainPageDisplayState.evenementsRecherche => true,
+      _ => false,
     };
   }
 
@@ -194,18 +225,20 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
     if (_selectedIndex != _indexNotInitialized) return;
 
     final tabs = viewModel.tabs;
+    // POC « assistant IA » (mode démo) : les événements n'ont plus d'onglet, ils s'ouvrent depuis Solutions.
+    final eventsTab = viewModel.modeDemo ? MainTab.solutions : MainTab.evenements;
     final int initialIndex = switch (widget.displayState) {
       MainPageDisplayState.accueil => tabs.indexOf(MainTab.accueil),
       MainPageDisplayState.actualisationPoleEmploi => tabs.indexOf(MainTab.accueil),
       MainPageDisplayState.monSuivi => tabs.indexOf(MainTab.monSuivi),
       MainPageDisplayState.chat => tabs.indexOf(MainTab.chat),
       MainPageDisplayState.chatActualiteMissionLocale => tabs.indexOf(MainTab.chat),
-      MainPageDisplayState.chatAssistant => tabs.indexOf(MainTab.chat),
+      MainPageDisplayState.lumo => tabs.indexOf(MainTab.lumo),
       MainPageDisplayState.solutionsRecherche => tabs.indexOf(MainTab.solutions),
       MainPageDisplayState.solutionsOffresEnregistrees => tabs.indexOf(MainTab.solutions),
       MainPageDisplayState.solutionsAlertes => tabs.indexOf(MainTab.solutions),
-      MainPageDisplayState.evenements => tabs.indexOf(MainTab.evenements),
-      MainPageDisplayState.evenementsRecherche => tabs.indexOf(MainTab.evenements),
+      MainPageDisplayState.evenements => tabs.indexOf(eventsTab),
+      MainPageDisplayState.evenementsRecherche => tabs.indexOf(eventsTab),
     };
     _selectedIndex = initialIndex != -1 ? initialIndex : 0;
   }
@@ -371,6 +404,12 @@ extension _MainTab on MainTab {
         label: Strings.menuChat,
         withBadge: viewModel.withChatBadge,
       ),
+      // POC « assistant IA » (mode démo) : « Offres » s'appelle « Solutions », avec une grille pour pictogramme.
+      MainTab.solutions when viewModel.modeDemo => DsfrBottomNavigationItem(
+        icon: DsfrIcons.designLayoutGridLine,
+        activeIcon: DsfrIcons.designLayoutGridFill,
+        label: PocAssistantTextes.ongletSolutions,
+      ),
       MainTab.solutions => DsfrBottomNavigationItem(
         icon: DsfrIcons.businessBriefcaseLine,
         activeIcon: DsfrIcons.businessBriefcaseFill,
@@ -384,6 +423,14 @@ extension _MainTab on MainTab {
           source: ShowcaseSource.evenement,
           child: child,
         ),
+      ),
+      // POC « assistant IA » (mode démo) : Lumo garde ses couleurs, actif ou non. La pastille signale un rappel qui
+      // attend ; le lecteur d'écran le dit dans le nom de l'onglet.
+      MainTab.lumo => DsfrBottomNavigationItem(
+        iconWidget: const LumoIcone(),
+        label: PocAssistantTextes.lumo,
+        semanticsLabel: PocAssistant.instance.pastilleAccueil ? PocAssistantTextes.lumoOngletRappelA11y : null,
+        withBadge: PocAssistant.instance.pastilleAccueil,
       ),
     };
   }

@@ -6,7 +6,6 @@ import 'package:pass_emploi_app/pages/offre_favoris_page.dart';
 import 'package:pass_emploi_app/pages/recherche/recherche_home_page.dart';
 import 'package:pass_emploi_app/presentation/solutions_tabs_page_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
-import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/connectivity_widgets.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_tertiary_navigation.dart';
@@ -38,7 +37,7 @@ class _Body extends StatelessWidget {
     final scaffold = Scaffold(
       backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
       appBar: PrimaryAppBar(
-        title: Strings.solutionsAppBarTitle,
+        title: viewModel.title,
         withAutofocusA11y: true,
       ),
       body: ConnectivityContainer(

@@ -17,7 +17,7 @@ class PocAssistantIntro extends StatelessWidget {
 
   final VoidCallback onCestParti;
 
-  /// Vrai en pleine page : le titre est celui de l'écran. Dans l'onglet « Assistant », c'est « Messages ».
+  /// Vrai en pleine page : le titre est celui de l'écran. Dans l'onglet « Lumo », c'est celui de son en-tête.
   final bool titreDePage;
 
   static const _engagements = [

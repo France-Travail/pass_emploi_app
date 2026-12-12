@@ -67,4 +67,12 @@ class PocEvenementsStrings {
   static const String publicTitre = "Public";
   static const String objectifTitre = "Objectif";
   static const String secteurTitre = "Secteur d’activité";
+
+  // Bloc « Événements » de Solutions (mode démo, maquettes Lumo du 11/12/2026) : les événements ont quitté la barre
+  // du bas ; en attendant leur place dans Solutions, ce bloc ouvre les pages de l'ancien onglet.
+  static const String blocSolutionsTitre = "Événements";
+  static const String blocSolutionsTag = "WIP";
+  static const String blocSolutionsTexte =
+      "Les événements rejoignent Solutions. En attendant, retrouve-les ici, comme avant.";
+  static const String blocSolutionsA11y = "Événements, en cours de construction, ouvrir";
 }

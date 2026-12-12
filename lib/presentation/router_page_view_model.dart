@@ -129,8 +129,11 @@ MainPageDisplayState _toMainPageDisplayState(Store<AppState> store) {
     if (store.state.isInviteLoginMode() &&
         (displayState == MainPageDisplayState.monSuivi ||
             displayState == MainPageDisplayState.chat ||
-            displayState == MainPageDisplayState.chatActualiteMissionLocale ||
-            displayState == MainPageDisplayState.chatAssistant)) {
+            displayState == MainPageDisplayState.chatActualiteMissionLocale)) {
+      return MainPageDisplayState.accueil;
+    }
+    // POC « assistant IA » : l'onglet « Lumo » n'existe qu'en mode démo.
+    if (displayState == MainPageDisplayState.lumo && !store.state.demoState) {
       return MainPageDisplayState.accueil;
     }
     return displayState;
@@ -144,7 +147,7 @@ MainPageDisplayState _toMainPageDisplayStateByDeepLink(DeepLink deepLink) {
     MonSuiviDeepLink() => MainPageDisplayState.monSuivi,
     NouveauMessageDeepLink() => MainPageDisplayState.chat,
     ActualiteMissionLocaleDeepLink() => MainPageDisplayState.chatActualiteMissionLocale,
-    PocAssistantDeepLink() => MainPageDisplayState.chatAssistant,
+    PocAssistantDeepLink() => MainPageDisplayState.lumo,
     EventListDeepLink() => MainPageDisplayState.evenements,
     EventSearchDeepLink() => MainPageDisplayState.evenementsRecherche,
     RechercheDeepLink() => MainPageDisplayState.solutionsRecherche,

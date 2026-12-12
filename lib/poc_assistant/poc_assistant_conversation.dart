@@ -38,9 +38,9 @@ import 'package:pass_emploi_app/widgets/bottom_sheets/action_plan_declaration_bo
 import 'package:pass_emploi_app/widgets/chat/chat_day_section.dart';
 import 'package:redux/redux.dart';
 
-// POC « assistant IA » : l'onglet « Assistant » de Messages. La présentation à la première ouverture, puis la
-// conversation. Ce fichier relie le fil à l'app : ouvrir un site ou un écran, demander « Tu as pu le faire ? »,
-// déclarer une action, en ajouter ou en retirer une du plan.
+// POC « assistant IA » : le contenu de l'onglet « Lumo » (voir lumo_page.dart). La présentation à la première
+// ouverture, puis la conversation. Ce fichier relie le fil à l'app : ouvrir un site ou un écran, demander « Tu as pu
+// le faire ? », déclarer une action, en ajouter ou en retirer une du plan.
 
 class PocAssistantOnglet extends StatelessWidget {
   const PocAssistantOnglet({super.key});
@@ -192,8 +192,8 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
     if (!ouvert && aSuivre) _assistant.questionRefermee();
   }
 
-  /// Rend vrai quand le jeune est revenu de l'écran. L'onglet « Événements » remplace la conversation : la question
-  /// « Tu as pu le faire ? » sera posée à sa prochaine ouverture.
+  /// Rend vrai quand le jeune est revenu de l'écran. Les événements s'ouvrent dans l'onglet « Solutions », qui
+  /// remplace la conversation : la question « Tu as pu le faire ? » sera posée à sa prochaine ouverture.
   Future<bool> _ouvrirEcran(ActionPlanScreen ecran) async {
     final route = switch (ecran) {
       ActionPlanScreen.evenements => null,
@@ -310,7 +310,10 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
     }
   }
 
-  void _ecrireAuConseiller() => DefaultTabController.maybeOf(context)?.animateTo(0);
+  /// La messagerie avec le conseiller est dans un autre onglet du bas, « Messages ».
+  void _ecrireAuConseiller() {
+    _store.dispatch(HandleDeepLinkAction(NouveauMessageDeepLink(), DeepLinkOrigin.inAppNavigation));
+  }
 
   void _ajouterService(PocAssistantService service) {
     // Un second toucher, pendant que le plan se relit, n'ajoute pas l'action deux fois.

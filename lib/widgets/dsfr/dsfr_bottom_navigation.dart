@@ -56,16 +56,27 @@ class DsfrBottomNavigation extends StatelessWidget {
 
 class DsfrBottomNavigationItem {
   const DsfrBottomNavigationItem({
-    required this.icon,
-    required this.activeIcon,
+    this.icon,
+    this.activeIcon,
+    this.iconWidget,
     required this.label,
+    this.semanticsLabel,
     this.withBadge = false,
     this.tileWrapper,
-  });
+  }) : assert(
+         iconWidget != null || (icon != null && activeIcon != null),
+         'Un onglet a ses deux pictogrammes (icon et activeIcon), ou un dessin (iconWidget).',
+       );
 
-  final IconData icon;
-  final IconData activeIcon;
+  final IconData? icon;
+  final IconData? activeIcon;
+
+  /// Dessin de 24 × 24 affiché à la place du pictogramme. Il garde ses couleurs, que l'onglet soit actif ou non.
+  final Widget? iconWidget;
   final String label;
+
+  /// Nom lu par le lecteur d'écran à la place de [label], quand la pastille porte une information (A11y 1.1).
+  final String? semanticsLabel;
   final bool withBadge;
   final Widget Function(Widget child)? tileWrapper;
 }
@@ -105,11 +116,13 @@ class _DsfrBottomNavigationTileState extends State<_DsfrBottomNavigationTile>
     Widget icon = SizedBox(
       width: DsfrSpacings.s3w,
       height: DsfrSpacings.s3w,
-      child: Icon(
-        selected ? item.activeIcon : item.icon,
-        size: DsfrSpacings.s3w,
-        color: color,
-      ),
+      child:
+          item.iconWidget ??
+          Icon(
+            selected ? item.activeIcon : item.icon,
+            size: DsfrSpacings.s3w,
+            color: color,
+          ),
     );
 
     if (item.withBadge) {
@@ -128,7 +141,7 @@ class _DsfrBottomNavigationTileState extends State<_DsfrBottomNavigationTile>
 
     Widget tile = Semantics(
       selected: selected,
-      label: '${item.label}, ${widget.tabLabel}',
+      label: '${item.semanticsLabel ?? item.label}, ${widget.tabLabel}',
       child: InkWell(
         onTap: widget.onTap,
         onFocusChange: updateMaterialState(WidgetState.focused),

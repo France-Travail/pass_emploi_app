@@ -21,7 +21,7 @@ import 'package:pass_emploi_app/utils/date_extensions.dart';
 // ligne de l'assistant (une seule ligne, pour que « Mes pistes à explorer » reste visible) et, le lendemain d'une
 // action commencée, une imitation de notification.
 
-/// Ouvre la conversation, dans Messages. La première fois, la présentation passe d'abord, en pleine page.
+/// Ouvre la conversation, dans l'onglet « Lumo ». La première fois, la présentation passe d'abord, en pleine page.
 Future<void> pocAssistantOuvrir(BuildContext context) async {
   final store = StoreProvider.of<AppState>(context, listen: false);
   final assistant = PocAssistant.instance;
@@ -52,11 +52,9 @@ class PocAssistantAccueil extends StatelessWidget {
               ? () => store.dispatch(HandleDeepLinkAction(MonSuiviDeepLink(), DeepLinkOrigin.inAppNavigation))
               : null,
         ),
-        // L'assistant vit dans Messages : sans cet onglet, pas de ligne.
-        if (state.hasChat()) ...[
-          const SizedBox(height: DsfrSpacings.s1w),
-          const PocAssistantLigneAccueil(),
-        ],
+        // L'assistant a son onglet, « Lumo », dans toutes les démos : la ligne y mène.
+        const SizedBox(height: DsfrSpacings.s1w),
+        const PocAssistantLigneAccueil(),
         const SizedBox(height: DsfrSpacings.s2w),
       ],
     );

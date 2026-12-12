@@ -9,8 +9,6 @@ import 'package:redux/redux.dart';
 enum ChatHomePageTab {
   conseiller,
   missionLocale,
-  // POC « assistant IA » : en mode démo seulement.
-  assistant,
 }
 
 class ChatHomePageViewModel extends Equatable {
@@ -33,13 +31,12 @@ class ChatHomePageViewModel extends Equatable {
       tabs: [
         ChatHomePageTab.conseiller,
         if (isMiLo && isActualiteMissionLocaleEnabled) ChatHomePageTab.missionLocale,
-        if (store.state.demoState) ChatHomePageTab.assistant,
       ],
     );
   }
 
   @override
-  List<Object?> get props => [unreadMissionLocaleCount, tabs];
+  List<Object?> get props => [unreadMissionLocaleCount];
 }
 
 int _unreadActualiteCount(
