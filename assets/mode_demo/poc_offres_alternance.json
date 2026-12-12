@@ -1,0 +1,604 @@
+{
+ "offres": [
+  {
+   "liste": {
+    "id": "DEMOALT1",
+    "titre": "Cariste en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - LESQUIN",
+     "codePostal": "59810",
+     "commune": "59343"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_1>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT1",
+    "intitule": "Cariste en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_1>",
+    "dateActualisation": "<NOW_LESS_1>",
+    "lieuTravail": {
+     "libelle": "59 - LESQUIN",
+     "latitude": 50.588,
+     "longitude": 3.111,
+     "codePostal": "59810",
+     "commune": "59343"
+    },
+    "romeCode": "N1101",
+    "romeLibelle": "Conduite d'engins de déplacement des charges",
+    "appellationlibelle": "Cariste",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "En alternance sur 12 mois, vous préparez le titre professionnel de cariste d'entrepôt.\nVous apprenez à charger et décharger les camions, à ranger les palettes et à préparer les commandes.\nLe CACES est passé pendant la formation.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Entreposage et stockage non frigorifique",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT1"
+    }
+   },
+   "demo": {
+    "distanceKm": 8,
+    "rangPertinence": 0,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT2",
+    "titre": "Apprenti / Apprentie cariste magasinier (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - SECLIN",
+     "codePostal": "59113",
+     "commune": "59560"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_2>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT2",
+    "intitule": "Apprenti / Apprentie cariste magasinier (H/F)",
+    "dateCreation": "<NOW_LESS_2>",
+    "dateActualisation": "<NOW_LESS_2>",
+    "lieuTravail": {
+     "libelle": "59 - SECLIN",
+     "latitude": 50.548,
+     "longitude": 3.03,
+     "codePostal": "59113",
+     "commune": "59560"
+    },
+    "romeCode": "N1101",
+    "romeLibelle": "Conduite d'engins de déplacement des charges",
+    "appellationlibelle": "Cariste magasinier / magasinière",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Vous rejoignez l'équipe de réception d'une plateforme logistique.\nAvec votre tuteur, vous contrôlez les livraisons, rangez les marchandises au chariot élévateur et tenez le stock à jour.\nUne semaine de cours pour trois semaines en entreprise.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Affrètement et organisation des transports",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT2"
+    }
+   },
+   "demo": {
+    "distanceKm": 12,
+    "rangPertinence": 1,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT3",
+    "titre": "Préparateur / Préparatrice de commandes en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - TOURCOING",
+     "codePostal": "59200",
+     "commune": "59599"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_3>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT3",
+    "intitule": "Préparateur / Préparatrice de commandes en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_3>",
+    "dateActualisation": "<NOW_LESS_3>",
+    "lieuTravail": {
+     "libelle": "59 - TOURCOING",
+     "latitude": 50.723,
+     "longitude": 3.161,
+     "codePostal": "59200",
+     "commune": "59599"
+    },
+    "romeCode": "N1103",
+    "romeLibelle": "Magasinage et préparation de commandes",
+    "appellationlibelle": "Préparateur / Préparatrice de commandes",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Cont. professionnalisation",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Vous préparez les commandes des magasins à l'aide d'un terminal, puis vous apprenez la conduite du chariot.\nLa formation mène au titre professionnel de préparateur de commandes en entrepôt.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Commerce de gros",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT3"
+    }
+   },
+   "demo": {
+    "distanceKm": 14,
+    "rangPertinence": 2,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT4",
+    "titre": "Cariste d'entrepôt en contrat d'apprentissage (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - ROUBAIX",
+     "codePostal": "59100",
+     "commune": "59512"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_5>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT4",
+    "intitule": "Cariste d'entrepôt en contrat d'apprentissage (H/F)",
+    "dateCreation": "<NOW_LESS_5>",
+    "dateActualisation": "<NOW_LESS_5>",
+    "lieuTravail": {
+     "libelle": "59 - ROUBAIX",
+     "latitude": 50.69,
+     "longitude": 3.182,
+     "codePostal": "59100",
+     "commune": "59512"
+    },
+    "romeCode": "N1101",
+    "romeLibelle": "Conduite d'engins de déplacement des charges",
+    "appellationlibelle": "Cariste",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Dans un entrepôt de textile, vous déplacez les palettes, approvisionnez les postes de préparation et chargez les camions.\nVous passez les CACES 1, 3 et 5 pendant votre première année.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Entreposage et stockage non frigorifique",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT4"
+    }
+   },
+   "demo": {
+    "distanceKm": 12,
+    "rangPertinence": 3,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT5",
+    "titre": "Agent / Agente logistique en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 24 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - VILLENEUVE D'ASCQ",
+     "codePostal": "59650",
+     "commune": "59009"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_6>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT5",
+    "intitule": "Agent / Agente logistique en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_6>",
+    "dateActualisation": "<NOW_LESS_6>",
+    "lieuTravail": {
+     "libelle": "59 - VILLENEUVE D'ASCQ",
+     "latitude": 50.623,
+     "longitude": 3.144,
+     "codePostal": "59650",
+     "commune": "59009"
+    },
+    "romeCode": "N1103",
+    "romeLibelle": "Magasinage et préparation de commandes",
+    "appellationlibelle": "Agent / Agente logistique",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 24 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "En deux ans, vous préparez un bac professionnel logistique.\nVous participez à la réception, au stockage, à la préparation des commandes et à l'expédition des colis.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Messagerie, fret express",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT5"
+    }
+   },
+   "demo": {
+    "distanceKm": 7,
+    "rangPertinence": 4,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT6",
+    "titre": "Magasinier / Magasinière cariste en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - LILLE",
+     "codePostal": "59000",
+     "commune": "59350"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_9>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT6",
+    "intitule": "Magasinier / Magasinière cariste en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_9>",
+    "dateActualisation": "<NOW_LESS_9>",
+    "lieuTravail": {
+     "libelle": "59 - LILLE",
+     "latitude": 50.633,
+     "longitude": 3.058,
+     "codePostal": "59000",
+     "commune": "59350"
+    },
+    "romeCode": "N1103",
+    "romeLibelle": "Magasinage et préparation de commandes",
+    "appellationlibelle": "Magasinier / Magasinière cariste",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Cont. professionnalisation",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Au dépôt d'un négoce de matériaux, vous servez les clients professionnels, rangez les livraisons et conduisez le chariot élévateur.\nLa formation se fait à Lille, deux jours par semaine.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Commerce de gros de matériaux de construction",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT6"
+    }
+   },
+   "demo": {
+    "distanceKm": 2,
+    "rangPertinence": 5,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT7",
+    "titre": "Cariste en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "62 - HENIN BEAUMONT",
+     "codePostal": "62110",
+     "commune": "62427"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_12>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT7",
+    "intitule": "Cariste en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_12>",
+    "dateActualisation": "<NOW_LESS_12>",
+    "lieuTravail": {
+     "libelle": "62 - HENIN BEAUMONT",
+     "latitude": 50.421,
+     "longitude": 2.947,
+     "codePostal": "62110",
+     "commune": "62427"
+    },
+    "romeCode": "N1101",
+    "romeLibelle": "Conduite d'engins de déplacement des charges",
+    "appellationlibelle": "Cariste",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Sur une plateforme de distribution, vous apprenez le métier de cariste : rangement en hauteur, chargement des camions, règles de sécurité.\nTravail en journée, du lundi au vendredi.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Entreposage et stockage non frigorifique",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT7"
+    }
+   },
+   "demo": {
+    "distanceKm": 28,
+    "rangPertinence": 6,
+    "sansDiplomeNiExperience": true
+   }
+  },
+  {
+   "liste": {
+    "id": "DEMOALT8",
+    "titre": "Opérateur / Opératrice logistique en alternance (H/F)",
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "alternance": true,
+    "duree": "Temps plein",
+    "nomEntreprise": "Entreprise de démonstration",
+    "localisation": {
+     "nom": "59 - DUNKERQUE",
+     "codePostal": "59140",
+     "commune": "59183"
+    },
+    "origine": {
+     "nom": "France Travail"
+    },
+    "dateCreation": "<NOW_LESS_4>",
+    "debutantAccepte": true
+   },
+   "detail": {
+    "id": "DEMOALT8",
+    "intitule": "Opérateur / Opératrice logistique en alternance (H/F)",
+    "dateCreation": "<NOW_LESS_4>",
+    "dateActualisation": "<NOW_LESS_4>",
+    "lieuTravail": {
+     "libelle": "59 - DUNKERQUE",
+     "latitude": 51.034,
+     "longitude": 2.377,
+     "codePostal": "59140",
+     "commune": "59183"
+    },
+    "romeCode": "N1103",
+    "romeLibelle": "Magasinage et préparation de commandes",
+    "appellationlibelle": "Opérateur / Opératrice logistique",
+    "entreprise": {
+     "nom": "Entreprise de démonstration",
+     "entrepriseAdaptee": false
+    },
+    "typeContrat": "CDD",
+    "typeContratLibelle": "CDD - 12 Mois",
+    "natureContrat": "Contrat apprentissage",
+    "experienceExige": "D",
+    "experienceLibelle": "Débutant accepté",
+    "description": "Sur le port, vous participez au chargement et au déchargement des marchandises, puis à leur stockage.\nVous préparez le titre professionnel d'agent magasinier.",
+    "competences": [],
+    "qualitesProfessionnelles": [
+     {
+      "libelle": "Rigueur"
+     },
+     {
+      "libelle": "Travail en équipe"
+     }
+    ],
+    "dureeTravailLibelle": "35H/semaine\nTravail en journée",
+    "dureeTravailLibelleConverti": "Temps plein",
+    "salaire": {
+     "commentaire": "Selon l'âge et l'année de formation"
+    },
+    "alternance": true,
+    "nombrePostes": 1,
+    "accessibleTH": false,
+    "qualificationLibelle": "Employé non qualifié",
+    "secteurActiviteLibelle": "Manutention portuaire",
+    "origineOffre": {
+     "origine": "1",
+     "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/DEMOALT8"
+    }
+   },
+   "demo": {
+    "distanceKm": 78,
+    "rangPertinence": 7,
+    "sansDiplomeNiExperience": true
+   }
+  }
+ ]
+}

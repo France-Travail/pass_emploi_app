@@ -8,8 +8,12 @@ import 'package:pass_emploi_app/utils/asset_bundle_extensions.dart';
 // Mode démo du POC « offres d'emploi » : 50 offres simulées (assets/mode_demo/poc_offres_emploi.json), avec les
 // champs que l'API Offres d'emploi de France Travail renvoie déjà. Les filtres et le tri s'appliquent vraiment ;
 // le mot-clé et le lieu restent ignorés, comme dans le reste de la démo.
+// Lumo (12/12/2026) : l'alternance a ses propres offres simulées (assets/mode_demo/poc_offres_alternance.json),
+// 8 alternances en logistique autour de Lille. « Voir les offres » d'une carte de Lumo montre ainsi des offres qui
+// vont avec ce qu'il vient de dire. Aucune n'existe : l'entreprise s'appelle « Entreprise de démonstration ».
 
 const _fichierDemo = 'poc_offres_emploi';
+const _fichierDemoAlternance = 'poc_offres_alternance';
 const _limiteParDefaut = 50;
 
 // Mêmes regroupements que notre API (toPoleEmploiContrat).
@@ -60,13 +64,13 @@ Future<Response<dynamic>?> pocOffresEmploiDemoResponse(RequestOptions options) a
   if (segments.contains('favoris') || segments.isEmpty) return null;
 
   if (segments.last == 'offres-emploi') {
-    if (options.queryParameters['alternance']?.toString() == 'true') return null;
-    final offres = await chargerOffresDemo();
+    final alternance = options.queryParameters['alternance']?.toString() == 'true';
+    final offres = await chargerOffresDemo(alternance: alternance);
     return Response(requestOptions: options, data: rechercherOffresDemo(offres, options.queryParameters), statusCode: 200);
   }
 
   if (segments.length >= 2 && segments[segments.length - 2] == 'offres-emploi') {
-    final offres = await chargerOffresDemo();
+    final offres = [...await chargerOffresDemo(), ...await chargerOffresDemo(alternance: true)];
     final offre = offres.where((offre) => offre.id == segments.last).firstOrNull;
     if (offre == null) return null;
     final base = jsonDecode(await rootBundle.loadDemoAsset('offre_emploi_detail')) as Map<String, dynamic>;
@@ -88,8 +92,9 @@ Future<Response<dynamic>?> pocOffresEmploiDemoResponse(RequestOptions options) a
   return null;
 }
 
-Future<List<PocOffreDemo>> chargerOffresDemo({DateTime? maintenant}) async {
-  final texte = remplacerDatesRelatives(await rootBundle.loadDemoAsset(_fichierDemo), maintenant ?? DateTime.now());
+Future<List<PocOffreDemo>> chargerOffresDemo({DateTime? maintenant, bool alternance = false}) async {
+  final fichier = alternance ? _fichierDemoAlternance : _fichierDemo;
+  final texte = remplacerDatesRelatives(await rootBundle.loadDemoAsset(fichier), maintenant ?? DateTime.now());
   final json = jsonDecode(texte) as Map<String, dynamic>;
   return (json['offres'] as List).map((offre) => PocOffreDemo.fromJson(offre as Map<String, dynamic>)).toList();
 }

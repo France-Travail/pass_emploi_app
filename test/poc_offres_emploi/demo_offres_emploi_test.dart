@@ -101,18 +101,61 @@ void main() {
       expect(offresDemo.where((offre) => offre.liste['typeContrat'] == 'LIB').length, 1);
     });
 
-    test('la liste répond avec le total ; l’alternance et les favoris gardent leur fichier', () async {
+    test('la liste répond avec le total ; les favoris gardent leur fichier', () async {
       final liste = await pocOffresEmploiDemoResponse(RequestOptions(path: 'https://api/offres-emploi', method: 'GET'));
-      final alternance = await pocOffresEmploiDemoResponse(
-        RequestOptions(path: 'https://api/offres-emploi', method: 'GET', queryParameters: {'alternance': 'true'}),
-      );
       final favoris = await pocOffresEmploiDemoResponse(
         RequestOptions(path: 'https://api/jeunes/1/favoris/offres-emploi', method: 'GET'),
       );
 
       expect((liste!.data as Map)['pagination'], {'page': 1, 'limit': 50, 'total': 50});
-      expect(alternance, isNull);
       expect(favoris, isNull);
+    });
+
+    test('l’alternance a ses propres offres : 8 alternances en logistique, sans vraie entreprise', () async {
+      final reponse = await pocOffresEmploiDemoResponse(
+        RequestOptions(path: 'https://api/offres-emploi', method: 'GET', queryParameters: {'alternance': 'true'}),
+      );
+
+      final data = reponse!.data as Map<String, dynamic>;
+      expect(data['pagination'], {'page': 1, 'limit': 50, 'total': 8});
+      final offres = (data['results'] as List).cast<Map<String, dynamic>>();
+      expect(offres.every((offre) => offre['alternance'] == true), isTrue);
+      expect(offres.every((offre) => offre['nomEntreprise'] == 'Entreprise de démonstration'), isTrue);
+      expect(offres.first['titre'], 'Cariste en alternance (H/F)');
+      expect((offres.first['localisation'] as Map)['nom'], '59 - LESQUIN');
+    });
+
+    test('la recherche préparée par Lumo (Lille, 30 km, parues cette semaine) : les 5 nouvelles alternances', () async {
+      final reponse = await pocOffresEmploiDemoResponse(
+        RequestOptions(
+          path: 'https://api/offres-emploi',
+          method: 'GET',
+          queryParameters: {
+            'alternance': 'true',
+            'q': 'cariste',
+            'commune': '59350',
+            'rayon': '30',
+            'publieeDepuis': '7',
+          },
+        ),
+      );
+
+      // Ni l'offre de Dunkerque (trop loin), ni celles de Lille et d'Hénin-Beaumont (parues il y a plus de 7 jours).
+      expect(ids(reponse!.data as Map<String, dynamic>), ['DEMOALT1', 'DEMOALT2', 'DEMOALT3', 'DEMOALT4', 'DEMOALT5']);
+    });
+
+    test('la fiche d’une alternance de démo : un contrat d’apprentissage, sans contact', () async {
+      final reponse = await pocOffresEmploiDemoResponse(
+        RequestOptions(path: 'https://api/offres-emploi/DEMOALT1', method: 'GET'),
+      );
+
+      final data = (reponse!.data as Map)['data'] as Map;
+      expect(data['intitule'], 'Cariste en alternance (H/F)');
+      expect(data['alternance'], isTrue);
+      expect(data['natureContrat'], 'Contrat apprentissage');
+      expect((data['entreprise'] as Map)['nom'], 'Entreprise de démonstration');
+      expect(data.containsKey('contact'), isFalse);
+      expect(data.containsKey('agence'), isFalse);
     });
 
     test('la fiche d’une offre de démo reprend ses informations, sans contact', () async {
