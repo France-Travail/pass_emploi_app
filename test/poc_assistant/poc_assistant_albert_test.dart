@@ -162,8 +162,8 @@ class _Magasin {
   final actions = <dynamic>[];
 }
 
-const _textePermis = "Il existe des solutions pour t'aider financièrement.";
-const _texteOrdinateur = "Ce service permet d'avoir un ordinateur reconditionné à prix solidaire.";
+const _textePermis = 'Il existe des solutions pour t’aider financièrement.';
+const _texteOrdinateur = 'Ce service permet d’avoir un ordinateur reconditionné à prix solidaire.';
 const _lienOrange = 'https://boutique.orange.fr/informations/offre-sociale/';
 
 // Les deux libellés existent dans le plan de la démo (demo-tache-178 et demo-tache-181).
@@ -246,8 +246,8 @@ const _exemplesCv = [
 ];
 const _questionCv = 'Parles-tu une autre langue que le français ?';
 const _imageSansCv =
-    "Je n'arrive pas à lire un CV sur cette image. Essaie avec une photo bien droite, nette et bien éclairée, "
-    "ou avec une capture d'écran de ton CV.";
+    'Je n’arrive pas à lire un CV sur cette image. Essaie avec une photo bien droite, nette et bien éclairée, '
+    'ou avec une capture d’écran de ton CV.';
 
 // Les deux lignes « CV » du référentiel que le serveur joint à un avis. Aucune n'est dans le plan de la démo.
 List<Map<String, dynamic>> _cartesCv() => [
@@ -670,6 +670,37 @@ void main() {
       expect(reponse.suites, isEmpty);
     });
 
+    test('les apostrophes droites d’Albert deviennent celles de l’app ; le référentiel garde les siennes', () {
+      final reponse = PocAssistantAlbertReponse.depuisJson({
+        'categorie': 'services',
+        'reponse': "Je t'aide à trouver ton contrat. L'alternance, c'est possible.",
+        'cartes': [
+          {'id': 'p-9', 'libelle': "Je me renseigne sur l'alternance", 'nomService': "Le guide de l'alternant"},
+        ],
+        'points': ["L'alternance mêle cours et travail en entreprise."],
+        'sources': [
+          {'id': 'p-9', 'titre': "Le guide de l'alternant"},
+        ],
+        'suites': ["C'est quoi, l'apprentissage ?"],
+      });
+
+      expect(reponse.texte, 'Je t’aide à trouver ton contrat. L’alternance, c’est possible.');
+      expect(reponse.points, ['L’alternance mêle cours et travail en entreprise.']);
+      expect(reponse.suites, ['C’est quoi, l’apprentissage ?']);
+      // Les lignes du référentiel s'écrivent comme dans le plan du jeune : elles ne sont pas retouchées.
+      expect(reponse.cartes.single.libelle, "Je me renseigne sur l'alternance");
+      expect(reponse.cartes.single.nomService, "Le guide de l'alternant");
+      expect(reponse.sources, ["Le guide de l'alternant"]);
+
+      final relance = PocAssistantAlbertRelance.depuisJson({
+        'ok': true,
+        'message': "Ce poste m'intéresse toujours.",
+        'conseils': "Envoie-le aujourd'hui.",
+      });
+      expect(relance.message, 'Ce poste m’intéresse toujours.');
+      expect(relance.conseils, 'Envoie-le aujourd’hui.');
+    });
+
     test('une relance : le message et la façon de l’envoyer ; incomplète, elle est refusée', () {
       final relance = PocAssistantAlbertRelance.depuisJson(_relance());
 
@@ -1048,7 +1079,8 @@ void main() {
 
       await assistant.demander('je veux adopter un chat', contexte());
 
-      expect(reponses().last.texte, "Je n'ai rien trouvé dans mes services pour ça.");
+      // Albert écrit des apostrophes droites ; à l'écran, ce sont celles de l'app.
+      expect(reponses().last.texte, 'Je n’ai rien trouvé dans mes services pour ça.');
       expect(libelles(), [PocAssistantTextes.ecrireConseiller, PocAssistantTextes.autreQuestion]);
     });
 

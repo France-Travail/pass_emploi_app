@@ -74,6 +74,12 @@ RechercheRequest<ServiceCiviqueCriteresRecherche, ServiceCiviqueFiltresRecherche
   );
 }
 
+/// Le rayon, en kilomètres, que la recherche de la carte appliquera vraiment : celui de la carte, sinon celui de la
+/// dernière recherche du jeune. null quand aucun rayon ne sera appliqué, ou que l'écran s'ouvrira vide.
+int? pocLumoRayonKm(Store<AppState> store, PocAssistantRechercheComprise recherche) {
+  return pocLumoRequeteEmploi(store, recherche)?.filtres.distance;
+}
+
 /// Vrai quand la carte ouvrira un écran de recherche déjà rempli.
 bool pocLumoRecherchePrete(Store<AppState> store, PocAssistantRechercheComprise recherche) {
   return pocLumoRequeteEmploi(store, recherche) != null || pocLumoRequeteServiceCivique(store, recherche) != null;

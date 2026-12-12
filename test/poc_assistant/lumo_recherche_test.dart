@@ -173,6 +173,22 @@ void main() {
       expect(pocLumoRequeteEmploi(magasin(habitation: lille), recherche())!.filtres, EmploiFiltresRecherche.noFiltre());
     });
 
+    test('le rayon écrit sur la carte est celui que la recherche appliquera', () {
+      expect(pocLumoRayonKm(magasin(habitation: lille, dernierRayon: 20), recherche()), 20);
+      expect(pocLumoRayonKm(magasin(habitation: lille, dernierRayon: 20), recherche(rayonKm: 30)), 30);
+      expect(pocLumoRayonKm(magasin(habitation: lille), recherche()), isNull);
+      // L'app ne connaît pas Tourcoing pour ce jeune : l'écran s'ouvrira vide, la carte ne promet aucun rayon.
+      expect(pocLumoRayonKm(magasin(habitation: lille, dernierRayon: 20), recherche(commune: 'Tourcoing')), isNull);
+      // Les événements et le service civique n'ont pas de rayon dans l'app.
+      expect(
+        pocLumoRayonKm(
+          magasin(habitation: lille, dernierRayon: 20),
+          recherche(type: PocAssistantTypeRecherche.offresServiceCivique),
+        ),
+        isNull,
+      );
+    });
+
     test('un nombre de jours que le filtre de l’app ne connaît pas est laissé de côté', () {
       expect(pocLumoPublieeDepuisAcceptes, [1, 3, 7, 14, 31]);
 

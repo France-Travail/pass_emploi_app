@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_state.dart';
 import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/criteres_recherche_utilisateur.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
@@ -302,7 +304,16 @@ void main() {
       await ouvrirLaConversation(tester, _Magasin(etat()));
 
       expect(find.text(PocAssistantTextes.aujourdhui), findsOneWidget);
-      expect(find.text(PocAssistantTextes.noteIa), findsOneWidget);
+      // Le lien « En savoir plus » suit la phrase, dans le même texte.
+      final note = find.descendant(
+        of: find.byType(LumoNoteIa),
+        matching: find.textContaining(PocAssistantTextes.noteIa, findRichText: true),
+      );
+      expect(note, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(LumoNoteIa), matching: find.text(PocAssistantTextes.noteIaLien)),
+        findsOneWidget,
+      );
       expect(find.text(PocAssistantTextes.salutTitre(prenom)), findsOneWidget);
       expect(find.text(PocAssistantTextes.salutTexte), findsOneWidget);
       expect(find.text(PocAssistantTextes.parQuoiCommencer), findsOneWidget);
@@ -763,6 +774,23 @@ void main() {
         find.descendant(of: find.byType(LumoSources), matching: find.text(PocAssistantTextes.sourceRecherche)),
         findsOneWidget,
       );
+    });
+
+    testEcran('la carte écrit le rayon que la recherche appliquera : celui de la dernière recherche du jeune', (
+      tester,
+    ) async {
+      final avecRayon = etat(habitation: lille).copyWith(
+        criteresRecherchePersistState: CriteresRecherchePersistSuccessState(
+          const CriteresRechercheUtilisateur(rayon: 20),
+        ),
+      );
+      await ouvrirLaConversation(tester, _Magasin(avecRayon));
+
+      await demander(tester, 'Une alternance de cariste près de chez moi');
+
+      final carte = find.byType(LumoCarteRecherche);
+      expect(find.descendant(of: carte, matching: find.text(PocAssistantTextes.autourDe('Lille', 20))), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.text(PocAssistantTextes.autourDe('Lille'))), findsNothing);
     });
 
     testEcran('un invité n’a pas d’alertes : « Créer une alerte » ne lui est pas proposé', (tester) async {

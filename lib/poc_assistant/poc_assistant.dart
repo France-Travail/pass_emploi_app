@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart' show actionPlanEmojiForTheme;
 import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_albert.dart';
@@ -1729,7 +1730,8 @@ class PocAssistant extends ChangeNotifier {
     return [for (final demo in retenus.take(2)) demo.evenement];
   }
 
-  /// Premières demandes proposées : une par objectif du plan (quatre au plus), puis le point sur le plan.
+  /// Premières demandes proposées : une par objectif du plan (quatre au plus), puis le point sur le plan. Chacune
+  /// porte l'emoji de son objectif dans le plan, pour la pastille des « options de question » (maquette O2).
   List<PocAssistantChoix> _departs(PocAssistantContexte contexte) {
     const demandeParTheme = {
       'PAS_DE_PERMIS': PocAssistantTextes.demandePermis,
@@ -1741,15 +1743,17 @@ class PocAssistant extends ChangeNotifier {
     final themes = {for (final objectif in contexte.plan?.objectives ?? const <ActionPlanObjective>[]) objectif.theme};
     final demandes = [
       for (final entree in demandeParTheme.entries)
-        if (themes.contains(entree.key)) entree.value,
+        if (themes.contains(entree.key)) entree,
     ];
     return [
-      for (final demande in demandes.take(4)) PocAssistantChoix(demande, PocAssistantGeste.demander),
-      if (themes.isNotEmpty) const PocAssistantChoix(PocAssistantTextes.demandeBilan, PocAssistantGeste.demander),
+      for (final demande in demandes.take(4))
+        PocAssistantChoix(demande.value, PocAssistantGeste.demander, emoji: actionPlanEmojiForTheme(demande.key)),
+      if (themes.isNotEmpty)
+        const PocAssistantChoix(PocAssistantTextes.demandeBilan, PocAssistantGeste.demander, emoji: '📋'),
       if (themes.isEmpty) ...const [
-        PocAssistantChoix(PocAssistantTextes.vagueMetier, PocAssistantGeste.demander),
-        PocAssistantChoix(PocAssistantTextes.vagueFormer, PocAssistantGeste.demander),
-        PocAssistantChoix(PocAssistantTextes.vagueArgent, PocAssistantGeste.demander),
+        PocAssistantChoix(PocAssistantTextes.vagueMetier, PocAssistantGeste.demander, emoji: '🧭'),
+        PocAssistantChoix(PocAssistantTextes.vagueFormer, PocAssistantGeste.demander, emoji: '📚'),
+        PocAssistantChoix(PocAssistantTextes.vagueArgent, PocAssistantGeste.demander, emoji: '💶'),
       ],
     ];
   }

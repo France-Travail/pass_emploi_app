@@ -136,7 +136,7 @@ class PocAssistantAlbertReponse {
   /// Lève [PocAssistantAlbertErreur] si la réponse n'a pas la forme attendue.
   factory PocAssistantAlbertReponse.depuisJson(Map<String, dynamic> json) {
     final categorie = PocAssistantAlbertCategorie.depuis(json['categorie']);
-    final texte = _texte(json['reponse'], 1200);
+    final texte = _redige(json['reponse'], 1200);
     final cartes = json['cartes'];
     if (categorie == null || texte == null || (cartes != null && cartes is! List<dynamic>)) {
       throw const PocAssistantAlbertErreur('reponse_illisible');
@@ -225,18 +225,18 @@ class PocAssistantAlbertAvisCv {
       throw const PocAssistantAlbertErreur('reponse_illisible');
     }
     if (!lu) {
-      final texte = _texte(json['reponse'], 600);
+      final texte = _redige(json['reponse'], 600);
       if (texte == null) throw const PocAssistantAlbertErreur('reponse_illisible');
       return PocAssistantAlbertAvisCv(lu: false, texte: texte);
     }
-    final pointFort = _texte(json['pointFort'], 600);
+    final pointFort = _redige(json['pointFort'], 600);
     final bruts = json['conseils'];
     final conseils = <PocAssistantConseilCv>[];
     for (final conseil in bruts is List<dynamic> ? bruts : const <dynamic>[]) {
       if (conseil is! Map<String, dynamic>) continue;
-      final quoi = _texte(conseil['quoi'], 500);
+      final quoi = _redige(conseil['quoi'], 500);
       if (quoi == null) continue;
-      conseils.add(PocAssistantConseilCv(quoi: quoi, exemple: _texte(conseil['exemple'], 500)));
+      conseils.add(PocAssistantConseilCv(quoi: quoi, exemple: _redige(conseil['exemple'], 500)));
       if (conseils.length == _conseilsAuPlus) break;
     }
     if (pointFort == null || conseils.isEmpty) throw const PocAssistantAlbertErreur('reponse_illisible');
@@ -244,7 +244,7 @@ class PocAssistantAlbertAvisCv {
       lu: true,
       texte: pointFort,
       conseils: conseils,
-      question: _texte(json['question'], 400),
+      question: _redige(json['question'], 400),
       finNonLue: json['finNonLue'] == true,
       cartes: _cartes(cartes, _cartesAuPlus),
     );
@@ -318,13 +318,13 @@ class PocAssistantAlbertEtape {
       throw const PocAssistantAlbertErreur('reponse_illisible');
     }
     final bilan = _bilan(json['bilan']);
-    final question = bilan == null ? _texte(json['question'], 500) : null;
+    final question = bilan == null ? _redige(json['question'], 500) : null;
     // Une étape pose une question ou fait le bilan : sinon, l'entretien ne pourrait ni continuer ni finir.
     if (bilan == null && question == null) throw const PocAssistantAlbertErreur('reponse_illisible');
     return PocAssistantAlbertEtape(
       numero: numero,
       sur: sur,
-      retour: _texte(json['retour'], 900),
+      retour: _redige(json['retour'], 900),
       question: question,
       bilan: bilan,
       cartes: _cartes(cartes, _cartesAuPlus),
@@ -349,13 +349,13 @@ class PocAssistantAlbertEtape {
 
   static PocAssistantBilanEntretien? _bilan(Object? json) {
     if (json is! Map<String, dynamic>) return null;
-    final pointsForts = _texte(json['pointsForts'], 700);
-    final aTravailler = _texte(json['aTravailler'], 700);
+    final pointsForts = _redige(json['pointsForts'], 700);
+    final aTravailler = _redige(json['aTravailler'], 700);
     if (pointsForts == null || aTravailler == null) return null;
     return PocAssistantBilanEntretien(
       pointsForts: pointsForts,
       aTravailler: aTravailler,
-      encouragement: _texte(json['encouragement'], 400),
+      encouragement: _redige(json['encouragement'], 400),
     );
   }
 }
@@ -366,8 +366,8 @@ class PocAssistantAlbertRelance {
 
   /// Lève [PocAssistantAlbertErreur] si la réponse n'a pas la forme attendue.
   factory PocAssistantAlbertRelance.depuisJson(Map<String, dynamic> json) {
-    final message = _texte(json['message'], 700);
-    final conseils = _texte(json['conseils'], 240);
+    final message = _redige(json['message'], 700);
+    final conseils = _redige(json['conseils'], 240);
     if (json['ok'] != true || message == null || conseils == null) {
       throw const PocAssistantAlbertErreur('reponse_illisible');
     }
@@ -575,12 +575,16 @@ List<PocAssistantAlbertCarte> _cartes(Object? json, int max) {
   ];
 }
 
-/// Les textes non vides d'une liste, [max] au plus, chacun coupé à [longueur] caractères.
+/// Les textes rédigés non vides d'une liste, [max] au plus, chacun coupé à [longueur] caractères.
 List<String> _textes(Object? json, int max, int longueur) {
   return [
-    for (final texte in json is List<dynamic> ? json : const <dynamic>[]) ?_texte(texte, longueur),
+    for (final texte in json is List<dynamic> ? json : const <dynamic>[]) ?_redige(texte, longueur),
   ].take(max).toList();
 }
+
+/// Un texte rédigé par Albert, coupé comme [_texte]. Albert écrit des apostrophes droites : elles deviennent celles
+/// de l'app (« ’ »). Les lignes du référentiel, elles, gardent leur écriture : ce sont les mêmes que dans le plan.
+String? _redige(Object? valeur, int max) => _texte(valeur, max)?.replaceAll("'", '’');
 
 /// Un texte non vide, coupé à [max] caractères ; null sinon.
 String? _texte(Object? valeur, int max) {

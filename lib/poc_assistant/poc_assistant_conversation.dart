@@ -829,6 +829,7 @@ class _PocAssistantConversationState extends State<PocAssistantConversation> wit
           LumoCarteRecherche(
             recherche: recherche,
             prete: pocLumoRecherchePrete(_store, recherche),
+            rayonKm: pocLumoRayonKm(_store, recherche),
             onVoir: () => _ouvrirRecherche(recherche),
           ),
           // Sous une réponse (maquette A3), pas sous un rappel (maquette B1).

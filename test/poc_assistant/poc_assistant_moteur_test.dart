@@ -154,6 +154,8 @@ void main() {
         PocAssistantTextes.demandeBenevolat,
         PocAssistantTextes.demandeBilan,
       ]);
+      // La pastille de chaque question reprend l'emoji de son objectif dans le plan.
+      expect([for (final choix in assistant.choix) choix.emoji], ['🚗', '🔎', '🤝', '📋']);
       // Sans l'essai « Albert », ni avis sur un CV ni entraînement à un entretien.
       expect(assistant.choixEnPlus, isEmpty);
       // Tant que le bonjour est seul, il n'y a pas de conversation à recommencer.
@@ -168,6 +170,7 @@ void main() {
         PocAssistantTextes.vagueFormer,
         PocAssistantTextes.vagueArgent,
       ]);
+      expect([for (final choix in assistant.choix) choix.emoji], ['🧭', '📚', '💶']);
     });
   });
 

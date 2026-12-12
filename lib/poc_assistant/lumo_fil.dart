@@ -42,18 +42,25 @@ class LumoNoteIa extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s3v, vertical: DsfrSpacings.s1w),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: DsfrSpacings.s1v,
-          children: [
-            Text(
-              PocAssistantTextes.noteIa,
-              textAlign: TextAlign.center,
-              style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
-            ),
-            DsfrLink(label: PocAssistantTextes.noteIaLien, size: DsfrComponentSize.sm, onTap: onEnSavoirPlus),
-          ],
+        child: Text.rich(
+          TextSpan(
+            text: '${PocAssistantTextes.noteIa} ',
+            children: [
+              // Comme sur la maquette, le lien suit la phrase. Il reste un vrai lien, pour le doigt comme pour le
+              // lecteur d'écran.
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: DsfrLink(
+                  label: PocAssistantTextes.noteIaLien,
+                  size: DsfrComponentSize.sm,
+                  onTap: onEnSavoirPlus,
+                ),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
         ),
       ),
     );
@@ -356,10 +363,20 @@ class LumoIndice extends StatelessWidget {
 /// La carte d'une recherche préparée (maquettes A3 et B1) : ses filtres en tags, le lieu, le titre, une phrase, et le
 /// bouton qui ouvre la recherche de l'app.
 class LumoCarteRecherche extends StatelessWidget {
-  const LumoCarteRecherche({super.key, required this.recherche, required this.onVoir, this.prete = false});
+  const LumoCarteRecherche({
+    super.key,
+    required this.recherche,
+    required this.onVoir,
+    this.prete = false,
+    this.rayonKm,
+  });
 
   final PocAssistantRechercheComprise recherche;
   final VoidCallback onVoir;
+
+  /// Le rayon que la recherche appliquera vraiment (voir lumo_recherche.dart) : la carte l'écrit à côté de la commune,
+  /// comme sur la maquette (« Autour de Lille · 30 km »). null : la carte ne nomme que la commune.
+  final int? rayonKm;
 
   /// Vrai quand l'écran de recherche s'ouvrira déjà rempli (mots-clés, lieu) : la carte le dit.
   final bool prete;
@@ -430,7 +447,7 @@ class LumoCarteRecherche extends StatelessWidget {
                   const SizedBox(width: DsfrSpacings.s1w),
                   Expanded(
                     child: Text(
-                      PocAssistantTextes.autourDe(commune, recherche.rayonKm),
+                      PocAssistantTextes.autourDe(commune, rayonKm ?? recherche.rayonKm),
                       style: DsfrTextStyle.bodyXs(color: gris),
                     ),
                   ),
