@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/utils/log.dart';
 
 // POC « assistant IA », essai « Albert » (07/12/2026). Au lieu de lire ses réponses écrites à l'avance, l'assistant
@@ -121,9 +122,16 @@ class PocAssistantAlbertReponse {
     required this.texte,
     this.cartes = const [],
     this.recherche,
+    this.points = const [],
+    this.sources = const [],
+    this.suites = const [],
   });
 
   static const _cartesAuPlus = 3;
+  static const _pointsAuPlus = 2;
+  static const _sourcesAuPlus = 4;
+  static const _suitesAuPlus = 3;
+  static const _sourceRecherche = 'recherche';
 
   /// Lève [PocAssistantAlbertErreur] si la réponse n'a pas la forme attendue.
   factory PocAssistantAlbertReponse.depuisJson(Map<String, dynamic> json) {
@@ -138,6 +146,10 @@ class PocAssistantAlbertReponse {
       texte: texte,
       cartes: _cartes(cartes, _cartesAuPlus),
       recherche: _recherche(json['recherche']),
+      // Lumo (11/12/2026). Un serveur plus ancien ne les envoie pas : la réponse s'affiche alors sans eux.
+      points: _textes(json['points'], _pointsAuPlus, 110),
+      sources: _sources(json['sources']),
+      suites: _textes(json['suites'], _suitesAuPlus, 45),
     );
   }
 
@@ -147,6 +159,28 @@ class PocAssistantAlbertReponse {
   final String texte;
   final List<PocAssistantAlbertCarte> cartes;
   final PocAssistantRechercheComprise? recherche;
+
+  /// Les « points clés » rédigés par Albert, vérifiés un par un par le serveur. Deux au plus.
+  final List<String> points;
+
+  /// Ce qui a servi à répondre : le nom des lignes du référentiel montrées en cartes, et « Recherche de l'app » quand
+  /// une recherche est préparée. La liste est écrite par le serveur à partir de nos données, jamais par Albert.
+  final List<String> sources;
+
+  /// Les questions « Pour aller plus loin », dites par le jeune. Trois au plus.
+  final List<String> suites;
+
+  static List<String> _sources(Object? json) {
+    final titres = <String>{};
+    for (final source in json is List<dynamic> ? json : const <dynamic>[]) {
+      if (source is! Map<String, dynamic>) continue;
+      // La recherche de l'app porte le même nom partout dans Lumo, avec ou sans Albert.
+      final titre = source['id'] == _sourceRecherche ? PocAssistantTextes.sourceRecherche : _texte(source['titre'], 80);
+      if (titre != null) titres.add(titre);
+      if (titres.length == _sourcesAuPlus) break;
+    }
+    return titres.toList();
+  }
 
   static PocAssistantRechercheComprise? _recherche(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -326,6 +360,27 @@ class PocAssistantAlbertEtape {
   }
 }
 
+/// Lumo : le message de relance d'une candidature, rédigé par Albert et vérifié par le serveur.
+class PocAssistantAlbertRelance {
+  const PocAssistantAlbertRelance({required this.message, required this.conseils});
+
+  /// Lève [PocAssistantAlbertErreur] si la réponse n'a pas la forme attendue.
+  factory PocAssistantAlbertRelance.depuisJson(Map<String, dynamic> json) {
+    final message = _texte(json['message'], 700);
+    final conseils = _texte(json['conseils'], 240);
+    if (json['ok'] != true || message == null || conseils == null) {
+      throw const PocAssistantAlbertErreur('reponse_illisible');
+    }
+    return PocAssistantAlbertRelance(message: message, conseils: conseils);
+  }
+
+  /// Le message à envoyer au recruteur. Sa dernière ligne est « [Ton prénom et ton nom] », que le jeune remplace.
+  final String message;
+
+  /// Comment l'envoyer, au tutoiement.
+  final String conseils;
+}
+
 /// Un échange passé, renvoyé au serveur pour que « et à Roubaix ? » se comprenne.
 class PocAssistantAlbertTour {
   const PocAssistantAlbertTour.jeune(this.texte) : role = 'jeune';
@@ -368,6 +423,13 @@ abstract interface class PocAssistantAlbertClient {
     required PocAssistantProfil profil,
     required String poste,
     required List<PocAssistantAlbertEchange> echanges,
+  });
+
+  /// Lumo : le message de relance d'une candidature. Le serveur reçoit le poste, l'entreprise et le nombre de jours.
+  /// Le profil sert à son journal ; il ne part pas à Albert, et le message ne dit rien du jeune.
+  Future<PocAssistantAlbertRelance> relance({
+    required PocAssistantProfil profil,
+    required PocAssistantCandidature candidature,
   });
 }
 
@@ -449,6 +511,28 @@ class PocAssistantAlbertHttp implements PocAssistantAlbertClient {
     );
   }
 
+  @override
+  Future<PocAssistantAlbertRelance> relance({
+    required PocAssistantProfil profil,
+    required PocAssistantCandidature candidature,
+  }) {
+    // Ni le poste ni l'entreprise ne s'écrivent dans le journal.
+    Log.i('Assistant Albert : relance d’une candidature demandée au serveur du PC');
+    return _poster(
+      '/assistant/relance',
+      {
+        'profil': profil.toJson(),
+        'candidature': {
+          'poste': candidature.poste,
+          'entreprise': candidature.entreprise,
+          'jours': candidature.jours.clamp(1, 90),
+        },
+      },
+      lire: PocAssistantAlbertRelance.depuisJson,
+      resume: (relance) => 'message de relance (${relance.message.length} caractères)',
+    );
+  }
+
   /// Envoie une demande au serveur et relit sa réponse. [resume] dit ce qui est revenu, sans rien du contenu.
   Future<T> _poster<T>(
     String chemin,
@@ -489,6 +573,13 @@ List<PocAssistantAlbertCarte> _cartes(Object? json, int max) {
     for (final carte in (json is List<dynamic> ? json : const <dynamic>[]).take(max))
       ?PocAssistantAlbertCarte.depuisJson(carte),
   ];
+}
+
+/// Les textes non vides d'une liste, [max] au plus, chacun coupé à [longueur] caractères.
+List<String> _textes(Object? json, int max, int longueur) {
+  return [
+    for (final texte in json is List<dynamic> ? json : const <dynamic>[]) ?_texte(texte, longueur),
+  ].take(max).toList();
 }
 
 /// Un texte non vide, coupé à [max] caractères ; null sinon.

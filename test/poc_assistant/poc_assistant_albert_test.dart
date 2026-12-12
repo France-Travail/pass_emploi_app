@@ -14,10 +14,12 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_fil.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_albert.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_cartes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_conversation.dart';
+import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_fil.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_marque.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
@@ -65,6 +67,8 @@ class _FauxServeur implements PocAssistantAlbertClient {
   final recus = <_Recu>[];
   final photos = <_PhotoRecue>[];
   final etapes = <_EtapeRecue>[];
+  final relances = <PocAssistantCandidature>[];
+  final profilsDeRelance = <PocAssistantProfil>[];
   final prevues = <Object>[];
 
   /// Tant qu'elle n'est pas terminée, le serveur fait attendre sa réponse.
@@ -75,6 +79,8 @@ class _FauxServeur implements PocAssistantAlbertClient {
   void rendraLAvis(Map<String, dynamic> json) => prevues.add(PocAssistantAlbertAvisCv.depuisJson(json));
 
   void rendraLEtape(Map<String, dynamic> json) => prevues.add(PocAssistantAlbertEtape.depuisJson(json));
+
+  void rendraLaRelance(Map<String, dynamic> json) => prevues.add(PocAssistantAlbertRelance.depuisJson(json));
 
   void tomberaEnPanne() => prevues.add(const PocAssistantAlbertErreur('serveur_injoignable'));
 
@@ -109,6 +115,16 @@ class _FauxServeur implements PocAssistantAlbertClient {
     required List<PocAssistantAlbertEchange> echanges,
   }) {
     etapes.add(_EtapeRecue(profil, poste, echanges));
+    return _suivante();
+  }
+
+  @override
+  Future<PocAssistantAlbertRelance> relance({
+    required PocAssistantProfil profil,
+    required PocAssistantCandidature candidature,
+  }) {
+    profilsDeRelance.add(profil);
+    relances.add(candidature);
     return _suivante();
   }
 }
@@ -336,6 +352,29 @@ Map<String, dynamic> _bilanDEntretien() => {
   ],
 };
 
+// Une relance inventée, pour une candidature inventée elle aussi. Sa dernière ligne est à remplacer par le jeune.
+const _messageDeRelance =
+    'Bonjour,\n\nJ’ai postulé il y a 10 jours à votre offre d’agent logistique en alternance. '
+    'Je reste motivé par ce poste et disponible pour un entretien.\n\nCordialement,\n[Ton prénom et ton nom]';
+const _conseilsDeRelance = 'Envoie-le par e-mail, ou depuis le site où tu as postulé.';
+
+Map<String, dynamic> _relance() => {'ok': true, 'message': _messageDeRelance, 'conseils': _conseilsDeRelance};
+
+const _pointPermis = 'Le permis à 1 euro par jour est un prêt sans intérêts.';
+const _suitesPermis = ['Et le code de la route ?', 'Combien coûte le permis ?'];
+
+// La réponse sur le permis, avec ce que le serveur ajoute depuis le 11/12/2026 : un point clé, les lignes du
+// référentiel qu'Albert a reçues, et deux questions pour aller plus loin.
+Map<String, dynamic> _reponsePermisComplete() => {
+  ..._reponsePermis(),
+  'points': [_pointPermis],
+  'sources': [
+    {'id': 'p-259', 'titre': 'Mes aides France travail'},
+    {'id': 'p-262', 'titre': 'Permis à 1 euro'},
+  ],
+  'suites': _suitesPermis,
+};
+
 void main() {
   // Le plan et les événements du jeune fictif sont lus dans assets/mode_demo/.
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -369,7 +408,10 @@ void main() {
       ..delaiReponse = Duration.zero
       ..delaiSuite = Duration.zero
       ..brancherAlbert(serveur)
-      ..demarrerDemo();
+      ..demarrerDemo()
+      // Le jeune a déjà activé les rappels de Lumo : ils ne sont pas proposés au milieu de ces conversations. La
+      // proposition a ses tests dans poc_assistant_moteur_test.dart, et un ici, sous une réponse d'Albert.
+      ..reglerRappelsAccueil(true);
   });
 
   tearDown(() {
@@ -393,6 +435,13 @@ void main() {
 
   List<String> libelles() => [for (final choix in assistant.choix) choix.libelle];
 
+  List<String> libellesEnPlus() => [for (final choix in assistant.choixEnPlus) choix.libelle];
+
+  /// Une réponse rapide proposée sous le fil : une « option de question » du bonjour, ou un tag.
+  PocAssistantChoix leChoix(PocAssistantGeste geste) {
+    return [...assistant.choix, ...assistant.choixEnPlus].firstWhere((choix) => choix.geste == geste);
+  }
+
   /// Ce que le serveur a reçu comme contexte avec la dernière demande : « qui : quoi ».
   List<String> contexteEnvoye() => [for (final tour in serveur.recus.last.historique) '${tour.role} : ${tour.texte}'];
 
@@ -407,7 +456,7 @@ void main() {
   Future<void> passerLEntretien({int reponses = 0}) async {
     assistant.ouvrir(contexte());
     await assistant.choisir(
-      assistant.choix.firstWhere((choix) => choix.geste == PocAssistantGeste.entretien),
+      leChoix(PocAssistantGeste.entretien),
       contexte(),
     );
     await assistant.demander(_poste, contexte());
@@ -571,6 +620,67 @@ void main() {
 
       expect(reponse.recherche, isNull);
       expect(reponse.texte, 'Je lance la recherche pour toi.');
+    });
+
+    test('les points clés, les sources et les suites : en nombre limité, sans doublon ni élément vide', () {
+      final reponse = PocAssistantAlbertReponse.depuisJson({
+        ..._reponsePermis(),
+        'points': [_pointPermis, '   ', 42, 'Ta Mission Locale peut t’aider.', 'Un troisième point.'],
+        'sources': [
+          {'id': 'p-259', 'titre': 'Mes aides France travail'},
+          {'id': 'p-262', 'titre': 'Permis à 1 euro'},
+          {'id': 'p-263', 'titre': 'Permis à 1 euro'},
+          {'id': 'recherche', 'titre': 'Un autre nom pour la recherche'},
+          {'id': 'p-264'},
+          'un texte seul',
+          {'id': 'p-265', 'titre': 'Aide au permis de la région'},
+          {'id': 'p-266', 'titre': 'Une cinquième source'},
+        ],
+        'suites': [..._suitesPermis, '', 'Où trouver une auto-école ?', 'Une quatrième question ?'],
+      });
+
+      expect(reponse.points, [_pointPermis, 'Ta Mission Locale peut t’aider.']);
+      // Quatre au plus, une fois chacune ; la recherche de l'app garde le nom que Lumo lui donne partout.
+      expect(reponse.sources, [
+        'Mes aides France travail',
+        'Permis à 1 euro',
+        PocAssistantTextes.sourceRecherche,
+        'Aide au permis de la région',
+      ]);
+      expect(reponse.suites, [..._suitesPermis, 'Où trouver une auto-école ?']);
+    });
+
+    test('un point clé ou une suite trop longs sont coupés', () {
+      final reponse = PocAssistantAlbertReponse.depuisJson({
+        ..._reponsePermis(),
+        'points': ['p' * 200],
+        'suites': ['s' * 200],
+      });
+
+      expect(reponse.points.single, hasLength(110));
+      expect(reponse.suites.single, hasLength(45));
+    });
+
+    test('un serveur plus ancien n’envoie ni points, ni sources, ni suites : la réponse se lit sans eux', () {
+      final reponse = PocAssistantAlbertReponse.depuisJson(_reponsePermis());
+
+      expect(reponse.texte, _textePermis);
+      expect(reponse.points, isEmpty);
+      expect(reponse.sources, isEmpty);
+      expect(reponse.suites, isEmpty);
+    });
+
+    test('une relance : le message et la façon de l’envoyer ; incomplète, elle est refusée', () {
+      final relance = PocAssistantAlbertRelance.depuisJson(_relance());
+
+      expect(relance.message, _messageDeRelance);
+      expect(relance.conseils, _conseilsDeRelance);
+
+      const refus = TypeMatcher<PocAssistantAlbertErreur>();
+      expect(() => PocAssistantAlbertRelance.depuisJson({..._relance(), 'ok': false}), throwsA(refus));
+      expect(() => PocAssistantAlbertRelance.depuisJson({..._relance(), 'message': ' '}), throwsA(refus));
+      expect(() => PocAssistantAlbertRelance.depuisJson({..._relance(), 'conseils': null}), throwsA(refus));
+      expect(() => PocAssistantAlbertRelance.depuisJson({'erreur': 'albert_indisponible'}), throwsA(refus));
     });
 
     test('un avis sur un CV : le point fort, les conseils, la question et les cartes', () {
@@ -763,7 +873,7 @@ void main() {
       expect(recu.message, 'jveux passer le permis mais jai pas de thune');
       expect(recu.profil, profil);
       // Le bonjour, écrit à l'avance, contient le prénom : il ne fait pas partie du contexte envoyé.
-      expect(reponses().first.texte, contains('Paul'));
+      expect(reponses().first.titre, contains('Paul'));
       expect(recu.historique, isEmpty);
 
       final reponse = reponses().last;
@@ -834,6 +944,76 @@ void main() {
       expect(contexteEnvoye, hasLength(8));
       expect(contexteEnvoye.first.texte, 'Question 2');
       expect(contexteEnvoye.last.texte, 'Réponse 5');
+    });
+
+    test(
+      'les points clés, les sources et « Pour aller plus loin » viennent du serveur ; l’app n’en ajoute pas',
+      () async {
+        assistant.ouvrir(contexte());
+        serveur
+          ..repondra(_reponsePermisComplete())
+          ..repondra(_reponsePermis());
+
+        await assistant.demander('je veux passer le permis', contexte());
+
+        final reponse = reponses().last;
+        expect(reponse.points, [_pointPermis]);
+        // Les lignes du référentiel qu'Albert a reçues pour répondre, telles que le serveur les nomme.
+        expect(reponse.sources, ['Mes aides France travail', 'Permis à 1 euro']);
+        expect(assistant.titreChoix, PocAssistantTextes.pourAllerPlusLoin);
+        expect(libelles(), _suitesPermis);
+
+        // Toucher une suite l'envoie comme une demande du jeune.
+        await assistant.choisir(assistant.choix.first, contexte());
+
+        expect(serveur.recus.last.message, _suitesPermis.first);
+        // Cette fois le serveur ne dit pas ce qu'il a regardé : aucune source ne s'affiche, même sous des cartes.
+        expect(services(reponses().last), isNotEmpty);
+        expect(reponses().last.sources, isEmpty);
+        expect(reponses().last.points, isEmpty);
+        expect(assistant.choix, isEmpty);
+      },
+    );
+
+    test(
+      'sous sa première réponse avec des cartes, Lumo propose ses rappels ; les suites attendent la suivante',
+      () async {
+        // Ici, le jeune n'a pas encore activé les rappels.
+        assistant.reglerRappelsAccueil(false);
+        assistant.ouvrir(contexte());
+        serveur
+          ..repondra(_reponsePermisComplete())
+          ..repondra({
+            ..._reponseOrdinateur(),
+            'suites': ['Et pour une connexion internet ?'],
+          });
+
+        await assistant.demander('je veux passer le permis', contexte());
+
+        final proposition = reponses().last;
+        expect(proposition.texte, PocAssistantTextes.rappelsProposition);
+        expect(proposition.pieces.single, isA<PocAssistantPieceRappels>());
+        expect(proposition.parAlbert, isFalse);
+        expect(assistant.choix, isEmpty);
+        // La proposition est écrite dans l'app : rien de plus n'est parti au serveur.
+        expect(serveur.recus, hasLength(1));
+
+        await assistant.demander("et j'ai pas d'ordi", contexte());
+
+        // Une seule fois : sous la réponse suivante, les suites d'Albert. La proposition ne sert pas de contexte.
+        expect(reponses().last.texte, _texteOrdinateur);
+        expect(libelles(), ['Et pour une connexion internet ?']);
+        expect(contexteEnvoye(), ['jeune : je veux passer le permis', 'assistant : $_textePermis']);
+      },
+    );
+
+    test('une réponse d’Albert sans carte ne déclenche pas la proposition de rappels', () async {
+      assistant.reglerRappelsAccueil(false);
+      serveur.repondra(_reponseSansCarte('precision', 'Tu cherches plutôt un emploi ou une formation ?'));
+
+      await assistant.demander('je sais pas quoi faire', contexte());
+
+      expect(reponses().last.texte, 'Tu cherches plutôt un emploi ou une formation ?');
     });
 
     test('des mots de détresse ne quittent pas le téléphone : le message de sécurité s’affiche', () async {
@@ -1081,23 +1261,157 @@ void main() {
     });
   });
 
+  group('la relance d’une candidature, rédigée par Albert', () {
+    const candidature = pocAssistantCandidatureDeDemo;
+
+    /// Le lendemain, le jeune ouvre Lumo sur le rappel de sa candidature restée sans réponse.
+    void ouvrirSurLeRappel() {
+      assistant.ouvrir(contexte());
+      expect(assistant.passerAuLendemain(contexte()), isTrue);
+      assistant.ouvrir(contexte());
+    }
+
+    /// La réponse qui porte le message de relance, et ce message.
+    PocAssistantMessageIa reponseDeRelance() {
+      return reponses().singleWhere((reponse) => reponse.pieces.any((piece) => piece is PocAssistantPieceRelance));
+    }
+
+    PocAssistantPieceRelance relance() => reponseDeRelance().pieces.whereType<PocAssistantPieceRelance>().single;
+
+    test('« Oui, prépare un message » : le serveur reçoit le poste, l’entreprise et le nombre de jours', () async {
+      ouvrirSurLeRappel();
+      serveur.rendraLaRelance(_relance());
+
+      await assistant.choisir(leChoix(PocAssistantGeste.preparerRelance), contexte());
+
+      final recue = serveur.relances.single;
+      expect(recue.poste, candidature.poste);
+      expect(recue.entreprise, candidature.entreprise);
+      expect(recue.jours, candidature.jours);
+      // Le profil est celui de toutes les demandes : ni prénom, ni identifiant.
+      expect(serveur.profilsDeRelance.single, profil);
+      // Ni le rappel ni la relance ne passent par la conversation avec Albert.
+      expect(serveur.recus, isEmpty);
+
+      expect(reponseDeRelance().texte, PocAssistantTextes.relanceIntro);
+      expect(reponseDeRelance().parAlbert, isTrue);
+      expect(relance().message, _messageDeRelance);
+      expect(relance().conseils, _conseilsDeRelance);
+      expect(assistant.candidatureARelancer, isNull);
+      // Puis le second rappel du jour, écrit dans l'app : les nouvelles offres.
+      expect(reponses().last.texte, PocAssistantTextes.rappelOffres);
+      expect(reponses().last.parAlbert, isFalse);
+    });
+
+    test('pendant qu’Albert écrit, la bulle d’attente dit « Je prépare ton message. »', () async {
+      ouvrirSurLeRappel();
+      serveur
+        ..attente = Completer<void>()
+        ..rendraLaRelance(_relance());
+
+      final envoi = assistant.choisir(leChoix(PocAssistantGeste.preparerRelance), contexte());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(assistant.recherche, isTrue);
+      expect(assistant.texteRecherche, PocAssistantTextes.relancePreparation);
+
+      serveur.attente!.complete();
+      await envoi;
+
+      expect(assistant.recherche, isFalse);
+      expect(assistant.texteRecherche, PocAssistantTextes.recherche);
+    });
+
+    test('Albert ne répond pas : le message écrit à l’avance le remplace, sans alerte', () async {
+      ouvrirSurLeRappel();
+      serveur.tomberaEnPanne();
+
+      await assistant.choisir(leChoix(PocAssistantGeste.preparerRelance), contexte());
+
+      expect(serveur.relances, hasLength(1));
+      expect(assistant.fil.whereType<PocAssistantPanne>(), isEmpty);
+      expect(reponseDeRelance().parAlbert, isFalse);
+      expect(
+        relance().message,
+        PocAssistantTextes.relanceMessage(candidature.poste, candidature.entreprise, candidature.jours),
+      );
+      expect(relance().conseils, PocAssistantTextes.relanceConseil);
+      expect(assistant.candidatureARelancer, isNull);
+    });
+
+    test('l’essai coupé : rien ne part, le message est celui de la démo', () async {
+      ouvrirSurLeRappel();
+      assistant.reglerAlbert(false);
+
+      await assistant.choisir(leChoix(PocAssistantGeste.preparerRelance), contexte());
+
+      expect(serveur.relances, isEmpty);
+      expect(reponseDeRelance().parAlbert, isFalse);
+      expect(
+        relance().message,
+        PocAssistantTextes.relanceMessage(candidature.poste, candidature.entreprise, candidature.jours),
+      );
+    });
+
+    test('la conversation effacée pendant l’attente : la relance tardive est ignorée', () async {
+      ouvrirSurLeRappel();
+      serveur
+        ..attente = Completer<void>()
+        ..rendraLaRelance(_relance());
+
+      final envoi = assistant.choisir(leChoix(PocAssistantGeste.preparerRelance), contexte());
+      await Future<void>.delayed(Duration.zero);
+      assistant.effacer();
+      serveur.attente!.complete();
+      await envoi;
+
+      expect(assistant.fil, isEmpty);
+      expect(assistant.recherche, isFalse);
+      // Le jeune n'a pas vu le message : sa candidature reste à relancer.
+      expect(assistant.candidatureARelancer, isNotNull);
+    });
+  });
+
   group('l’avis sur un CV envoyé en photo', () {
     test('au bonjour, l’assistant propose aussi l’avis sur le CV et l’entraînement à un entretien', () {
       assistant.ouvrir(contexte());
 
-      expect(assistant.titreChoix, PocAssistantTextes.ideesAlbert);
-      expect(libelles().sublist(libelles().length - 3), [
-        PocAssistantTextes.demandeBilan,
-        PocAssistantTextes.cvChoix,
-        PocAssistantTextes.entretienChoix,
-      ]);
+      // Les questions du bonjour restent celles de Lumo ; les deux propositions s'ajoutent en dessous, en tags.
+      expect(assistant.titreChoix, PocAssistantTextes.parQuoiCommencer);
+      expect(assistant.presentationChoix, PocAssistantPresentationChoix.options);
+      expect(libelles().last, PocAssistantTextes.demandeBilan);
+      expect(libellesEnPlus(), [PocAssistantTextes.cvChoix, PocAssistantTextes.entretienChoix]);
+      expect(
+        [for (final choix in assistant.choixEnPlus) choix.geste],
+        [PocAssistantGeste.avisCv, PocAssistantGeste.entretien],
+      );
 
       // Ces deux propositions n'existent qu'avec Albert.
       assistant.reglerAlbert(false);
 
       expect(libelles().last, PocAssistantTextes.demandeBilan);
-      expect(libelles(), isNot(contains(PocAssistantTextes.cvChoix)));
-      expect(libelles(), isNot(contains(PocAssistantTextes.entretienChoix)));
+      expect(libellesEnPlus(), isEmpty);
+    });
+
+    test('au retour du jeune, « Pose ta question » garde ces deux propositions, et deux questions de plus', () {
+      assistant.ouvrir(contexte());
+      assistant.effacer();
+
+      assistant.ouvrir(contexte());
+
+      expect(assistant.presentationChoix, PocAssistantPresentationChoix.poseTaQuestion);
+      // Avec Albert, Lumo sait répondre aux quatre questions de la maquette.
+      expect(libelles(), [
+        PocAssistantTextes.questionAlternance,
+        PocAssistantTextes.questionPermis,
+        PocAssistantTextes.questionCariste,
+        PocAssistantTextes.questionJobDating,
+      ]);
+      expect(libellesEnPlus(), [PocAssistantTextes.cvChoix, PocAssistantTextes.entretienChoix]);
+
+      assistant.reglerAlbert(false);
+
+      expect(libellesEnPlus(), isEmpty);
     });
 
     test('le jeune parle de son CV ou d’un entretien : l’assistant propose les deux', () async {
@@ -1140,6 +1454,8 @@ void main() {
       final service = reponse.pieces.whereType<PocAssistantPieceService>().first.service;
       expect(service.theme, 'EMPLOI');
       expect(service.titreObjectif, 'Trouver un emploi');
+      // L'avis vient de la photo, pas du référentiel : ces deux cartes ne sont pas affichées comme des sources.
+      expect(reponse.sources, isEmpty);
       expect(libelles(), [PocAssistantTextes.cvAutrePhoto, PocAssistantTextes.entretienChoix]);
       expect(assistant.recherche, isFalse);
       expect(assistant.texteRecherche, PocAssistantTextes.recherche);
@@ -1305,7 +1621,7 @@ void main() {
       assistant.ouvrir(contexte());
 
       await assistant.choisir(
-        assistant.choix.firstWhere((choix) => choix.geste == PocAssistantGeste.entretien),
+        leChoix(PocAssistantGeste.entretien),
         contexte(),
       );
 
@@ -1322,7 +1638,7 @@ void main() {
       prevoirLEntretien(5);
       assistant.ouvrir(contexte());
       await assistant.choisir(
-        assistant.choix.firstWhere((choix) => choix.geste == PocAssistantGeste.entretien),
+        leChoix(PocAssistantGeste.entretien),
         contexte(),
       );
 
@@ -1372,6 +1688,8 @@ void main() {
       expect(bilan.encouragement, _encouragement);
       expect(reponse.pieces.whereType<PocAssistantPieceQuestion>(), isEmpty);
       expect(services(reponse), ['albert-g-111', 'albert-g-112']);
+      // Le bilan vient des réponses du jeune : ces deux cartes ne sont pas affichées comme des sources.
+      expect(reponse.sources, isEmpty);
       expect(libelles(), [PocAssistantTextes.cvChoix, PocAssistantTextes.entretienChoix]);
       // Pendant l'entretien, aucun message n'est parti comme une demande à l'assistant.
       expect(serveur.recus, isEmpty);
@@ -1394,7 +1712,7 @@ void main() {
     test('la bulle d’attente dit ce que fait l’assistant ; pendant l’attente, rien d’autre ne part', () async {
       assistant.ouvrir(contexte());
       await assistant.choisir(
-        assistant.choix.firstWhere((choix) => choix.geste == PocAssistantGeste.entretien),
+        leChoix(PocAssistantGeste.entretien),
         contexte(),
       );
       serveur
@@ -1457,7 +1775,7 @@ void main() {
       () async {
         assistant.ouvrir(contexte());
         await assistant.choisir(
-          assistant.choix.firstWhere((choix) => choix.geste == PocAssistantGeste.entretien),
+          leChoix(PocAssistantGeste.entretien),
           contexte(),
         );
 
@@ -1699,10 +2017,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    /// Un critère de la carte « Recherche dans l'application » : son texte suit une icône, dans une étiquette.
+    /// Une étiquette de la carte de recherche : le type d'offres, ou les mots de la recherche.
     Finder critere(String libelle) {
       return find.descendant(
-        of: find.byType(PocAssistantCarteRecherche),
+        of: find.byType(LumoCarteRecherche),
         matching: find.byWidgetPredicate((widget) => widget is DsfrTag && widget.label == libelle),
       );
     }
@@ -1724,19 +2042,21 @@ void main() {
       return ActionPlan.fromApiJson(json!);
     }
 
-    testWidgets('une réponse d’Albert : sa signature, sa carte, et des pouces même sans carte', (tester) async {
+    testWidgets('une réponse d’Albert : signée « Lumo » comme les autres, sa carte, et des pouces même sans carte', (
+      tester,
+    ) async {
       serveur
         ..repondra(_reponseOrdinateur())
         ..repondra(_reponseSansCarte('cv_entretien', 'Prépare des exemples concrets de tes expériences.'));
       await ouvrirLaConversation(tester, _Magasin(etat()));
 
+      // Une ligne du fil dit qui rédige ; le bonjour, lui, est écrit à l'avance et ne se note pas.
       expect(find.text(PocAssistantTextes.albertActive), findsOneWidget);
-      expect(find.textContaining(PocAssistantTextes.signatureAlbert), findsNothing);
+      expect(find.byTooltip(PocAssistantTextes.pouceOui), findsNothing);
 
       await demander(tester, "j'ai pas d'ordi pour faire mes candidatures");
 
       expect(find.text(_texteOrdinateur), findsOneWidget);
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsOneWidget);
       expect(find.text('Forfait coup de pouce Orange'), findsOneWidget);
       expect(find.text("Je me renseigne sur l'offre coup de pouce internet"), findsOneWidget);
       expect(find.text(PocAssistantTextes.ouvrir), findsOneWidget);
@@ -1746,8 +2066,9 @@ void main() {
       await demander(tester, 'comment préparer un entretien ?');
 
       expect(find.text('Prépare des exemples concrets de tes expériences.'), findsOneWidget);
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsNWidgets(2));
       expect(find.byTooltip(PocAssistantTextes.pouceOui), findsNWidgets(2));
+      // Pas de signature à part pour Albert : le bonjour et les deux réponses sont signés « Lumo ».
+      expect(find.text(PocAssistantTextes.signature), findsNWidgets(3));
       await laisserFinir(tester);
     });
 
@@ -1851,15 +2172,20 @@ void main() {
 
       await demander(tester, 'une alternance en boulangerie à Roubaix');
 
-      expect(find.text(PocAssistantTextes.rechercheSurtitre), findsOneWidget);
+      final carte = find.byType(LumoCarteRecherche);
+      expect(critere(PocAssistantTextes.tagAlternance), findsOneWidget);
+      expect(critere('Boulangerie'), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.text(PocAssistantTextes.autourDe('Roubaix'))), findsOneWidget);
       expect(find.text(PocAssistantTextes.rechercheOffresAlternance), findsOneWidget);
-      expect(critere('boulangerie'), findsOneWidget);
-      expect(critere('Roubaix'), findsOneWidget);
-      expect(find.text(PocAssistantTextes.voirOffresAlternance), findsOneWidget);
+      // L'app ne connaît pas Roubaix pour ce jeune : l'écran de recherche s'ouvrira vide. La carte ne promet pas une
+      // recherche prête, et aucune alerte n'est proposée.
+      expect(find.text(PocAssistantTextes.rechercheDescription), findsOneWidget);
+      expect(find.text(PocAssistantTextes.voirLesOffres), findsOneWidget);
+      expect(find.text(PocAssistantTextes.creerUneAlerte), findsNothing);
       await laisserFinir(tester);
     });
 
-    testWidgets('une recherche d’événements : deux événements de la démo, et le bouton ouvre l’onglet Événements', (
+    testWidgets('une recherche d’événements : deux événements de la démo, et le bouton ouvre la liste des événements', (
       tester,
     ) async {
       serveur.repondra(_reponseRecherche('evenements'));
@@ -1869,8 +2195,13 @@ void main() {
       await demander(tester, 'y a des job dating près de chez moi ?');
 
       expect(find.text(PocAssistantTextes.voirEvenement), findsNWidgets(2));
-      expect(find.text(PocAssistantTextes.rechercheEvenements), findsOneWidget);
-      expect(critere('Lille'), findsOneWidget);
+      expect(critere(PocAssistantTextes.tagEvenements), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(LumoCarteRecherche), matching: find.text(PocAssistantTextes.autourDe('Lille'))),
+        findsOneWidget,
+      );
+      // Une alerte ne se crée que sur des offres.
+      expect(find.text(PocAssistantTextes.creerUneAlerte), findsNothing);
 
       await toucher(tester, find.text(PocAssistantTextes.voirEvenements));
 
@@ -1953,7 +2284,7 @@ void main() {
 
       expect(find.byTooltip(PocAssistantTextes.cvJoindre), findsOneWidget);
       expect(boutonPhoto(tester).onPressed, isNotNull);
-      expect(find.text(PocAssistantTextes.ideesAlbert), findsOneWidget);
+      expect(find.text(PocAssistantTextes.parQuoiCommencer), findsOneWidget);
       expect(proposition(PocAssistantTextes.cvChoix), findsOneWidget);
       expect(proposition(PocAssistantTextes.entretienChoix), findsOneWidget);
 
@@ -1963,7 +2294,8 @@ void main() {
       expect(find.byTooltip(PocAssistantTextes.cvJoindre), findsNothing);
       expect(proposition(PocAssistantTextes.cvChoix), findsNothing);
       expect(proposition(PocAssistantTextes.entretienChoix), findsNothing);
-      expect(proposition(PocAssistantTextes.demandeBilan), findsOneWidget);
+      // Les questions du bonjour, elles, ne bougent pas.
+      expect(find.text(PocAssistantTextes.demandeBilan), findsOneWidget);
       await laisserFinir(tester);
     });
 
@@ -2005,7 +2337,6 @@ void main() {
       expect(serveur.photos.single.image, _photoDeCv);
       expect(find.text(PocAssistantTextes.cvLecture), findsNothing);
       expect(find.text(_pointFort), findsOneWidget);
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsOneWidget);
       expect(find.byTooltip(PocAssistantTextes.pouceOui), findsOneWidget);
       expect(find.text(PocAssistantTextes.cvAvisSurtitre), findsOneWidget);
       expect(find.text(PocAssistantTextes.cvConseils(3)), findsOneWidget);
@@ -2107,7 +2438,7 @@ void main() {
       await laisserFinir(tester);
     });
 
-    testWidgets('une image qui n’est pas un CV : la phrase du serveur, sans signature d’Albert ni pouces', (
+    testWidgets('une image qui n’est pas un CV : la phrase du serveur, sans avis ni pouces', (
       tester,
     ) async {
       photos.image = _photoDeCv;
@@ -2122,7 +2453,6 @@ void main() {
       expect(find.byType(PocAssistantPhotoBulle), findsOneWidget);
       expect(find.text(_imageSansCv), findsOneWidget);
       expect(find.byType(PocAssistantCarteAvisCv), findsNothing);
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsNothing);
       expect(find.byTooltip(PocAssistantTextes.pouceOui), findsNothing);
       expect(proposition(PocAssistantTextes.cvAutrePhoto), findsOneWidget);
       await laisserFinir(tester);
@@ -2152,8 +2482,7 @@ void main() {
       expect(find.text(PocAssistantTextes.entretienDebut(_poste)), findsOneWidget);
       expect(find.text(PocAssistantTextes.entretienQuestion(1, 4)), findsOneWidget);
       expect(find.text(_questions[0]), findsOneWidget);
-      // La première question est fixe : ni signature d'Albert, ni pouces.
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsNothing);
+      // La première question est fixe, écrite dans l'app : elle ne se note pas.
       expect(find.byTooltip(PocAssistantTextes.pouceOui), findsNothing);
 
       await demander(tester, 'J’ai 21 ans et j’aime le sport.');
@@ -2161,7 +2490,7 @@ void main() {
       expect(find.text(_retours[0]), findsOneWidget);
       expect(find.text(PocAssistantTextes.entretienQuestion(2, 4)), findsOneWidget);
       expect(find.text(_questions[1]), findsOneWidget);
-      expect(find.textContaining('${PocAssistantTextes.signatureAlbert} · '), findsOneWidget);
+      // Le retour sur sa réponse est rédigé par Albert : il se note.
       expect(find.byTooltip(PocAssistantTextes.pouceOui), findsOneWidget);
 
       await demander(tester, 'Réponse 2');
@@ -2206,6 +2535,78 @@ void main() {
       expect(find.text(PocAssistantTextes.saisieLabel), findsOneWidget);
       expect(boutonPhoto(tester).onPressed, isNotNull);
       expect(proposition(PocAssistantTextes.entretienArreter), findsNothing);
+      expect(proposition(PocAssistantTextes.entretienChoix), findsOneWidget);
+      await laisserFinir(tester);
+    });
+
+    testWidgets('les points clés, les sources et « Pour aller plus loin » d’une réponse d’Albert', (tester) async {
+      serveur.repondra(_reponsePermisComplete());
+      await ouvrirLaConversation(tester, _Magasin(etat()));
+
+      await demander(tester, 'je veux passer le permis');
+
+      expect(find.text(_textePermis), findsOneWidget);
+      expect(find.text(_pointPermis), findsOneWidget);
+      final sources = find.byType(LumoSources);
+      expect(find.text(PocAssistantTextes.sources), findsOneWidget);
+      expect(find.descendant(of: sources, matching: find.text('Mes aides France travail')), findsOneWidget);
+      expect(find.descendant(of: sources, matching: find.text('Permis à 1 euro')), findsOneWidget);
+      expect(find.text(PocAssistantTextes.pourAllerPlusLoin), findsOneWidget);
+      for (final suite in _suitesPermis) {
+        expect(proposition(suite), findsOneWidget, reason: suite);
+      }
+      await laisserFinir(tester);
+    });
+
+    testWidgets('une réponse sans source du serveur : le bloc « Sources » ne s’affiche pas', (tester) async {
+      serveur.repondra(_reponsePermis());
+      await ouvrirLaConversation(tester, _Magasin(etat()));
+
+      await demander(tester, 'je veux passer le permis');
+
+      expect(find.text(_textePermis), findsOneWidget);
+      expect(find.text('Permis à 1 euro'), findsOneWidget);
+      expect(find.byType(LumoSources), findsNothing);
+      await laisserFinir(tester);
+    });
+
+    testWidgets('le rappel d’une candidature : la relance rédigée par Albert, à copier', (tester) async {
+      assistant.ouvrir(contexte());
+      assistant.passerAuLendemain(contexte());
+      serveur
+        ..attente = Completer<void>()
+        ..rendraLaRelance(_relance());
+      await ouvrirLaConversation(tester, _Magasin(etat()));
+
+      await toucher(tester, proposition(PocAssistantTextes.relanceOui));
+      await tester.pump();
+
+      expect(find.text(PocAssistantTextes.relancePreparation), findsOneWidget);
+      expect(find.byType(LumoCarteRelance), findsNothing);
+
+      serveur.attente!.complete();
+      await laisserRepondre(tester);
+
+      expect(find.text(PocAssistantTextes.relancePreparation), findsNothing);
+      expect(find.text(PocAssistantTextes.relanceIntro), findsOneWidget);
+      expect(find.text(_messageDeRelance), findsOneWidget);
+      expect(find.text(_conseilsDeRelance), findsOneWidget);
+      expect(find.text(PocAssistantTextes.relanceCopier), findsOneWidget);
+      await laisserFinir(tester);
+    });
+
+    testWidgets('au retour du jeune, « Pose ta question » propose encore l’avis sur le CV et l’entretien', (
+      tester,
+    ) async {
+      assistant.ouvrir(contexte());
+      assistant.effacer();
+
+      await ouvrirLaConversation(tester, _Magasin(etat()));
+
+      expect(find.byType(LumoPourToi), findsOneWidget);
+      expect(find.text(PocAssistantTextes.poseTaQuestion), findsOneWidget);
+      expect(proposition(PocAssistantTextes.questionCariste), findsOneWidget);
+      expect(proposition(PocAssistantTextes.cvChoix), findsOneWidget);
       expect(proposition(PocAssistantTextes.entretienChoix), findsOneWidget);
       await laisserFinir(tester);
     });

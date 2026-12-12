@@ -8,32 +8,28 @@ import 'package:intl/intl.dart';
 import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
-import 'package:pass_emploi_app/poc_assistant/poc_assistant_intro.dart';
-import 'package:pass_emploi_app/poc_assistant/poc_assistant_marque.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 
-// POC « assistant IA » : ce que l'assistant ajoute à l'accueil, en mode démo. Le rappel du prochain rendez-vous, la
-// ligne de l'assistant (une seule ligne, pour que « Mes pistes à explorer » reste visible) et, le lendemain d'une
-// action commencée, une imitation de notification.
+// POC « assistant IA » : ce que Lumo ajoute à l'accueil, en mode démo. Le rappel du prochain rendez-vous ; quand Lumo
+// a un rappel pour le jeune, la tuile « Un rappel de Lumo » (maquette R1 du 11/12/2026) ; et, le lendemain, une
+// imitation de notification.
 
-/// Ouvre la conversation, dans l'onglet « Lumo ». La première fois, la présentation passe d'abord, en pleine page.
-Future<void> pocAssistantOuvrir(BuildContext context) async {
-  final store = StoreProvider.of<AppState>(context, listen: false);
-  final assistant = PocAssistant.instance;
-  if (!assistant.introVue) {
-    final cestParti = await Navigator.of(context).push(PocAssistantIntroPage.route());
-    if (cestParti != true) return;
-    assistant.accepterIntro();
-  }
-  store.dispatch(HandleDeepLinkAction(PocAssistantDeepLink(), DeepLinkOrigin.inAppNavigation));
+/// Ouvre l'onglet « Lumo ». À la première ouverture, Lumo s'y présente lui-même, dans une fenêtre du bas.
+void pocAssistantOuvrir(BuildContext context) {
+  StoreProvider.of<AppState>(
+    context,
+    listen: false,
+  ).dispatch(HandleDeepLinkAction(PocAssistantDeepLink(), DeepLinkOrigin.inAppNavigation));
 }
 
-/// Juste avant le plan d'action : le rappel de rendez-vous, puis la ligne de l'assistant. Rien hors du mode démo.
+/// Juste avant le plan d'action : le rappel de rendez-vous, puis le rappel de Lumo s'il y en a un. Rien hors du
+/// mode démo.
 class PocAssistantAccueil extends StatelessWidget {
   const PocAssistantAccueil({super.key});
 
@@ -52,9 +48,8 @@ class PocAssistantAccueil extends StatelessWidget {
               ? () => store.dispatch(HandleDeepLinkAction(MonSuiviDeepLink(), DeepLinkOrigin.inAppNavigation))
               : null,
         ),
-        // L'assistant a son onglet, « Lumo », dans toutes les démos : la ligne y mène.
-        const SizedBox(height: DsfrSpacings.s1w),
-        const PocAssistantLigneAccueil(),
+        // Lumo a son onglet : l'accueil ne parle de lui que lorsqu'il a un rappel pour le jeune.
+        const PocLumoTuileRappel(),
         const SizedBox(height: DsfrSpacings.s2w),
       ],
     );
@@ -169,10 +164,15 @@ class _DateDuRendezVous extends StatelessWidget {
   }
 }
 
-/// La ligne de l'assistant, sur le modèle de la barre de recherche DSFR. Elle invite à écrire ; quand un rappel
-/// attend, elle porte le mot de l'assistant (« On reprend ton permis ? ») et un point rouge.
-class PocAssistantLigneAccueil extends StatelessWidget {
-  const PocAssistantLigneAccueil({super.key});
+/// « Un rappel de Lumo » (maquette R1) : la tuile n'existe que lorsqu'un rappel attend le jeune. Elle mène à l'onglet
+/// Lumo, où le rappel est écrit ; une fois lu, elle disparaît.
+class PocLumoTuileRappel extends StatelessWidget {
+  const PocLumoTuileRappel({super.key});
+
+  // La tuile garde son fond clair en mode sombre : ses textes gardent donc leurs couleurs du mode clair.
+  static const _fond = DsfrColors.blueEcume975;
+  static const _bleu = Color(0xFF000091);
+  static const _encre = Color(0xFF3A3A3A);
 
   @override
   Widget build(BuildContext context) {
@@ -181,66 +181,36 @@ class PocAssistantLigneAccueil extends StatelessWidget {
       listenable: assistant,
       builder: (context, _) {
         final mot = assistant.motAccueil;
-        final fond = DsfrColorDecisions.backgroundContrastGrey(context);
-        final bleu = DsfrColorDecisions.borderActionHighBlueFrance(context);
-        // Une seule ligne, pour laisser la place au plan ; le texte agrandi passe à la ligne au lieu d'être coupé.
-        final agrandi = A11yUtils.withTextScale(context);
-        const rayon = BorderRadius.vertical(top: Radius.circular(DsfrSpacings.s1v));
-        return _ZoneTouchable(
-          libelle: mot == null ? PocAssistantTextes.ligneA11y : PocAssistantTextes.ligneA11yMot(mot),
-          onTap: () => pocAssistantOuvrir(context),
-          couleur: fond,
-          rayon: rayon,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: bleu, width: 2)),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: DsfrSpacings.s6w),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(width: DsfrSpacings.s3v),
-                    Center(
-                      child: PocAssistantMarque(taille: 28, pastille: assistant.pastilleAccueil, fondPastille: fond),
+        if (mot == null) return const SizedBox.shrink();
+        const rayon = BorderRadius.all(Radius.circular(DsfrSpacings.s1v));
+        return Padding(
+          padding: const EdgeInsets.only(top: DsfrSpacings.s1w),
+          child: _ZoneTouchable(
+            // A11y : un seul bouton, qui dit le rappel et où il mène.
+            libelle: PocAssistantTextes.tuileRappelA11y(mot),
+            onTap: () => pocAssistantOuvrir(context),
+            couleur: _fond,
+            rayon: rayon,
+            bordure: const BorderSide(color: _bleu),
+            child: Padding(
+              padding: const EdgeInsets.all(DsfrSpacings.s3v),
+              child: Row(
+                children: [
+                  const LumoMascotte(humeur: LumoHumeur.rappel),
+                  const SizedBox(width: DsfrSpacings.s3v),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(PocAssistantTextes.tuileRappel, style: DsfrTextStyle.bodyMdBold(color: _bleu)),
+                        Text(mot, style: DsfrTextStyle.bodyXs(color: _encre)),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: DsfrSpacings.s3v),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            mot ?? PocAssistantTextes.ligneInvite,
-                            maxLines: agrandi ? null : 1,
-                            overflow: agrandi ? null : TextOverflow.ellipsis,
-                            style: mot == null
-                                ? DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textMentionGrey(context))
-                                : DsfrTextStyle.bodyMdMedium(
-                                    color: DsfrColorDecisions.textActionHighBlueFrance(context),
-                                  ).copyWith(height: 1.4),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: DsfrSpacings.s1w),
-                    ColoredBox(
-                      color: DsfrColorDecisions.backgroundActionHighBlueFrance(context),
-                      child: SizedBox(
-                        width: DsfrSpacings.s6w,
-                        child: Center(
-                          child: Icon(
-                            DsfrIcons.systemArrowRightLine,
-                            size: DsfrSpacings.s3w,
-                            color: DsfrColorDecisions.textInvertedBlueFrance(context),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: DsfrSpacings.s3v),
+                  const Icon(DsfrIcons.systemArrowRightSLine, size: DsfrSpacings.s2w, color: _bleu),
+                ],
               ),
             ),
           ),

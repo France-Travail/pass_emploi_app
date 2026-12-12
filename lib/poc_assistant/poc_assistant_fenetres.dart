@@ -206,9 +206,19 @@ class PocAssistantFenetreCv extends StatelessWidget {
   }
 }
 
-/// Confirmation avant d'effacer la conversation : ce qui disparaît, et ce qui ne change pas.
+/// Confirmation avant d'effacer la conversation : ce qui disparaît, et ce qui ne change pas. Depuis les réglages
+/// (« Effacer ma conversation ») ou depuis l'en-tête de Lumo (« Nouvelle conversation »).
 class PocAssistantFenetreEffacer extends StatelessWidget {
-  const PocAssistantFenetreEffacer({super.key});
+  const PocAssistantFenetreEffacer({
+    super.key,
+    this.titre = PocAssistantTextes.effacerTitre,
+    this.texte = PocAssistantTextes.effacerTexte,
+    this.confirmer = PocAssistantTextes.effacerConfirmer,
+  });
+
+  final String titre;
+  final String texte;
+  final String confirmer;
 
   /// Vrai si le jeune confirme.
   static Future<bool> show(BuildContext context) async {
@@ -216,6 +226,20 @@ class PocAssistantFenetreEffacer extends StatelessWidget {
       context: context,
       name: 'assistant-ia/effacer',
       builder: (context) => const PocAssistantFenetreEffacer(),
+    );
+    return confirme == true;
+  }
+
+  /// Lumo, « Nouvelle conversation » : vrai si le jeune confirme.
+  static Future<bool> showNouvelleConversation(BuildContext context) async {
+    final confirme = await showDsfrBottomSheet<bool>(
+      context: context,
+      name: 'assistant-ia/nouvelle-conversation',
+      builder: (context) => const PocAssistantFenetreEffacer(
+        titre: PocAssistantTextes.nouvelleConversationTitre,
+        texte: PocAssistantTextes.nouvelleConversationTexte,
+        confirmer: PocAssistantTextes.nouvelleConversationConfirmer,
+      ),
     );
     return confirme == true;
   }
@@ -228,7 +252,7 @@ class PocAssistantFenetreEffacer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DsfrButton(
-            label: PocAssistantTextes.effacerConfirmer,
+            label: confirmer,
             variant: DsfrButtonVariant.primary,
             size: DsfrComponentSize.lg,
             onPressed: () => Navigator.of(context).pop(true),
@@ -245,12 +269,9 @@ class PocAssistantFenetreEffacer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Titre(PocAssistantTextes.effacerTitre),
+          _Titre(titre),
           const SizedBox(height: DsfrSpacings.s2w),
-          Text(
-            PocAssistantTextes.effacerTexte,
-            style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
-          ),
+          Text(texte, style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))),
         ],
       ),
     );

@@ -6,7 +6,6 @@ import 'package:pass_emploi_app/poc_aides/poc_aides_jeunes.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
-import 'package:pass_emploi_app/utils/date_extensions.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 import 'package:pass_emploi_app/widgets/dsfr/emoji_tile.dart';
 
@@ -183,62 +182,6 @@ String _libelleEcran(ActionPlanScreen ecran) => switch (ecran) {
   ActionPlanScreen.offresServiceCivique => PocAssistantTextes.voirOffresServiceCivique,
   ActionPlanScreen.evenements => PocAssistantTextes.voirEvenements,
 };
-
-/// Essai « Albert » : la recherche que l'assistant a comprise (quoi, avec quels mots, où), et le bouton qui ouvre
-/// l'écran de recherche de l'application.
-class PocAssistantCarteRecherche extends StatelessWidget {
-  const PocAssistantCarteRecherche({super.key, required this.recherche, required this.onVoir});
-
-  final PocAssistantRechercheComprise recherche;
-  final VoidCallback onVoir;
-
-  String get _titre => switch (recherche.type) {
-    PocAssistantTypeRecherche.offresEmploi => PocAssistantTextes.rechercheOffresEmploi,
-    PocAssistantTypeRecherche.offresAlternance => PocAssistantTextes.rechercheOffresAlternance,
-    PocAssistantTypeRecherche.offresServiceCivique => PocAssistantTextes.rechercheServiceCivique,
-    PocAssistantTypeRecherche.immersion => PocAssistantTextes.rechercheImmersion,
-    PocAssistantTypeRecherche.evenements => PocAssistantTextes.rechercheEvenements,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final motsCles = recherche.motsCles.trim();
-    final commune = recherche.commune.trim();
-    return _Cadre(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            PocAssistantTextes.rechercheSurtitre,
-            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
-          ),
-          const SizedBox(height: DsfrSpacings.s0v5),
-          Text(_titre, style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context))),
-          if (motsCles.isNotEmpty || commune.isNotEmpty) ...[
-            const SizedBox(height: DsfrSpacings.s1w),
-            Wrap(
-              spacing: DsfrSpacings.s1v5,
-              runSpacing: DsfrSpacings.s1v5,
-              children: [
-                if (motsCles.isNotEmpty) _Etiquette(motsCles, icone: DsfrIcons.systemSearchLine),
-                if (commune.isNotEmpty) _Etiquette(commune, icone: DsfrIcons.mapMapPin2Line),
-              ],
-            ),
-          ],
-          const SizedBox(height: DsfrSpacings.s3v),
-          DsfrButton(
-            label: _libelleEcran(recherche.type.ecran),
-            icon: DsfrIcons.systemArrowRightSLine,
-            iconLocation: DsfrButtonIconLocation.right,
-            variant: DsfrButtonVariant.primary,
-            size: DsfrComponentSize.md,
-            onPressed: onVoir,
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// Essai « Albert » : les conseils sur le CV envoyé en photo. Chaque conseil dit quoi changer et donne un exemple de
 /// formulation à reprendre : le jeune corrige son CV lui-même.
@@ -583,17 +526,6 @@ class PocAssistantCarteEvenement extends StatelessWidget {
       ),
     );
   }
-}
-
-/// « Jeudi 10 décembre · 10 h - 11 h »
-String pocAssistantCreneau(PocAssistantEvenement evenement) {
-  String heure(DateTime date) {
-    return date.minute == 0 ? '${date.hour} h' : '${date.hour} h ${date.minute.toString().padLeft(2, '0')}';
-  }
-
-  final jour = evenement.debut.toDayOfWeekWithFullMonth();
-  final jourAvecMajuscule = jour.isEmpty ? jour : jour[0].toUpperCase() + jour.substring(1);
-  return '$jourAvecMajuscule · ${heure(evenement.debut)} - ${heure(evenement.fin)}';
 }
 
 /// Un objectif absent du plan, que l'assistant propose d'ajouter « en parlant ».

@@ -2,57 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 
-// POC « assistant IA » : ce qui signe l'assistant partout dans l'app. Une marque (carré violet 1jeune1solution, sans
-// prénom ni visage) et le badge « IA ».
-
-/// La marque de l'assistant. [pastille] ajoute le point rouge d'un rappel en attente, cerclé de [fondPastille].
-class PocAssistantMarque extends StatelessWidget {
-  const PocAssistantMarque({super.key, this.taille = 40, this.pastille = false, this.fondPastille});
-
-  final double taille;
-  final bool pastille;
-  final Color? fondPastille;
-
-  @override
-  Widget build(BuildContext context) {
-    // A11y : décorative, l'assistant est toujours nommé par le texte voisin.
-    final marque = ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: DsfrColors.blueFranceMain525,
-          borderRadius: BorderRadius.circular(taille * 0.31),
-        ),
-        child: SizedBox.square(
-          dimension: taille,
-          child: Icon(DsfrIcons.weatherSparkling2Fill, size: taille * 0.62, color: const Color(0xFFFFFFFF)),
-        ),
-      ),
-    );
-    if (!pastille) return marque;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        marque,
-        Positioned(
-          top: -3,
-          right: -3,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: DsfrColors.redMarianneMain472,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: fondPastille ?? DsfrColorDecisions.backgroundContrastGrey(context),
-                width: 2,
-                strokeAlign: BorderSide.strokeAlignOutside,
-              ),
-            ),
-            child: const SizedBox.square(dimension: 10),
-          ),
-        ),
-      ],
-    );
-  }
-}
+// POC « assistant IA » : le badge « IA », et le bouton carré de la zone de saisie. Le visage de Lumo est dans
+// lumo_mascotte.dart.
 
 /// Le badge « IA », à côté du nom de l'assistant : le jeune sait toujours qu'il parle à une machine.
 class PocAssistantBadgeIa extends StatelessWidget {
@@ -78,8 +29,8 @@ class PocAssistantBadgeIa extends StatelessWidget {
 
 enum PocBoutonIconeVariante { primaire, secondaire }
 
-/// Bouton carré à icône seule (48 × 48), comme celui de la barre de recherche DSFR : le bouton DSFR du kit garde ses
-/// marges de bouton à libellé, trop larges pour deux boutons à côté d'un champ.
+/// Bouton carré à icône seule, comme celui de la barre de recherche DSFR : le bouton DSFR du kit garde ses marges de
+/// bouton à libellé, trop larges à côté d'un champ. 40 × 40 dans la zone de saisie de Lumo (maquettes du 11/12/2026).
 class PocBoutonIcone extends StatefulWidget {
   const PocBoutonIcone({
     super.key,
@@ -87,6 +38,7 @@ class PocBoutonIcone extends StatefulWidget {
     required this.libelle,
     required this.onPressed,
     this.variante = PocBoutonIconeVariante.primaire,
+    this.taille = DsfrSpacings.s5w,
   });
 
   final IconData icone;
@@ -97,6 +49,7 @@ class PocBoutonIcone extends StatefulWidget {
   /// null = bouton désactivé.
   final VoidCallback? onPressed;
   final PocBoutonIconeVariante variante;
+  final double taille;
 
   @override
   State<PocBoutonIcone> createState() => _PocBoutonIconeState();
@@ -142,7 +95,7 @@ class _PocBoutonIconeState extends State<PocBoutonIcone> {
               focusColor: DsfrColorDecisions.backgroundTransparent(context),
               onFocusChange: (focus) => setState(() => _focus = focus),
               child: SizedBox.square(
-                dimension: DsfrSpacings.s6w,
+                dimension: widget.taille,
                 child: Icon(widget.icone, size: 24, color: couleur),
               ),
             ),

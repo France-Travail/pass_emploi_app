@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_donnees.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
@@ -13,9 +14,14 @@ void main() {
 
   final assistant = PocAssistant.instance;
   final demo = ModeDemoPlanAction.instance;
+  const candidature = pocAssistantCandidatureDeDemo;
 
-  Future<PocAssistantContexte> contexte() async {
-    return PocAssistantContexte(plan: ActionPlan.fromApiJson(await demo.planJson()), prenom: 'Paul');
+  Future<PocAssistantContexte> contexte({String? commune}) async {
+    return PocAssistantContexte(
+      plan: ActionPlan.fromApiJson(await demo.planJson()),
+      prenom: 'Paul',
+      profil: PocAssistantProfil(commune: commune),
+    );
   }
 
   Future<void> cocher(String actionId) async {
@@ -31,13 +37,40 @@ void main() {
 
   List<PocAssistantMessageIa> reponses() => assistant.fil.whereType<PocAssistantMessageIa>().toList();
 
+  bool proposeLesRappels(PocAssistantMessageIa reponse) =>
+      reponse.pieces.any((piece) => piece is PocAssistantPieceRappels);
+
+  /// La dernière réponse de Lumo, sans compter sa proposition de rappels (elle suit la première réponse).
+  PocAssistantMessageIa reponse() => reponses().lastWhere((reponse) => !proposeLesRappels(reponse));
+
   List<String> services(PocAssistantMessageIa reponse) {
     return [for (final piece in reponse.pieces.whereType<PocAssistantPieceService>()) piece.service.id];
   }
 
   List<String> libelles() => [for (final choix in assistant.choix) choix.libelle];
 
+  List<PocAssistantGeste> gestes() => [for (final choix in assistant.choix) choix.geste];
+
   List<int> jours() => [for (final jour in assistant.fil.whereType<PocAssistantJour>()) jour.jour];
+
+  PocAssistantChoix choix(PocAssistantGeste geste) => assistant.choix.firstWhere((choix) => choix.geste == geste);
+
+  /// Le jeune pose une première question, puis accepte les rappels que Lumo lui propose.
+  Future<PocAssistantContexte> avecLesRappels({String? commune}) async {
+    final plan = await contexte(commune: commune);
+    assistant.ouvrir(plan);
+    await assistant.demander(PocAssistantTextes.demandePermis, plan);
+    await assistant.repondreAuxRappels(oui: true);
+    return plan;
+  }
+
+  /// Des jours passent sans que Lumo écrive.
+  void laisserPasser(PocAssistantContexte plan, {required int jusquAuJour, required PocAssistantLendemain raison}) {
+    while (assistant.jour < jusquAuJour) {
+      expect(assistant.passerAuLendemain(plan), isFalse, reason: 'jour ${assistant.jour}');
+      expect(assistant.dernierLendemain, raison, reason: 'jour ${assistant.jour}');
+    }
+  }
 
   setUp(() async {
     demo.start(missionLocale: false);
@@ -61,6 +94,11 @@ void main() {
       expect(pocAssistantIntention(PocAssistantTextes.vagueArgent), PocAssistantIntention.emploi);
     });
 
+    test('les questions proposées sous un rappel ou sous « Pour toi » aussi', () {
+      expect(pocAssistantIntention(PocAssistantTextes.questionAlternance), PocAssistantIntention.alternance);
+      expect(pocAssistantIntention(PocAssistantTextes.questionPermis), PocAssistantIntention.permis);
+    });
+
     test('accents, majuscules et ponctuation ne comptent pas', () {
       expect(pocAssistantIntention("J'EN PEUX PLUS !!!"), PocAssistantIntention.detresse);
       expect(pocAssistantIntention('une auto-école ?'), PocAssistantIntention.permis);
@@ -75,6 +113,12 @@ void main() {
       expect(pocAssistantIntention("Passer le permis mais j'ai pas d'argent"), PocAssistantIntention.permis);
     });
 
+    test('une offre en alternance parle d’alternance, pas d’emploi', () {
+      expect(pocAssistantIntention('Une offre en alternance près de chez moi'), PocAssistantIntention.alternance);
+      expect(pocAssistantIntention('Je veux être apprenti'), PocAssistantIntention.alternance);
+      expect(pocAssistantIntention('Je cherche un boulot'), PocAssistantIntention.emploi);
+    });
+
     test('SMA et SMV ne sont pas confondus', () {
       expect(pocAssistantIntention('Je veux faire le SMA'), PocAssistantIntention.sma);
       expect(pocAssistantIntention('Et le service militaire volontaire ?'), PocAssistantIntention.smv);
@@ -87,26 +131,36 @@ void main() {
     });
   });
 
-  group('ouverture de la conversation', () {
-    test('un seul bonjour, avec des idées tirées du plan', () async {
+  group('ouverture de la conversation (maquette O2)', () {
+    test('un seul bonjour, puis « Par quoi tu veux commencer ? » avec quatre questions tirées du plan', () async {
       final plan = await contexte();
 
       assistant.ouvrir(plan);
       assistant.ouvrir(plan);
 
       expect(jours(), [0]);
-      expect(reponses().map((reponse) => reponse.texte), [PocAssistantTextes.bonjour('Paul')]);
-      expect(assistant.titreChoix, PocAssistantTextes.ideesPlan);
+      final bonjour = reponses().single;
+      expect(bonjour.titre, PocAssistantTextes.salutTitre('Paul'));
+      expect(bonjour.texte, PocAssistantTextes.salutTexte);
+      expect(bonjour.humeur, LumoHumeur.bonjour);
+      expect(bonjour.sources, isEmpty);
+      expect(assistant.presentationChoix, PocAssistantPresentationChoix.options);
+      expect(assistant.titreChoix, PocAssistantTextes.parQuoiCommencer);
+      expect(assistant.indiceChoix, PocAssistantTextes.indiceEcrire);
+      // Quatre lignes au plus : les trois premiers objectifs du plan, et le point sur le plan, toujours en dernier.
       expect(libelles(), [
         PocAssistantTextes.demandePermis,
         PocAssistantTextes.demandeMetier,
         PocAssistantTextes.demandeBenevolat,
-        PocAssistantTextes.demandeFinDeMois,
         PocAssistantTextes.demandeBilan,
       ]);
+      // Sans l'essai « Albert », ni avis sur un CV ni entraînement à un entretien.
+      expect(assistant.choixEnPlus, isEmpty);
+      // Tant que le bonjour est seul, il n'y a pas de conversation à recommencer.
+      expect(assistant.conversationCommencee, isFalse);
     });
 
-    test('sans plan, l’assistant propose trois points de départ', () {
+    test('sans plan, Lumo propose trois points de départ', () {
       assistant.ouvrir(const PocAssistantContexte(plan: null, prenom: 'Paul'));
 
       expect(libelles(), [
@@ -118,7 +172,7 @@ void main() {
   });
 
   group('réponses', () {
-    test('le permis : deux actions du plan, pas encore faites', () async {
+    test('le permis : deux actions du plan, pas encore faites, et d’où vient la réponse', () async {
       final plan = await contexte();
       assistant.ouvrir(plan);
 
@@ -127,10 +181,17 @@ void main() {
       final jeune = assistant.fil.whereType<PocAssistantMessageJeune>().single;
       expect(jeune.texte, PocAssistantTextes.demandePermis);
       expect(jeune.nonEnvoye, isFalse);
-      expect(reponses().last.texte, '${PocAssistantTextes.introPermis} ${PocAssistantTextes.actionsDuPlan(2)}');
-      expect(services(reponses().last), ['demo-tache-178', 'demo-tache-181']);
-      expect(assistant.choix, isEmpty);
+      expect(reponse().texte, '${PocAssistantTextes.introPermis} ${PocAssistantTextes.actionsDuPlan(2)}');
+      expect(services(reponse()), ['demo-tache-178', 'demo-tache-181']);
+      // Lumo « a trouvé », et dit ce qu'il a regardé : le service de chaque carte, une fois chacun.
+      expect(reponse().humeur, LumoHumeur.trouve);
+      final nomsDesServices = {
+        for (final piece in reponse().pieces.whereType<PocAssistantPieceService>())
+          piece.service.nomService ?? piece.service.libelle,
+      };
+      expect(reponse().sources, nomsDesServices.toList());
       expect(assistant.recherche, isFalse);
+      expect(assistant.conversationCommencee, isTrue);
     });
 
     test('une action déjà faite laisse la place à la suivante de l’objectif', () async {
@@ -139,7 +200,7 @@ void main() {
 
       await assistant.demander('permis', plan);
 
-      expect(services(reponses().last), ['demo-tache-181', 'demo-tache-179']);
+      expect(services(reponse()), ['demo-tache-181', 'demo-tache-179']);
     });
 
     test('une action retirée du plan est proposée à l’ajout', () async {
@@ -153,18 +214,48 @@ void main() {
 
       await assistant.demander(PocAssistantTextes.demandeSante, plan);
 
-      expect(reponses().last.texte, '${PocAssistantTextes.introSante} ${PocAssistantTextes.actionsAAjouter(2)}');
-      expect(services(reponses().last), ['demo-tache-221', 'demo-tache-218']);
+      expect(reponse().texte, '${PocAssistantTextes.introSante} ${PocAssistantTextes.actionsAAjouter(2)}');
+      expect(services(reponse()), ['demo-tache-221', 'demo-tache-218']);
       expect(plan.action('demo-tache-221'), isNull);
     });
 
-    test('le SMA n’est pas ouvert à Lille : l’assistant le dit et propose le SMV', () async {
+    test('le SMA n’est pas ouvert à Lille : Lumo le dit et propose le SMV', () async {
       final plan = await contexte();
 
       await assistant.demander('Je veux faire le SMA', plan);
 
-      expect(reponses().last.texte, PocAssistantTextes.nonEligible);
-      expect(services(reponses().last), [pocAssistantSmvId]);
+      expect(reponse().texte, PocAssistantTextes.nonEligible);
+      expect(services(reponse()), [pocAssistantSmvId]);
+    });
+
+    test('une alternance de cariste (maquette A3) : la recherche préparée, deux points clés, la source', () async {
+      final plan = await contexte(commune: 'Lille');
+
+      await assistant.demander('Tu peux me trouver une alternance de cariste près de chez moi ?', plan);
+
+      expect(reponse().texte, PocAssistantTextes.alternanceReponse(logistique: true, presDeChezToi: true));
+      expect(reponse().points, [PocAssistantTextes.pointAlternance, PocAssistantTextes.pointAlerte]);
+      expect(reponse().sources, [PocAssistantTextes.sourceRecherche]);
+      expect(reponse().humeur, LumoHumeur.trouve);
+      final recherche = (reponse().pieces.single as PocAssistantPieceRecherche).recherche;
+      expect(recherche.type, PocAssistantTypeRecherche.offresAlternance);
+      expect(recherche.motsCles, PocAssistantTextes.rappelOffresMots);
+      expect(recherche.commune, 'Lille');
+      expect(recherche.titre, PocAssistantTextes.rappelOffresTitre);
+      // Une réponse à une question : pas de filtre « parues cette semaine », réservé au rappel des nouvelles offres.
+      expect(recherche.publieeDepuisJours, isNull);
+    });
+
+    test('une alternance, sans métier ni commune connue : la recherche reste ouverte, Lumo n’invente rien', () async {
+      final plan = await contexte();
+
+      await assistant.demander('Je voudrais une alternance', plan);
+
+      expect(reponse().texte, PocAssistantTextes.alternanceReponse(logistique: false, presDeChezToi: false));
+      final recherche = (reponse().pieces.single as PocAssistantPieceRecherche).recherche;
+      expect(recherche.motsCles, isEmpty);
+      expect(recherche.commune, isEmpty);
+      expect(recherche.titre, isNull);
     });
 
     test('un emploi : deux offres de la démo, puis l’objectif absent du plan, proposé une seule fois', () async {
@@ -179,14 +270,17 @@ void main() {
       expect(reponses()[1].texte, PocAssistantTextes.objectifAbsent('Trouver un emploi'));
       expect(objectif.id, pocAssistantObjectifEmploiId);
       expect(objectif.actions, hasLength(6));
+      // La carte de l'objectif attend une réponse : ni « Pour aller plus loin », ni proposition de rappels.
+      expect(assistant.choix, isEmpty);
+      expect(reponses().where(proposeLesRappels), isEmpty);
 
       await assistant.demander('un job', plan);
 
-      expect(reponses(), hasLength(3));
-      expect(reponses()[2].pieces.single, isA<PocAssistantPieceOffres>());
+      expect(reponses().where((reponse) => !proposeLesRappels(reponse)), hasLength(3));
+      expect(reponse().pieces.single, isA<PocAssistantPieceOffres>());
     });
 
-    test('l’objectif accepté est marqué « Nouveau » et la ligne de l’accueil le confirme', () async {
+    test('l’objectif accepté est marqué « Nouveau » ; l’accueil n’annonce que les rappels', () async {
       final plan = await contexte();
       await assistant.demander('Je cherche un boulot', plan);
       final objectif = (reponses().last.pieces.single as PocAssistantPieceObjectif).objectif;
@@ -196,7 +290,7 @@ void main() {
 
       expect(assistant.objectifRepondu(objectif.id), isTrue);
       expect(assistant.estNouveau(objectif.id), isTrue);
-      expect(assistant.motAccueil, PocAssistantTextes.ligneAjoute);
+      expect(assistant.motAccueil, isNull);
       expect(assistant.pastilleAccueil, isFalse);
       expect(assistant.fil.whereType<PocAssistantLigneSysteme>().single.texte, PocAssistantTextes.objectifAjoute);
       expect(reponses().last.texte, PocAssistantTextes.reponseObjectifAjoute);
@@ -215,6 +309,7 @@ void main() {
         '0/5',
         '0/3',
       ]);
+      expect(reponses().last.sources, [PocAssistantTextes.sourcePlan]);
       expect(libelles(), [PocAssistantTextes.queFaireEnsuite]);
 
       await assistant.choisir(assistant.choix.single, plan);
@@ -226,7 +321,7 @@ void main() {
       expect(services(suite), hasLength(1));
     });
 
-    test('hors sujet : l’assistant recadre et repropose ses sujets', () async {
+    test('hors sujet : Lumo recadre et repropose ses sujets', () async {
       final plan = await contexte();
 
       await assistant.demander('Raconte-moi une blague', plan);
@@ -235,17 +330,15 @@ void main() {
       expect(libelles(), hasLength(3));
     });
 
-    test('rien trouvé : l’assistant n’invente pas et renvoie vers le conseiller', () async {
+    test('rien trouvé : Lumo n’invente pas et renvoie vers le conseiller', () async {
       final plan = await contexte();
 
       await assistant.demander('zzz', plan);
 
       expect(reponses().last.texte, PocAssistantTextes.rien);
       expect(reponses().last.pieces, isEmpty);
-      expect(assistant.choix.map((choix) => choix.geste), [
-        PocAssistantGeste.ecrireConseiller,
-        PocAssistantGeste.autreQuestion,
-      ]);
+      expect(reponses().last.sources, isEmpty);
+      expect(gestes(), [PocAssistantGeste.ecrireConseiller, PocAssistantGeste.autreQuestion]);
     });
 
     test('détresse : le message de sécurité s’affiche tout de suite, sans recherche ni réponse rédigée', () async {
@@ -267,6 +360,32 @@ void main() {
     });
   });
 
+  group('« Pour aller plus loin » (maquette A3)', () {
+    test('sous une réponse qui propose quelque chose : deux autres questions que le plan inspire', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      // La première réponse est suivie de la proposition de rappels ; les suites viennent avec la suivante.
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+      expect(assistant.choix, isEmpty);
+
+      await assistant.demander(PocAssistantTextes.demandeBenevolat, plan);
+
+      expect(assistant.presentationChoix, PocAssistantPresentationChoix.tags);
+      expect(assistant.titreChoix, PocAssistantTextes.pourAllerPlusLoin);
+      expect(libelles(), [PocAssistantTextes.demandePermis, PocAssistantTextes.demandeMetier]);
+      expect(gestes().toSet(), {PocAssistantGeste.demander});
+    });
+
+    test('pas sous une simple phrase', () async {
+      final plan = await contexte();
+
+      await assistant.demander('merci', plan);
+
+      expect(reponses().single.texte, PocAssistantTextes.merci);
+      expect(assistant.choix, isEmpty);
+    });
+  });
+
   group('panne', () {
     test('le message reste « non envoyé », puis repart avec « Réessayer »', () async {
       final plan = await contexte();
@@ -283,7 +402,7 @@ void main() {
 
       expect(assistant.fil.whereType<PocAssistantPanne>(), isEmpty);
       expect(assistant.fil.whereType<PocAssistantMessageJeune>().single.nonEnvoye, isFalse);
-      expect(services(reponses().single), ['demo-tache-178', 'demo-tache-181']);
+      expect(services(reponse()), ['demo-tache-178', 'demo-tache-181']);
     });
   });
 
@@ -309,7 +428,7 @@ void main() {
       expect(libelles(), [PocAssistantTextes.plusTard, PocAssistantTextes.autreChose]);
     });
 
-    test('oui, sur la dernière action de l’objectif : l’assistant fête l’objectif terminé', () async {
+    test('oui, sur la dernière action de l’objectif : Lumo fête l’objectif terminé', () async {
       for (final id in ['demo-tache-218', 'demo-tache-219', 'demo-tache-221']) {
         await cocher(id);
       }
@@ -322,7 +441,7 @@ void main() {
       expect(libelles(), [PocAssistantTextes.autreChose]);
     });
 
-    test('pas encore : l’assistant propose un rappel', () async {
+    test('pas encore : Lumo propose un rappel', () async {
       assistant.lienOuvert('demo-tache-178');
 
       await assistant.pasEncore('demo-tache-178');
@@ -347,7 +466,7 @@ void main() {
       expect(ligne.texte, PocAssistantTextes.actionRetiree);
       expect(ligne.actionAnnulable, 'demo-tache-178');
       expect(reponses().single.texte, PocAssistantTextes.reponsePasPourMoi);
-      expect(assistant.choix.map((choix) => choix.geste).toSet(), {PocAssistantGeste.raison});
+      expect(gestes().toSet(), {PocAssistantGeste.raison});
       expect(libelles(), hasLength(4));
 
       await assistant.choisir(assistant.choix.first, plan);
@@ -373,86 +492,359 @@ void main() {
     });
   });
 
-  group('rappels du lendemain', () {
-    Future<PocAssistantContexte> apresUneActionFaite() async {
-      assistant.ouvrir(await contexte());
+  group('la proposition de rappels (maquettes O3 et O4)', () {
+    test('après la première réponse qui propose quelque chose, une seule fois', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      final proposition = reponses().last;
+      expect(proposition.texte, PocAssistantTextes.rappelsProposition);
+      expect(proposition.pieces.single, isA<PocAssistantPieceRappels>());
+      // Ni la mascotte « j'ai trouvé », ni sources : ce n'est pas une réponse.
+      expect(proposition.humeur, isNull);
+      expect(proposition.sources, isEmpty);
+      expect(assistant.rappelsRepondus, isNull);
+      expect(assistant.rappelsAccueil, isFalse);
+      expect(assistant.choix, isEmpty);
+
+      await assistant.demander(PocAssistantTextes.demandeBenevolat, plan);
+
+      expect(reponses().where(proposeLesRappels), hasLength(1));
+    });
+
+    test('pas après une simple phrase, ni quand le jeune a déjà activé les rappels dans les réglages', () async {
+      final plan = await contexte();
+      await assistant.demander('merci', plan);
+      expect(reponses().where(proposeLesRappels), isEmpty);
+
+      assistant.reglerRappelsAccueil(true);
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      expect(reponses().where(proposeLesRappels), isEmpty);
+      expect(assistant.titreChoix, PocAssistantTextes.pourAllerPlusLoin);
+    });
+
+    test('« Oui, active les rappels » : c’est noté, deux fois par semaine au plus, sans notification', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      await assistant.repondreAuxRappels(oui: true);
+
+      expect(assistant.fil.whereType<PocAssistantMessageJeune>().last.texte, PocAssistantTextes.rappelsOui);
+      expect(assistant.rappelsRepondus, isTrue);
+      expect(assistant.rappelsAccueil, isTrue);
+      // La notification reste un choix à part : Lumo la propose, il ne l'active pas.
+      expect(assistant.rappelsNotification, isFalse);
+      final note = reponses().last;
+      expect(note.titre, PocAssistantTextes.rappelsNoteTitre);
+      expect(note.texte, '${PocAssistantTextes.rappelsNoteTexte}\n\n${PocAssistantTextes.rappelsFrequenceTexte(2)}');
+      expect(note.humeur, LumoHumeur.trouve);
+      expect(gestes(), [PocAssistantGeste.rappelsNotification, PocAssistantGeste.rappelsFrequence]);
+      expect(assistant.indiceChoix, PocAssistantTextes.rappelsArreter);
+
+      // Répondre deux fois ne change rien.
+      await assistant.repondreAuxRappels(oui: false);
+      expect(assistant.rappelsRepondus, isTrue);
+
+      await assistant.choisir(choix(PocAssistantGeste.rappelsNotification), plan);
+
+      expect(assistant.rappelsNotification, isTrue);
+      expect(reponses().last.texte, PocAssistantTextes.rappelsNotificationActivee);
+      expect(gestes(), [PocAssistantGeste.rappelsFrequence]);
+    });
+
+    test('« Pas maintenant » : Lumo n’insiste pas, et ne les propose plus', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      await assistant.repondreAuxRappels(oui: false);
+
+      expect(assistant.fil.whereType<PocAssistantMessageJeune>().last.texte, PocAssistantTextes.pasMaintenant);
+      expect(reponses().last.texte, PocAssistantTextes.rappelsRefuses);
+      expect(assistant.rappelsRepondus, isFalse);
+      expect(assistant.rappelsAccueil, isFalse);
+      expect(assistant.choix, isEmpty);
+
+      await assistant.demander(PocAssistantTextes.demandeBenevolat, plan);
+      expect(reponses().where(proposeLesRappels), hasLength(1));
+    });
+
+    test('la fréquence se règle à un ou deux jours par semaine, jamais plus', () {
+      expect(assistant.rappelsParSemaine, 2);
+
+      assistant.reglerRappelsParSemaine(1);
+      expect(assistant.rappelsParSemaine, 1);
+
+      assistant.reglerRappelsParSemaine(5);
+      expect(assistant.rappelsParSemaine, pocAssistantRappelsParSemaineAuPlus);
+
+      assistant.reglerRappelsParSemaine(0);
+      expect(assistant.rappelsParSemaine, 1);
+    });
+  });
+
+  group('les rappels de Lumo (maquettes R1, R2 et B1)', () {
+    test('sans rappels activés, le lendemain n’amène rien, et la démo dit pourquoi', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      expect(assistant.passerAuLendemain(plan), isFalse);
+
+      expect(assistant.dernierLendemain, PocAssistantLendemain.rappelsCoupes);
+      expect(assistant.jour, 1);
+      expect(assistant.motAccueil, isNull);
+      expect(assistant.pastilleAccueil, isFalse);
+      expect(assistant.notification, isNull);
+    });
+
+    test('le lendemain : la candidature sans réponse, sur l’accueil, sans notification', () async {
+      final plan = await avecLesRappels();
+
+      expect(assistant.passerAuLendemain(plan), isTrue);
+
+      expect(assistant.dernierLendemain, PocAssistantLendemain.rappel);
+      expect(assistant.jour, 1);
+      expect(assistant.motAccueil, PocAssistantTextes.tuileCandidature(candidature.entreprise, candidature.jours));
+      expect(assistant.pastilleAccueil, isTrue);
+      expect(assistant.notification, isNull);
+      // La conversation de la veille est effacée ; le rappel s'écrira quand le jeune ouvrira Lumo.
+      expect(assistant.fil, isEmpty);
+    });
+
+    test('avec « Me prévenir aussi par notification » : la notification annonce la même chose', () async {
+      final plan = await avecLesRappels();
+      await assistant.choisir(choix(PocAssistantGeste.rappelsNotification), plan);
+
+      assistant.passerAuLendemain(plan);
+
+      expect(assistant.notification!.titre, PocAssistantTextes.notificationCandidatureTitre(candidature.entreprise));
+      expect(assistant.notification!.corps, PocAssistantTextes.notificationCandidatureCorps(candidature.jours));
+    });
+
+    test('à l’ouverture, le rappel s’écrit dans un fil neuf, signé « Rappel », et la tuile s’en va', () async {
+      final plan = await avecLesRappels();
+      assistant.passerAuLendemain(plan);
+
+      assistant.ouvrir(plan);
+
+      expect(jours(), [1]);
+      final rappel = reponses().single;
+      expect(rappel.rappel, isTrue);
+      expect(
+        rappel.texte,
+        PocAssistantTextes.rappelCandidature('Paul', candidature.entreprise, candidature.jours),
+      );
+      expect(rappel.pieces, isEmpty);
+      expect(rappel.sources, isEmpty);
+      expect(gestes(), [
+        PocAssistantGeste.preparerRelance,
+        PocAssistantGeste.relancePlusTard,
+        PocAssistantGeste.pourquoiRappel,
+      ]);
+      expect(assistant.indiceChoix, PocAssistantTextes.indiceAutreQuestion);
+      expect(assistant.motAccueil, isNull);
+      expect(assistant.pastilleAccueil, isFalse);
+      expect(assistant.notification, isNull);
+      expect(assistant.conversationCommencee, isTrue);
+
+      // Rouvrir ne répète pas le rappel.
+      assistant.ouvrir(plan);
+      expect(reponses(), hasLength(1));
+    });
+
+    test('« Pourquoi ce rappel ? » : Lumo dit ce qu’il sait, et ce qu’il ne sait pas', () async {
+      final plan = await avecLesRappels();
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+
+      await assistant.choisir(choix(PocAssistantGeste.pourquoiRappel), plan);
+
+      expect(
+        reponses().last.texte,
+        PocAssistantTextes.reponsePourquoiRappel(candidature.entreprise, candidature.jours),
+      );
+      expect(gestes(), [PocAssistantGeste.preparerRelance, PocAssistantGeste.relancePlusTard]);
+    });
+
+    test('« Oui, prépare un message » : la relance à copier, puis les nouvelles offres (maquette B1)', () async {
+      final plan = await avecLesRappels(commune: 'Lille');
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+
+      await assistant.choisir(choix(PocAssistantGeste.preparerRelance), plan);
+
+      expect(assistant.fil.whereType<PocAssistantMessageJeune>().single.texte, PocAssistantTextes.relanceOui);
+      final relance = reponses()[1];
+      expect(relance.texte, PocAssistantTextes.relanceIntro);
+      expect(relance.rappel, isFalse);
+      // Sans l'essai « Albert », le message est écrit à l'avance : personne ne l'a « rédigé ».
+      expect(relance.parAlbert, isFalse);
+      final message = relance.pieces.single as PocAssistantPieceRelance;
+      expect(
+        message.message,
+        PocAssistantTextes.relanceMessage(candidature.poste, candidature.entreprise, candidature.jours),
+      );
+      expect(message.message, endsWith(PocAssistantTextes.relanceSignature));
+      expect(message.message, isNot(contains('Paul')));
+      expect(message.conseils, PocAssistantTextes.relanceConseil);
+      expect(assistant.candidatureARelancer, isNull);
+
+      final offres = reponses()[2];
+      expect(offres.rappel, isTrue);
+      expect(offres.texte, PocAssistantTextes.rappelOffres);
+      final recherche = (offres.pieces.single as PocAssistantPieceRecherche).recherche;
+      expect(recherche.type, PocAssistantTypeRecherche.offresAlternance);
+      expect(recherche.motsCles, PocAssistantTextes.rappelOffresMots);
+      expect(recherche.commune, 'Lille');
+      expect(recherche.rayonKm, PocAssistantTextes.rappelOffresRayonKm);
+      expect(recherche.publieeDepuisJours, PocAssistantTextes.rappelOffresPublieesDepuisJours);
+      expect(gestes(), [PocAssistantGeste.offresPasInteresse]);
+      expect(assistant.indiceChoix, PocAssistantTextes.rappelAutreQuestion);
+      expect(assistant.choixEnPlus.map((choix) => choix.libelle), [
+        PocAssistantTextes.questionPermis,
+        PocAssistantTextes.demandeMetier,
+        PocAssistantTextes.demandeBenevolat,
+        PocAssistantTextes.demandeFinDeMois,
+      ]);
+      expect(assistant.aideHumaine, isTrue);
+    });
+
+    test('« Ça ne m’intéresse pas » : Lumo ne propose plus ces offres', () async {
+      final plan = await avecLesRappels();
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+      await assistant.choisir(choix(PocAssistantGeste.preparerRelance), plan);
+
+      await assistant.choisir(choix(PocAssistantGeste.offresPasInteresse), plan);
+
+      expect(reponses().last.texte, PocAssistantTextes.reponseOffresPasInteresse);
+      expect(assistant.aideHumaine, isTrue);
+      expect(gestes().toSet(), {PocAssistantGeste.demander});
+
+      // Le lendemain, « Pour toi » n'en reparle pas non plus.
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+      final pourToi = assistant.fil.whereType<PocAssistantPourToi>().firstOrNull;
+      expect(
+        pourToi?.suggestions.map((suggestion) => suggestion.type),
+        isNot(contains(PocAssistantTypeSuggestion.offres)),
+      );
+    });
+
+    test('« Plus tard » : Lumo reparle de la candidature quelques jours après, pas le lendemain', () async {
+      final plan = await avecLesRappels();
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+
+      await assistant.choisir(choix(PocAssistantGeste.relancePlusTard), plan);
+
+      expect(reponses()[1].texte, PocAssistantTextes.relancePlusTardReponse);
+      // Le second rappel du jour suit : les nouvelles offres.
+      expect(reponses()[2].texte, PocAssistantTextes.rappelOffres);
+      expect(assistant.candidatureARelancer, isNotNull);
+
+      // Le lendemain, un autre rappel : un objectif du plan pas commencé.
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      expect(assistant.motAccueil, PocAssistantTextes.ligneFil('ton permis'));
+      assistant.ouvrir(plan);
+
+      // Deux jours avec un rappel cette semaine : Lumo se tait jusqu'à la suivante.
+      laisserPasser(plan, jusquAuJour: 7, raison: PocAssistantLendemain.limiteAtteinte);
+
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      expect(assistant.jour, 8);
+      expect(
+        assistant.motAccueil,
+        PocAssistantTextes.tuileCandidature(candidature.entreprise, candidature.jours + 7),
+      );
+    });
+
+    test('au plus deux jours de rappel par semaine : la candidature, les offres, puis plus rien', () async {
+      final plan = await avecLesRappels();
+
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      assistant.ouvrir(plan);
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      expect(assistant.motAccueil, PocAssistantTextes.tuileOffres);
+      assistant.ouvrir(plan);
+      expect(reponses().single.texte, PocAssistantTextes.rappelOffres);
+      expect(reponses().single.rappel, isTrue);
+
+      expect(assistant.passerAuLendemain(plan), isFalse);
+      expect(assistant.dernierLendemain, PocAssistantLendemain.limiteAtteinte);
+      expect(assistant.motAccueil, isNull);
+    });
+
+    test('un seul jour par semaine si le jeune le choisit', () async {
+      final plan = await avecLesRappels();
+      assistant.reglerRappelsParSemaine(1);
+
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      assistant.ouvrir(plan);
+
+      expect(assistant.passerAuLendemain(plan), isFalse);
+      expect(assistant.dernierLendemain, PocAssistantLendemain.limiteAtteinte);
+    });
+
+    test('après le scénario : l’action commencée, puis un objectif pas commencé, puis un événement', () async {
+      await avecLesRappels();
       assistant.lienOuvert('demo-tache-178');
       await cocher('demo-tache-178');
       final plan = await contexte();
       assistant.actionDeclaree('demo-tache-178', plan);
-      return plan;
-    }
 
-    test('le lendemain d’une action faite : la ligne de l’accueil et la notification annoncent la suite', () async {
-      final plan = await apresUneActionFaite();
-
-      final rappel = assistant.passerAuLendemain(plan);
-
-      expect(rappel, isTrue);
-      expect(assistant.jour, 1);
-      expect(assistant.motAccueil, PocAssistantTextes.ligneReprise('ton permis'));
-      expect(assistant.pastilleAccueil, isTrue);
-      expect(assistant.notification!.titre, PocAssistantTextes.notificationRepriseTitre('ton permis'));
-      expect(assistant.notification!.corps, PocAssistantTextes.notificationRepriseCorps('les aides au permis'));
-      // Rien dans le fil tant que le jeune n'a pas rouvert la conversation.
-      expect(jours(), [0]);
-    });
-
-    test('à l’ouverture, la reprise s’inscrit sous un nouveau jour et les annonces s’effacent', () async {
-      final plan = await apresUneActionFaite();
+      // Jour 1 : la candidature ; le jeune fait préparer la relance, les offres suivent le même jour.
       assistant.passerAuLendemain(plan);
-
       assistant.ouvrir(plan);
+      await assistant.choisir(choix(PocAssistantGeste.preparerRelance), plan);
 
-      expect(jours(), [0, 1]);
+      // Jour 2 : la suite de l'action faite la veille.
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      expect(assistant.motAccueil, PocAssistantTextes.ligneReprise('ton permis'));
+      assistant.ouvrir(plan);
+      expect(jours(), [2]);
+      expect(reponses().single.rappel, isTrue);
       expect(
-        reponses().last.texte,
+        reponses().single.texte,
         PocAssistantTextes.repriseApresAction('Paul', 'les aides au permis', 'trouver une auto-école près de chez toi'),
       );
-      expect(services(reponses().last), ['demo-tache-179']);
+      expect(services(reponses().single), ['demo-tache-179']);
       expect(assistant.choix.map((choix) => (choix.geste, choix.cible)), [
         (PocAssistantGeste.dejaFait, 'demo-tache-179'),
         (PocAssistantGeste.plusTard, null),
       ]);
-      expect(assistant.motAccueil, isNull);
-      expect(assistant.pastilleAccueil, isFalse);
-      expect(assistant.notification, isNull);
 
-      // Rouvrir ne répète pas la relance.
-      assistant.ouvrir(plan);
-      expect(jours(), [0, 1]);
-      expect(reponses(), hasLength(3));
-    });
+      laisserPasser(plan, jusquAuJour: 7, raison: PocAssistantLendemain.limiteAtteinte);
 
-    test('un rappel par jour : la reprise, puis un objectif pas commencé, puis un événement, puis plus rien', () async {
-      final plan = await apresUneActionFaite();
-
-      assistant.passerAuLendemain(plan);
-      assistant.ouvrir(plan);
-
+      // Jour 8 : un objectif pas commencé, avec une démarche concrète d'abord (la complémentaire santé).
       expect(assistant.passerAuLendemain(plan), isTrue);
       expect(assistant.motAccueil, PocAssistantTextes.ligneFil('ta santé'));
-      expect(assistant.notification!.titre, PocAssistantTextes.notificationFilTitre('ta santé'));
       assistant.ouvrir(plan);
       expect(
-        reponses().last.texte,
+        reponses().single.texte,
         PocAssistantTextes.fil(
           'Paul',
           PocAssistantTextes.filAvance('ton permis', 1, 6),
           'Prendre soin de ma santé',
         ),
       );
-      // Une démarche concrète d'abord : la complémentaire santé, plutôt qu'un conseil.
-      expect(services(reponses().last), ['demo-tache-221']);
-      expect(assistant.choix.map((choix) => choix.geste), [
-        PocAssistantGeste.pasMaintenant,
-        PocAssistantGeste.plusDActualite,
-      ]);
+      expect(services(reponses().single), ['demo-tache-221']);
+      expect(gestes(), [PocAssistantGeste.pasMaintenant, PocAssistantGeste.plusDActualite]);
 
+      // « Ce n'est plus d'actualité » : Lumo ne reparle plus de cet objectif.
+      await assistant.choisir(choix(PocAssistantGeste.plusDActualite), plan);
+      expect(reponses().last.texte, PocAssistantTextes.reponsePlusDActualite);
+
+      // Jour 9 : un événement qui sert un objectif du plan.
       expect(assistant.passerAuLendemain(plan), isTrue);
       expect(assistant.motAccueil, PocAssistantTextes.ligneEvenement('ton permis'));
       assistant.ouvrir(plan);
-      final evenement = (reponses().last.pieces.single as PocAssistantPieceEvenement).evenement;
+      final evenement = (reponses().single.pieces.single as PocAssistantPieceEvenement).evenement;
       expect(evenement.id, 'poc-ev-32');
       expect(evenement.aDistance, isTrue);
       expect(assistant.choix.map((choix) => (choix.geste, choix.cible)), [
@@ -460,15 +852,36 @@ void main() {
         (PocAssistantGeste.evenementNon, null),
       ]);
 
-      expect(assistant.passerAuLendemain(plan), isFalse);
-      expect(assistant.motAccueil, isNull);
-      expect(assistant.notification, isNull);
-      expect(jours(), [0, 1, 2, 3]);
+      // Ensuite, la limite de la semaine ; puis Lumo n'a plus rien à rappeler.
+      laisserPasser(plan, jusquAuJour: 14, raison: PocAssistantLendemain.limiteAtteinte);
+      laisserPasser(plan, jusquAuJour: 17, raison: PocAssistantLendemain.rien);
     });
 
-    test('« Oui, demain » : l’assistant rappelle l’action pas encore faite', () async {
+    test('« Oui, demain » : le rappel demandé passe même sans les rappels activés, et Lumo dit où le lire', () async {
       final plan = await contexte();
       assistant.lienOuvert('demo-tache-178');
+      await assistant.pasEncore('demo-tache-178');
+
+      await assistant.choisir(assistant.choix.first, plan);
+
+      expect(reponses().last.texte, PocAssistantTextes.reponseRappelDemain + PocAssistantTextes.rappelsCoupes);
+
+      expect(assistant.passerAuLendemain(plan), isTrue);
+      // Rien sur l'accueil ni en notification : le jeune ne les a pas activés.
+      expect(assistant.motAccueil, isNull);
+      expect(assistant.notification, isNull);
+      assistant.ouvrir(plan);
+      expect(reponses().single.rappel, isTrue);
+      expect(reponses().single.texte, PocAssistantTextes.repriseRappel('Paul'));
+      expect(services(reponses().single), ['demo-tache-178']);
+    });
+
+    test('« Oui, demain », rappels activés : la tuile de l’accueil et la notification l’annoncent', () async {
+      final plan = await contexte();
+      assistant
+        ..reglerRappelsAccueil(true)
+        ..reglerRappelsNotification(true)
+        ..lienOuvert('demo-tache-178');
       await assistant.pasEncore('demo-tache-178');
 
       await assistant.choisir(assistant.choix.first, plan);
@@ -476,32 +889,16 @@ void main() {
       expect(reponses().last.texte, PocAssistantTextes.reponseRappelDemain);
 
       expect(assistant.passerAuLendemain(plan), isTrue);
+      expect(assistant.motAccueil, PocAssistantTextes.ligneReprise('ton permis'));
+      expect(assistant.notification!.titre, PocAssistantTextes.notificationRepriseTitre('ton permis'));
       expect(assistant.notification!.corps, PocAssistantTextes.notificationRepriseCorpsGenerique);
-      assistant.ouvrir(plan);
-      expect(reponses().last.texte, PocAssistantTextes.repriseRappel('Paul'));
-      expect(services(reponses().last), ['demo-tache-178']);
-    });
-
-    test('rappels coupés dans les réglages : ni mot sur l’accueil, ni notification, mais la relance attend', () async {
-      final plan = await apresUneActionFaite();
-      assistant
-        ..reglerRappelsAccueil(false)
-        ..reglerRappelsNotification(false);
-
-      expect(assistant.passerAuLendemain(plan), isTrue);
-
-      expect(assistant.motAccueil, isNull);
-      expect(assistant.pastilleAccueil, isFalse);
-      expect(assistant.notification, isNull);
-
-      assistant.ouvrir(plan);
-      expect(jours(), [0, 1]);
-      expect(services(reponses().last), ['demo-tache-179']);
     });
 
     test('couper un rappel retire ce qu’il affichait', () async {
-      final plan = await apresUneActionFaite();
+      final plan = await avecLesRappels();
+      assistant.reglerRappelsNotification(true);
       assistant.passerAuLendemain(plan);
+      expect(assistant.motAccueil, isNotNull);
 
       assistant.reglerRappelsAccueil(false);
       expect(assistant.motAccueil, isNull);
@@ -511,63 +908,156 @@ void main() {
       assistant.reglerRappelsNotification(false);
       expect(assistant.notification, isNull);
     });
+  });
 
-    test('« Ce n’est plus d’actualité » : l’assistant ne reparle plus de cet objectif', () async {
-      final plan = await apresUneActionFaite();
-      assistant.passerAuLendemain(plan);
+  group('« Pour toi » (maquette A1) et la conversation effacée chaque jour', () {
+    test('le lendemain, sans rappel : la conversation est vide, puis « Pour toi » et « Pose ta question »', () async {
+      final plan = await contexte(commune: 'Lille');
       assistant.ouvrir(plan);
-      assistant.passerAuLendemain(plan);
+      await assistant.demander(PocAssistantTextes.demandePermis, plan);
+
+      expect(assistant.passerAuLendemain(plan), isFalse);
+      expect(assistant.fil, isEmpty);
       assistant.ouvrir(plan);
 
-      await assistant.choisir(assistant.choix.last, plan);
+      final pourToi = assistant.fil.single as PocAssistantPourToi;
+      expect(pourToi.suggestions.map((suggestion) => suggestion.type), [
+        PocAssistantTypeSuggestion.offres,
+        PocAssistantTypeSuggestion.relance,
+        PocAssistantTypeSuggestion.evenement,
+      ]);
+      final offres = pourToi.suggestions[0];
+      expect(offres.recherche!.commune, 'Lille');
+      expect(offres.recherche!.publieeDepuisJours, PocAssistantTextes.rappelOffresPublieesDepuisJours);
+      final relance = pourToi.suggestions[1];
+      expect(relance.titre, PocAssistantTextes.pourToiRelanceTitre(candidature.entreprise));
+      expect(relance.texte, PocAssistantTextes.pourToiRelanceTexte(candidature.poste, candidature.jours));
+      expect(pourToi.suggestions[2].cible, 'poc-ev-32');
+      // Pas de séparateur « Aujourd'hui » au-dessus de « Pour toi », et pas de conversation à recommencer.
+      expect(jours(), isEmpty);
+      expect(assistant.conversationCommencee, isFalse);
+      expect(assistant.presentationChoix, PocAssistantPresentationChoix.poseTaQuestion);
+      expect(libelles(), [
+        PocAssistantTextes.questionAlternance,
+        PocAssistantTextes.questionPermis,
+        PocAssistantTextes.demandeMetier,
+        PocAssistantTextes.demandeBenevolat,
+      ]);
 
-      expect(reponses().last.texte, PocAssistantTextes.reponsePlusDActualite);
-      assistant.passerAuLendemain(plan);
-      expect(assistant.motAccueil, isNot(PocAssistantTextes.ligneFil('ta santé')));
+      // Le séparateur arrive avec le premier message du jour.
+      await assistant.demander('merci', plan);
+      expect(jours(), [1]);
+      expect(reponses().single.texte, PocAssistantTextes.merci);
     });
 
-    test('après un jour sans rappel, le prochain message ouvre quand même un nouveau jour', () async {
+    test('« Plus tard » retire la carte jusqu’au lendemain ; la dernière emporte le bloc', () async {
       final plan = await contexte();
       assistant.ouvrir(plan);
-      // Sans action commencée : deux objectifs pas commencés, puis l'événement, puis plus rien.
-      for (var jour = 1; jour <= 3; jour++) {
-        expect(assistant.passerAuLendemain(plan), isTrue);
-        assistant.ouvrir(plan);
-      }
-      expect(assistant.passerAuLendemain(plan), isFalse);
-
       await assistant.demander('merci', plan);
+      assistant.effacer();
+      assistant.ouvrir(plan);
+      List<PocAssistantSuggestion> suggestions() {
+        return assistant.fil.whereType<PocAssistantPourToi>().firstOrNull?.suggestions ?? const [];
+      }
 
-      expect(jours(), [0, 1, 2, 3, 4]);
-      expect(reponses().last.texte, PocAssistantTextes.merci);
+      final identifiant = assistant.fil.single.id;
+
+      assistant.ecarterSuggestion(suggestions().first);
+
+      expect(suggestions().map((suggestion) => suggestion.type), [
+        PocAssistantTypeSuggestion.relance,
+        PocAssistantTypeSuggestion.evenement,
+      ]);
+      // Le bloc garde son identifiant : à l'écran, il garde sa place.
+      expect(assistant.fil.single.id, identifiant);
+
+      assistant.ecarterSuggestion(suggestions().first);
+      assistant.ecarterSuggestion(suggestions().first);
+      expect(assistant.fil.whereType<PocAssistantPourToi>(), isEmpty);
+
+      // Une nouvelle conversation le même jour ne les ramène pas ; le lendemain, si.
+      assistant.effacer();
+      assistant.ouvrir(plan);
+      expect(assistant.fil.whereType<PocAssistantPourToi>(), isEmpty);
+      expect(reponses().single.humeur, LumoHumeur.bonjour);
+
+      assistant.passerAuLendemain(plan);
+      assistant.ouvrir(plan);
+      expect(suggestions(), hasLength(3));
+    });
+
+    test('« Pourquoi cette suggestion ? » : Lumo dit ce qu’il a regardé', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      await assistant.demander('merci', plan);
+      assistant.effacer();
+      assistant.ouvrir(plan);
+      final relance = (assistant.fil.single as PocAssistantPourToi).suggestions[1];
+
+      assistant.expliquerSuggestion(relance);
+
+      expect(
+        reponses().single.texte,
+        PocAssistantTextes.pourToiRelancePourquoi(candidature.entreprise, candidature.jours - 1),
+      );
+    });
+
+    test('« Écrire la relance » : le message à copier, et la carte s’en va', () async {
+      final plan = await contexte();
+      assistant.ouvrir(plan);
+      await assistant.demander('merci', plan);
+      assistant.effacer();
+      assistant.ouvrir(plan);
+      final relance = (assistant.fil.single as PocAssistantPourToi).suggestions[1];
+
+      await assistant.preparerRelance(plan, libelle: relance.action);
+
+      expect(assistant.fil.whereType<PocAssistantMessageJeune>().single.texte, PocAssistantTextes.pourToiRelanceAction);
+      expect(reponses().single.pieces.single, isA<PocAssistantPieceRelance>());
+      expect(assistant.fil.whereType<PocAssistantPourToi>().single.suggestions.map((suggestion) => suggestion.type), [
+        PocAssistantTypeSuggestion.offres,
+        PocAssistantTypeSuggestion.evenement,
+      ]);
+      expect(assistant.candidatureARelancer, isNull);
+
+      // Une relance déjà préparée ne se prépare pas deux fois.
+      await assistant.preparerRelance(plan);
+      expect(reponses(), hasLength(1));
     });
   });
 
   group('réglages', () {
-    test('effacer vide le fil sans toucher aux réglages', () async {
-      final plan = await contexte();
-      assistant
-        ..accepterIntro()
-        ..reglerRappelsAccueil(false)
-        ..ouvrir(plan);
-      await assistant.demander('permis', plan);
-      assistant.donnerAvis(reponses().last.id, utile: true);
+    test(
+      '« Nouvelle conversation » vide le fil sans toucher aux réglages, puis Lumo accueille avec « Pour toi »',
+      () async {
+        final plan = await contexte();
+        assistant
+          ..accepterIntro()
+          ..reglerRappelsAccueil(true)
+          ..reglerRappelsParSemaine(1)
+          ..ouvrir(plan);
+        await assistant.demander('permis', plan);
+        assistant.donnerAvis(reponses().last.id, utile: true);
 
-      assistant.effacer();
+        assistant.effacer();
 
-      expect(assistant.fil, isEmpty);
-      expect(assistant.choix, isEmpty);
-      expect(assistant.introVue, isTrue);
-      expect(assistant.rappelsAccueil, isFalse);
+        expect(assistant.fil, isEmpty);
+        expect(assistant.choix, isEmpty);
+        expect(assistant.introVue, isTrue);
+        expect(assistant.rappelsAccueil, isTrue);
+        expect(assistant.rappelsParSemaine, 1);
+        expect(assistant.conversationCommencee, isFalse);
 
-      assistant.ouvrir(plan);
-      expect(reponses().single.texte, PocAssistantTextes.bonjour('Paul'));
-    });
+        assistant.ouvrir(plan);
+        expect(assistant.fil.single, isA<PocAssistantPourToi>());
+        expect(reponses(), isEmpty);
+      },
+    );
 
     test('un avis se donne, se change et se retire', () async {
       final plan = await contexte();
       await assistant.demander('permis', plan);
-      final id = reponses().last.id;
+      final id = reponse().id;
 
       assistant.donnerAvis(id, utile: true);
       expect(assistant.avis(id), isTrue);
@@ -577,25 +1067,31 @@ void main() {
       expect(assistant.avis(id), isNull);
     });
 
-    test('chaque entrée en démo repart de zéro', () async {
-      final plan = await contexte();
+    test('chaque entrée en démo repart de zéro : rappels coupés, bonjour de la première fois', () async {
+      final plan = await avecLesRappels();
       assistant
         ..accepterIntro()
-        ..reglerRappelsNotification(false)
+        ..reglerRappelsNotification(true)
+        ..reglerRappelsParSemaine(1)
         ..simulerPanne(true)
-        ..ouvrir(plan)
         ..passerAuLendemain(plan);
 
       assistant.demarrerDemo();
 
       expect(assistant.introVue, isFalse);
-      expect(assistant.rappelsAccueil, isTrue);
-      expect(assistant.rappelsNotification, isTrue);
+      expect(assistant.rappelsAccueil, isFalse);
+      expect(assistant.rappelsNotification, isFalse);
+      expect(assistant.rappelsParSemaine, 2);
+      expect(assistant.rappelsRepondus, isNull);
       expect(assistant.panneSimulee, isFalse);
       expect(assistant.jour, 0);
       expect(assistant.fil, isEmpty);
       expect(assistant.motAccueil, isNull);
       expect(assistant.notification, isNull);
+      expect(assistant.candidatureARelancer, isNotNull);
+
+      assistant.ouvrir(plan);
+      expect(reponses().single.humeur, LumoHumeur.bonjour);
     });
   });
 
@@ -606,7 +1102,7 @@ void main() {
           PocAssistantTextes.notificationFilTitre('ta santé'),
           PocAssistantTextes.notificationFilCorps,
         ),
-        'Notification de ton assistant. Et ta santé\u{00A0}? Ton assistant a une première action à te proposer.',
+        'Notification de Lumo. Et ta santé\u{00A0}? Lumo a une première action à te proposer.',
       );
     });
 
@@ -616,7 +1112,7 @@ void main() {
           PocAssistantTextes.notificationEvenementTitre('ton permis'),
           PocAssistantTextes.notificationEvenementCorps,
         ),
-        'Notification de ton assistant. Un événement pour ton permis. '
+        'Notification de Lumo. Un événement pour ton permis. '
         'Un webinaire sur les aides, à suivre depuis chez toi.',
       );
     });

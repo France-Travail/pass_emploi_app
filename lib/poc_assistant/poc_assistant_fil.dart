@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
-import 'package:pass_emploi_app/poc_assistant/poc_assistant_marque.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_fil.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
-import 'package:pass_emploi_app/widgets/chat/chat_message_container.dart';
 
-// POC « assistant IA » : les éléments du fil. Mêmes bulles que la messagerie avec le conseiller, pour que le jeune
-// retrouve ses repères ; la signature « Assistant IA » rappelle à chaque réponse qu'il parle à une machine.
+// POC « assistant IA » : les éléments du fil, habillés d'après les maquettes Lumo du 11/12/2026. Le jeune écrit dans
+// une bulle bleue, à droite ; Lumo répond sans bulle, sur toute la largeur, sous sa signature (voir lumo_fil.dart).
 
 class PocAssistantBulle extends StatelessWidget {
   const PocAssistantBulle({
@@ -17,69 +17,115 @@ class PocAssistantBulle extends StatelessWidget {
     required this.texte,
     required this.deMoi,
     this.annonce = false,
-    this.avant,
     this.surtitre,
+    this.titre,
+    this.humeur,
   });
+
+  /// Largeur que la bulle du jeune laisse libre à sa gauche (maquette : bulle de 280 au plus sur un écran de 375).
+  static const double retraitDuJeune = 63;
 
   final String texte;
   final bool deMoi;
 
-  /// A11y : la dernière réponse de l'assistant est annoncée quand elle arrive.
+  /// A11y : la dernière réponse de Lumo est annoncée quand elle arrive.
   final bool annonce;
-
-  /// Ce qui précède le texte dans la bulle (les points de « Je cherche… »).
-  final Widget? avant;
 
   /// Essai « Albert » : ce qui situe le message, au-dessus du texte (« Question 2 sur 4 »).
   final String? surtitre;
 
+  /// Lumo : une première ligne en gras (« Salut Paul 👋 »).
+  final String? titre;
+
+  /// Lumo : la mascotte à gauche du texte (« j'ai trouvé », « rappel »). « bonjour » se place au-dessus du message :
+  /// c'est la page qui le pose.
+  final LumoHumeur? humeur;
+
   @override
   Widget build(BuildContext context) {
-    final style = chatBubbleTextStyle(context, isMyMessage: deMoi);
-    final surtitre = this.surtitre;
-    final contenu = surtitre == null
-        ? Text(texte, style: style)
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                surtitre,
-                style: DsfrTextStyle.bodyXsBold(color: chatBubbleForeground(context, isMyMessage: deMoi)),
-              ),
-              const SizedBox(height: DsfrSpacings.s0v5),
-              Text(texte, style: style),
-            ],
-          );
+    return deMoi ? _duJeune(context) : _deLumo(context);
+  }
+
+  Widget _duJeune(BuildContext context) {
     return Align(
-      alignment: deMoi ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: Alignment.centerRight,
       child: Padding(
-        // Comme dans la messagerie : une bulle ne prend jamais toute la largeur.
-        padding: EdgeInsets.only(left: deMoi ? 77 : 0, right: deMoi ? 0 : 77),
+        padding: const EdgeInsets.only(left: retraitDuJeune),
         child: Semantics(
           container: true,
-          liveRegion: annonce,
-          label: deMoi ? PocAssistantTextes.messageDeMoi : PocAssistantTextes.messageDeLAssistant,
+          label: PocAssistantTextes.messageDeMoi,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: chatBubbleBackground(context, isMyMessage: deMoi),
-              borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s1v)),
+              color: DsfrColorDecisions.backgroundActionHighBlueFrance(context),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(DsfrSpacings.s2w),
+                topRight: Radius.circular(DsfrSpacings.s2w),
+                bottomLeft: Radius.circular(DsfrSpacings.s2w),
+                bottomRight: Radius.circular(DsfrSpacings.s1v),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s2w, vertical: DsfrSpacings.s3v),
-              child: avant == null
-                  ? contenu
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        avant!,
-                        const SizedBox(width: DsfrSpacings.s1w),
-                        Flexible(child: contenu),
-                      ],
-                    ),
+              child: Text(
+                texte,
+                style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textInvertedBlueFrance(context)),
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _deLumo(BuildContext context) {
+    final surtitre = this.surtitre;
+    final titre = this.titre;
+    final humeur = this.humeur;
+    final encre = DsfrColorDecisions.textTitleGrey(context);
+    // A11y 1.1 : l'emoji d'un titre (« 👋 », « ✅ ») est décoratif.
+    final titreVu = titre == null
+        ? null
+        : Text(
+            titre,
+            style: DsfrTextStyle.headline6(color: encre),
+            semanticsLabel: titre.removeEmojisForScreenReaders(),
+          );
+    final corps = texte.isEmpty ? null : Text(texte, style: DsfrTextStyle.bodyMd(color: encre));
+    // La mascotte se place à gauche de la première ligne : le titre s'il y en a un (maquette O4), sinon le texte
+    // (maquette A3).
+    Widget avecMascotte(Widget voisin) => humeur == null
+        ? voisin
+        : Row(
+            children: [
+              LumoMascotte(humeur: humeur),
+              const SizedBox(width: DsfrSpacings.s3v),
+              Expanded(child: voisin),
+            ],
+          );
+    return Semantics(
+      container: true,
+      liveRegion: annonce,
+      label: PocAssistantTextes.messageDeLAssistant,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (surtitre != null) ...[
+            Text(surtitre, style: DsfrTextStyle.bodyXsBold(color: DsfrColorDecisions.textMentionGrey(context))),
+            const SizedBox(height: DsfrSpacings.s1v),
+          ],
+          if (titreVu != null) ...[
+            avecMascotte(titreVu),
+            if (corps != null) const SizedBox(height: DsfrSpacings.s3v),
+            ?corps,
+          ] else if (corps != null)
+            avecMascotte(corps)
+          else if (humeur != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: LumoMascotte(humeur: humeur),
+            ),
+        ],
       ),
     );
   }
@@ -106,13 +152,13 @@ class PocAssistantPhotoBulle extends StatelessWidget {
         child: ExcludeSemantics(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: chatBubbleBackground(context, isMyMessage: true),
-              borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s1v)),
+              color: DsfrColorDecisions.backgroundActionHighBlueFrance(context),
+              borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s1w)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(DsfrSpacings.s1v),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s0v5)),
+                borderRadius: const BorderRadius.all(Radius.circular(DsfrSpacings.s1v)),
                 child: ColoredBox(
                   color: DsfrColorDecisions.backgroundDefaultGrey(context),
                   // Le haut du CV, là où on le reconnaît ; l'image est décodée à la taille de la vignette.
@@ -144,7 +190,7 @@ class PocAssistantPhotoBulle extends StatelessWidget {
   }
 }
 
-/// Sous un message du jeune : l'heure, ou « Non envoyé » quand l'assistant n'a pas répondu.
+/// Sous un message du jeune : l'heure, ou « Non envoyé » quand Lumo n'a pas répondu.
 class PocAssistantLegende extends StatelessWidget {
   const PocAssistantLegende({super.key, required this.heure, this.nonEnvoye = false});
 
@@ -173,57 +219,40 @@ class PocAssistantLegende extends StatelessWidget {
   }
 }
 
-/// Sous une réponse : « Assistant IA · 10:42 », et deux pouces pour dire si la réponse aide.
-class PocAssistantSignature extends StatelessWidget {
-  const PocAssistantSignature({
-    super.key,
-    required this.libelle,
-    required this.heure,
-    this.avecMarque = true,
-    this.avis,
-    this.onAvis,
-  });
-
-  final String libelle;
-  final String heure;
-  final bool avecMarque;
+/// Sous une réponse de Lumo : « Cette réponse t'aide ? », et deux pouces.
+class PocAssistantAvis extends StatelessWidget {
+  const PocAssistantAvis({super.key, required this.avis, required this.onAvis});
 
   /// vrai = « m'aide », faux = « ne m'aide pas », null = pas d'avis.
   final bool? avis;
-
-  /// null = pas de pouces sous cette réponse.
-  final void Function(bool utile)? onAvis;
+  final void Function(bool utile) onAvis;
 
   @override
   Widget build(BuildContext context) {
-    final onAvis = this.onAvis;
     return Row(
       children: [
-        if (avecMarque) ...[
-          const PocAssistantMarque(taille: 16),
-          const SizedBox(width: DsfrSpacings.s1v5),
-        ],
-        Expanded(
-          child: Text(
-            '$libelle · $heure',
-            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
-            semanticsLabel: '$libelle, ${heure.toTimeAndDurationForScreenReaders()}',
+        // A11y : avec un texte agrandi, la question passe à la ligne au lieu de pousser les pouces hors de l'écran.
+        Flexible(
+          child: ExcludeSemantics(
+            child: Text(
+              PocAssistantTextes.avisQuestion,
+              style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
+            ),
           ),
         ),
-        if (onAvis != null) ...[
-          _Pouce(
-            icone: avis == true ? DsfrIcons.systemThumbUpFill : DsfrIcons.systemThumbUpLine,
-            libelle: PocAssistantTextes.pouceOui,
-            choisi: avis == true,
-            onTap: () => onAvis(true),
-          ),
-          _Pouce(
-            icone: avis == false ? DsfrIcons.systemThumbDownFill : DsfrIcons.systemThumbDownLine,
-            libelle: PocAssistantTextes.pouceNon,
-            choisi: avis == false,
-            onTap: () => onAvis(false),
-          ),
-        ],
+        const SizedBox(width: DsfrSpacings.s1v),
+        _Pouce(
+          icone: avis == true ? DsfrIcons.systemThumbUpFill : DsfrIcons.systemThumbUpLine,
+          libelle: PocAssistantTextes.pouceOui,
+          choisi: avis == true,
+          onTap: () => onAvis(true),
+        ),
+        _Pouce(
+          icone: avis == false ? DsfrIcons.systemThumbDownFill : DsfrIcons.systemThumbDownLine,
+          libelle: PocAssistantTextes.pouceNon,
+          choisi: avis == false,
+          onTap: () => onAvis(false),
+        ),
       ],
     );
   }
@@ -264,7 +293,7 @@ class _PouceState extends State<_Pouce> {
             onFocusChange: (focus) => setState(() => _focus = focus),
             child: SizedBox.square(
               dimension: 44,
-              child: Icon(widget.icone, size: 20, color: DsfrColorDecisions.textActionHighBlueFrance(context)),
+              child: Icon(widget.icone, size: 24, color: DsfrColorDecisions.textActionHighBlueFrance(context)),
             ),
           ),
         ),
@@ -308,74 +337,24 @@ class PocAssistantLigneSystemeVue extends StatelessWidget {
   }
 }
 
-/// « Je cherche dans les services… », le temps que la réponse arrive.
-class PocAssistantRecherche extends StatefulWidget {
+/// Lumo cherche (maquette A2) : sa signature, puis la mascotte « je cherche » et ce qu'il fait, le temps que la
+/// réponse arrive.
+class PocAssistantRecherche extends StatelessWidget {
   const PocAssistantRecherche({super.key, this.texte = PocAssistantTextes.recherche});
 
-  /// Essai « Albert » : « Je lis ton CV… », « Je lis ta réponse… ».
+  /// « Je cherche dans les services de l'app. », « Je lis ton CV… », « Je lis ta réponse… ».
   final String texte;
 
   @override
-  State<PocAssistantRecherche> createState() => _PocAssistantRechercheState();
-}
-
-class _PocAssistantRechercheState extends State<PocAssistantRecherche> with SingleTickerProviderStateMixin {
-  late final AnimationController _animation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // A11y : pas de clignotement quand le jeune a demandé moins d'animations.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _animation.stop();
-    } else if (!_animation.isAnimating) {
-      _animation.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _animation.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final couleur = DsfrColorDecisions.textMentionGrey(context);
-    return PocAssistantBulle(
-      texte: widget.texte,
-      deMoi: false,
-      annonce: true,
-      avant: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, _) => Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: DsfrSpacings.s1v,
-            children: [
-              for (var point = 0; point < 3; point++)
-                Opacity(
-                  opacity: _opacite((_animation.value - point / 6) % 1),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: couleur, shape: BoxShape.circle),
-                    child: const SizedBox.square(dimension: 6),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DsfrSpacings.s1w,
+      children: [
+        const LumoSignature(),
+        PocAssistantBulle(texte: texte, deMoi: false, annonce: true, humeur: LumoHumeur.cherche),
+      ],
     );
-  }
-
-  // Chaque point s'allume puis s'éteint, l'un après l'autre.
-  double _opacite(double phase) {
-    if (phase < 0.4) return 0.25 + 0.75 * (phase / 0.4);
-    if (phase < 0.8) return 1 - 0.75 * ((phase - 0.4) / 0.4);
-    return 0.25;
   }
 }
 
@@ -385,6 +364,8 @@ class PocAssistantChoixRapides extends StatelessWidget {
 
   final List<PocAssistantChoix> choix;
   final void Function(PocAssistantChoix choix) onChoix;
+
+  /// « Pour aller plus loin », au-dessus des propositions.
   final String? titre;
 
   @override
@@ -394,7 +375,7 @@ class PocAssistantChoixRapides extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (titre != null) ...[
-          Text(titre, style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context))),
+          Text(titre, style: DsfrTextStyle.bodyXsBold(color: DsfrColorDecisions.textMentionGrey(context))),
           const SizedBox(height: DsfrSpacings.s1w),
         ],
         Wrap(

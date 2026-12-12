@@ -110,25 +110,35 @@ void main() {
     test('les fins de mois : le simulateur d’aides d’abord, puis les Restos du cœur', () async {
       await assistant.demander(PocAssistantTextes.demandeFinDeMois, contexte());
 
-      expect(reponses().last.texte, '${PocAssistantTextes.introFinDeMois} ${PocAssistantTextes.actionsDuPlan(2)}');
-      expect(services(reponses().last), [_simulateur, _restos]);
+      final reponse = reponses().firstWhere((reponse) => services(reponse).isNotEmpty);
+      expect(reponse.texte, '${PocAssistantTextes.introFinDeMois} ${PocAssistantTextes.actionsDuPlan(2)}');
+      expect(services(reponse), [_simulateur, _restos]);
+      // Lumo : sous sa première réponse avec des cartes, il propose ses rappels (maquette O3).
+      expect(reponses().last.texte, PocAssistantTextes.rappelsProposition);
     });
 
     test('le simulateur n’arrive jamais par un rappel, ni sur l’accueil ni en notification', () async {
       final finDeMois = PocAssistantTextes.nomCourt('FIN_DE_MOIS', 'Boucler mes fins de mois');
+      // L'objectif suivant du plan : son rappel montre que Lumo est bien passé sur « Boucler mes fins de mois ».
+      final sante = PocAssistantTextes.nomCourt('SANTE', 'Prendre soin de ma santé');
       final mots = <String?>[];
       final notifications = <String?>[];
-      assistant.ouvrir(contexte());
+      // Lumo : les rappels ne partent que si le jeune les a activés, ici sur l'accueil et en notification.
+      assistant
+        ..reglerRappelsAccueil(true)
+        ..reglerRappelsNotification(true)
+        ..ouvrir(contexte());
 
-      var jours = 0;
-      while (jours < 10 && assistant.passerAuLendemain(contexte())) {
-        jours++;
+      // Un mois de démo : Lumo n'écrit que deux jours par semaine, il faut des semaines pour épuiser ses rappels.
+      for (var jour = 0; jour < 30; jour++) {
+        if (!assistant.passerAuLendemain(contexte())) continue;
         mots.add(assistant.motAccueil);
         notifications.add(assistant.notification?.titre);
         assistant.ouvrir(contexte());
       }
 
-      expect(jours, greaterThan(0));
+      expect(mots, contains(PocAssistantTextes.ligneFil(sante)));
+      expect(notifications, contains(PocAssistantTextes.notificationFilTitre(sante)));
       expect(mots, isNot(contains(PocAssistantTextes.ligneFil(finDeMois))));
       expect(notifications, isNot(contains(PocAssistantTextes.notificationFilTitre(finDeMois))));
       expect([for (final reponse in reponses()) ...services(reponse)], isNot(contains(_simulateur)));

@@ -7,7 +7,9 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_mascotte.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/utils/date_extensions.dart';
 
 // POC « assistant IA » : ce que contient le fil de la conversation. Rien n'est enregistré : le fil vit en mémoire, le
 // temps de la démo. Rien n'est envoyé non plus, sauf dans l'essai « Albert » (voir poc_assistant_albert.dart).
@@ -162,13 +164,35 @@ enum PocAssistantTypeRecherche {
   final ActionPlanScreen ecran;
 }
 
-/// Essai « Albert » : la recherche que l'assistant a comprise dans la demande du jeune (quoi, avec quels mots, où).
+/// La recherche que l'assistant a préparée : celle qu'il a comprise dans la demande du jeune (essai « Albert »), ou
+/// celle d'un rappel de la démo (quoi, avec quels mots, où).
 class PocAssistantRechercheComprise {
-  const PocAssistantRechercheComprise({required this.type, required this.motsCles, required this.commune});
+  const PocAssistantRechercheComprise({
+    required this.type,
+    required this.motsCles,
+    required this.commune,
+    this.titre,
+    this.description,
+    this.rayonKm,
+    this.publieeDepuisJours,
+  });
 
   final PocAssistantTypeRecherche type;
   final String motsCles;
   final String commune;
+
+  /// Lumo : le titre de la carte quand il n'est pas celui du type de recherche (« Cariste en alternance »).
+  final String? titre;
+
+  /// Lumo : la phrase sous le titre de la carte ; null = la phrase habituelle.
+  final String? description;
+
+  /// Lumo : le rayon de la recherche, quand Lumo l'a choisi (« Autour de Lille · 30 km »).
+  final int? rayonKm;
+
+  /// Lumo : seulement les offres parues depuis ce nombre de jours (« parues cette semaine » = 7). Le filtre de l'app
+  /// n'accepte que 1, 3, 7, 14 ou 31.
+  final int? publieeDepuisJours;
 }
 
 class PocAssistantOffre {
@@ -205,6 +229,17 @@ class PocAssistantEvenement {
   final DateTime fin;
   final bool aDistance;
   final String? organisateur;
+}
+
+/// « Jeudi 10 décembre · 10 h - 11 h »
+String pocAssistantCreneau(PocAssistantEvenement evenement) {
+  String heure(DateTime date) {
+    return date.minute == 0 ? '${date.hour} h' : '${date.hour} h ${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  final jour = evenement.debut.toDayOfWeekWithFullMonth();
+  final jourAvecMajuscule = jour.isEmpty ? jour : jour[0].toUpperCase() + jour.substring(1);
+  return '$jourAvecMajuscule · ${heure(evenement.debut)} - ${heure(evenement.fin)}';
 }
 
 /// Un objectif que l'assistant propose d'ajouter au plan, avec ses suggestions d'actions.
@@ -332,6 +367,66 @@ class PocAssistantPieceBilanEntretien extends PocAssistantPiece {
   final PocAssistantBilanEntretien bilan;
 }
 
+/// Lumo (maquette O3) : la proposition de rappels, avec ses deux boutons. La réponse du jeune est gardée par
+/// l'assistant (`rappelsRepondus`).
+class PocAssistantPieceRappels extends PocAssistantPiece {
+  const PocAssistantPieceRappels();
+}
+
+/// Lumo (maquettes R2 / B1) : le message de relance préparé pour une candidature restée sans réponse. Le jeune le
+/// copie et l'envoie lui-même.
+class PocAssistantPieceRelance extends PocAssistantPiece {
+  const PocAssistantPieceRelance({required this.message, this.conseils});
+
+  final String message;
+  final String? conseils;
+}
+
+/// Lumo (maquette A1) : ce que propose une carte « Pour toi ».
+enum PocAssistantTypeSuggestion { offres, relance, evenement }
+
+/// Lumo (maquette A1) : une suggestion du carrousel « Pour toi », tirée du plan d'action et des candidatures.
+class PocAssistantSuggestion {
+  const PocAssistantSuggestion({
+    required this.type,
+    required this.surtitre,
+    required this.titre,
+    required this.texte,
+    required this.action,
+    required this.pourquoi,
+    this.cible,
+    this.recherche,
+  });
+
+  final PocAssistantTypeSuggestion type;
+  final String surtitre;
+  final String titre;
+  final String texte;
+
+  /// Le libellé du bouton principal (« Voir les offres », « Écrire la relance », « Voir l'événement »).
+  final String action;
+
+  /// Ce que répond « Pourquoi cette suggestion ? ».
+  final String pourquoi;
+
+  /// L'événement à ouvrir, pour une suggestion d'événement.
+  final String? cible;
+
+  /// La recherche à ouvrir, pour une suggestion d'offres.
+  final PocAssistantRechercheComprise? recherche;
+}
+
+/// Lumo (maquettes R2 / B1) : une candidature que le jeune a déclarée dans l'application, restée sans réponse.
+class PocAssistantCandidature {
+  const PocAssistantCandidature({required this.entreprise, required this.poste, required this.jours});
+
+  final String entreprise;
+  final String poste;
+
+  /// Nombre de jours depuis la candidature.
+  final int jours;
+}
+
 /// Un élément du fil. [id] sert de clé d'affichage et retient l'avis donné sur une réponse.
 sealed class PocAssistantElement {
   const PocAssistantElement(this.id);
@@ -363,6 +458,11 @@ class PocAssistantMessageIa extends PocAssistantElement {
     required this.date,
     this.pieces = const [],
     this.parAlbert = false,
+    this.titre,
+    this.humeur,
+    this.rappel = false,
+    this.points = const [],
+    this.sources = const [],
   });
 
   final String texte;
@@ -371,6 +471,28 @@ class PocAssistantMessageIa extends PocAssistantElement {
 
   /// Essai « Albert » : vrai si le texte a été rédigé par Albert, faux s'il était écrit à l'avance.
   final bool parAlbert;
+
+  /// Lumo : une première ligne en gras (« Salut Paul 👋 », « C'est noté ✅ »).
+  final String? titre;
+
+  /// Lumo : la mascotte qui accompagne le message. « bonjour » se place au-dessus, les autres à gauche du texte.
+  final LumoHumeur? humeur;
+
+  /// Lumo : vrai pour un rappel que Lumo écrit de lui-même (« · Rappel » dans sa signature).
+  final bool rappel;
+
+  /// Lumo : les points clés, sous le texte.
+  final List<String> points;
+
+  /// Lumo : ce que Lumo a consulté pour répondre (lignes du référentiel, recherche de l'app). Jamais inventé.
+  final List<String> sources;
+}
+
+/// Lumo (maquette A1) : le bloc « Pour toi », en tête d'un fil vide quand le jeune revient.
+class PocAssistantPourToi extends PocAssistantElement {
+  const PocAssistantPourToi(super.id, {required this.suggestions});
+
+  final List<PocAssistantSuggestion> suggestions;
 }
 
 /// Ligne centrée qui confirme un changement dans le plan ; [actionAnnulable] propose de revenir en arrière.
@@ -433,16 +555,27 @@ enum PocAssistantGeste {
   /// Essai « Albert » : l'entraînement à un entretien commence, ou s'arrête.
   entretien,
   arreterEntretien,
+
+  /// Lumo : les rappels (maquettes O3, O4, R2, B1).
+  rappelsNotification,
+  rappelsFrequence,
+  preparerRelance,
+  relancePlusTard,
+  pourquoiRappel,
+  offresPasInteresse,
 }
 
 class PocAssistantChoix {
-  const PocAssistantChoix(this.libelle, this.geste, {this.cible});
+  const PocAssistantChoix(this.libelle, this.geste, {this.cible, this.emoji});
 
   final String libelle;
   final PocAssistantGeste geste;
 
   /// Action ou objectif concerné par le geste, s'il y en a un.
   final String? cible;
+
+  /// Lumo (maquette O2) : l'emoji de la pastille, quand le choix est montré comme une « option de question ».
+  final String? emoji;
 }
 
 /// Bandeau qui imite une notification reçue le lendemain : rien n'est envoyé par le système du téléphone.

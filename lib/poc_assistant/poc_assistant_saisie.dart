@@ -77,6 +77,7 @@ class PocAssistantSaisie extends StatefulWidget {
     this.avecPhoto = false,
     this.onPhoto,
     this.enEntretien = false,
+    this.avecMention = true,
   });
 
   final TextEditingController controller;
@@ -93,6 +94,10 @@ class PocAssistantSaisie extends StatefulWidget {
 
   /// Essai « Albert » : le jeune répond au recruteur. Sa réponse peut tenir sur plusieurs lignes.
   final bool enEntretien;
+
+  /// Lumo : « Lumo est une IA : il peut se tromper. Rien n'est gardé. », sous le champ. Absente tant que le bonjour
+  /// est seul à l'écran : la note en tête du fil le dit déjà (maquette O2).
+  final bool avecMention;
 
   @override
   State<PocAssistantSaisie> createState() => _PocAssistantSaisieState();
@@ -121,7 +126,27 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
     if (mounted) setState(() {});
   }
 
-  bool get _peutEnvoyer => widget.controller.text.trim().isNotEmpty && !widget.enAttente;
+  bool get _aDuTexte => widget.controller.text.trim().isNotEmpty;
+
+  /// Lumo (maquette O2) : un seul bouton, à droite du champ. Le micro tant que le champ est vide ; « Envoyer » dès
+  /// que le jeune a écrit ou dicté quelque chose ; « Arrêter la dictée » pendant qu'il parle.
+  Widget _bouton() {
+    if (_ecoute) {
+      return PocBoutonIcone(
+        icone: DsfrIcons.mediaStopCircleFill,
+        libelle: PocAssistantTextes.arreterDictee,
+        onPressed: _arreterDictee,
+      );
+    }
+    if (_aDuTexte) {
+      return PocBoutonIcone(
+        icone: DsfrIcons.businessSendPlaneFill,
+        libelle: PocAssistantTextes.envoyer,
+        onPressed: widget.enAttente ? null : _envoyer,
+      );
+    }
+    return PocBoutonIcone(icone: DsfrIcons.mediaMicLine, libelle: PocAssistantTextes.dicter, onPressed: _dicter);
+  }
 
   void _envoyer() {
     final demande = widget.controller.text.trim();
@@ -188,11 +213,14 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (widget.avecPhoto) ...[
-                  PocBoutonIcone(
-                    icone: DsfrIcons.businessAttachmentLine,
-                    libelle: PocAssistantTextes.cvJoindre,
-                    variante: PocBoutonIconeVariante.secondaire,
-                    onPressed: widget.enAttente || _ecoute ? null : widget.onPhoto,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DsfrSpacings.s0v5),
+                    child: PocBoutonIcone(
+                      icone: DsfrIcons.businessAttachmentLine,
+                      libelle: PocAssistantTextes.cvJoindre,
+                      variante: PocBoutonIconeVariante.secondaire,
+                      onPressed: widget.enAttente || _ecoute ? null : widget.onPhoto,
+                    ),
                   ),
                   const SizedBox(width: DsfrSpacings.s1w),
                 ],
@@ -212,7 +240,7 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
                                     : widget.enEntretien
                                     ? PocAssistantTextes.entretienLabel
                                     : PocAssistantTextes.saisieLabel,
-                                style: DsfrTextStyle.bodySm(color: couleurLabel),
+                                style: DsfrTextStyle.bodyXs(color: couleurLabel),
                               ),
                             ),
                             if (_ecoute) ...[
@@ -254,25 +282,10 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
                   ),
                 ),
                 const SizedBox(width: DsfrSpacings.s1w),
-                if (_ecoute)
-                  PocBoutonIcone(
-                    icone: DsfrIcons.mediaStopCircleFill,
-                    libelle: PocAssistantTextes.arreterDictee,
-                    onPressed: _arreterDictee,
-                  )
-                else
-                  PocBoutonIcone(
-                    icone: DsfrIcons.mediaMicLine,
-                    libelle: PocAssistantTextes.dicter,
-                    variante: PocBoutonIconeVariante.secondaire,
-                    onPressed: _dicter,
-                  ),
-                const SizedBox(width: DsfrSpacings.s1w),
-                PocBoutonIcone(
-                  icone: DsfrIcons.businessSendPlaneFill,
-                  libelle: PocAssistantTextes.envoyer,
-                  variante: _ecoute ? PocBoutonIconeVariante.secondaire : PocBoutonIconeVariante.primaire,
-                  onPressed: _peutEnvoyer ? _envoyer : null,
+                // Le champ DSFR garde 2 px pour son contour de focus : le bouton s'aligne sur le trait du champ.
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DsfrSpacings.s0v5),
+                  child: _bouton(),
                 ),
               ],
             ),
@@ -281,6 +294,14 @@ class _PocAssistantSaisieState extends State<PocAssistantSaisie> {
               Text(
                 PocAssistantTextes.dicteeIndisponible,
                 style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultError(context)),
+              ),
+            ],
+            if (widget.avecMention) ...[
+              const SizedBox(height: DsfrSpacings.s1w),
+              Text(
+                PocAssistantTextes.saisieMention,
+                textAlign: TextAlign.center,
+                style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
               ),
             ],
           ],

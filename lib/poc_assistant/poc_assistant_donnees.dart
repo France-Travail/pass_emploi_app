@@ -291,3 +291,11 @@ class PocAssistantDonnees {
     );
   }
 }
+
+/// Lumo (maquettes R1, R2, B1, A1) : le scénario de la démo. Une candidature que le jeune a déclarée dans
+/// l'application il y a dix jours, restée sans réponse. Rien de réel : ni l'entreprise ni le poste n'existent.
+const pocAssistantCandidatureDeDemo = PocAssistantCandidature(
+  entreprise: 'TransLog Nord',
+  poste: 'agent logistique en alternance',
+  jours: 10,
+);

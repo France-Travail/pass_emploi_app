@@ -3,9 +3,9 @@ import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
+import 'package:pass_emploi_app/poc_assistant/lumo_demarrage.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_fenetres.dart';
-import 'package:pass_emploi_app/poc_assistant/poc_assistant_intro.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_marque.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_modele.dart';
 import 'package:pass_emploi_app/poc_assistant/poc_assistant_textes.dart';
@@ -13,15 +13,16 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_accessible_toggle_switch.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_profil_tile.dart';
 import 'package:pass_emploi_app/widgets/snack_bar/show_snack_bar.dart';
 
-// POC « assistant IA » : les réglages de l'assistant. Le jeune choisit ses rappels, relit ce que fait l'assistant et
-// peut effacer sa conversation. La partie « Démonstration » sert à montrer les rappels sans attendre le lendemain.
+// POC « assistant IA » : les réglages de Lumo. Le jeune choisit ses rappels et leur fréquence, relit ce que fait Lumo
+// et peut effacer sa conversation. La partie « Démonstration » sert à montrer les rappels sans attendre le lendemain.
 
-/// Le bouton de l'en-tête de l'onglet « Lumo ».
+/// Le bouton de l'en-tête de l'onglet « Lumo » : la roue des réglages (maquettes du 11/12/2026).
 IconButton pocAssistantBoutonReglages(BuildContext context) {
   return IconButton(
     onPressed: () => Navigator.of(context).push(PocAssistantReglagesPage.route()),
@@ -34,7 +35,7 @@ IconButton pocAssistantBoutonReglages(BuildContext context) {
         child: Padding(
           padding: const EdgeInsets.all(DsfrSpacings.s1w),
           child: Icon(
-            DsfrIcons.mediaEqualizerLine,
+            DsfrIcons.systemSettings5Line,
             color: DsfrColorDecisions.textActionHighBlueFrance(context),
             size: DsfrSpacings.s3w,
           ),
@@ -60,7 +61,9 @@ class PocAssistantReglagesPage extends StatefulWidget {
 
 class _PocAssistantReglagesPageState extends State<PocAssistantReglagesPage> {
   final PocAssistant _assistant = PocAssistant.instance;
-  bool _sansRappel = false;
+
+  // Démo : pourquoi le dernier « Passer au lendemain » n'a amené aucun rappel.
+  String? _sansRappel;
 
   Future<void> _effacer() async {
     final confirme = await PocAssistantFenetreEffacer.show(context);
@@ -74,8 +77,13 @@ class _PocAssistantReglagesPageState extends State<PocAssistantReglagesPage> {
     final store = StoreProvider.of<AppState>(context, listen: false);
     final rappel = _assistant.passerAuLendemain(PocAssistantContexte.depuis(store.state));
     if (!rappel) {
-      setState(() => _sansRappel = true);
-      A11yUtils.announce(PocAssistantTextes.demoLendemainSansRappel);
+      final raison = switch (_assistant.dernierLendemain) {
+        PocAssistantLendemain.rappelsCoupes => PocAssistantTextes.demoLendemainRappelsCoupes,
+        PocAssistantLendemain.limiteAtteinte => PocAssistantTextes.demoLendemainLimite(_assistant.rappelsParSemaine),
+        _ => PocAssistantTextes.demoLendemainSansRappel,
+      };
+      setState(() => _sansRappel = raison);
+      A11yUtils.announce(raison);
       return;
     }
     store.dispatch(HandleDeepLinkAction(PocAccueilDeepLink(), DeepLinkOrigin.inAppNavigation));
@@ -134,6 +142,10 @@ class _PocAssistantReglagesPageState extends State<PocAssistantReglagesPage> {
                   valeur: _assistant.rappelsNotification,
                   onChanged: _assistant.reglerRappelsNotification,
                 ),
+                const SizedBox(height: DsfrSpacings.s2w),
+                const DsfrDivider(),
+                const SizedBox(height: DsfrSpacings.s2w),
+                _Frequence(parSemaine: _assistant.rappelsParSemaine, onChanged: _assistant.reglerRappelsParSemaine),
                 const SizedBox(height: DsfrSpacings.s4w),
                 const _TitreDeSection(PocAssistantTextes.reglagesConversation),
                 const SizedBox(height: DsfrSpacings.s2w),
@@ -142,7 +154,7 @@ class _PocAssistantReglagesPageState extends State<PocAssistantReglagesPage> {
                   iconBackgroundColor: DsfrColors.blueFrance925,
                   title: PocAssistantTextes.reglagesCeQuIlFait,
                   description: PocAssistantTextes.reglagesCeQuIlFaitAide,
-                  onTap: () => Navigator.of(context).push(PocAssistantIntroPage.route()),
+                  onTap: () => PocLumoDemarrage.show(context),
                 ),
                 const SizedBox(height: DsfrSpacings.s1w),
                 DsfrProfilTile(
@@ -209,6 +221,47 @@ class _TitreDeSection extends StatelessWidget {
   }
 }
 
+/// « Changer la fréquence » (maquette O4) : Lumo écrit au plus un jour ou deux par semaine, au choix du jeune.
+class _Frequence extends StatelessWidget {
+  const _Frequence({required this.parSemaine, required this.onChanged});
+
+  final int parSemaine;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          PocAssistantTextes.reglagesFrequence,
+          style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textLabelGrey(context)),
+        ),
+        const SizedBox(height: DsfrSpacings.s0v5),
+        Text(
+          PocAssistantTextes.reglagesFrequenceAide,
+          style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
+        ),
+        for (var choix = 1; choix <= pocAssistantRappelsParSemaineAuPlus; choix++)
+          Padding(
+            padding: const EdgeInsets.only(top: DsfrSpacings.s1w),
+            // A11y 9.6 : chaque choix reprend la question, affichée au-dessus.
+            child: GroupLabelSemantics(
+              groupLabel: PocAssistantTextes.reglagesFrequence,
+              child: DsfrRadioButton<int>(
+                label: PocAssistantTextes.reglagesFrequenceChoix(choix),
+                value: choix,
+                groupValue: parSemaine,
+                size: DsfrComponentSize.md,
+                onChanged: (valeur) => onChanged(valeur ?? choix),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Outils de la démo, séparés des réglages du jeune par un encadré : ils ne feront pas partie de l'app.
 class _Demonstration extends StatelessWidget {
   const _Demonstration({
@@ -222,7 +275,9 @@ class _Demonstration extends StatelessWidget {
   });
 
   final bool panneSimulee;
-  final bool sansRappel;
+
+  /// null tant que « Passer au lendemain » amène un rappel ; sinon, la raison à afficher.
+  final String? sansRappel;
   final VoidCallback onLendemain;
   final ValueChanged<bool> onPanne;
 
@@ -255,12 +310,9 @@ class _Demonstration extends StatelessWidget {
             ),
             const SizedBox(height: DsfrSpacings.s1w),
             Text(PocAssistantTextes.demoLendemainAide, style: aide),
-            if (sansRappel) ...[
+            if (sansRappel case final raison?) ...[
               const SizedBox(height: DsfrSpacings.s1w),
-              Text(
-                PocAssistantTextes.demoLendemainSansRappel,
-                style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context)),
-              ),
+              Text(raison, style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textDefaultGrey(context))),
             ],
             const SizedBox(height: DsfrSpacings.s3w),
             DsfrAccessibleToggleSwitch(

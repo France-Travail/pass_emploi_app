@@ -5,11 +5,7 @@
 abstract final class PocAssistantTextes {
   static const badgeIa = "IA";
 
-  // Accueil : la ligne de l'assistant et le rappel de rendez-vous.
-  static const ligneInvite = "Écris à ton assistant IA…";
-  static const ligneA11y = "Écrire à mon assistant IA";
-  static String ligneA11yMot(String mot) => "Mon assistant IA\u{00A0}: $mot";
-  static const ligneAjoute = "C’est ajouté à ton plan";
+  // Accueil : ce que dit un rappel de Lumo, et le rappel de rendez-vous.
   static String ligneReprise(String nomCourt) => "On reprend $nomCourt\u{00A0}?";
   static String ligneFil(String nomCourt) => "Une idée pour $nomCourt";
   static String ligneEvenement(String nomCourt) => "Un événement pour $nomCourt";
@@ -22,11 +18,6 @@ abstract final class PocAssistantTextes {
   static String rdvA11y(String jour, String lieu) => "$rdvSurtitre\u{00A0}: $jour à 14 heures. $rdvTitre, $lieu";
 
   // Présentation, à la première ouverture.
-  static const introTitre = "Ton assistant";
-  static const introChapo =
-      "Je t’aide à trouver des aides, des services et des offres, et à avancer dans ton plan d’action.";
-  static const introPlan = "Je connais ton plan d’action et tes réponses au questionnaire.";
-  static const introErreur = "Je suis une intelligence artificielle\u{00A0}: je peux me tromper.";
   static const introConseiller =
       "Ton conseiller ne lit pas nos échanges. Il voit seulement les actions que tu déclares.";
   static const introPrudence = "N’écris pas de mot de passe, de numéro de sécurité sociale ni de détails médicaux.";
@@ -34,7 +25,7 @@ abstract final class PocAssistantTextes {
   static const donneesTitre = "Comment mes données sont utilisées";
   static const donneesMessages =
       "Tes messages servent seulement à chercher des aides, des services et des offres pour toi.";
-  static const donneesEffacer = "Tu peux effacer ta conversation quand tu veux, depuis les réglages de l’assistant.";
+  static const donneesEffacer = "Tu peux effacer ta conversation quand tu veux, depuis les réglages de Lumo.";
   static const donneesProvisoire = "Cette page sera complétée avant la mise en service de l’assistant.";
 
   // Lumo (maquettes du 11/12/2026) : la barre du bas du mode démo. L'assistant a son onglet, « Lumo », et « Offres »
@@ -43,12 +34,174 @@ abstract final class PocAssistantTextes {
   static const lumoOngletRappelA11y = "Lumo, un rappel t’attend";
   static const ongletSolutions = "Solutions";
 
+  // Lumo, démarrage (maquette O1) : la présentation, dans une fenêtre du bas, à la première ouverture.
+  static const lumoSalut = "Salut\u{00A0}! Moi, c’est Lumo 👋";
+  static const lumoRole = "Je t’aide à trouver des réponses et à avancer dans tes démarches.";
+  static const lumoIaTitre = "Je suis une intelligence artificielle";
+  static const lumoIaTexte = "Je peux me tromper. Pour une info importante, vérifie avec ton conseiller.";
+  static const lumoGardeTitre = "Rien n’est gardé";
+  static const lumoGardeTexte =
+      "La conversation s’efface chaque jour. Ne donne pas d’infos sensibles\u{00A0}: santé, numéro de sécurité "
+      "sociale…";
+  static const lumoInfos = "Comment tes infos sont utilisées";
+  static const lumoAlbert = "Basé sur Albert, l’IA de l’État. Il cherche seulement dans l’app.";
+
+  // Lumo, le fil (maquettes O2, A2, A3).
+  static const noteIa = "Les réponses sont écrites par une IA. Elles peuvent contenir des erreurs.";
+  static const noteIaLien = "En savoir plus";
+  static String salutTitre(String prenom) => prenom.isEmpty ? "Salut 👋" : "Salut $prenom 👋";
+  static const salutTexte =
+      "Je cherche pour toi dans l’app\u{00A0}: les offres, les événements, les métiers et les services.";
+  static const parQuoiCommencer = "Par quoi tu veux commencer\u{00A0}?";
+  static const indiceEcrire = "Tu peux aussi écrire ou dicter ta question en bas.";
+  static const saisieMention = "Lumo est une IA\u{00A0}: il peut se tromper. Rien n’est gardé.";
+  static const avisQuestion = "Cette réponse t’aide\u{00A0}?";
+  static const pointsClesA11y = "Points clés";
+  static const sources = "Sources";
+  // Ce que Lumo a regardé pour répondre, quand ce n'est pas une ligne du référentiel.
+  static const sourceRecherche = "Recherche de l’app";
+  static const sourcePlan = "Ton plan d’action";
+  static const sourceEvenements = "Événements de l’app";
+  static const pourAllerPlusLoin = "Pour aller plus loin";
+  static const besoinDUnePersonne = "Besoin d’une personne\u{00A0}?";
+  static const nouvelleConversation = "Nouvelle conversation";
+  static const nouvelleConversationTitre = "Commencer une nouvelle conversation\u{00A0}?";
+  static const nouvelleConversationTexte =
+      "Tes messages avec Lumo seront effacés. Tes rappels, ton plan d’action et ton agenda ne changent pas.";
+  static const nouvelleConversationConfirmer = "Nouvelle conversation";
+  static const rappelSignature = "Rappel";
+
+  // Lumo, la carte d'une recherche préparée (maquettes A3, B1).
+  static const voirLesOffres = "Voir les offres";
+  static const creerUneAlerte = "Créer une alerte";
+  static String autourDe(String commune, [int? rayonKm]) =>
+      rayonKm == null ? "Autour de $commune" : "Autour de $commune · $rayonKm\u{00A0}km";
+  static const rechercheDescription = "J’ouvre la page de recherche de l’app.";
+  static const rechercheDescriptionPrete = "J’ouvre les offres avec ta recherche prête.";
+
+  // Lumo, démo sans Albert : la réponse à une demande d'alternance (maquette A3).
+  static String alternanceReponse({required bool logistique, required bool presDeChezToi}) =>
+      "J’ai préparé ta recherche d’${logistique ? 'alternances en logistique' : 'offres en alternance'}"
+      "${presDeChezToi ? ', près de chez toi' : ''}. Les offres sont dans l’onglet Solutions.";
+  static const alternanceLogistiqueTitre = "Alternances en logistique";
+  static const alternanceLogistiqueMots = "logistique";
+  static const pointAlternance = "L’alternance mêle cours et travail en entreprise, avec un salaire.";
+  static const pointAlerte = "Crée une alerte pour recevoir les nouvelles offres.";
+  static const tagEmploi = "Emploi";
+  static const tagAlternance = "Alternance";
+  static const tagServiceCivique = "Service civique";
+  static const tagImmersion = "Immersion";
+  static const tagEvenements = "Événements";
+
+  // Lumo, les rappels (maquettes O3, O4).
+  static const rappelsProposition = "Je peux aussi te faire des rappels, pour ne rien laisser passer.";
+  static const rappelsQuand = "Je t’écris ici quand\u{00A0}:";
+  static const rappelsCandidature = "une candidature reste sans réponse";
+  static const rappelsAction = "une action de ton plan est à faire";
+  static const rappelsRdv = "un rendez-vous ou un événement approche";
+  static const rappelsCeQueJeRegarde =
+      "Pour ça, je regarde ton plan d’action, tes candidatures et ton agenda. Pas tes messages avec ton conseiller.";
+  static const rappelsOui = "Oui, active les rappels";
+  static const rappelsNoteTitre = "C’est noté ✅";
+  static const rappelsNoteTexte =
+      "Quand j’ai un rappel, je te l’écris ici. Tu verras une pastille sur l’onglet Lumo et un message sur ton "
+      "accueil.";
+  static String rappelsFrequenceTexte(int parSemaine) => "Je t’écris au maximum $parSemaine fois par semaine.";
+  static const rappelsAussiNotification = "Me prévenir aussi par notification";
+  static const rappelsChangerFrequence = "Changer la fréquence";
+  static const rappelsArreter = "Tu peux tout arrêter dans les paramètres.";
+  static const rappelsNotificationActivee = "C’est fait\u{00A0}: je te préviens aussi par notification.";
+  static const rappelsRefuses = "D’accord. Tu pourras les activer quand tu veux, dans les paramètres.";
+  static const rappelsActives = "Rappels activés";
+
+  // Lumo, un rappel dans le fil et sur l'accueil (maquettes R1, R2, B1). Scénario de la démo : une candidature que
+  // le jeune a déclarée dans l'application, et de nouvelles offres. Lumo ne dit jamais plus que ce que le jeune a noté.
+  static const tuileRappel = "Un rappel de Lumo";
+  static String tuileRappelA11y(String mot) => "Un rappel de Lumo\u{00A0}: $mot. Ouvrir Lumo";
+  static String tuileCandidature(String entreprise, int jours) =>
+      "Relance $entreprise\u{00A0}: sans réponse depuis $jours jours";
+  static const tuileOffres = "De nouvelles alternances de cariste près de chez toi";
+  static String rappelCandidature(String prenom, String entreprise, int jours) =>
+      "Salut${prenom.isEmpty ? '' : ' $prenom'}\u{00A0}! Tu as postulé chez $entreprise il y a $jours jours, sans "
+      "réponse. On regarde ça ensemble\u{00A0}?";
+  static String notificationCandidatureTitre(String entreprise) => "Relancer $entreprise\u{00A0}?";
+  static String notificationCandidatureCorps(int jours) =>
+      "Tu as postulé il y a $jours jours, sans réponse. Lumo peut préparer un message.";
+  static const notificationOffresTitre = "De nouvelles offres pour toi";
+  static const notificationOffresCorps = "Des alternances de cariste sont parues près de chez toi.";
+  static const relanceOui = "Oui, prépare un message";
+  static const pourquoiRappel = "Pourquoi ce rappel\u{00A0}?";
+  // L'app sait que le jeune a dit avoir postulé ; elle ne sait pas si l'employeur a répondu.
+  static String reponsePourquoiRappel(String entreprise, int jours) =>
+      "Tu as noté dans l’app avoir postulé chez $entreprise il y a $jours jours. Je ne sais pas si on t’a répondu\u{00A0}: "
+      "c’est pour ça que je te pose la question. Tu peux arrêter mes rappels dans les paramètres.";
+  static const relancePreparation = "Je prépare ton message.";
+  static const relanceIntro =
+      "Voici un message que tu peux envoyer. Relis-le, puis mets ton prénom et ton nom à la fin.";
+  static const relanceTitre = "Message de relance";
+  static const relanceCopier = "Copier le message";
+  static const relanceCopie = "Message copié";
+  static const relanceConseil = "Envoie-le par e-mail, en réponse à ta candidature.";
+  static const relanceSignature = "[Ton prénom et ton nom]";
+  static String relanceMessage(String poste, String entreprise, int jours) =>
+      "Bonjour,\n\nJe reviens vers vous concernant ma candidature pour le poste ${_de(poste)} chez $entreprise, envoyée "
+      "il y a $jours jours. Ce poste m’intéresse toujours et je reste disponible pour un échange. Pourriez-vous "
+      "m’indiquer où en est le recrutement\u{00A0}?\n\nCordialement,\n$relanceSignature";
+  static const relancePlusTardReponse = "Ça marche, je t’en reparle dans quelques jours.";
+  static const rappelOffres =
+      "De nouvelles alternances de cariste sont parues près de chez toi. Elles correspondent à ta piste logistique.";
+  static const rappelOffresTitre = "Cariste en alternance";
+  static const rappelOffresMots = "cariste";
+  static const rappelOffresDescription = "Les offres parues cette semaine, filtres déjà mis.";
+  static const rappelOffresRayonKm = 30;
+  static const rappelOffresPublieesDepuisJours = 7;
+  static const offresPasInteresse = "Ça ne m’intéresse pas";
+  static const reponseOffresPasInteresse = "D’accord, je ne te propose plus ces offres.";
+  static const rappelAutreQuestion =
+      "Tu peux aussi me poser une question sur une offre, un événement, un métier ou un service de l’app.";
+  static const indiceAutreQuestion = "Tu peux aussi me poser une autre question en bas de l’écran.";
+  static const questionPermis = "Le permis me bloque, je fais comment\u{00A0}?";
+  static const questionJobDating = "Un job dating, ça se passe comment\u{00A0}?";
+
+  // Lumo, « Pour toi » (maquette A1) : quand le jeune revient dans l'onglet, fil vide.
+  static const pourToi = "Pour toi";
+  static String pourToiNombre(int nombre) => nombre == 1 ? "1 suggestion" : "$nombre suggestions";
+  static const pourToiDApres = "D’après ton plan d’action et tes candidatures.";
+  static const pourquoiSuggestion = "Pourquoi cette suggestion\u{00A0}?";
+  static const poseTaQuestion = "Pose ta question";
+  static const poseTaQuestionAide = "Je cherche dans les offres, les événements, les métiers et les services de l’app.";
+  static const pourToiOffresSurtitre = "Offres pour toi";
+  static const pourToiOffresTitre = "Nouvelles alternances de cariste";
+  static String pourToiOffresTexte(String commune) =>
+      "Elles correspondent à ta piste logistique${commune.isEmpty ? '' : ', autour de $commune'}. Je t’emmène sur "
+      "les offres, filtres déjà mis.";
+  static String pourToiOffresPourquoi(String commune) =>
+      "Parce que tu as regardé des offres de logistique en alternance${commune.isEmpty ? '' : ', autour de $commune'}.";
+  static const pourToiRelanceSurtitre = "Relance";
+  static String pourToiRelanceTitre(String entreprise) => "Relancer $entreprise";
+  static String pourToiRelanceTexte(String poste, int jours) =>
+      "Tu as postulé il y a $jours jours au poste ${_de(poste)}, sans réponse. Une relance montre ta motivation.";
+  static const pourToiRelanceAction = "Écrire la relance";
+  static String pourToiRelancePourquoi(String entreprise, int jours) =>
+      "Parce que tu as noté dans l’app avoir postulé chez $entreprise il y a $jours jours. Je ne sais pas si on t’a "
+      "répondu.";
+  static const pourToiEvenementSurtitre = "Événement";
+  static String pourToiEvenementTexte(String creneau, {required bool aDistance, String? organisateur}) => [
+    "$creneau.",
+    if (aDistance) "À suivre depuis chez toi.",
+    if (organisateur != null && organisateur.isNotEmpty) "Organisé par $organisateur.",
+  ].join(" ");
+  static String pourToiEvenementPourquoi(String nomCourtPour) =>
+      "Parce que cet événement peut t’aider pour $nomCourtPour, un objectif de ton plan d’action.";
+  static const questionAlternance = "Je cherche une alternance en logistique";
+  static const questionCariste = "Ça fait quoi, un cariste\u{00A0}?";
+
   // Onglet Lumo : réglages, zone de saisie.
-  static const reglagesA11y = "Réglages de mon assistant";
-  static const saisieLabel = "Écris à ton assistant";
+  static const reglagesA11y = "Réglages de Lumo";
+  static const saisieLabel = "Ta question";
   static const saisieEcoute = "Je t’écoute…";
-  static const saisiePlaceholder = "Écris ta demande…";
-  static const dicter = "Dicter ma demande";
+  static const saisiePlaceholder = "Écris ou dicte ta question";
+  static const dicter = "Dicter ma question";
   static const arreterDictee = "Arrêter la dictée";
   static const dicteeIndisponible = "La dictée n’est pas disponible sur cet appareil.";
   static const envoyer = "Envoyer";
@@ -56,19 +209,15 @@ abstract final class PocAssistantTextes {
   // Fil de la conversation.
   static const aujourdhui = "Aujourd’hui";
   static const hier = "Hier";
-  static const signature = "Assistant IA";
+  static const signature = "Lumo";
   static const messageDeMoi = "Mon message";
-  static const messageDeLAssistant = "Message de mon assistant";
+  static const messageDeLAssistant = "Message de Lumo";
   static const pouceOui = "Cette réponse m’aide";
   static const pouceNon = "Cette réponse ne m’aide pas";
   static const merciAvis = "Merci pour ton retour";
-  static const recherche = "Je cherche dans les services…";
+  static const recherche = "Je cherche dans les services de l’app.";
   static const nonEnvoye = "Non envoyé";
 
-  static String bonjour(String prenom) =>
-      "Bonjour $prenom 👋 Je peux t’aider à avancer sur ton plan d’action, ou chercher autre chose avec toi. "
-      "Par quoi on commence\u{00A0}?";
-  static const ideesPlan = "Des idées à partir de ton plan\u{00A0}:";
   static const demandePermis = "Comment financer mon permis\u{00A0}?";
   static const demandeMetier = "Je ne sais pas quel métier choisir";
   static const demandeBenevolat = "Trouver une mission de bénévolat";
@@ -82,7 +231,6 @@ abstract final class PocAssistantTextes {
       ? "Voici une action que tu peux ajouter à ton plan\u{00A0}:"
       : "Voici $nombre actions que tu peux ajouter à ton plan\u{00A0}:";
   static const introPermis = "Il existe des aides pour ça.";
-  static const introMetier = "Pas de panique, ça se construit petit à petit.";
   static const introBenevolat = "Bonne idée, ça compte dans un parcours.";
   static const introFinDeMois = "Tu n’es pas seul dans ce cas, et il existe des aides.";
   static const introSante = "Ta santé compte aussi.";
@@ -122,7 +270,8 @@ abstract final class PocAssistantTextes {
   static String bravoSimple(String prenom) => "Bravo $prenom\u{00A0}! C’est enregistré.";
   static const plusTard = "Plus tard";
   static const autreChose = "Autre chose";
-  static const reponsePlusTard = "Ça marche. Je te garde la suite\u{00A0}: tu la retrouveras ici et sur l’accueil.";
+  // La conversation s'efface chaque jour : la suite se retrouve dans le plan, pas « ici ».
+  static const reponsePlusTard = "Ça marche. Tu retrouveras la suite dans ton plan d’action, sur l’accueil.";
   static const reponseAutreChose = "Dis-moi avec tes mots ce que tu cherches.";
 
   static const reponsePasEncore = "Pas de souci, tu y reviendras quand tu peux. Je te le rappelle demain\u{00A0}?";
@@ -132,8 +281,9 @@ abstract final class PocAssistantTextes {
   static const reponseRappelDemain = "C’est noté\u{00A0}: je te le rappelle demain.";
   static const reponseRappelWeekEnd = "C’est noté\u{00A0}: je te le rappelle ce week-end.";
   static const reponseRappelNon = "D’accord. Tu retrouveras cette action dans ton plan quand tu veux.";
+  // Un rappel demandé s'écrit toujours dans Lumo. Sans les rappels activés, rien ne le signale sur l'accueil.
   static const rappelsCoupes =
-      " Tes rappels sont coupés\u{00A0}: tu peux les remettre dans les réglages de l’assistant.";
+      " Tu le verras en ouvrant Lumo. Pour être prévenu dès l’accueil, active mes rappels dans les paramètres.";
 
   static const reponsePasPourMoi =
       "D’accord, je l’ai retirée de ton plan. Tu me dis pourquoi\u{00A0}? Ça m’aide à mieux te proposer.";
@@ -155,9 +305,8 @@ abstract final class PocAssistantTextes {
       "Bonjour $prenom 👋 Tu m’as demandé de te rappeler cette action. Tu as pu avancer\u{00A0}?";
   static const dejaFait = "C’est déjà fait";
   static String notificationRepriseTitre(String nomCourtPour) => "On reprend pour $nomCourtPour\u{00A0}?";
-  static String notificationRepriseCorps(String regarde) =>
-      "Hier tu as regardé $regarde. Ton assistant t’a gardé la suite.";
-  static const notificationRepriseCorpsGenerique = "Ton assistant t’a gardé la suite.";
+  static String notificationRepriseCorps(String regarde) => "Hier tu as regardé $regarde. Lumo t’a gardé la suite.";
+  static const notificationRepriseCorpsGenerique = "Lumo t’a gardé la suite.";
 
   static String filAvance(String nomCourt, int faites, int total) => faites == 1
       ? "${_majuscule(nomCourt)} avance\u{00A0}: 1 action faite sur $total. "
@@ -171,7 +320,7 @@ abstract final class PocAssistantTextes {
   static const reponsePlusDActualite =
       "C’est noté, je ne t’en reparle plus. Tu peux changer tes objectifs depuis l’accueil, avec «\u{00A0}Modifier\u{00A0}».";
   static String notificationFilTitre(String nomCourt) => "Et $nomCourt\u{00A0}?";
-  static const notificationFilCorps = "Ton assistant a une première action à te proposer.";
+  static const notificationFilCorps = "Lumo a une première action à te proposer.";
 
   static String evenement(String nomCourtPour) =>
       "Un événement tombe bien pour $nomCourtPour\u{00A0}: un webinaire sur les aides, à suivre depuis chez toi.";
@@ -185,7 +334,7 @@ abstract final class PocAssistantTextes {
 
   static const notificationMarque = "1jeune1solution";
   static const notificationMaintenant = "maintenant";
-  static const notificationA11y = "Notification de ton assistant";
+  static const notificationA11y = "Notification de Lumo";
 
   /// Ce que lit le lecteur d'écran : l'annonce, le titre puis le corps, sans double ponctuation (« ?. »).
   static String notificationLue(String titre, String corps) =>
@@ -266,46 +415,50 @@ abstract final class PocAssistantTextes {
   static const securiteFilSante = "Fil Santé Jeunes\u{00A0}: écoute des 12-25 ans";
   static const securiteSignature = "Message de sécurité";
 
-  static const panneTitre = "L’assistant ne répond pas pour le moment";
+  static const panneTitre = "Lumo ne répond pas pour le moment";
   static const panneTexte = "Réessaie dans un instant. Ton plan d’action reste disponible sur l’accueil.";
   static const reessayer = "Réessayer";
 
   // Réglages.
-  static const reglagesTitre = "Mon assistant";
+  static const reglagesTitre = "Lumo";
   static const reglagesChapo = "Choisis comment il t’aide à avancer.";
   static const reglagesRappels = "Ses rappels";
-  static const reglagesAccueil = "Une prochaine étape sur l’accueil";
-  static const reglagesAccueilAide = "Sur sa ligne, ton assistant te propose la suite de ton plan.";
+  static const reglagesAccueil = "Des rappels dans l’app";
+  static const reglagesAccueilAide = "Une tuile en haut de l’accueil et une pastille sur l’onglet Lumo.";
   static const reglagesNotification = "Des rappels par notification";
-  static const reglagesNotificationAide = "Le lendemain d’une action commencée. Au plus 1 par jour, entre 8 h et 17 h.";
+  static const reglagesNotificationAide = "Les mêmes rappels, en notification, entre 8 h et 17 h.";
+  static const reglagesFrequence = "Fréquence des rappels";
+  static const reglagesFrequenceAide = "Lumo ne t’écrit jamais plus souvent.";
+  static String reglagesFrequenceChoix(int parSemaine) => "$parSemaine fois par semaine au plus";
   static const reglagesConversation = "Ma conversation";
-  static const reglagesCeQuIlFait = "Ce que fait l’assistant";
+  static const reglagesCeQuIlFait = "Ce que fait Lumo";
   static const reglagesCeQuIlFaitAide = "Et ce qu’il ne fait pas.";
   static const reglagesEffacer = "Effacer ma conversation";
   static const reglagesEffacerAide = "Ton plan d’action et ton agenda ne changent pas.";
   static const effacerTitre = "Effacer ma conversation\u{00A0}?";
   static const effacerTexte =
-      "Tous tes échanges avec l’assistant seront supprimés. Ton plan d’action et ton agenda ne changent pas.";
+      "Tous tes échanges avec Lumo seront supprimés. Ton plan d’action et ton agenda ne changent pas.";
   static const effacerConfirmer = "Effacer";
   static const effacerFait = "Ta conversation est effacée.";
 
   static const demoTitre = "Démonstration";
   static const demoLendemain = "Passer au lendemain";
-  static const demoLendemainAide = "Pour montrer les rappels de l’assistant sans attendre.";
+  static const demoLendemainAide = "Pour montrer les rappels de Lumo sans attendre.";
   static const demoLendemainSansRappel = "Aucun rappel prévu pour ce jour-là.";
+  static String demoLendemainLimite(int parSemaine) =>
+      "Aucun rappel ce jour-là\u{00A0}: Lumo écrit au plus $parSemaine fois par semaine.";
+  static const demoLendemainRappelsCoupes = "Aucun rappel\u{00A0}: les rappels de Lumo ne sont pas activés.";
   static const demoPanne = "Simuler une panne";
   static const demoPanneAide = "Le prochain message restera sans réponse.";
 
   // Essai « Albert » (07/12/2026) : ces textes ne s'affichent que dans une version compilée avec l'adresse du serveur
   // local (voir poc_assistant_albert.dart).
-  static const signatureAlbert = "Albert (essai)";
   static const albertActive = "Essai\u{00A0}: les réponses sont rédigées par Albert, depuis ton PC";
   static const albertCoupe = "Les réponses sont de nouveau celles de la démo";
   static const demoAlbert = "Réponses rédigées par Albert";
   static const demoAlbertAide =
-      "Essai sur ton PC\u{00A0}: tes messages partent au serveur local, puis à Albert. Coupé, l’assistant reprend "
+      "Essai sur ton PC\u{00A0}: tes messages partent au serveur local, puis à Albert. Coupé, Lumo reprend "
       "ses réponses écrites à l’avance.";
-  static const rechercheSurtitre = "Recherche dans l’application";
   static const rechercheOffresEmploi = "Offres d’emploi";
   static const rechercheOffresAlternance = "Offres en alternance";
   static const rechercheServiceCivique = "Missions de service civique";
@@ -313,7 +466,6 @@ abstract final class PocAssistantTextes {
   static const rechercheEvenements = "Événements";
 
   // Essai « Albert », suite : un avis sur son CV envoyé en photo, et un entraînement à un entretien, à l'écrit.
-  static const ideesAlbert = "Des idées pour commencer\u{00A0}:";
   static const cvChoix = "Avoir un avis sur mon CV";
   static const entretienChoix = "M’entraîner à un entretien";
 
@@ -402,4 +554,8 @@ abstract final class PocAssistantTextes {
   };
 
   static String _majuscule(String texte) => texte.isEmpty ? texte : texte[0].toUpperCase() + texte.substring(1);
+
+  /// « de vendeur », « d’agent logistique » : l'élision devant une voyelle ou un h.
+  static String _de(String suite) =>
+      RegExp(r'^[aeiouyhàâéèêëîïôöùûü]', caseSensitive: false).hasMatch(suite) ? "d’$suite" : "de $suite";
 }
