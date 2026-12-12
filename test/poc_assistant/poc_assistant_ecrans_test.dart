@@ -370,6 +370,21 @@ void main() {
       expect(find.text(PocAssistantTextes.donneesMessages), findsOneWidget);
     });
 
+    testEcran('A11y : la note et son lien « En savoir plus » se lisent d’un trait, comme un lien', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await ouvrirLaConversation(tester, _Magasin(etat()));
+
+      expect(
+        tester.getSemantics(find.text(PocAssistantTextes.noteIaLien)),
+        isSemantics(
+          label: '${PocAssistantTextes.noteIa} \n${PocAssistantTextes.noteIaLien}',
+          isLink: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
     testEcran('A11y : chaque question du bonjour est un bouton, nommé par la question', (tester) async {
       final semantics = tester.ensureSemantics();
       await ouvrirLaConversation(tester, _Magasin(etat()));

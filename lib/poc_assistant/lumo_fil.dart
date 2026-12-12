@@ -35,6 +35,7 @@ class LumoNoteIa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bleu = DsfrColorDecisions.textActionHighBlueFrance(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: DsfrColorDecisions.backgroundAltGrey(context),
@@ -46,15 +47,22 @@ class LumoNoteIa extends StatelessWidget {
           TextSpan(
             text: '${PocAssistantTextes.noteIa} ',
             children: [
-              // Comme sur la maquette, le lien suit la phrase. Il reste un vrai lien, pour le doigt comme pour le
-              // lecteur d'écran.
+              // Comme sur la maquette, le lien suit la phrase, à la même taille qu'elle. Il reste un vrai lien, pour le
+              // doigt comme pour le lecteur d'écran.
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
-                child: DsfrLink(
-                  label: PocAssistantTextes.noteIaLien,
-                  size: DsfrComponentSize.sm,
-                  onTap: onEnSavoirPlus,
+                child: Semantics(
+                  link: true,
+                  child: InkWell(
+                    onTap: onEnSavoirPlus,
+                    child: Text(
+                      PocAssistantTextes.noteIaLien,
+                      style: DsfrTextStyle.bodyXs(
+                        color: bleu,
+                      ).copyWith(decoration: TextDecoration.underline, decorationColor: bleu),
+                    ),
+                  ),
                 ),
               ),
             ],
