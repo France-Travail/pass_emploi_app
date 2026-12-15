@@ -75,22 +75,44 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('indication explicite (destination non dite par le libellé)', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExternalLinkSemantics(
-            label: 'Pas vraiment',
-            hint: 'Ouvre un formulaire de retour',
-            url: 'https://tally.so/r/x',
-            onTap: () {},
-            child: const SizedBox(width: 50, height: 50),
+    Future<void> pumpWithHint(WidgetTester tester) => tester.pumpWidget(
+          MaterialApp(
+            home: ExternalLinkSemantics(
+              label: 'Pas vraiment',
+              hint: 'Ouvre un formulaire de retour',
+              url: 'https://tally.so/r/x',
+              onTap: () {},
+              child: const SizedBox(width: 50, height: 50),
+            ),
           ),
-        ),
-      );
+        );
+
+    // Contre-audit du 15/12/2026 : nom et aide séparés étaient lus par TalkBack sans l'indication de lien.
+    testWidgets('Android : indication explicite à la fin du nom du lien', (tester) async {
+      final handle = tester.ensureSemantics();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await pumpWithHint(tester);
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Pas vraiment, Ouvre un formulaire de retour'))
+          .getSemanticsData();
+      expect(data.hint, isEmpty);
+      expect(data.flagsCollection.isLink, isTrue);
+      expect(data.linkUrl, Uri.parse('https://tally.so/r/x'));
+
+      debugDefaultTargetPlatformOverride = null;
+      handle.dispose();
+    });
+
+    testWidgets('iOS : indication explicite (destination non dite par le libellé)', (tester) async {
+      final handle = tester.ensureSemantics();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pumpWithHint(tester);
 
       final data = tester.getSemantics(find.bySemanticsLabel('Pas vraiment')).getSemanticsData();
       expect(data.hint, 'Ouvre un formulaire de retour');
+
+      debugDefaultTargetPlatformOverride = null;
       handle.dispose();
     });
   });
