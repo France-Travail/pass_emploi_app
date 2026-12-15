@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 
 /// A11y 10.2 (audit RAAM du 15/10/2026) : ramène en haut le contenu de l'écran qui défile verticalement.
 ///
@@ -10,6 +11,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Concerne toutes les zones qui défilent verticalement de la page (route) qui contient [context], sauf le
 /// défilement interne des champs de saisie et les sélecteurs à roue (le faire défiler changerait la valeur choisie).
+/// Le haut est le haut visible : pour une liste inversée (messagerie), le plus ancien élément chargé.
 /// Sans lecteur d'écran, rien ne change : seul le focus d'accessibilité déclenche le retour en haut.
 void scrollScreenToTopForA11y(BuildContext context) {
   if (!context.mounted) return;
@@ -35,7 +37,28 @@ void scrollScreenToTopForA11y(BuildContext context) {
 void _scrollToTop(ScrollPosition position) {
   if (position.axis != Axis.vertical || position is PageMetrics || position is FixedExtentMetrics) return;
   if (!position.hasContentDimensions || !position.hasPixels) return;
+  if (position.axisDirection == AxisDirection.up) return _scrollReversedToTop(position);
   if (position.pixels > position.minScrollExtent) position.jumpTo(position.minScrollExtent);
+}
+
+/// Liste inversée (messagerie, actualités Mission Locale) : elle s'ouvre en bas, sur les derniers éléments, et son
+/// haut visible (le plus ancien élément chargé) est maxScrollExtent. Ramenée à minScrollExtent, elle restait sur les
+/// derniers messages et la lecture sautait les plus anciens.
+void _scrollReversedToTop(ScrollPosition position) {
+  // À l'ouverture de l'écran, le focus que l'application donne au titre ou au dernier message ne déplace pas la liste.
+  if (AutoFocusA11y.justRequested) return;
+  if (position.pixels >= position.maxScrollExtent) return;
+  position.jumpTo(position.maxScrollExtent);
+  // Liste construite à la demande (actualités) : tant que ses plus anciens éléments n'étaient pas construits,
+  // maxScrollExtent n'était qu'une estimation. Une seule reprise, pour ne pas enchaîner les chargements d'historique.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final scrollable = position.context;
+    if (scrollable is! ScrollableState || !scrollable.mounted) return;
+    final current = scrollable.position;
+    if (current.hasContentDimensions && current.pixels < current.maxScrollExtent) {
+      current.jumpTo(current.maxScrollExtent);
+    }
+  });
 }
 
 /// Ramène en haut le contenu de l'écran quand [child] reçoit le focus du lecteur d'écran

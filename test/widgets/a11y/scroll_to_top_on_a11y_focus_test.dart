@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/chat/chat_list_view.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 
@@ -181,6 +183,96 @@ void main() {
     expect(horizontal.offset, 400);
     expect(wheel.selectedItem, 10);
     expect(field.offset, 100);
+    semantics.dispose();
+  });
+
+  group('liste inversée (Messages, E11-10.2)', () {
+    // Comme ChatHomePage et ChatPage : le titre se donne le focus à l'ouverture, la liste inversée s'ouvre sur les
+    // derniers messages (en bas) et le dernier message se donne aussi le focus.
+    Widget chat() {
+      return MaterialApp(
+        home: Scaffold(
+          appBar: const PrimaryAppBar(title: 'Messages', withAutofocusA11y: true),
+          body: SingleChildScrollView(
+            reverse: true,
+            child: Column(
+              children: [
+                ChatListView(
+                  reversedItems: List.filled(40, null),
+                  itemBuilder: (context, index) {
+                    final message = SizedBox(height: 80, child: Text('Message $index'));
+                    return index == 0 ? AutoFocusA11y(child: message) : message;
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    double top(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dy;
+
+    testWidgets('le focus sur le titre place la liste sur le plus ancien message', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(chat());
+      await tester.pump(const Duration(seconds: 4));
+      final position = mainPosition(tester);
+      expect(position.pixels, 0);
+      expect(top(tester, 'Message 39'), lessThan(0));
+
+      focus(tester, find.text('Messages'));
+      await tester.pump();
+
+      expect(position.maxScrollExtent, greaterThan(0));
+      expect(position.pixels, position.maxScrollExtent);
+      expect(top(tester, 'Message 39'), inInclusiveRange(PrimaryAppBar.toolBarHeight, 200));
+      semantics.dispose();
+    });
+
+    testWidgets('à l’ouverture, le focus donné au titre ne déplace pas la liste, qui reste sur les derniers messages', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(chat());
+      await tester.pump(const Duration(milliseconds: 200));
+      final position = mainPosition(tester);
+
+      // TalkBack suit la demande de focus du titre (AutoFocusA11y), puis celle du dernier message.
+      focus(tester, find.text('Messages'));
+      await tester.pump();
+
+      expect(position.pixels, 0);
+      expect(top(tester, 'Message 0'), lessThan(600));
+      semantics.dispose();
+    });
+  });
+
+  // Onglet « Ma mission locale » de l'écran Messages : liste inversée construite à la demande.
+  testWidgets('liste inversée construite à la demande : le focus sur le titre atteint le plus ancien élément', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          appBar: const PrimaryAppBar(title: 'Messages'),
+          body: ListView.builder(
+            reverse: true,
+            itemCount: 300,
+            itemBuilder: (_, i) => SizedBox(height: 40.0 + (i % 7) * 37, child: Text('Actualité $i')),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 4));
+
+    focus(tester, find.text('Messages'));
+    await tester.pumpAndSettle();
+
+    final position = mainPosition(tester);
+    expect(position.pixels, position.maxScrollExtent);
+    expect(tester.getTopLeft(find.text('Actualité 299')).dy, PrimaryAppBar.toolBarHeight);
     semantics.dispose();
   });
 }
