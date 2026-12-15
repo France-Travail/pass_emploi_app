@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 class CreateDemarcheForm extends StatefulWidget {
   const CreateDemarcheForm({
@@ -216,6 +217,8 @@ class _CreateDemarcheAppBarState extends State<_CreateDemarcheAppBar> {
             padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s2w),
             child: Semantics(
               headingLevel: 1,
+              // A11y 10.2 : revenu sur le titre (TalkBack reboucle après le dernier élément), l'étape repart du haut.
+              onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
               child: Text(
                 _appBarTitle,
                 style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),

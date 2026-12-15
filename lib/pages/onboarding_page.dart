@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_profil_tile.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -44,13 +45,17 @@ class OnboardingPage extends StatelessWidget {
                 elevation: 0,
                 scrolledUnderElevation: 0,
                 actions: [
-                  DsfrButton(
-                    label: Strings.close,
-                    icon: DsfrIcons.systemCloseLine,
-                    iconLocation: DsfrButtonIconLocation.right,
-                    variant: DsfrButtonVariant.tertiaryWithoutBorder,
-                    size: DsfrComponentSize.sm,
-                    onPressed: () => Navigator.pop(context),
+                  // A11y 10.2 : « Fermer » est le premier élément de l'écran, sur lequel TalkBack reboucle après le
+                  // dernier : le contenu repart alors du haut.
+                  ScrollToTopOnA11yFocus(
+                    child: DsfrButton(
+                      label: Strings.close,
+                      icon: DsfrIcons.systemCloseLine,
+                      iconLocation: DsfrButtonIconLocation.right,
+                      variant: DsfrButtonVariant.tertiaryWithoutBorder,
+                      size: DsfrComponentSize.sm,
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ),
                 ],
               ),
