@@ -3,7 +3,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/alerte/get/alerte_get_action.dart';
 import 'package:pass_emploi_app/features/alerte/list/alerte_list_state.dart';
+import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/alerte_page.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 
@@ -47,5 +49,23 @@ void main() {
       expect(find.bySemanticsLabel(texte), findsNothing, reason: '« $texte » restitué à part');
     }
     semantics.dispose();
+  });
+
+  testWidgets('notification « Nouvelle offre » : la page ouvre les résultats de l’alerte du deeplink', (tester) async {
+    final store = givenState()
+        .loggedIn()
+        .withSuggestionsRecherche()
+        .withHandleDeepLink(AlerteDeepLink(idAlerte: 'id-alerte'))
+        .copyWith(alerteListState: AlerteListSuccessState([offreEmploiAlerte()]))
+        .spyStore();
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(home: Scaffold(body: AlertePage())),
+      ),
+    );
+
+    final fetch = store.dispatchedActions.whereType<FetchAlerteResultsFromIdAction>();
+    expect(fetch.map((action) => action.alerteId), ['id-alerte']);
   });
 }

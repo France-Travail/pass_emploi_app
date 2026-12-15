@@ -148,6 +148,8 @@ MainPageDisplayState _toMainPageDisplayStateByDeepLink(DeepLink deepLink) {
     RechercheDeepLink() => MainPageDisplayState.solutionsRecherche,
     OffresEnregistreesDeepLink() => MainPageDisplayState.solutionsOffresEnregistrees,
     AlertesDeepLink() => MainPageDisplayState.solutionsAlertes,
+    // « Nouvelle offre » : l'onglet Alertes ouvre les résultats de l'alerte (AlertePage lit le deeplink).
+    AlerteDeepLink() => MainPageDisplayState.solutionsAlertes,
     _ => MainPageDisplayState.accueil,
   };
 }

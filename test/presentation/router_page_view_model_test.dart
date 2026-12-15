@@ -287,6 +287,20 @@ void main() {
       expect(viewModel.mainPageDisplayState, MainPageDisplayState.solutionsAlertes);
     });
 
+    test('…and deep link is set to alerte (nouvelle offre) should display main page with alertes', () {
+      final store =
+          givenState() //
+              .loggedIn()
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withHandleDeepLink(AlerteDeepLink(idAlerte: 'id-alerte'))
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.solutionsAlertes);
+    });
+
     test('…and deep link is set to event list should display main page with event list display state', () {
       final store =
           givenState() //
