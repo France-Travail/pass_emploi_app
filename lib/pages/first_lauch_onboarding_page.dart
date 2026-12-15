@@ -347,12 +347,15 @@ class _PageViewScreenState extends State<_PageViewScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          Strings.splashAppName,
-                          textAlign: TextAlign.center,
-                          style: DsfrTextStyle.headline1(
-                            color: DsfrColors.grey50,
-                          ).copyWith(height: 40 / 32),
+                        Semantics(
+                          headingLevel: 1,
+                          child: Text(
+                            Strings.splashAppName,
+                            textAlign: TextAlign.center,
+                            style: DsfrTextStyle.headline1(
+                              color: DsfrColors.grey50,
+                            ).copyWith(height: 40 / 32),
+                          ),
                         ),
                         const SizedBox(height: Margins.spacing_base),
                         SizedBox(
