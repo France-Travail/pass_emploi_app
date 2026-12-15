@@ -29,6 +29,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 import 'package:redux/redux.dart';
 
 class OnboardingQuestionnairePage extends StatefulWidget {
@@ -330,6 +331,9 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
             form.stepsCount,
             _stepTitle(form.step),
           ),
+          // A11y 10.2 (audit RAAM du 15/10/2026) : revenu sur le titre (TalkBack reboucle après « Passer cette
+          // étape »), l'étape repart du haut au lieu de reprendre au premier choix visible.
+          onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
           excludeSemantics: true,
           child: DsfrStepper(
             currentStep: form.stepNumber,
