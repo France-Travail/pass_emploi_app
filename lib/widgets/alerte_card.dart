@@ -63,6 +63,7 @@ class AlerteCardContent extends StatelessWidget {
     required this.onDelete,
     required this.onTap,
     required this.trackingSource,
+    this.headingLevel,
   });
 
   final String title;
@@ -70,6 +71,9 @@ class AlerteCardContent extends StatelessWidget {
   final void Function()? onDelete;
   final void Function() onTap;
   final AlerteCardTrackingSource trackingSource;
+
+  /// A11y 7.1 : niveau de titre de la carte (son nœud bouton, type et intitulé réunis), selon la page ; aucun si null.
+  final int? headingLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +111,7 @@ class AlerteCardContent extends StatelessWidget {
                       child: Semantics(
                         container: true,
                         button: true,
+                        headingLevel: headingLevel,
                         label: cardLabel,
                         onTap: onCardTap,
                         excludeSemantics: true,
