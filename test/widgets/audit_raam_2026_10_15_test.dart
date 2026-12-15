@@ -61,6 +61,15 @@ void main() {
       expect(warning.headingLevel, 0);
       semantics.dispose();
     });
+
+    testWidgets('A11y 5.1 : la consigne lue précise que « supprimer » se tape en minuscules', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      final consigne = tester.getSemantics(find.text(Strings.lastWarningBeforeSuppression)).getSemanticsData();
+      expect(consigne.label, contains('“supprimer” en minuscules'));
+      semantics.dispose();
+    });
   });
 
   group('A11y 8.2 : texte à 200 %', () {
