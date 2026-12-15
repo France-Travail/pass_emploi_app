@@ -344,6 +344,18 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
     return _hasLink ? null : action.serviceName;
   }
 
+  // A11y 5.1 (Android, contre-audit du 15/12/2026) : avec un nom et une aide séparés, TalkBack a lu
+  // « not checked », le nom puis l'aide, sans le rôle « Check box » ni l'indication « Double-tap to toggle ».
+  // Le moteur Flutter (3.47) pose une langue (LocaleSpan) sur le nom et sur l'aide séparément, d'où une
+  // description lue en plusieurs morceaux ; les autres cases de l'app, au nom seul, sont lues avec leur rôle.
+  // Sur Android, l'aide est donc mise à la fin du nom.
+  static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
+  String get _labelCase {
+    final hint = _hintCase;
+    return _isAndroid && hint != null ? '${action.label}, $hint' : action.label;
+  }
+
   bool get _hasScreen => action.screen != null;
 
   bool get _hasLink => action.kind == ActionPlanActionKind.link && action.url != null && action.url!.isNotEmpty;
@@ -396,8 +408,8 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                         // Sans `enabled: true` explicite, iOS annonce la case « estompé » (désactivée).
                         enabled: true,
                         checked: action.done,
-                        label: action.label,
-                        hint: _hintCase,
+                        label: _labelCase,
+                        hint: _isAndroid ? null : _hintCase,
                         onTap: () {
                           widget.onToggleDone();
                           // A11y 5.5 : sans cet évènement, TalkBack (avant Android 16) n'annonçait pas le nouvel état.
