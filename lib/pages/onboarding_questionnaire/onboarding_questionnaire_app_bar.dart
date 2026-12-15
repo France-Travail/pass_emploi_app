@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 class OnboardingQuestionnaireAppBar extends StatefulWidget
     implements PreferredSizeWidget {
@@ -34,14 +35,18 @@ class _OnboardingQuestionnaireAppBarState
             canRequestFocus: false,
             skipTraversal: true,
             onFocusChange: (focused) => setState(() => _backFocused = focused),
-            child: IconButton(
-              tooltip: Strings.onboardingQuestionnaireBack,
-              focusColor: DsfrColorDecisions.backgroundTransparent(context),
-              icon: Icon(
-                DsfrIcons.systemArrowLeftSLine,
-                color: DsfrColorDecisions.textActionHighBlueFrance(context),
+            // A11y 10.2 : « Retour » est le premier élément de l'écran, sur lequel TalkBack reboucle après le
+            // dernier : le contenu repart alors du haut.
+            child: ScrollToTopOnA11yFocus(
+              child: IconButton(
+                tooltip: Strings.onboardingQuestionnaireBack,
+                focusColor: DsfrColorDecisions.backgroundTransparent(context),
+                icon: Icon(
+                  DsfrIcons.systemArrowLeftSLine,
+                  color: DsfrColorDecisions.textActionHighBlueFrance(context),
+                ),
+                onPressed: widget.onBack,
               ),
-              onPressed: widget.onBack,
             ),
           ),
         ),

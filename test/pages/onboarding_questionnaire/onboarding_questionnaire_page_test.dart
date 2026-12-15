@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,6 +170,52 @@ void main() {
 
       expect(annonces, isEmpty);
       debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
+  // A11y 10.2 (audit RAAM du 15/10/2026, E08) : après « Passer cette étape », TalkBack reboucle sur « Retour » puis le
+  // titre de l'étape ; la liste des choix gardait sa position et la lecture reprenait au 9e choix.
+  group("Étape 8 : retour en haut au focus du lecteur d'écran", () {
+    Future<ScrollPosition> pumpFreinsScrolledToBottom(WidgetTester tester) async {
+      await pump(tester, state(resumedFromApp: true));
+      for (var i = 0; i < 7; i++) {
+        await tester.tap(find.text(Strings.onboardingQuestionnaireSkip));
+        await tester.pumpAndSettle();
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.bySemanticsLabel(RegExp('^Étape 8 sur 8, ')), findsOneWidget);
+      final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      expect(position.pixels, greaterThan(0));
+      return position;
+    }
+
+    void focus(WidgetTester tester, Finder finder) {
+      final node = tester.getSemantics(finder);
+      node.owner!.performAction(node.id, SemanticsAction.didGainAccessibilityFocus);
+    }
+
+    testWidgets("le focus sur le titre de l'étape ramène la consigne et le premier choix à l'écran", (tester) async {
+      final semantics = tester.ensureSemantics();
+      final position = await pumpFreinsScrolledToBottom(tester);
+
+      focus(tester, find.bySemanticsLabel(RegExp('^Étape 8 sur 8, ')));
+      await tester.pump();
+
+      expect(position.pixels, 0);
+      semantics.dispose();
+    });
+
+    testWidgets('le focus sur « Retour » ramène aussi le contenu en haut', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final position = await pumpFreinsScrolledToBottom(tester);
+
+      focus(tester, find.byTooltip(Strings.onboardingQuestionnaireBack));
+      await tester.pump();
+
+      expect(position.pixels, 0);
+      semantics.dispose();
     });
   });
 }

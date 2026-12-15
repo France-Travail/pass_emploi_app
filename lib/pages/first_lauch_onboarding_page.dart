@@ -347,12 +347,15 @@ class _PageViewScreenState extends State<_PageViewScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          Strings.splashAppName,
-                          textAlign: TextAlign.center,
-                          style: DsfrTextStyle.headline1(
-                            color: DsfrColors.grey50,
-                          ).copyWith(height: 40 / 32),
+                        Semantics(
+                          headingLevel: 1,
+                          child: Text(
+                            Strings.splashAppName,
+                            textAlign: TextAlign.center,
+                            style: DsfrTextStyle.headline1(
+                              color: DsfrColors.grey50,
+                            ).copyWith(height: 40 / 32),
+                          ),
                         ),
                         const SizedBox(height: Margins.spacing_base),
                         SizedBox(
@@ -530,11 +533,17 @@ class _DiscoveryCard extends StatelessWidget {
                   excluding: !interactive,
                   child: IgnorePointer(
                     ignoring: !interactive,
-                    child: DsfrButton(
-                      label: Strings.continueLabel,
-                      variant: DsfrButtonVariant.primary,
-                      size: DsfrComponentSize.lg,
-                      onPressed: onContinue,
+                    // DsfrButton ne crée pas son propre nœud : sans `container`, son rôle de bouton est
+                    // absorbé par le nœud de la page du PageView, qui englobe alors la carte, et TalkBack
+                    // lit « Continuer » avant le texte de la diapositive.
+                    child: Semantics(
+                      container: true,
+                      child: DsfrButton(
+                        label: Strings.continueLabel,
+                        variant: DsfrButtonVariant.primary,
+                        size: DsfrComponentSize.lg,
+                        onPressed: onContinue,
+                      ),
                     ),
                   ),
                 ),

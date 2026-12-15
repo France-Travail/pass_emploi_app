@@ -1797,8 +1797,8 @@ class Strings {
           "Tes alertes et offres suivies",
         ];
   static String lastWarningBeforeSuppression = Brand.isPassEmploi()
-      ? "Tapez “supprimer” pour confirmer la suppression de votre compte."
-      : "Tape “supprimer” pour confirmer la suppression de ton compte.";
+      ? "Tapez “supprimer” en minuscules pour confirmer la suppression de votre compte."
+      : "Tape “supprimer” en minuscules pour confirmer la suppression de ton compte.";
   static String confirmationLabel = "Confirmation";
   static String mandatorySuppressionLabelError = Brand.isPassEmploi()
       ? "Champ invalide. Vérifiez que vous avez bien tapé “supprimer”."

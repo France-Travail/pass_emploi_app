@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/pages/notifications_center/notifications_center_
 import 'package:pass_emploi_app/pages/profil/profil_page.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_notice.dart';
 
@@ -41,12 +42,7 @@ class PrimarySliverAppbar extends StatelessWidget {
             // A11y 10.2 (audit RAAM du 15/10/2026) : l'en-tête épinglé fait partie de la zone qui défile. En remontant
             // par balayage, le lecteur d'écran l'atteint sans faire défiler le contenu, et la lecture reprenait au milieu
             // de la page. Quand le titre reçoit le focus du lecteur d'écran, la page revient donc en haut.
-            onDidGainAccessibilityFocus: () {
-              final position = Scrollable.maybeOf(context)?.position;
-              if (position != null && position.pixels > position.minScrollExtent) {
-                position.jumpTo(position.minScrollExtent);
-              }
-            },
+            onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
             child: Tooltip(
               message: title,
               excludeFromSemantics: true,
@@ -144,6 +140,8 @@ class PrimaryAppBar extends StatelessWidget implements PreferredSizeWidget {
         enabled: withAutofocusA11y,
         child: Semantics(
           headingLevel: 1,
+          // A11y 10.2 : revenu sur le titre (TalkBack reboucle après le dernier élément), le contenu repart du haut.
+          onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
           child: Tooltip(
             message: title,
             excludeFromSemantics: true,
@@ -207,7 +205,7 @@ class _BackLabelButtonState extends State<BackLabelButton> {
   Widget build(BuildContext context) {
     final color = DsfrColorDecisions.textTitleGrey(context);
     // A11y 2.3 : contour de focus DSFR à la place du voile gris de Material (1,2:1).
-    return DsfrFocusWidget(
+    final button = DsfrFocusWidget(
       isFocused: _focused,
       child: TextButton(
         onPressed: widget.onPressed,
@@ -239,6 +237,9 @@ class _BackLabelButtonState extends State<BackLabelButton> {
         ),
       ),
     );
+    // A11y 10.2 : « Retour » est le premier élément de l'écran, sur lequel TalkBack reboucle après le dernier :
+    // le contenu repart alors du haut.
+    return ScrollToTopOnA11yFocus(child: button);
   }
 }
 
@@ -335,6 +336,8 @@ class SecondaryAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: backgroundColor ?? DsfrColorDecisions.backgroundDefaultGrey(context),
       title: Semantics(
         headingLevel: 1,
+        // A11y 10.2 : revenu sur le titre (TalkBack reboucle après le dernier élément), le contenu repart du haut.
+        onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
         child: Tooltip(
           message: title,
           excludeFromSemantics: true,

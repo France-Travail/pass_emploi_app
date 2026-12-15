@@ -41,8 +41,9 @@ enum LinkDestination {
 /// sans indication d'ouverture dans le navigateur ni rôle écrit dans le nom.
 /// - iOS : rôle `link`, annoncé « Lien » par VoiceOver.
 /// - Android : le moteur Flutter n'expose pas `link: true` à TalkBack. En revanche, `linkUrl` transforme le nom
-///   accessible en `URLSpan` : c'est la technique de lien native d'Android (texte avec URLSpan), qui permet à
-///   TalkBack d'annoncer « Lien » et de proposer l'élément dans son menu « Liens ». Il faut donc fournir [url].
+///   accessible en `URLSpan` : c'est la technique de lien native d'Android (texte avec URLSpan). TalkBack la
+///   restitue par un son de lien, l'indication « Liens disponibles » et l'élément dans son menu « Liens » ; il
+///   n'énonce pas de rôle « Lien » pour un lien natif (seulement pour le web). Il faut donc fournir [url].
 ///   Sans [url], ou pour les destinations qui ne sont pas des pages (réglages, navigation interne), le composant
 ///   reste un bouton.
 class ExternalLinkSemantics extends StatelessWidget {
@@ -78,13 +79,18 @@ class ExternalLinkSemantics extends StatelessWidget {
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final linkUrl = destination.isLink ? _parse(url) : null;
     final androidButton = isAndroid && linkUrl == null;
+    // A11y 5.1 (Android, contre-audit du 15/12/2026) : avec un nom et une aide séparés, TalkBack a lu
+    // « Pas vraiment » puis « Ouvre un formulaire de retour », sans l'indication de lien des autres liens.
+    // Le moteur Flutter (3.47) pose ses spans (URLSpan, langue) sur le nom et sur l'aide séparément, d'où une
+    // description lue en plusieurs morceaux. Sur Android, l'aide d'un lien est donc mise à la fin du nom.
+    final hintInLabel = isAndroid && linkUrl != null && label != null && hint != null;
     return Semantics(
       container: true,
       link: !androidButton,
       linkUrl: linkUrl,
       button: androidButton,
-      label: label,
-      hint: hint ?? (androidButton ? destination.hint : null),
+      label: hintInLabel ? '$label, $hint' : label,
+      hint: hintInLabel ? null : (hint ?? (androidButton ? destination.hint : null)),
       onTap: onTap,
       excludeSemantics: excludeSemantics,
       child: child,

@@ -162,6 +162,37 @@ void main() {
             isButton: true,
           ),
         );
+        // Android (contre-audit du 15/12/2026) : l'aide est à la fin du nom, comme pour les autres liens
+        // (un seul nom couvert par l'URLSpan) ; nom et aide séparés étaient lus sans l'indication de lien.
+        final androidLabel =
+            '${Strings.inviteAccueilObjectiveFeedbackNo}, ${Strings.inviteAccueilObjectiveFeedbackNoA11y}';
+        final no = tester.getSemantics(find.bySemanticsLabel(androidLabel));
+        expect(
+          no,
+          isSemantics(
+            label: androidLabel,
+            hint: '',
+            isLink: true,
+            isButton: false,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          no.getSemanticsData().linkUrl,
+          Uri.parse(ExternalLinks.actionPlanObjectiveFeedback),
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'A11y 5.1 (iOS) : « Pas vraiment » est un lien, l’aide reste une aide',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pumpSection(tester, _plan(actionsCount: 2));
+        await _expandObjective(tester);
+
         final no = tester.getSemantics(
           find.bySemanticsLabel(Strings.inviteAccueilObjectiveFeedbackNo),
         );

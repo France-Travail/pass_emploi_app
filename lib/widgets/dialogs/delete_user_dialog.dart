@@ -69,14 +69,12 @@ class _DeleteAlertDialogState extends State<DeleteAlertDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // A11y 7.1 / 10.2 : titre de la fenêtre, qui reçoit le focus du lecteur d'écran à l'ouverture.
+        // A11y 7.1 (E18) : « Attention » introduit l'avertissement, ce n'est pas un titre : texte simple.
+        // A11y 10.2 : il reçoit le focus du lecteur d'écran à l'ouverture de la fenêtre.
         AutoFocusA11y(
-          child: Semantics(
-            headingLevel: 1,
-            child: Text(
-              Strings.warning,
-              style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
-            ),
+          child: Text(
+            Strings.warning,
+            style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
           ),
         ),
         const SizedBox(height: DsfrSpacings.s2w),

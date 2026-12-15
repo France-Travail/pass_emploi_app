@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -41,6 +42,17 @@ class AutoFocusA11y extends StatefulWidget {
 
   @override
   State<AutoFocusA11y> createState() => _AutoFocusA11yState();
+
+  static DateTime? _lastRequest;
+
+  /// Vrai dans les 3 secondes qui suivent l'affichage d'un [AutoFocusA11y] (ouverture d'un écran) : le focus que le
+  /// lecteur d'écran donne alors à un élément est celui demandé par l'application, pas un déplacement de l'utilisateur.
+  static bool get justRequested {
+    final last = _lastRequest;
+    if (last == null) return false;
+    final elapsed = clock.now().difference(last);
+    return elapsed >= Duration.zero && elapsed < const Duration(seconds: 3);
+  }
 }
 
 class _AutoFocusA11yState extends State<AutoFocusA11y> {
@@ -50,7 +62,10 @@ class _AutoFocusA11yState extends State<AutoFocusA11y> {
   void initState() {
     super.initState();
     if (widget.enabled) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => globalKey.requestFocusDelayed(duration: widget.duration));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AutoFocusA11y._lastRequest = clock.now();
+        globalKey.requestFocusDelayed(duration: widget.duration);
+      });
     }
   }
 
