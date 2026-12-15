@@ -533,11 +533,17 @@ class _DiscoveryCard extends StatelessWidget {
                   excluding: !interactive,
                   child: IgnorePointer(
                     ignoring: !interactive,
-                    child: DsfrButton(
-                      label: Strings.continueLabel,
-                      variant: DsfrButtonVariant.primary,
-                      size: DsfrComponentSize.lg,
-                      onPressed: onContinue,
+                    // DsfrButton ne crée pas son propre nœud : sans `container`, son rôle de bouton est
+                    // absorbé par le nœud de la page du PageView, qui englobe alors la carte, et TalkBack
+                    // lit « Continuer » avant le texte de la diapositive.
+                    child: Semantics(
+                      container: true,
+                      child: DsfrButton(
+                        label: Strings.continueLabel,
+                        variant: DsfrButtonVariant.primary,
+                        size: DsfrComponentSize.lg,
+                        onPressed: onContinue,
+                      ),
                     ),
                   ),
                 ),
