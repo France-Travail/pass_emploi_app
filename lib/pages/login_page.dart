@@ -78,127 +78,150 @@ class _Scaffold extends StatelessWidget {
         backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
         appBar: viewModel.withBackButton ? const BackAppBar() : null,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: Margins.spacing_m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Align(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // A11y 10.2 : le bloc marque reste au-dessus du contenu qui défile. Toujours visible, c'est sur lui que
+              // TalkBack reboucle après le dernier élément, et il ramène alors le contenu en haut (BlocMarque).
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: Margins.spacing_m),
+                child: Align(
                   alignment: Alignment.centerLeft,
                   child: BlocMarque(),
                 ),
-                const SizedBox(height: Margins.spacing_s),
-                _ModeDemoTripleTap(
-                  child: Center(
-                    child: viewModel.withThemedAppLogo
-                        ? AppLogo(
-                            width: 120,
-                            excludeFromSemantics: false,
-                            color: AppColors.primary,
-                          )
-                        : const CejWordmark(),
-                  ),
-                ),
-                const SizedBox(height: Margins.spacing_l),
-                Semantics(
-                  headingLevel: 1,
-                  child: Text(
-                    viewModel.title,
-                    // 1jeune1solution : « Choisis un compte » en titre DSFR h4 (22 px) ; pass emploi garde le h2 (28 px).
-                    style: viewModel.withOrganismChoice
-                        ? DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
-                            .copyWith(height: 28 / 22)
-                        : DsfrTextStyle.headline2(color: DsfrColorDecisions.textTitleGrey(context)),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                if (viewModel.subtitle != null) ...[
-                  const SizedBox(height: Margins.spacing_s),
-                  Text(
-                    viewModel.subtitle!,
-                    style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: Margins.spacing_base),
-                Text(
-                  viewModel.description,
-                  style: viewModel.withOrganismChoice
-                      ? DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 24 / 16)
-                      : DsfrTextStyle.bodySm(color: DsfrColorDecisions.textTitleGrey(context)),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: Margins.spacing_base),
-                LoginPageRemoteMessageCard(),
-                if (viewModel.withLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: Margins.spacing_m),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else ...[
-                  _OrganismButton(
-                    label: Strings.loginBottomSeetFranceTravailButton,
-                    logo: Drawables.franceTravailLogoTitle,
-                    url: viewModel.authenticationUrl,
-                    onPressed: viewModel.onFranceTravailLogin,
-                  ),
-                  if (viewModel.onMissionLocaleLogin != null) ...[
-                    const SizedBox(height: Margins.spacing_base),
-                    _OrganismButton(
-                      label: Strings.loginBottomSeetMissionLocaleButton,
-                      logo: Drawables.missionLocaleLogoTitle,
-                      url: viewModel.authenticationUrl,
-                      onPressed: viewModel.onMissionLocaleLogin!,
-                    ),
-                  ],
-                ],
-                if (viewModel.technicalErrorMessage != null) ...[
-                  const SizedBox(height: Margins.spacing_m),
-                  _GenericError(viewModel.technicalErrorMessage!, viewModel.genericErrorDescription),
-                ],
-                if (viewModel.withTooManyRequestsMessage) ...[
-                  const SizedBox(height: Margins.spacing_m),
-                  _ErrorBanner(title: Strings.tooManyRequestsTitle, description: Strings.tooManyRequestsDescription),
-                ],
-                if (viewModel.withWrongDeviceClockMessage) ...[
-                  const SizedBox(height: Margins.spacing_m),
-                  _ErrorBanner(
-                    title: Strings.loginWrongDeviceClockError,
-                    description: Strings.loginWrongDeviceClockErrorDescription,
-                  ),
-                ],
-                if (viewModel.withInviteButton && viewModel.onInviteLogin != null) ...[
-                  const SizedBox(height: Margins.spacing_l),
-                  Divider(height: 1, color: DsfrColors.blueFrance950),
-                  const SizedBox(height: Margins.spacing_base),
-                  Text(
-                    Strings.loginNoAccountLabel,
-                    style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 24 / 16),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: Margins.spacing_base),
-                  DsfrButton(
-                    label: Strings.loginInviteActionCta,
-                    variant: DsfrButtonVariant.secondary,
-                    size: DsfrComponentSize.lg,
-                    icon: DsfrIcons.systemArrowRightLine,
-                    iconLocation: DsfrButtonIconLocation.right,
-                    onPressed: viewModel.onInviteLogin!,
-                  ),
-                ],
-                const SizedBox(height: Margins.spacing_l),
-                _InformationsLegales(),
-                const SizedBox(height: Margins.spacing_m),
-                Text(
-                  viewModel.accessibilityLevelLabel,
-                  textAlign: TextAlign.center,
-                  style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultGrey(context)),
-                ),
-                const SizedBox(height: Margins.spacing_xl),
-              ],
-            ),
+              ),
+              Expanded(
+                child: _ScrollableContent(viewModel),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ScrollableContent extends StatelessWidget {
+  final LoginPageViewModel viewModel;
+
+  const _ScrollableContent(this.viewModel);
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: Margins.spacing_m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: Margins.spacing_s),
+          _ModeDemoTripleTap(
+            child: Center(
+              child: viewModel.withThemedAppLogo
+                  ? AppLogo(
+                      width: 120,
+                      excludeFromSemantics: false,
+                      color: AppColors.primary,
+                    )
+                  : const CejWordmark(),
+            ),
+          ),
+          const SizedBox(height: Margins.spacing_l),
+          Semantics(
+            headingLevel: 1,
+            child: Text(
+              viewModel.title,
+              // 1jeune1solution : « Choisis un compte » en titre DSFR h4 (22 px) ; pass emploi garde le h2 (28 px).
+              style: viewModel.withOrganismChoice
+                  ? DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
+                      .copyWith(height: 28 / 22)
+                  : DsfrTextStyle.headline2(color: DsfrColorDecisions.textTitleGrey(context)),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          if (viewModel.subtitle != null) ...[
+            const SizedBox(height: Margins.spacing_s),
+            Text(
+              viewModel.subtitle!,
+              style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const SizedBox(height: Margins.spacing_base),
+          Text(
+            viewModel.description,
+            style: viewModel.withOrganismChoice
+                ? DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 24 / 16)
+                : DsfrTextStyle.bodySm(color: DsfrColorDecisions.textTitleGrey(context)),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: Margins.spacing_base),
+          LoginPageRemoteMessageCard(),
+          if (viewModel.withLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: Margins.spacing_m),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else ...[
+            _OrganismButton(
+              label: Strings.loginBottomSeetFranceTravailButton,
+              logo: Drawables.franceTravailLogoTitle,
+              url: viewModel.authenticationUrl,
+              onPressed: viewModel.onFranceTravailLogin,
+            ),
+            if (viewModel.onMissionLocaleLogin != null) ...[
+              const SizedBox(height: Margins.spacing_base),
+              _OrganismButton(
+                label: Strings.loginBottomSeetMissionLocaleButton,
+                logo: Drawables.missionLocaleLogoTitle,
+                url: viewModel.authenticationUrl,
+                onPressed: viewModel.onMissionLocaleLogin!,
+              ),
+            ],
+          ],
+          if (viewModel.technicalErrorMessage != null) ...[
+            const SizedBox(height: Margins.spacing_m),
+            _GenericError(viewModel.technicalErrorMessage!, viewModel.genericErrorDescription),
+          ],
+          if (viewModel.withTooManyRequestsMessage) ...[
+            const SizedBox(height: Margins.spacing_m),
+            _ErrorBanner(title: Strings.tooManyRequestsTitle, description: Strings.tooManyRequestsDescription),
+          ],
+          if (viewModel.withWrongDeviceClockMessage) ...[
+            const SizedBox(height: Margins.spacing_m),
+            _ErrorBanner(
+              title: Strings.loginWrongDeviceClockError,
+              description: Strings.loginWrongDeviceClockErrorDescription,
+            ),
+          ],
+          if (viewModel.withInviteButton && viewModel.onInviteLogin != null) ...[
+            const SizedBox(height: Margins.spacing_l),
+            Divider(height: 1, color: DsfrColors.blueFrance950),
+            const SizedBox(height: Margins.spacing_base),
+            Text(
+              Strings.loginNoAccountLabel,
+              style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 24 / 16),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: Margins.spacing_base),
+            DsfrButton(
+              label: Strings.loginInviteActionCta,
+              variant: DsfrButtonVariant.secondary,
+              size: DsfrComponentSize.lg,
+              icon: DsfrIcons.systemArrowRightLine,
+              iconLocation: DsfrButtonIconLocation.right,
+              onPressed: viewModel.onInviteLogin!,
+            ),
+          ],
+          const SizedBox(height: Margins.spacing_l),
+          _InformationsLegales(),
+          const SizedBox(height: Margins.spacing_m),
+          Text(
+            viewModel.accessibilityLevelLabel,
+            textAlign: TextAlign.center,
+            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textDefaultGrey(context)),
+          ),
+          const SizedBox(height: Margins.spacing_xl),
+        ],
       ),
     );
   }
