@@ -186,7 +186,9 @@ class _Promesse extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            EmojiTile(emoji: emoji, backgroundColor: Colors.white, size: 16, emojiSize: 14),
+            MediaQuery.withNoTextScaling(
+              child: EmojiTile(emoji: emoji, backgroundColor: Colors.white, size: 16, emojiSize: 14),
+            ),
             Flexible(
               child: Text(
                 label,

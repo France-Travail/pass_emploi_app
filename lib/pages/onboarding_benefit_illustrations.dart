@@ -91,7 +91,9 @@ class OnboardingAides extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
-                EmojiTile(emoji: emoji, backgroundColor: color, size: 32, emojiSize: 28),
+                MediaQuery.withNoTextScaling(
+                  child: EmojiTile(emoji: emoji, backgroundColor: color, size: 32, emojiSize: 28),
+                ),
                 Text(label, style: const DsfrTextStyle.bodyMdBold(color: _ink)),
                 Container(
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
@@ -298,7 +300,9 @@ class OnboardingConseiller extends StatelessWidget {
                 Flexible(
                   child: Text(Strings.onboardingReponse, style: textStyle.copyWith(color: Colors.white)),
                 ),
-                const EmojiTile(emoji: '👍', backgroundColor: _blue, size: 16, emojiSize: 14),
+                MediaQuery.withNoTextScaling(
+                  child: const EmojiTile(emoji: '👍', backgroundColor: _blue, size: 16, emojiSize: 14),
+                ),
               ],
             ),
           ),
@@ -312,7 +316,14 @@ class OnboardingConseiller extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
-                const EmojiTile(emoji: '📅', backgroundColor: DsfrColors.greenBourgeon950, size: 24, emojiSize: 20),
+                MediaQuery.withNoTextScaling(
+                  child: const EmojiTile(
+                    emoji: '📅',
+                    backgroundColor: DsfrColors.greenBourgeon950,
+                    size: 24,
+                    emojiSize: 20,
+                  ),
+                ),
                 Flexible(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
