@@ -25,31 +25,37 @@ class OnboardingActions extends StatelessWidget {
     Widget card(String emoji, Color color, String label, double angle, double indent) {
       return Padding(
         padding: EdgeInsets.only(left: largeText ? 0 : indent),
-        child: Transform.rotate(
-          angle: largeText ? 0 : angle,
-          child: Container(
-            constraints: BoxConstraints(
-              maxWidth: largeText
-                  ? double.infinity
-                  : tablet
-                  ? 310
-                  : 274,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: tablet ? 14 : 12, vertical: tablet ? 12 : 10),
-            decoration: _card,
-            child: Row(
-              children: [
-                EmojiTile(emoji: emoji, backgroundColor: color, size: tablet ? 40 : 36, borderRadius: 8),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: tablet
-                        ? const DsfrTextStyle.bodyMdMedium(color: _ink).copyWith(height: 1.4)
-                        : const DsfrTextStyle.bodySmMedium(color: _ink).copyWith(height: 20 / 14),
+        // TalkBack encadre toute la carte, sans superposer le cadre au texte incliné.
+        child: Semantics(
+          container: true,
+          label: label,
+          excludeSemantics: true,
+          child: Transform.rotate(
+            angle: largeText ? 0 : angle,
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: largeText
+                    ? double.infinity
+                    : tablet
+                    ? 310
+                    : 274,
+              ),
+              padding: EdgeInsets.symmetric(horizontal: tablet ? 14 : 12, vertical: tablet ? 12 : 10),
+              decoration: _card,
+              child: Row(
+                children: [
+                  EmojiTile(emoji: emoji, backgroundColor: color, size: tablet ? 40 : 36, borderRadius: 8),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: tablet
+                          ? const DsfrTextStyle.bodyMdMedium(color: _ink).copyWith(height: 1.4)
+                          : const DsfrTextStyle.bodySmMedium(color: _ink).copyWith(height: 20 / 14),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

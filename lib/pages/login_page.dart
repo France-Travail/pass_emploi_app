@@ -229,7 +229,13 @@ class _ScrollableContent extends StatelessWidget {
             ),
           ],
           SizedBox(height: viewModel.withOrganismChoice ? Margins.spacing_base : Margins.spacing_l),
-          _InformationsLegales(),
+          if (viewModel.withOrganismChoice)
+            ColoredBox(
+              color: DsfrColorDecisions.backgroundDefaultGrey(context),
+              child: _InformationsLegales(),
+            )
+          else
+            _InformationsLegales(),
           const SizedBox(height: Margins.spacing_m),
           Text(
             viewModel.accessibilityLevelLabel,

@@ -53,6 +53,7 @@ class _OnboardingQuestionnaireEntryState extends State<OnboardingQuestionnaireEn
           backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
           body: SafeArea(
             child: OnboardingBackground(
+              inlinePatterns: true,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
@@ -150,6 +151,7 @@ class _Promesse extends StatelessWidget {
                     ],
                   ),
                 ),
+                const OnboardingPatterns(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   child: DsfrButton(

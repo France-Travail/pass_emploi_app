@@ -37,7 +37,10 @@ class _FirstLaunchOnboardingPageState extends State<FirstLaunchOnboardingPage> {
       child: Theme(
         data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
         child: AnimatedSwitcher(
-          duration: AnimationDurations.medium,
+          // TalkBack doit voir le titre de la première page dès la disparition du bouton de bienvenue.
+          duration: MediaQuery.accessibleNavigationOf(context) || MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AnimationDurations.medium,
           layoutBuilder: (current, previous) => Stack(
             children: [
               ...previous.map((child) => ExcludeSemantics(child: child)),
@@ -365,6 +368,7 @@ class _PageViewScreenState extends State<_PageViewScreen> {
           inverted: _current.index.isOdd,
           simplified: _current == _Benefit.offres,
           low: _current == _Benefit.conseiller,
+          footerClearance: _current == _Benefit.conseiller ? 112 : 180,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

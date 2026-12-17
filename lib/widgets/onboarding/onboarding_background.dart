@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +15,8 @@ class OnboardingBackground extends StatelessWidget {
     this.low = false,
     this.tablet = false,
     this.behindText = false,
+    this.footerClearance = 0,
+    this.inlinePatterns = false,
   });
 
   final Widget child;
@@ -21,13 +25,14 @@ class OnboardingBackground extends StatelessWidget {
   final bool low;
   final bool tablet;
   final bool behindText;
+  final double footerClearance;
+  final bool inlinePatterns;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = constraints.maxHeight;
-        final width = constraints.maxWidth;
         final dark = Theme.of(context).brightness == Brightness.dark;
         final compact = height < 670 || MediaQuery.textScalerOf(context).scale(16) > 18;
         final (points, hatch, shape) = switch ((tablet, low)) {
@@ -35,7 +40,10 @@ class OnboardingBackground extends StatelessWidget {
           (_, true) => (.81, .57, .67),
           _ => (.72, .445, .56),
         };
-        final pointsTop = height * points;
+        // Le pied opaque du carrousel ne doit pas couper les motifs sur les écrans courts.
+        final lowerEdge = height - footerClearance;
+        final pointsTop = math.min(height * points, lowerEdge - 32);
+        final shapeTop = math.min(height * shape, lowerEdge - 150);
         final top = inverted ? Drawables.onboardingHautRose : Drawables.onboardingHautVert;
         final bottom = inverted ? Drawables.onboardingBasVert : Drawables.onboardingBasRose;
         return Stack(
@@ -49,29 +57,27 @@ class OnboardingBackground extends StatelessWidget {
                   child: Stack(
                     children: [
                       Positioned(top: tablet ? -86 : -100, right: -72, child: SvgPicture.asset(top)),
-                      if (!simplified) ...[
+                      if (!simplified)
                         Positioned(
                           top: height * hatch,
                           left: 0,
                           child: SvgPicture.asset(Drawables.onboardingHachures),
                         ),
+                      if (!inlinePatterns)
                         Positioned(
-                          top: tablet ? height * .65 : pointsTop,
-                          right: tablet ? 73 : width * .10,
-                          child: SvgPicture.asset(Drawables.onboardingVague),
+                          top: pointsTop,
+                          left: 0,
+                          right: 0,
+                          child: OnboardingPatterns(
+                            tablet: tablet,
+                            waveOffset: tablet ? height * .04 : 0,
+                            simplified: simplified,
+                            behindText: behindText,
+                          ),
                         ),
-                      ],
-                      Positioned(
-                        top: pointsTop,
-                        left: tablet ? 65 : 28,
-                        child: Opacity(
-                          opacity: behindText ? .12 : 1,
-                          child: SvgPicture.asset(Drawables.onboardingPoints),
-                        ),
-                      ),
                       Positioned(
                         right: tablet ? -70 : -60,
-                        top: height * shape,
+                        top: shapeTop,
                         child: SvgPicture.asset(bottom),
                       ),
                     ],
@@ -83,6 +89,48 @@ class OnboardingBackground extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Sur la promesse, la frise suit le dernier paragraphe, quelle que soit sa hauteur.
+class OnboardingPatterns extends StatelessWidget {
+  const OnboardingPatterns({
+    super.key,
+    this.tablet = false,
+    this.waveOffset = 0,
+    this.simplified = false,
+    this.behindText = false,
+  });
+
+  final bool tablet;
+  final double waveOffset;
+  final bool simplified;
+  final bool behindText;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Padding(
+        padding: EdgeInsets.only(left: tablet ? 65 : 28, right: tablet ? 73 : 40),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Opacity(
+              opacity: behindText ? .12 : 1,
+              child: SvgPicture.asset(Drawables.onboardingPoints),
+            ),
+            if (!simplified)
+              Flexible(
+                child: Padding(
+                  padding: EdgeInsets.only(top: waveOffset),
+                  child: SvgPicture.asset(Drawables.onboardingVague),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

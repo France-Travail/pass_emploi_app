@@ -10,6 +10,31 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import '../dsl/app_state_dsl.dart';
 
 void main() {
+  testWidgets('TalkBack accède directement à B1 et le cadre de lecture englobe la carte inclinée', (tester) async {
+    tester.view.physicalSize = const Size(411, 683);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(411, 683), accessibleNavigation: true),
+          child: FirstLaunchOnboardingPage(),
+        ),
+      ),
+    );
+    await tester.ensureVisible(find.text(Strings.continueLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Strings.continueLabel));
+    await tester.pump();
+    expect(find.bySemanticsLabel(Strings.splashAppName), findsOneWidget);
+    expect(find.text(Strings.firstLaunchOnboardingTitle), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    final card = tester.getSemantics(find.bySemanticsLabel(Strings.onboardingMetier));
+    final text = tester.getSize(find.text(Strings.onboardingMetier));
+    expect(card.rect.width, greaterThan(text.width + 48));
+    expect(card.rect.height, greaterThan(text.height + 16));
+  });
+
   testWidgets('RAAM 7.1 et 10.2 – service, bénéfice, progression et action dans cet ordre sur les 4 pages', (
     tester,
   ) async {
