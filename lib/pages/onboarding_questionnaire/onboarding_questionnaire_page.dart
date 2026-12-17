@@ -247,7 +247,9 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
   final GlobalKey _scrollKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _layout);
+
+  Widget _layout(BuildContext context, BoxConstraints constraints) {
     final form = widget.form;
     final header = Padding(
       key: _headerKey,
@@ -322,11 +324,13 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
       skipLabel: widget.isCejOnboarding ? Strings.onboardingQuestionnairePlusTard : Strings.onboardingQuestionnaireSkip,
     );
 
-    // A11y 8.2 et 11.9 : clavier ouvert (paysage, texte agrandi, petit téléphone), il ne reste presque plus de
-    // place entre l'en-tête et les boutons fixes. Tout défile alors d'un bloc et le champ reste visible.
-    if (widget.keyboardOpen) {
+    // A11y 8.2 et 11.9 : l'en-tête et les boutons fixes peuvent occuper toute la hauteur disponible.
+    final compact =
+        widget.isCejOnboarding && (constraints.maxHeight < 400 || MediaQuery.textScalerOf(context).scale(16) > 20);
+    if (widget.keyboardOpen || compact) {
       return SingleChildScrollView(
-        key: _scrollKey,
+        // Quand le titre défile lui aussi, chaque nouvelle étape doit repartir du haut.
+        key: compact ? ValueKey(form.step) : _scrollKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

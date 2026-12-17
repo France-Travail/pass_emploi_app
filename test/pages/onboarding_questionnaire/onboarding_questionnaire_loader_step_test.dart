@@ -6,7 +6,6 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
-import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_badge.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_cej_loader.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_loader_step.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
@@ -75,25 +74,31 @@ void main() {
   });
 
   for (final size in [const Size(320, 568), const Size(568, 320)]) {
-    testWidgets('à 200 % le badge et la dernière étape restent lisibles sur $size', (tester) async {
+    testWidgets('à 200 % sur $size, la progression est visible dès l’arrivée et toutes les étapes défilent', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: Scaffold(
-              body: Column(
-                children: [
-                  OnboardingQuestionnaireBadge.indispensable(question: Strings.onboardingQuestionnaireFreinsTitle),
-                  const Expanded(child: OnboardingQuestionnaireCejLoader(progress: .75, suggestionsCount: 27)),
-                ],
+      for (final count in [0, 27]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Scaffold(
+                body: OnboardingQuestionnaireCejLoader(progress: .75, suggestionsCount: count),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+        final bar = tester.getRect(find.byType(LinearProgressIndicator));
+        expect(bar.top, greaterThanOrEqualTo(0));
+        expect(bar.bottom, lessThanOrEqualTo(size.height));
+        if (size.width == 320) {
+          final expected = count == 0 ? 'Des actions pour toi.' : '27 actions pour toi.';
+          expect(find.bySemanticsLabel(expected), findsOneWidget);
+        }
+      }
       final last = find.text(Strings.onboardingPreparationAccueil);
       await tester.ensureVisible(last);
       await tester.pumpAndSettle();

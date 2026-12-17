@@ -24,8 +24,20 @@ class OnboardingQuestionnaireCejLoader extends StatelessWidget {
     final currentStep = (progress * steps.length).ceil().clamp(1, steps.length) - 1;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxHeight < 740 || MediaQuery.textScalerOf(context).scale(16) > 18;
+        final scaler = MediaQuery.textScalerOf(context);
+        final compact = constraints.maxHeight < 740 || scaler.scale(16) > 18;
         final opacity = compact || Theme.of(context).brightness == Brightness.dark ? .14 : 1.0;
+        final shortTitle = constraints.maxWidth - 2 * Margins.spacing_m < scaler.scale(30) * 6.5;
+        // Le statut et la barre doivent rester visibles dès l'arrivée, même avec le texte à 200 %.
+        final progressFirst = constraints.maxHeight < 560 || scaler.scale(16) > 20;
+        final bar = LinearProgressIndicator(
+          semanticsLabel: Strings.onboardingQuestionnaireLoaderProgression,
+          value: progress,
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(4),
+          backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
+          color: DsfrColorDecisions.backgroundActiveBlueFrance(context),
+        );
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -56,20 +68,14 @@ class OnboardingQuestionnaireCejLoader extends StatelessWidget {
                     children: [
                       SvgPicture.asset(Drawables.questionnairePoints, excludeFromSemantics: true),
                       const OnboardingQuestionnaireBadge.analyse(),
-                      _Title(count: suggestionsCount),
+                      if (progressFirst) bar,
+                      _Title(count: suggestionsCount, short: shortTitle),
                       Text(
                         Strings.onboardingTri,
                         style: DsfrTextStyle.bodyLg(color: DsfrColorDecisions.textDefaultGrey(context))
                             .copyWith(height: 28 / 18),
                       ),
-                      LinearProgressIndicator(
-                        semanticsLabel: Strings.onboardingQuestionnaireLoaderProgression,
-                        value: progress,
-                        minHeight: 8,
-                        borderRadius: BorderRadius.circular(4),
-                        backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
-                        color: DsfrColorDecisions.backgroundActiveBlueFrance(context),
-                      ),
+                      if (!progressFirst) bar,
                       Column(
                         spacing: 10,
                         children: [
@@ -94,15 +100,20 @@ class OnboardingQuestionnaireCejLoader extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({required this.count});
+  const _Title({required this.count, required this.short});
 
   final int count;
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
     final style = DsfrTextStyle.headline1(color: DsfrColorDecisions.textTitleGrey(context))
         .copyWith(fontSize: 30, height: 38 / 30);
-    final title = count > 0 ? Strings.onboardingSuggestionsTrouvees(count) : Strings.onboardingRecherche;
+    final title = short
+        ? Strings.onboardingActionsCourtes(count)
+        : count > 0
+        ? Strings.onboardingSuggestionsTrouvees(count)
+        : Strings.onboardingRecherche;
     return Semantics(
       headingLevel: 1,
       label: '${count > 0 ? "$count " : ""}$title ${Strings.onboardingPourToi}',

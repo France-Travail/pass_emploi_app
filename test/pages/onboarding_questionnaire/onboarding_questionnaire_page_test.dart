@@ -58,6 +58,45 @@ void main() {
 
   group('Report des questions', () {
     const badge = Strings.onboardingQuestionnaireIndispensable;
+    for (final size in [const Size(320, 568), const Size(568, 320)]) {
+      testWidgets('à 200 % sur $size, toute la question et ses actions restent accessibles', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final store = await pump(tester, state(resumedFromApp: false));
+
+        Future<void> reveal(Finder target) async {
+          await tester.ensureVisible(target);
+          await tester.pumpAndSettle();
+          expect(target.hitTestable(), findsOneWidget);
+        }
+
+        for (var step = 1; step <= 8; step++) {
+          final heading = find.text(Strings.onboardingQuestionnaireStepOf(step, 8));
+          expect(heading.hitTestable(), findsOneWidget);
+          if (step == 5) {
+            await reveal(find.text(Strings.onboardingQuestionnaireObjectifsSubtitle));
+            await reveal(find.text(badge.toUpperCase()));
+            for (final objectif in QuestionnaireObjectif.values) {
+              await reveal(find.text(objectif.label));
+            }
+            await tester.tap(find.text(QuestionnaireObjectif.values.last.label));
+            await tester.pumpAndSettle();
+            expect(heading.hitTestable(), findsNothing);
+          }
+          final next = find.text(step == 5 ? Strings.onboardingQuestionnaireContinue : 'Plus tard');
+          await reveal(next);
+          await tester.tap(next);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        expect(store.dispatchedActions.whereType<OnboardingQuestionnaireCompleteAction>(), hasLength(1));
+      });
+    }
+
     testWidgets('seules les trois questions utiles sont signalées et toutes restent facultatives', (tester) async {
       final store = await pump(tester, state(resumedFromApp: false));
       final questions = {
@@ -172,25 +211,26 @@ void main() {
     });
 
     testWidgets(
-        "Android : au changement d'étape, pas d'annonce : les boutons sont recréés et le focus va sur le titre",
-        (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      final annonces = captureAnnonces(tester);
+      "Android : au changement d'étape, pas d'annonce : les boutons sont recréés et le focus va sur le titre",
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final annonces = captureAnnonces(tester);
 
-      await pump(tester, state(resumedFromApp: true));
-      await tester.pump(const Duration(seconds: 1));
-      final skipAvant = tester.element(find.text(Strings.onboardingQuestionnairePlusTard));
-      await tester.tap(find.text(Strings.onboardingQuestionnairePlusTard));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 1));
+        await pump(tester, state(resumedFromApp: true));
+        await tester.pump(const Duration(seconds: 1));
+        final skipAvant = tester.element(find.text(Strings.onboardingQuestionnairePlusTard));
+        await tester.tap(find.text(Strings.onboardingQuestionnairePlusTard));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 1));
 
-      // Seule l'ouverture est annoncée.
-      expect(annonces, hasLength(1));
-      // A11y 10.2 : le bouton de l'étape précédente n'existe plus (TalkBack peut alors suivre le focus demandé).
-      expect(tester.element(find.text(Strings.onboardingQuestionnairePlusTard)), isNot(same(skipAvant)));
-      expect(find.bySemanticsLabel(RegExp('^Étape 2 sur 8, ')), findsOneWidget);
-      debugDefaultTargetPlatformOverride = null;
-    });
+        // Seule l'ouverture est annoncée.
+        expect(annonces, hasLength(1));
+        // A11y 10.2 : le bouton de l'étape précédente n'existe plus (TalkBack peut alors suivre le focus demandé).
+        expect(tester.element(find.text(Strings.onboardingQuestionnairePlusTard)), isNot(same(skipAvant)));
+        expect(find.bySemanticsLabel(RegExp('^Étape 2 sur 8, ')), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
 
     testWidgets("Android : le jeune connecté, sans étape prénom, commence à l'étape 1 sur 7", (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

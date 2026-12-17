@@ -521,6 +521,11 @@ class Strings {
 
   static const onboardingAnalyse = "Analyse en cours";
   static const onboardingRecherche = "On cherche des suggestions d’actions";
+  static String onboardingActionsCourtes(int count) => switch (count) {
+    0 => "Des actions",
+    1 => "action",
+    _ => "actions",
+  };
   static String onboardingSuggestionsTrouvees(int count) =>
       count == 1 ? "suggestion d’action trouvée" : "suggestions d’actions trouvées";
   static const onboardingPourToi = "pour toi.";
