@@ -210,15 +210,57 @@ class Strings {
   static String firstLaunchOnboardingDescription =
       "L'app des 15-30 ans qui t'accompagne dans tous tes projets : études, emploi, logement, mobilité, santé, loisirs et bien plus";
 
-  static String firstLaunchOnboardingCardTitle1 =
-      "Des suggestions d’actions personnalisées pour démarrer selon tes objectifs";
-  static String firstLaunchOnboardingCardTitle2 = "Des offres d’emploi et des événements adaptés à ton projet";
-  static String firstLaunchOnboardingCardTitle3 = "Echange avec ton conseiller pour t’aider";
+  static const onboardingService = "1jeune1solution";
+  static String onboardingPage(int number, int total) => "Page $number sur $total";
+  static const onboardingActionsTitle = "Des pistes\nd’actions";
+  static const onboardingActionsHighlight = "pour avancer.";
+  static const onboardingActionsDescription = "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingPermis = "Je me renseigne sur les aides au permis";
+  static const onboardingMetier = "Je découvre un métier qui me plaît";
+  static const onboardingCv = "Je prépare mon CV pour postuler";
+  static const onboardingAidesTitle = "Les aides\nauxquelles";
+  static const onboardingAidesHighlight = "tu as droit.";
+  static const onboardingAidesDescription = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDisponibles = "Aides dispo";
+  static const onboardingLogement = "Logement";
+  static const onboardingMobilite = "Mobilité";
+  static const onboardingSante = "Santé";
+  static const onboardingRepas = "Repas";
+  static const onboardingOffresTitle = "Des offres\nprès de";
+  static const onboardingOffresHighlight = "chez toi.";
+  static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingToi = "Toi";
+  static const onboardingCdi = "CDI · 3 km";
+  static const onboardingAlternance = "Alternance · 5 km";
+  static const onboardingSalon = "Salon · 2 km";
+  static const onboardingConseillerTitle = "Déjà accompagné ?";
+  static const onboardingConseillerHighlight = "Retrouve ton\nconseiller.";
+  static const onboardingConseillerDescription = "Avec France Travail ou une Mission Locale, échange avec lui dans l’app.";
+  static const onboardingConseillere = "Samia, ta conseillère";
+  static const onboardingMessageConseillere = "Salut Léa ! J’ai vu ta piste sur l’alternance. On en parle jeudi ?";
+  static const onboardingReponse = "Oui, carrément !";
+  static const onboardingJeudi = "Jeudi · 14h";
+  static const onboardingAgenda = "Ajouté à ton agenda";
+
+  static const onboardingPromesseTitle = "On te prépare";
+  static const onboardingPromesseHighlight = "des pistes d’actions.";
+  static String onboardingQuestions(int count) => "$count questions";
+  static const onboardingDuree = "Environ 2 min";
+  static const onboardingPromesseSituation = "Tu nous dis où tu en es";
+  static const onboardingPromesseSituationDetail = "Ta situation, ce que tu cherches, tes difficultés.";
+  static const onboardingPromesseActions = "On te propose des pistes d’actions";
+  static const onboardingPromesseActionsDetail = "Adaptées à ta situation, près de chez toi.";
+  static const onboardingPromesseChoix = "Tu choisis celles que tu fais";
+  static const onboardingPromesseChoixInvite = "Coche-les quand c’est fait pour suivre tes progrès.";
+  static const onboardingPromesseChoixAccompagne =
+      "Coche-les quand c’est fait : elles vont dans ton agenda et ton conseiller est prévenu.";
+  static const onboardingPromessePlusTard = "Tu peux choisir « Plus tard » si tu ne sais pas.";
+  static const onboardingPromesseCommencer = "Commencer le questionnaire";
 
   // Entree
   static String republiqueFrancaise = "République Française, liberté, égalité, fraternité";
   static String askAccount = "Demander un compte";
-  static String loginChooseAccountTitle = "Choisis un compte";
+  static String loginChooseAccountTitle = "Choisis ton compte.";
   static String loginChooseAccountDescription =
       "Si tu disposes de plusieurs accès, sélectionne l'organisme qui t'accompagne actuellement.";
   static String loginPassEmploiTitle = "Bienvenue";

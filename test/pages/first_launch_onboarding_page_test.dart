@@ -1,67 +1,88 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/first_launch_onboarding/first_launch_onboarding_actions.dart';
 import 'package:pass_emploi_app/pages/first_lauch_onboarding_page.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
+import '../dsl/app_state_dsl.dart';
+
 void main() {
-  testWidgets('diapositives : « 1jeune 1solution » est le titre de l’écran, pas le texte des diapositives (RAAM 7.1)',
-      (tester) async {
+  testWidgets('RAAM 7.1 et 10.2 – service, bénéfice, progression et action dans cet ordre sur les 4 pages', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final semantics = tester.ensureSemantics();
-
-    await tester.pumpWidget(MaterialApp(home: FirstLaunchOnboardingPage()));
-    await tester.tap(find.text(Strings.continueLabel));
-    await tester.pumpAndSettle(const Duration(seconds: 3));
-
-    final title = tester.getSemantics(find.bySemanticsLabel(Strings.splashAppName));
-    expect(title.headingLevel, 1);
-    expect(title.label, Strings.splashAppName);
-
-    final slideText = tester.getSemantics(find.bySemanticsLabel(Strings.firstLaunchOnboardingCardTitle1));
-    expect(slideText.headingLevel, 0);
-
-    semantics.dispose();
-  });
-
-  testWidgets('diapositives : le texte de la diapositive est lu avant « Continuer », nœud limité au bouton (RAAM 10.2)',
-      (tester) async {
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    final semantics = tester.ensureSemantics();
-
-    await tester.pumpWidget(MaterialApp(home: FirstLaunchOnboardingPage()));
-    await tester.tap(find.text(Strings.continueLabel));
-    await tester.pumpAndSettle(const Duration(seconds: 3));
-
-    final slideTexts = [
-      Strings.firstLaunchOnboardingCardTitle1,
-      Strings.firstLaunchOnboardingCardTitle2,
-      Strings.firstLaunchOnboardingCardTitle3,
+    final store = givenState().spyStore();
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(home: FirstLaunchOnboardingPage()),
+      ),
+    );
+    final descriptions = [
+      Strings.onboardingActionsDescription,
+      Strings.onboardingAidesDescription,
+      Strings.onboardingOffresDescription,
+      Strings.onboardingConseillerDescription,
     ];
-    for (var i = 0; i < slideTexts.length; i++) {
+    for (final (index, description) in descriptions.indexed) {
+      await tester.tap(find.text(Strings.continueLabel).hitTestable());
+      await tester.pumpAndSettle(const Duration(seconds: 1));
       final nodes = tester.semantics.simulatedAccessibilityTraversal().toList();
+      final labels = nodes.map((node) => node.label).toList();
       expect(
-        nodes.map((node) => node.label).toList(),
-        [Strings.splashAppName, slideTexts[i], Strings.continueLabel, 'Page ${i + 1} sur 3'],
+        labels,
+        containsAllInOrder([
+          Strings.splashAppName,
+          description,
+          Strings.onboardingPage(index + 1, 4),
+          Strings.continueLabel,
+        ]),
       );
-
-      final button = nodes[2];
+      expect(nodes.where((node) => node.label == Strings.splashAppName).single.headingLevel, 1);
+      expect(nodes.where((node) => node.headingLevel == 2), hasLength(1));
+      final button = nodes.singleWhere((node) => node.label == Strings.continueLabel);
       expect(button.getSemanticsData().flagsCollection.isButton, isTrue);
       expect(button.childrenCount, 0);
-      for (SemanticsNode? parent = nodes[1].parent; parent != null; parent = parent.parent) {
+      for (
+        SemanticsNode? parent = nodes.firstWhere((node) => node.label == description).parent;
+        parent != null;
+        parent = parent.parent
+      ) {
         expect(parent.getSemanticsData().flagsCollection.isButton, isFalse);
       }
-
-      if (i < slideTexts.length - 1) {
-        await tester.tap(find.text(Strings.continueLabel).hitTestable());
-        await tester.pumpAndSettle(const Duration(seconds: 3));
-      }
+      expect(store.dispatchedActions.whereType<FirstLaunchOnboardingFinishAction>(), isEmpty);
     }
-
+    await tester.ensureVisible(find.text(Strings.continueLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Strings.continueLabel).hitTestable());
+    await tester.pumpAndSettle();
+    expect(store.dispatchedActions.whereType<FirstLaunchOnboardingFinishAction>(), hasLength(1));
     semantics.dispose();
   });
+
+  for (final size in [const Size(320, 568), const Size(568, 320), const Size(834, 1194)]) {
+    testWidgets('Les quatre bénéfices restent accessibles sur $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = size.width < 600 ? 2 : 1;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(MaterialApp(home: FirstLaunchOnboardingPage()));
+      for (var index = 1; index <= 4; index++) {
+        final next = find.text(Strings.continueLabel);
+        await tester.ensureVisible(next);
+        await tester.pumpAndSettle();
+        await tester.tap(next.hitTestable());
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        expect(find.bySemanticsLabel(Strings.onboardingPage(index, 4)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
 }
