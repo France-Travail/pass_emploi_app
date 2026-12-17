@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -176,6 +178,58 @@ void main() {
     expect(visible(other), isTrue);
     await other.publishActionPlan(repository, connected.user(), plan.toggleDone('a'));
     expect(visible(other), isTrue);
+  });
+
+  test('un plan vide tardif ne remplace pas le plan du nouveau compte', () async {
+    final store = session(connected);
+    final owner = store.state.user()!;
+    final next = owner.copyWith(id: 'autre');
+    store.dispatch(LoginSuccessAction(next));
+    await store.publishActionPlan(repository, next, plan);
+    final current = store.state.actionPlanState;
+    const empty = ActionPlan(id: 'vide', greeting: '', objectives: []);
+    await store.publishActionPlan(repository, owner, empty);
+    expect(store.state.actionPlanState, same(current));
+    await store.publishActionPlan(repository, null, empty);
+    expect(store.state.actionPlanState, same(current));
+    await store.publishActionPlan(repository, next, empty);
+    expect(store.state.actionPlanState, ActionPlanSuccessState(empty));
+  });
+
+  test('un changement de compte pendant la lecture du témoin écarte la réponse tardive', () async {
+    final store = session(connected);
+    final owner = store.state.user()!;
+    final pending = Completer<bool>();
+    final delayed = MockActionPlanRepository();
+    when(() => delayed.shouldShowHelp(any(), checked: false)).thenAnswer((_) => pending.future);
+    final publication = store.publishActionPlan(delayed, owner, plan);
+    final next = owner.copyWith(id: 'autre');
+    store.dispatch(LoginSuccessAction(next));
+    await store.publishActionPlan(repository, next, plan.toggleDone('b'));
+    final current = store.state.actionPlanState;
+    pending.complete(true);
+    await publication;
+    expect(store.state.actionPlanState, same(current));
+  });
+
+  test('une déconnexion pendant la publication du plan ne valide pas la déclaration dans le compte suivant', () async {
+    final delayed = MockActionPlanRepository();
+    final pending = Completer<bool>();
+    when(() => delayed.toggleDone('b')).thenAnswer((_) async => plan.toggleDone('b'));
+    when(() => delayed.shouldShowHelp(any(), checked: true)).thenAnswer((_) => pending.future);
+    final store = Store<AppState>(
+      reducer,
+      initialState: connected.withActionPlanSuccess(plan),
+      middleware: [ActionPlanMiddleware(delayed).call],
+    );
+    store.dispatch(ActionPlanDeclareAction('b', DateTime(2026, 12, 17), null));
+    await untilCalled(() => delayed.shouldShowHelp(any(), checked: true));
+    store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
+    store.dispatch(LoginSuccessAction(guest.user()!));
+    pending.complete(false);
+    await Future<void>.delayed(Duration.zero);
+    expect(store.state.actionPlanDeclarationState, isA<ActionPlanDeclarationNotInitializedState>());
+    expect(store.state.actionPlanState, isA<ActionPlanNotInitializedState>());
   });
 
   test('une coche invitée ne se transmet ni au compte connecté ni à un invité recréé', () async {

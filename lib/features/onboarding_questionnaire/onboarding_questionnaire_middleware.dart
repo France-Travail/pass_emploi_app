@@ -42,7 +42,7 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
           restoredSession: restoredSession,
           demoPlanId: ModeDemoPlanAction.planId,
         );
-        if (store.state.user() != action.user) return;
+        if (store.hasPlanOwnerChanged(action.user)) return;
       }
       await _load(store);
     } else if (action is FonctionnalitesSuccessAction && action.actives.contains(Fonctionnalite.planAction)) {
@@ -106,8 +106,10 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     }
     switch (await _actionPlanRepository.fetch(userId)) {
       case ActionPlanFetchFound(:final plan):
+        if (store.hasPlanOwnerChanged(owner)) return;
         await _repository.setFinished(true);
         await store.publishActionPlan(_actionPlanRepository, owner, plan);
+        if (store.hasPlanOwnerChanged(owner)) return;
         await _restoreAnswers(userId);
         await _load(store);
       case ActionPlanFetchNotFound():
@@ -158,6 +160,7 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
         );
         if (plan != null) {
           await store.publishActionPlan(_actionPlanRepository, owner, plan);
+          if (store.hasPlanOwnerChanged(owner)) return;
           tracker.trackGenerationOutcome(
             plan.objectives.isEmpty
                 ? OnboardingQuestionnaireGenerationOutcome.planVide

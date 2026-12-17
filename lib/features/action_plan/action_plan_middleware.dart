@@ -67,6 +67,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       final plan = await _repository.toggleDone(action.actionId);
       if (plan != null) {
         await store.publishActionPlan(_repository, owner, plan);
+        if (store.hasPlanOwnerChanged(owner)) return;
         _track(before, plan, action.actionId, deleted: false);
       }
     } else if (action is ActionPlanDeleteAction) {
@@ -83,6 +84,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       final plan = await _repository.deleteAction(action.actionId);
       if (plan != null) {
         await store.publishActionPlan(_repository, owner, plan);
+        if (store.hasPlanOwnerChanged(owner)) return;
         _track(before, plan, action.actionId, deleted: true);
       }
     } else if (action is ActionPlanDeclareAction) {
@@ -109,6 +111,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
             final plan = await _repository.toggleDone(action.actionId);
             if (plan != null) {
               await store.publishActionPlan(_repository, owner, plan);
+              if (store.hasPlanOwnerChanged(owner)) return;
               _track(before, plan, action.actionId, deleted: false);
             }
           }
@@ -153,21 +156,23 @@ extension ActionPlanProfile on User {
 }
 
 extension PublishActionPlan on Store<AppState> {
+  bool hasPlanOwnerChanged(User? owner) => state.configurationState.getBrand().isCej && state.user() != owner;
+
   // Seul le plan confirmé (généré, restauré ou modifié) fait foi, jamais l'intention de cocher.
   Future<void> publishActionPlan(
     ActionPlanRepository repository,
     User? owner,
     ActionPlan plan,
   ) async {
+    if (hasPlanOwnerChanged(owner)) return;
     if (!state.configurationState.getBrand().isCej || owner == null || plan.objectives.isEmpty) {
       dispatch(ActionPlanSuccessAction(plan));
       return;
     }
-    if (state.user() != owner) return;
     final showHelp = await repository.shouldShowHelp(
       owner.planHistoryKey,
       checked: plan.doneActionIds.isNotEmpty,
     );
-    if (state.user() == owner) dispatch(ActionPlanSuccessAction(plan, showHelp: showHelp));
+    if (!hasPlanOwnerChanged(owner)) dispatch(ActionPlanSuccessAction(plan, showHelp: showHelp));
   }
 }
