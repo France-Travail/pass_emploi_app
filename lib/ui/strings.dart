@@ -412,6 +412,8 @@ class Strings {
   static String onboardingQuestionnaireLogoutConfirm = logoutAction;
   static String onboardingQuestionnaireLogoutCancel = "Continuer le questionnaire";
   static String onboardingQuestionnaireContinue = "Continuer";
+  static const onboardingQuestionnairePlusTard = "Plus tard";
+  static const onboardingQuestionnaireIndispensable = "Indispensable pour tes suggestions";
   static String onboardingQuestionnaireSkip = "Passer cette étape";
   static String onboardingQuestionnaireStepOf(int current, int total) => "Étape $current sur $total";
 
@@ -516,6 +518,17 @@ class Strings {
     if (labels.length == 1) return "$names, décochée";
     return "Les autres cases ont été décochées : $names";
   }
+
+  static const onboardingAnalyse = "Analyse en cours";
+  static const onboardingRecherche = "On cherche des suggestions d’actions";
+  static String onboardingSuggestionsTrouvees(int count) =>
+      count == 1 ? "suggestion d’action trouvée" : "suggestions d’actions trouvées";
+  static const onboardingPourToi = "pour toi.";
+  static const onboardingTri = "Encore quelques secondes : on les trie pour que les plus utiles arrivent en premier.";
+  static const onboardingRechercheLocale = "On cherche près de chez toi";
+  static const onboardingTriSuggestions = "On trie tes suggestions";
+  static const onboardingPreparationAccueil = "On prépare ton accueil";
+  static String onboardingQuestionnaireLoaderStepCurrentA11y(String step) => "$step, en cours";
 
   static String onboardingQuestionnaireLoaderTitle = "On construit tes suggestions d'actions";
   static String onboardingQuestionnaireLoaderSubtitle =

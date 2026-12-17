@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
-import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/mode_demo/mode_demo_offline.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_app_bar.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_birthdate_step.dart';
@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questi
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_freins_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_loader_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_location_step.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_logout.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_objectifs_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_over_age_page.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_prenom_step.dart';
@@ -30,7 +31,6 @@ import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
-import 'package:redux/redux.dart';
 
 class OnboardingQuestionnairePage extends StatefulWidget {
   final bool editMode;
@@ -51,6 +51,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
   late final OnboardingQuestionnaireFormChangeNotifier _form;
   late final CommunesRepository _communesRepository;
   late final OnboardingQuestionnaireTracker _tracker;
+  late final bool _isCejOnboarding;
   bool _formInitialized = false;
   OnboardingQuestionnaireStep? _lastAnnouncedStep;
   bool _keyboardOpen = false;
@@ -77,6 +78,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     if (_formInitialized) return;
     _formInitialized = true;
     final store = StoreProvider.of<AppState>(context);
+    _isCejOnboarding = store.state.configurationState.getBrand().isCej && !widget.editMode;
     final demo = store.state.demoState;
     _communesRepository = demo ? ModeDemoCommunesRepository() : CommunesRepository();
     final questionnaireState = store.state.onboardingQuestionnaireState;
@@ -172,6 +174,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
                         form: _form,
                         communesRepository: _communesRepository,
                         keyboardOpen: keyboardOpen,
+                        isCejOnboarding: _isCejOnboarding,
                       ),
               ),
             ),
@@ -201,79 +204,8 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     if (questionnaireState is OnboardingQuestionnaireSuccessState && questionnaireState.resumedFromApp) {
       store.dispatch(OnboardingQuestionnaireCloseResumedAction());
     } else {
-      _confirmLogout(store);
+      confirmQuestionnaireLogout(context, store);
     }
-  }
-
-  // Parcours obligatoire : revenir en arrière déconnecte, on demande donc confirmation avant.
-  Future<void> _confirmLogout(Store<AppState> store) async {
-    final confirmed = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: DsfrColorDecisions.backgroundTransparent(context),
-      barrierColor: DsfrColorDecisions.backgroundOverlayGrey(context),
-      barrierLabel: Strings.bottomSheetBarrierLabel,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(),
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => Theme(
-        data: Theme.of(context).brightness == Brightness.dark
-            ? PassEmploiTheme.darkData
-            : PassEmploiTheme.data,
-        child: DsfrModal(
-          isDismissible: true,
-          closeLabel: Strings.close,
-          child: const _LogoutConfirmation(),
-        ),
-      ),
-    );
-    if (confirmed == true) store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
-  }
-}
-
-class _LogoutConfirmation extends StatelessWidget {
-  const _LogoutConfirmation();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A11y : le titre est un en-tête et reçoit le focus du lecteur d'écran à l'ouverture.
-        AutoFocusA11y(
-          child: Semantics(
-            headingLevel: 1,
-            child: Text(
-              Strings.onboardingQuestionnaireLogoutTitle,
-              style: DsfrTextStyle.headline4(
-                color: DsfrColorDecisions.textTitleGrey(context),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: DsfrSpacings.s2w),
-        Text(
-          Strings.onboardingQuestionnaireLogoutContent,
-          style: DsfrTextStyle.bodyMd(
-            color: DsfrColorDecisions.textDefaultGrey(context),
-          ),
-        ),
-        const SizedBox(height: DsfrSpacings.s4w),
-        DsfrButton(
-          label: Strings.onboardingQuestionnaireLogoutConfirm,
-          variant: DsfrButtonVariant.primary,
-          size: DsfrComponentSize.lg,
-          onPressed: () => Navigator.pop(context, true),
-        ),
-        const SizedBox(height: DsfrSpacings.s2w),
-        DsfrButton(
-          label: Strings.onboardingQuestionnaireLogoutCancel,
-          variant: DsfrButtonVariant.secondary,
-          size: DsfrComponentSize.lg,
-          onPressed: () => Navigator.pop(context, false),
-        ),
-      ],
-    );
   }
 }
 
@@ -294,11 +226,13 @@ class _QuestionnaireBody extends StatefulWidget {
     required this.form,
     required this.communesRepository,
     required this.keyboardOpen,
+    required this.isCejOnboarding,
   });
 
   final OnboardingQuestionnaireFormChangeNotifier form;
   final CommunesRepository communesRepository;
   final bool keyboardOpen;
+  final bool isCejOnboarding;
 
   @override
   State<_QuestionnaireBody> createState() => _QuestionnaireBodyState();
@@ -331,8 +265,8 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
             form.stepsCount,
             _stepTitle(form.step),
           ),
-          // A11y 10.2 (audit RAAM du 15/10/2026) : revenu sur le titre (TalkBack reboucle après « Passer cette
-          // étape »), l'étape repart du haut au lieu de reprendre au premier choix visible.
+          // A11y 10.2 (audit RAAM du 15/10/2026) : revenu sur le titre (TalkBack reboucle après le bouton
+          // de report), l'étape repart du haut au lieu de reprendre au premier choix visible.
           onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
           excludeSemantics: true,
           child: DsfrStepper(
@@ -378,10 +312,15 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
           step: form.step,
           form: form,
           communesRepository: widget.communesRepository,
+          isCejOnboarding: widget.isCejOnboarding,
         ),
       ),
     );
-    final actions = _BottomActions(key: _actionsKey, form: form);
+    final actions = _BottomActions(
+      key: _actionsKey,
+      form: form,
+      skipLabel: widget.isCejOnboarding ? Strings.onboardingQuestionnairePlusTard : Strings.onboardingQuestionnaireSkip,
+    );
 
     // A11y 8.2 et 11.9 : clavier ouvert (paysage, texte agrandi, petit téléphone), il ne reste presque plus de
     // place entre l'en-tête et les boutons fixes. Tout défile alors d'un bloc et le champ reste visible.
@@ -419,7 +358,9 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
 }
 
 class _BottomActions extends StatelessWidget {
-  const _BottomActions({super.key, required this.form});
+  const _BottomActions({super.key, required this.form, required this.skipLabel});
+
+  final String skipLabel;
 
   final OnboardingQuestionnaireFormChangeNotifier form;
 
@@ -449,7 +390,7 @@ class _BottomActions extends StatelessWidget {
           const SizedBox(height: Margins.spacing_s),
           Center(
             child: DsfrButton(
-              label: Strings.onboardingQuestionnaireSkip,
+              label: skipLabel,
               variant: DsfrButtonVariant.tertiaryWithoutBorder,
               size: DsfrComponentSize.lg,
               onPressed: () => form.skipStep(),
@@ -478,7 +419,10 @@ class _BottomActions extends StatelessWidget {
 }
 
 class _StepContent extends StatelessWidget {
+  final bool isCejOnboarding;
+
   const _StepContent({
+    required this.isCejOnboarding,
     required this.step,
     required this.form,
     required this.communesRepository,
@@ -500,8 +444,14 @@ class _StepContent extends StatelessWidget {
         communesRepository: communesRepository,
         isHabitation: true,
       ),
-      OnboardingQuestionnaireStep.situation => OnboardingQuestionnaireSituationStep(form: form),
-      OnboardingQuestionnaireStep.objectifs => OnboardingQuestionnaireObjectifsStep(form: form),
+      OnboardingQuestionnaireStep.situation => OnboardingQuestionnaireSituationStep(
+        form: form,
+        showBadge: isCejOnboarding,
+      ),
+      OnboardingQuestionnaireStep.objectifs => OnboardingQuestionnaireObjectifsStep(
+        form: form,
+        showBadge: isCejOnboarding,
+      ),
       OnboardingQuestionnaireStep.domaine => OnboardingQuestionnaireDomaineStep(
         form: form,
       ),
@@ -512,6 +462,7 @@ class _StepContent extends StatelessWidget {
       ),
       OnboardingQuestionnaireStep.freins => OnboardingQuestionnaireFreinsStep(
         form: form,
+        showBadge: isCejOnboarding,
       ),
       OnboardingQuestionnaireStep.loader => const SizedBox.shrink(),
     };
