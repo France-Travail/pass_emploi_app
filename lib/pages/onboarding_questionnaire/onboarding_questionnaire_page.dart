@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
@@ -54,6 +55,8 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
   late final bool _isCejOnboarding;
   bool _formInitialized = false;
   OnboardingQuestionnaireStep? _lastAnnouncedStep;
+  GlobalKey? _talkBackTitle;
+  bool _waitingForTitle = false;
   bool _keyboardOpen = false;
 
   @override
@@ -120,24 +123,47 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     super.dispose();
   }
 
-  // A11y 10.2 : à l'ouverture, TalkBack se place d'abord sur « Retour » et ne suit pas AutoFocusA11y : l'étape est
-  // donc annoncée. Aux changements d'étape, les boutons sont recréés et le focus va sur le titre de la nouvelle étape
-  // (AutoFocusA11y) : une annonce le doublerait.
   void _announceStepIfChanged() {
     final step = _form.step;
     if (_form.isLoading || step.isLoader || step == _lastAnnouncedStep) return;
     final isOpening = _lastAnnouncedStep == null;
     _lastAnnouncedStep = step;
-    if (!isOpening || defaultTargetPlatform != TargetPlatform.android) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     final annonce = Strings.onboardingQuestionnaireStepA11y(
       _form.stepNumber,
       _form.stepsCount,
       _stepTitle(step),
     );
-    // Laisse TalkBack finir de lire le nouveau focus (« Retour ») avant d'annoncer l'étape.
+    if (_isCejOnboarding && MediaQuery.accessibleNavigationOf(context)) {
+      // A11y 10.2 : TalkBack restaure sinon le bouton à la même position (« Plus tard », « Continuer »
+      // ou « Retour »). Le titre est le premier nœud disponible pendant le fondu.
+      final title = _talkBackTitle = GlobalKey();
+      _waitingForTitle = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusStep(title, annonce));
+      return;
+    }
+    _talkBackTitle = null;
+    _waitingForTitle = false;
+    if (!isOpening) return;
+    // Hors parcours CEJ, on conserve l'annonce d'ouverture après le bouton « Retour ».
     Future.delayed(AnimationDurations.slow, () {
       if (mounted && _form.step == step) A11yUtils.announce(annonce);
     });
+  }
+
+  Future<void> _focusStep(GlobalKey title, String announcement) async {
+    bool pending() => title == _talkBackTitle && _waitingForTitle && !_form.step.isLoader;
+    await Future<void>.delayed(AnimationDurations.slow);
+    if (!mounted || !pending()) return;
+    if (ModalRoute.isCurrentOf(context) == true) title.requestA11yFocus();
+    // Laisse le temps à Android de renvoyer didGainAccessibilityFocus. Sans retour, rétablit les
+    // commandes et annonce l'étape une seule fois, sans déplacer de nouveau le focus.
+    await Future<void>.delayed(AnimationDurations.medium);
+    if (!mounted || !pending()) return;
+    setState(() => _waitingForTitle = false);
+    if (ModalRoute.isCurrentOf(context) == true) {
+      await SemanticsService.sendAnnouncement(View.of(context), announcement, Directionality.of(context));
+    }
   }
 
   @override
@@ -162,7 +188,13 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
               appBar: _form.step.isLoader
                   ? null
                   // A11y 10.2 : recréé à chaque étape, comme les boutons du bas (voir _BottomActions).
-                  : OnboardingQuestionnaireAppBar(key: ValueKey(_form.step), onBack: _onBack),
+                  : PreferredSize(
+                      preferredSize: const Size.fromHeight(kToolbarHeight),
+                      child: ExcludeSemantics(
+                        excluding: _waitingForTitle || (_isCejOnboarding && _form.isLoading),
+                        child: OnboardingQuestionnaireAppBar(key: ValueKey(_form.step), onBack: _onBack),
+                      ),
+                    ),
               body: SafeArea(
                 child: _form.isLoading
                     ? const Center(child: CircularProgressIndicator())
@@ -175,6 +207,8 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
                         communesRepository: _communesRepository,
                         keyboardOpen: keyboardOpen,
                         isCejOnboarding: _isCejOnboarding,
+                        talkBackTitle: _talkBackTitle,
+                        onTitleFocused: _waitingForTitle ? () => setState(() => _waitingForTitle = false) : null,
                       ),
               ),
             ),
@@ -227,12 +261,16 @@ class _QuestionnaireBody extends StatefulWidget {
     required this.communesRepository,
     required this.keyboardOpen,
     required this.isCejOnboarding,
+    required this.talkBackTitle,
+    required this.onTitleFocused,
   });
 
   final OnboardingQuestionnaireFormChangeNotifier form;
   final CommunesRepository communesRepository;
   final bool keyboardOpen;
   final bool isCejOnboarding;
+  final GlobalKey? talkBackTitle;
+  final VoidCallback? onTitleFocused;
 
   @override
   State<_QuestionnaireBody> createState() => _QuestionnaireBodyState();
@@ -258,9 +296,12 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
       // « Continuer » pour aller sur le titre de la nouvelle étape (Android compris : voir _BottomActions).
       child: AutoFocusA11y(
         key: ValueKey(form.step),
+        enabled: widget.talkBackTitle == null,
         duration: AnimationDurations.slow,
         // A11y 10.2.3 : « Étape X sur Y, titre » restitué en un seul en-tête.
         child: Semantics(
+          key: widget.talkBackTitle,
+          container: widget.talkBackTitle != null,
           headingLevel: 1,
           label: Strings.onboardingQuestionnaireStepA11y(
             form.stepNumber,
@@ -269,7 +310,10 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
           ),
           // A11y 10.2 (audit RAAM du 15/10/2026) : revenu sur le titre (TalkBack reboucle après le bouton
           // de report), l'étape repart du haut au lieu de reprendre au premier choix visible.
-          onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
+          onDidGainAccessibilityFocus: () {
+            widget.onTitleFocused?.call();
+            scrollScreenToTopForA11y(context);
+          },
           excludeSemantics: true,
           child: DsfrStepper(
             currentStep: form.stepNumber,
@@ -318,10 +362,15 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
         ),
       ),
     );
-    final actions = _BottomActions(
+    final actions = ExcludeSemantics(
       key: _actionsKey,
-      form: form,
-      skipLabel: widget.isCejOnboarding ? Strings.onboardingQuestionnairePlusTard : Strings.onboardingQuestionnaireSkip,
+      excluding: widget.onTitleFocused != null,
+      child: _BottomActions(
+        form: form,
+        skipLabel: widget.isCejOnboarding
+            ? Strings.onboardingQuestionnairePlusTard
+            : Strings.onboardingQuestionnaireSkip,
+      ),
     );
 
     // A11y 8.2 et 11.9 : l'en-tête et les boutons fixes peuvent occuper toute la hauteur disponible.
@@ -362,7 +411,7 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
 }
 
 class _BottomActions extends StatelessWidget {
-  const _BottomActions({super.key, required this.form, required this.skipLabel});
+  const _BottomActions({required this.form, required this.skipLabel});
 
   final String skipLabel;
 
@@ -378,9 +427,7 @@ class _BottomActions extends StatelessWidget {
         Margins.spacing_base,
         Margins.spacing_base,
       ),
-      // A11y 10.2 (audit RAAM du 15/10/2026) : les boutons sont recréés à chaque étape. TalkBack ne suit le focus
-      // demandé (titre de la nouvelle étape, AutoFocusA11y) que si l'élément qu'il lisait disparaît ; sinon il restait
-      // sur « Continuer », désactivé à l'étape suivante.
+      // A11y 10.2 : le bouton de l'ancienne étape perd son focus lors de son remplacement.
       child: Column(
         key: ValueKey(form.step),
         crossAxisAlignment: CrossAxisAlignment.stretch,

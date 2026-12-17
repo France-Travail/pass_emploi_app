@@ -11,8 +11,10 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_entry.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_page.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
 import '../../doubles/fixtures.dart';
@@ -44,11 +46,12 @@ void main() {
     return store;
   }
 
-  List<String> captureAnnonces(WidgetTester tester) {
+  List<String> captureAnnonces(WidgetTester tester, {List<int>? focusIds}) {
     final annonces = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, (message) async {
       final map = message as Map;
+      if (map['type'] == 'focus') focusIds?.add(map['nodeId'] as int);
       if (map['type'] == 'announce') annonces.add((map['data'] as Map)['message'] as String);
       return null;
     });
@@ -198,6 +201,62 @@ void main() {
 
   group("annonces pour lecteur d'écran", () {
     tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    testWidgets('TalkBack : Commencer, Plus tard et Continuer ciblent le titre après le fondu', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        accessibleNavigation: true,
+        supportsAnnounce: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: StoreSpy.withState(state(resumedFromApp: false)),
+          child: const MaterialApp(home: OnboardingQuestionnaireEntry()),
+        ),
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      final focusIds = <int>[];
+      final announcements = captureAnnonces(tester, focusIds: focusIds);
+
+      Future<void> transition(String button, int step, String title, {bool acknowledge = true}) async {
+        focusIds.clear();
+        final action = find.text(button);
+        await tester.ensureVisible(action);
+        await tester.pumpAndSettle();
+        final node = tester.getSemantics(action);
+        node.owner!.performAction(node.id, SemanticsAction.tap);
+        await tester.pump();
+        await tester.pump();
+        final label = Strings.onboardingQuestionnaireStepA11y(step, 8, title);
+        final heading = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(heading.getSemanticsData().headingLevel, 1);
+        expect(find.bySemanticsLabel('Plus tard'), findsNothing);
+        const tick = Duration(milliseconds: 1);
+        await tester.pump(AnimationDurations.slow - tick);
+        expect(focusIds, isEmpty);
+        await tester.pump(tick);
+        expect(focusIds, [heading.id]);
+        if (acknowledge) {
+          heading.owner!.performAction(heading.id, SemanticsAction.didGainAccessibilityFocus);
+          await tester.pump();
+          expect(find.bySemanticsLabel('Plus tard'), findsOneWidget);
+        }
+        await tester.pump(AnimationDurations.medium);
+        expect(find.bySemanticsLabel('Plus tard'), findsOneWidget);
+        expect(announcements, acknowledge ? isEmpty : [label]);
+        announcements.clear();
+      }
+
+      await transition(Strings.onboardingPromesseCommencer, 1, Strings.onboardingQuestionnairePrenomTitle);
+      await transition('Plus tard', 2, Strings.onboardingQuestionnaireBirthdateTitle, acknowledge: false);
+      await transition('Plus tard', 3, Strings.onboardingQuestionnaireHabitationTitle);
+      await transition('Plus tard', 4, Strings.onboardingQuestionnaireSituationTitle);
+      await tester.tap(find.text(Strings.onboardingQuestionnaireSituationCollege));
+      await tester.pumpAndSettle();
+      await transition('Continuer', 5, Strings.onboardingQuestionnaireObjectifsTitle);
+      debugDefaultTargetPlatformOverride = null;
+    });
 
     testWidgets("Android : annonce l'étape à l'ouverture, une seule fois", (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

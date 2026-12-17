@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
@@ -72,6 +75,39 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     expect(status, findsNothing);
   });
+
+  for (final focused in [true, false]) {
+    testWidgets('TalkBack : annonce de secours du chargement seulement sans focus (focus : $focused)', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        accessibleNavigation: true,
+        supportsAnnounce: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final announcements = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, (message) async {
+        if (message is Map && message['type'] == 'announce') {
+          announcements.add((message['data'] as Map)['message'] as String);
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, null));
+      for (final progress in [.1, .2, .3]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: OnboardingQuestionnaireCejLoader(progress: progress, suggestionsCount: 0)),
+          ),
+        );
+        final node = tester.getSemantics(find.bySemanticsLabel(Strings.onboardingAnalyse));
+        expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
+        if (focused && progress == .1) node.owner!.performAction(node.id, SemanticsAction.didGainAccessibilityFocus);
+        await tester.pump(AnimationDurations.slow);
+      }
+      expect(announcements, focused ? isEmpty : [Strings.onboardingAnalyse]);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 
   for (final size in [const Size(320, 568), const Size(568, 320)]) {
     testWidgets('à 200 % sur $size, la progression est visible dès l’arrivée et toutes les étapes défilent', (
