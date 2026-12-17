@@ -14,8 +14,9 @@ class ActionPlanLoadingAction {}
 
 class ActionPlanSuccessAction {
   final ActionPlan plan;
+  final bool showHelp;
 
-  ActionPlanSuccessAction(this.plan);
+  ActionPlanSuccessAction(this.plan, {this.showHelp = false});
 }
 
 class ActionPlanEmptyAction {}

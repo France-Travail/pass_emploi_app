@@ -11,6 +11,7 @@ import 'package:pass_emploi_app/utils/date_extensions.dart';
 
 class ActionPlanRepository {
   static const _planKey = 'actionPlan';
+  static String _firstCheckKey(String profile) => 'actionPlanFirstCheck_$profile';
   static const _progressKey = 'actionPlanProgress';
   static const _doneKey = 'actionPlanDoneActionIds';
   static const _feedbackKey = 'actionPlanFeedbackThemes';
@@ -196,6 +197,21 @@ class ActionPlanRepository {
     if (statusCode == null || statusCode >= 500) return ActionPlanDeclarationFailureReason.indisponible;
     return ActionPlanDeclarationFailureReason.autre;
   }
+
+  // Ce témoin survit aux régénérations, aux décoches et à la déconnexion du compte.
+  // Une panne de stockage ne doit pas empêcher la consultation du plan.
+  Future<bool> shouldShowHelp(String profile, {required bool checked}) async {
+    final key = _firstCheckKey(profile);
+    try {
+      if (await _preferences.read(key: key) == 'true') return false;
+      if (checked) await _preferences.write(key: key, value: 'true');
+    } catch (e, stack) {
+      _crashlytics?.recordNonNetworkException(e, stack);
+    }
+    return !checked;
+  }
+
+  Future<void> clearFirstCheck(String profile) => _preferences.delete(key: _firstCheckKey(profile));
 
   Future<void> clear() async {
     await _preferences.delete(key: _planKey);

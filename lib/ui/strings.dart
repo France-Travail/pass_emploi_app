@@ -505,6 +505,14 @@ class Strings {
     return "Bonjour\n$name 👋";
   }
 
+  static const inviteAccueilSuggestionsTitle = "Mes suggestions à explorer";
+  static const inviteAccueilSuggestionsSubtitle = "Voici des actions pour avancer sur chacun de tes objectifs.";
+  static const inviteAccueilPlanHelpTitle = "Comment ça marche ?";
+  static const inviteAccueilPlanHelpCheck = "Coche une action quand tu l’as faite.";
+  static const inviteAccueilPlanHelpProgress = "Tu vois tes progrès sur chaque objectif.";
+  static const inviteAccueilPlanHelpAgenda = "Elle s’ajoute à ton agenda.";
+  static const inviteAccueilPlanHelpConseiller = "Ton conseiller en est informé.";
+  static const inviteAccueilPlanHelpDelete = "Tu peux supprimer celles qui ne t’intéressent pas.";
   static String inviteAccueilPlanTitle = "Mes pistes à explorer";
   static String inviteAccueilPlanSubtitleComplet =
       "Voici nos suggestions d’actions. Coche-les au fur et à mesure de ton avancement, et supprime celles qui ne t'intéressent pas.";

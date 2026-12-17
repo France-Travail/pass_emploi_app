@@ -423,6 +423,8 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
     ).thenAnswer((_) async => null);
     when(() => fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
     when(() => fetchQuestionnaire(any(), any())).thenAnswer((_) async => null);
+    when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
+    when(() => clearFirstCheck(any())).thenAnswer((_) async {});
     when(() => getStoredPlan()).thenAnswer((_) async => null);
     when(() => getStoredPlanId()).thenAnswer((_) async => null);
     when(() => toggleDone(any())).thenAnswer((_) async => null);

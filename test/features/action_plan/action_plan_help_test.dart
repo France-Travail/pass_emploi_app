@@ -1,0 +1,133 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/login/login_state.dart';
+import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
+import 'package:redux/redux.dart';
+
+import '../../doubles/dio_mock.dart';
+import '../../doubles/spies.dart';
+import '../../dsl/app_state_dsl.dart';
+
+void main() {
+  const plan = ActionPlan(
+    id: 'plan',
+    greeting: '',
+    objectives: [
+      ActionPlanObjective(
+        id: 'objectif',
+        title: 'Permis',
+        theme: 'PERMIS',
+        actions: [
+          ActionPlanAction(id: 'a', label: 'Auto-école', kind: ActionPlanActionKind.advice),
+          ActionPlanAction(id: 'b', label: 'Code', kind: ActionPlanActionKind.advice, declarationRequise: true),
+        ],
+      ),
+    ],
+  );
+  final guest = givenState().loggedInUser(loginMode: LoginMode.INVITE);
+  final connected = givenState().loggedInMiloUser();
+  late FlutterSecureStorageSpy preferences;
+  late DioMock client;
+  late ActionPlanRepository repository;
+  setUp(() {
+    preferences = FlutterSecureStorageSpy(delay: Duration.zero);
+    client = DioMock();
+    repository = ActionPlanRepository(client, preferences);
+  });
+
+  Store<AppState> session(AppState state) => Store<AppState>(
+    reducer,
+    initialState: state,
+    middleware: [ActionPlanMiddleware(repository).call],
+  );
+
+  bool visible(Store<AppState> store) => (store.state.actionPlanState as ActionPlanSuccessState).showHelp;
+
+  test('une ancienne coche masque même après décochage, régénération, déconnexion et relance', () async {
+    final store = session(connected);
+    await store.publishActionPlan(repository, connected.user(), plan.toggleDone('b'));
+    expect(visible(store), isFalse);
+    await store.publishActionPlan(repository, connected.user(), plan);
+    expect(visible(store), isFalse);
+
+    store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
+    await repository.clear();
+    repository = ActionPlanRepository(client, preferences);
+    final next = session(connected);
+    await next.publishActionPlan(repository, connected.user(), plan);
+    expect(visible(next), isFalse);
+
+    final otherUser = connected.user()!.copyWith(id: 'autre');
+    final other = session(connected.copyWith(loginState: LoginSuccessState(otherUser)));
+    await other.publishActionPlan(repository, otherUser, plan);
+    expect(visible(other), isTrue);
+    await other.publishActionPlan(repository, connected.user(), plan.toggleDone('a'));
+    expect(visible(other), isTrue);
+  });
+
+  test('une coche invitée ne se transmet ni au compte connecté ni à un invité recréé', () async {
+    final store = session(guest);
+    await store.publishActionPlan(repository, guest.user(), plan.toggleDone('a'));
+    expect(visible(store), isFalse);
+
+    final user = connected.user()!.copyWith(id: guest.userId());
+    final other = session(connected.copyWith(loginState: LoginSuccessState(user)));
+    await other.publishActionPlan(repository, user, plan);
+    expect(visible(other), isTrue);
+
+    store.dispatch(RequestLogoutAction(LogoutReason.accountSuppression));
+    final next = session(guest);
+    await next.publishActionPlan(repository, guest.user(), plan);
+    expect(visible(next), isTrue);
+  });
+
+  test('suppression et avis sur un objectif ne comptent pas comme une coche', () async {
+    final store = session(guest);
+    await repository.savePlan(plan);
+    await store.publishActionPlan(repository, guest.user(), plan);
+    final deleted = store.onChange.firstWhere(
+      (s) => (s.actionPlanState as ActionPlanSuccessState).plan.findAction('a') == null,
+    );
+    store.dispatch(ActionPlanDeleteAction('a'));
+    await deleted;
+    expect(visible(store), isTrue);
+    final feedback = store.onChange.firstWhere(
+      (s) => (s.actionPlanState as ActionPlanSuccessState).plan.objectives.single.feedbackGiven,
+    );
+    store.dispatch(ActionPlanFeedbackAction('objectif'));
+    await feedback;
+    expect(visible(store), isTrue);
+  });
+
+  test('une déclaration annulée ou refusée laisse l’aide, sa validation la retire', () async {
+    final store = session(connected);
+    await repository.savePlan(plan);
+    await store.publishActionPlan(repository, connected.user(), plan);
+    store.dispatch(ActionPlanDeclarationResetAction());
+    expect(visible(store), isTrue);
+    final request = ActionPlanDeclareAction('b', DateTime(2026, 12, 17), null);
+    when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenThrow(Exception());
+    final rejected = store.onChange.firstWhere(
+      (s) => s.actionPlanDeclarationState is ActionPlanDeclarationFailureState,
+    );
+    store.dispatch(request);
+    await rejected;
+    expect(visible(store), isTrue);
+
+    when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenAnswer((_) async => DioFakeResponse());
+    final done = store.onChange.firstWhere((s) => s.actionPlanDeclarationState is ActionPlanDeclarationSuccessState);
+    store.dispatch(request);
+    await done;
+    expect(visible(store), isFalse);
+    expect((store.state.actionPlanState as ActionPlanSuccessState).plan.findAction('b')?.done, isTrue);
+  });
+}

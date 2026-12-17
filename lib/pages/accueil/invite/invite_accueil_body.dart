@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
+import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_help.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
@@ -142,18 +143,25 @@ class _Content extends StatelessWidget {
             Semantics(
               headingLevel: 2,
               child: Text(
-                Strings.inviteAccueilPlanTitle,
-                style: DsfrTextStyle.headline3(color: DsfrColorDecisions.textTitleGrey(context)),
+                viewModel.planTitle,
+                style: viewModel.planHelp == InvitePlanHelp.accompagne
+                    ? DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
+                    : DsfrTextStyle.headline3(color: DsfrColorDecisions.textTitleGrey(context)),
               ),
             ),
             if (!viewModel.showPlanEmptyState) ...[
-              const SizedBox(height: Margins.spacing_base),
+              SizedBox(height: viewModel.planHelp == null ? Margins.spacing_base : DsfrSpacings.s3v),
               Text(
                 viewModel.planSubtitle,
                 style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textTitleGrey(context)),
               ),
             ],
-            const SizedBox(height: Margins.spacing_base),
+            if (viewModel.planHelp case final help?) ...[
+              const SizedBox(height: DsfrSpacings.s3v),
+              InviteActionPlanHelp(help: help),
+              const SizedBox(height: DsfrSpacings.s3v),
+            ] else
+              const SizedBox(height: Margins.spacing_base),
             if (viewModel.showPlanEmptyState)
               InviteActionPlanEmptyState(
                 kind: viewModel.planEmptyKind!,

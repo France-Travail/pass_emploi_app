@@ -1,4 +1,5 @@
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/bootstrap/bootstrap_action.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
@@ -81,7 +82,8 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   }
 
   Future<void> _syncWithServer(Store<AppState> store) async {
-    final userId = store.state.userId();
+    final owner = store.state.user();
+    final userId = owner?.id;
     if (userId == null || store.state.isInviteLoginMode()) return _load(store);
 
     // A plan already displayed is refreshed silently, and so is a retry after a failure:
@@ -93,7 +95,7 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     switch (await _actionPlanRepository.fetch(userId)) {
       case ActionPlanFetchFound(:final plan):
         await _repository.setFinished(true);
-        store.dispatch(ActionPlanSuccessAction(plan));
+        await store.publishActionPlan(_actionPlanRepository, owner, plan);
         await _restoreAnswers(userId);
         await _load(store);
       case ActionPlanFetchNotFound():
@@ -129,7 +131,8 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     // Mode démo : quelles que soient les réponses, étapes passées comprises, la démo rend son plan.
     final demo = store.state.demoState;
     if (answers.canGenerateActionPlan || demo) {
-      final userId = store.state.userId();
+      final owner = store.state.user();
+      final userId = owner?.id;
       if (userId == null) {
         store.dispatch(ActionPlanLoadingAction());
         store.dispatch(ActionPlanFailureAction());
@@ -142,7 +145,7 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
           keepLocalProgress: store.state.isInviteLoginMode(),
         );
         if (plan != null) {
-          store.dispatch(ActionPlanSuccessAction(plan));
+          await store.publishActionPlan(_actionPlanRepository, owner, plan);
           tracker.trackGenerationOutcome(
             plan.objectives.isEmpty
                 ? OnboardingQuestionnaireGenerationOutcome.planVide
