@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
@@ -6,14 +7,19 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/login/login_state.dart';
+import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
+import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_middleware.dart';
+import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:redux/redux.dart';
 
 import '../../doubles/dio_mock.dart';
+import '../../doubles/mocks.dart';
 import '../../doubles/spies.dart';
 import '../../dsl/app_state_dsl.dart';
 
@@ -51,6 +57,104 @@ void main() {
   );
 
   bool visible(Store<AppState> store) => (store.state.actionPlanState as ActionPlanSuccessState).showHelp;
+
+  Future<Store<AppState>> loginGuest({bool restored = true}) async {
+    final store = Store<AppState>(
+      reducer,
+      initialState: givenState(),
+      middleware: [
+        OnboardingQuestionnaireMiddleware(MockOnboardingQuestionnaireRepository(), repository).call,
+        ActionPlanMiddleware(repository).call,
+      ],
+    );
+    if (!restored) store.dispatch(LoginLoadingAction());
+    final loaded = store.onChange.firstWhere(
+      (s) => s.onboardingQuestionnaireState is OnboardingQuestionnaireSuccessState,
+    );
+    store.dispatch(LoginSuccessAction(guest.user()!));
+    await loaded;
+    return store;
+  }
+
+  test('une tâche cochée puis supprimée avant mise à jour est reprise avec la session invitée', () async {
+    await repository.savePlan(plan.toggleDone('a'));
+    await repository.deleteAction('a');
+    final store = await loginGuest();
+    final ready = store.onChange.firstWhere((s) => s.actionPlanState is ActionPlanSuccessState);
+    store.dispatch(ActionPlanRequestAction());
+    await ready;
+    expect((store.state.actionPlanState as ActionPlanSuccessState).plan.doneActionIds, isEmpty);
+    expect(visible(store), isFalse);
+  });
+
+  test('le plan invité régénéré sans restaurer son ancien objectif garde la première coche', () async {
+    await repository.savePlan(plan.toggleDone('a'));
+    final store = await loginGuest();
+    when(() => client.post<dynamic>(any(), data: any(named: 'data'))).thenAnswer(
+      (_) async => Response<dynamic>(
+        requestOptions: RequestOptions(path: '/plan-action'),
+        data: {
+          'id': 'nouveau',
+          'objectives': [
+            {
+              'id': 'autre',
+              'titre': 'Emploi',
+              'theme': 'EMPLOI',
+              'actions': [
+                {'id': 'c', 'libelle': 'CV', 'type': 'CONSEIL'},
+              ],
+            },
+          ],
+        },
+      ),
+    );
+    final ready = store.onChange.firstWhere((s) => s.actionPlanState is ActionPlanSuccessState);
+    store.dispatch(
+      ActionPlanGenerateAction(
+        const OnboardingQuestionnaireAnswers(
+          situation: QuestionnaireSituation.lycee,
+          objectifs: {QuestionnaireObjectif.emploi},
+        ),
+      ),
+    );
+    await ready;
+    expect((store.state.actionPlanState as ActionPlanSuccessState).plan.doneActionIds, isEmpty);
+    expect(visible(store), isFalse);
+  });
+
+  test('une nouvelle connexion invitée ignore l’ancien cache même après redémarrage', () async {
+    await repository.savePlan(plan.toggleDone('a'));
+    await repository.deleteAction('a');
+    await loginGuest(restored: false);
+    final store = await loginGuest();
+    await store.publishActionPlan(repository, guest.user(), plan);
+    expect(visible(store), isTrue);
+  });
+
+  test('un historique orphelin ou provenant de la démo ne compte pas comme une coche', () async {
+    for (final demo in [false, true]) {
+      preferences.reset();
+      await preferences.write(key: 'actionPlanDoneActionIds', value: '["supprimée"]');
+      if (demo) {
+        await repository.savePlan(const ActionPlan(id: ModeDemoPlanAction.planId, greeting: '', objectives: []));
+      }
+      final store = await loginGuest();
+      await store.publishActionPlan(repository, guest.user(), plan);
+      expect(visible(store), isTrue);
+    }
+  });
+
+  test('la clé de stockage utilise une empreinte stable du mode et de l’identifiant', () async {
+    final user = connected.user()!.copyWith(id: 'identifiant-utilisateur');
+    final store = session(connected.copyWith(loginState: LoginSuccessState(user)));
+    await store.publishActionPlan(repository, user, plan.toggleDone('a'));
+    final key = (await preferences.readAll()).keys.single;
+    expect(key, matches(RegExp(r'^actionPlanFirstCheck_[a-f0-9]{64}$')));
+    expect(key, isNot(contains(user.id)));
+    expect(key, isNot(contains(user.loginMode.name)));
+    await store.publishActionPlan(ActionPlanRepository(client, preferences), user, plan);
+    expect(visible(store), isFalse);
+  });
 
   test('une ancienne coche masque même après décochage, régénération, déconnexion et relance', () async {
     final store = session(connected);

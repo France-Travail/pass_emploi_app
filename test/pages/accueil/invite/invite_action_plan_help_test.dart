@@ -111,6 +111,63 @@ void main() {
     }
   });
 
+  for (final size in [const Size(320, 568), const Size(568, 320)]) {
+    testWidgets('la première case reste en place avec le même nœud de lecture à 200 % sur $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final repository = ActionPlanRepository(Dio(), FlutterSecureStorageSpy(delay: Duration.zero));
+      await repository.savePlan(
+        plan.copyWith(
+          objectives: [
+            for (var i = 0; i < 5; i++)
+              ActionPlanObjective(
+                id: 'objectif$i',
+                title: 'Passer mon permis $i',
+                theme: 'PERMIS',
+                actions: [
+                  for (var j = 0; j < 5; j++)
+                    ActionPlanAction(
+                      id: 'a$i$j',
+                      label: 'Je cherche une auto-école',
+                      kind: ActionPlanActionKind.advice,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      );
+      final store = givenState()
+          .loggedInUser(loginMode: LoginMode.INVITE)
+          .store((factory) => factory.actionPlanRepository = repository);
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp(home: Scaffold(body: InviteAccueilBody())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.text('Passer mon permis 0');
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      final checkbox = find.byType(DsfrCheckboxIcon).first;
+      await tester.ensureVisible(checkbox);
+      await tester.pumpAndSettle();
+      final before = tester.getRect(checkbox);
+      final nodeId = tester.getSemantics(checkbox).id;
+      await tester.tap(checkbox);
+      await tester.pumpAndSettle();
+      expect(find.text(Strings.inviteAccueilPlanHelpTitle), findsNothing);
+      expect(checkbox.hitTestable(), findsOneWidget);
+      expect(tester.getRect(checkbox).top, closeTo(before.top, 1));
+      expect(tester.getSemantics(checkbox).id, nodeId);
+    });
+  }
+
   test('la variante autonome est réservée aux invités et aux espaces candidats', () async {
     for (final (state, variant) in [
       (givenState().loggedInUser(loginMode: LoginMode.INVITE), InvitePlanHelp.autonome),

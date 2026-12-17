@@ -148,7 +148,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
   }
 }
 
-extension on User {
+extension ActionPlanProfile on User {
   String get planHistoryKey => '${loginMode.name}_$id';
 }
 

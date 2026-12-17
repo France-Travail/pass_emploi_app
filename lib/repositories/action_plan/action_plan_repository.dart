@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,7 +12,8 @@ import 'package:pass_emploi_app/utils/date_extensions.dart';
 
 class ActionPlanRepository {
   static const _planKey = 'actionPlan';
-  static String _firstCheckKey(String profile) => 'actionPlanFirstCheck_$profile';
+  // Le gestionnaire d'erreurs du stockage peut journaliser la clé.
+  static String _firstCheckKey(String profile) => 'actionPlanFirstCheck_${sha256.convert(utf8.encode(profile))}';
   static const _progressKey = 'actionPlanProgress';
   static const _doneKey = 'actionPlanDoneActionIds';
   static const _feedbackKey = 'actionPlanFeedbackThemes';
@@ -196,6 +198,20 @@ class ActionPlanRepository {
     if (statusCode == 410) return ActionPlanDeclarationFailureReason.solutionRetiree;
     if (statusCode == null || statusCode >= 500) return ActionPlanDeclarationFailureReason.indisponible;
     return ActionPlanDeclarationFailureReason.autre;
+  }
+
+  // L'ancien cache n'est pas indexé par profil. On le reprend uniquement pour la session
+  // invitée restaurée, avec son plan. Une nouvelle connexion exclut toute reprise ultérieure.
+  Future<void> initializeGuestHistory(String profile, {required bool restoredSession, required String demoPlanId}) async {
+    final key = _firstCheckKey(profile);
+    try {
+      if (await _preferences.read(key: key) != null) return;
+      final state = restoredSession ? await _loadState() : null;
+      final checked = state != null && state.plan.id != demoPlanId && state.doneIds.isNotEmpty;
+      await _preferences.write(key: key, value: checked.toString());
+    } catch (e, stack) {
+      _crashlytics?.recordNonNetworkException(e, stack);
+    }
   }
 
   // Ce témoin survit aux régénérations, aux décoches et à la déconnexion du compte.

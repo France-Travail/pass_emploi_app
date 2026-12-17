@@ -5,9 +5,11 @@ import 'package:pass_emploi_app/features/bootstrap/bootstrap_action.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/criteres_recherche_utilisateur.dart';
 import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
@@ -26,12 +28,22 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
 
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
+    final restoredSession = store.state.loginState is LoginNotInitializedState;
     next(action);
 
     if (action is BootstrapAction) {
       // Mode démo : une démo fermée sans déconnexion laisse son plan et ses réponses, que le compte suivant reprendrait.
       if (await _actionPlanRepository.getStoredPlanId() == ModeDemoPlanAction.planId) await _clear();
     } else if (action is LoginSuccessAction && action.user.loginMode.isInvite()) {
+      if (store.state.configurationState.getBrand().isCej) {
+        // Avant la restauration ou la régénération du plan, y compris si un objectif a été retiré.
+        await _actionPlanRepository.initializeGuestHistory(
+          action.user.planHistoryKey,
+          restoredSession: restoredSession,
+          demoPlanId: ModeDemoPlanAction.planId,
+        );
+        if (store.state.user() != action.user) return;
+      }
       await _load(store);
     } else if (action is FonctionnalitesSuccessAction && action.actives.contains(Fonctionnalite.planAction)) {
       // Fonctionnalites are fetched at login, at launch when already logged in and back to foreground:
