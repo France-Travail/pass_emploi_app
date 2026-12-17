@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,9 +75,9 @@ void main() {
     expect(status, findsNothing);
   });
 
-  for (final focused in [true, false]) {
-    testWidgets('TalkBack : annonce de secours du chargement seulement sans focus (focus : $focused)', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('un seul statut stable, sans annonce manuelle sur $platform', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
         accessibleNavigation: true,
         supportsAnnounce: true,
@@ -93,18 +92,22 @@ void main() {
         return null;
       });
       addTearDown(() => messenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, null));
+      final statusIds = <int>{};
       for (final progress in [.1, .2, .3]) {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(body: OnboardingQuestionnaireCejLoader(progress: progress, suggestionsCount: 0)),
           ),
         );
-        final node = tester.getSemantics(find.bySemanticsLabel(Strings.onboardingAnalyse));
-        expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
-        if (focused && progress == .1) node.owner!.performAction(node.id, SemanticsAction.didGainAccessibilityFocus);
-        await tester.pump(AnimationDurations.slow);
+        final status = find.bySemanticsLabel(Strings.onboardingAnalyse);
+        expect(status, findsOneWidget);
+        final node = tester.getSemantics(status);
+        statusIds.add(node.id);
+        expect(node.getSemanticsData().flagsCollection.isLiveRegion, platform == TargetPlatform.iOS);
+        await tester.pump(const Duration(seconds: 1));
       }
-      expect(announcements, focused ? isEmpty : [Strings.onboardingAnalyse]);
+      expect(statusIds, hasLength(1));
+      expect(announcements, isEmpty);
       debugDefaultTargetPlatformOverride = null;
     });
   }
