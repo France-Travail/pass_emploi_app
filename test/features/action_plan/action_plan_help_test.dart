@@ -12,6 +12,7 @@ import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_middleware.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
@@ -59,6 +60,64 @@ void main() {
   );
 
   bool visible(Store<AppState> store) => (store.state.actionPlanState as ActionPlanSuccessState).showHelp;
+
+  group('historique de la première coche en fin de session', () {
+    final demo = givenState().loggedInUser(loginMode: LoginMode.DEMO_MILO);
+    for (final (label, profile, action, reset) in [
+      ('rattachement invité', guest, RepriseCompteInviteSuccessAction(), true),
+      ('déconnexion invité', guest, RequestLogoutAction(LogoutReason.userLogout), true),
+      ('déconnexion démo', demo, RequestLogoutAction(LogoutReason.userLogout), true),
+      ('suppression du compte accompagné', connected, RequestLogoutAction(LogoutReason.accountSuppression), true),
+      ('déconnexion du compte accompagné', connected, RequestLogoutAction(LogoutReason.userLogout), false),
+      ('session expirée du compte accompagné', connected, RequestLogoutAction(LogoutReason.apiResponse401), false),
+    ]) {
+      test(label, () async {
+        when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenAnswer((_) async => DioFakeResponse());
+        await repository.savePlan(plan);
+        final store = session(profile.withActionPlanSuccess(plan));
+        Future<bool> toggleAndReadHelp() async {
+          final before = store.state.actionPlanState;
+          final updated = store.onChange.firstWhere((s) => s.actionPlanState != before);
+          store.dispatch(ActionPlanToggleDoneAction('a'));
+          final state = await updated;
+          return (state.actionPlanState as ActionPlanSuccessState).showHelp;
+        }
+
+        expect(await toggleAndReadHelp(), isFalse);
+        expect(await toggleAndReadHelp(), isFalse);
+        store.dispatch(action);
+        final next = session(profile.withActionPlanSuccess(plan));
+        final updated = next.onChange.firstWhere(
+          (s) => (s.actionPlanState as ActionPlanSuccessState).plan.objectives.single.feedbackGiven,
+        );
+        next.dispatch(ActionPlanFeedbackAction('objectif'));
+        await updated;
+        expect(visible(next), reset);
+      });
+    }
+  });
+
+  group('historique indisponible', () {
+    test('une lecture en échec conserve la visibilité déduite des tâches du plan', () async {
+      final storage = MockFlutterSecureStorage();
+      when(() => storage.read(key: any(named: 'key'))).thenThrow(Exception());
+      final repository = ActionPlanRepository(client, storage);
+      expect(await repository.shouldShowHelp('profil', checked: false), isTrue);
+      expect(await repository.shouldShowHelp('profil', checked: true), isFalse);
+    });
+
+    test('une écriture en échec ne fait pas réapparaître l’aide sur un plan déjà coché', () async {
+      final storage = MockFlutterSecureStorage();
+      when(
+        () => storage.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      ).thenThrow(Exception());
+      final repository = ActionPlanRepository(client, storage);
+      expect(await repository.shouldShowHelp('profil', checked: true), isFalse);
+    });
+  });
 
   Future<Store<AppState>> loginGuest({bool restored = true}) async {
     final store = Store<AppState>(
