@@ -2,24 +2,17 @@ import UIKit
 import Flutter
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
-    
-    private var eventSink: FlutterEventSink?
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private var apnsToken: String?
 
-    override func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        GeneratedPluginRegistrant.register(with: self)
-        setupApnsTokenChannel()
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        setupApnsTokenChannel(messenger: engineBridge.applicationRegistrar.messenger())
     }
-    
-    private func setupApnsTokenChannel() {
-        guard let controller = window?.rootViewController as? FlutterViewController else { return }
-        let tokenChannel = FlutterMethodChannel(name: "apns_token_channel", binaryMessenger: controller.binaryMessenger)
-        
+
+    private func setupApnsTokenChannel(messenger: FlutterBinaryMessenger) {
+        let tokenChannel = FlutterMethodChannel(name: "apns_token_channel", binaryMessenger: messenger)
+
         tokenChannel.setMethodCallHandler { [weak self] (call, result) in
             if call.method == "getApnsToken" {
                 result(self?.apnsToken)
