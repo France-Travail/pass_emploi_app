@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
+import 'package:redux/redux.dart';
 
 import '../../doubles/mocks.dart';
 import '../../dsl/app_state_dsl.dart';
@@ -57,6 +63,54 @@ void main() {
   }
 
   bool isFailure(ActionPlanState state) => state is ActionPlanFailureState;
+
+  group('account change during a request', () {
+    final otherUser = givenState().loggedInPoleEmploiUser().user()!;
+    final initial = givenState().loggedInMiloUser().withActionPlanSuccess(planWith(done: false));
+
+    for (final (label, action) in [
+      ('toggle', ActionPlanToggleDoneAction(actionId)),
+      ('delete', ActionPlanDeleteAction(actionId)),
+      ('declaration', ActionPlanDeclareAction(actionId, DateTime(2026), null)),
+    ]) {
+      test('a late $label response must not change the new account’s local plan', () async {
+        final started = Completer<void>();
+        final response = Completer<void>();
+        Future<T> delayedResponse<T>(T result) async {
+          started.complete();
+          await response.future;
+          return result;
+        }
+
+        final userId = initial.userId()!;
+        when(() => repository.sendDone(userId, actionId, done: true)).thenAnswer((_) => delayedResponse(true));
+        when(() => repository.sendDelete(userId, actionId)).thenAnswer((_) => delayedResponse(true));
+        when(
+          () => repository.sendDeclaration(
+            userId,
+            actionId,
+            date: any(named: 'date'),
+            commentaire: any(named: 'commentaire'),
+          ),
+        ).thenAnswer((_) => delayedResponse(ActionPlanDeclarationSuccess()));
+        final store = Store<AppState>(
+          reducer,
+          initialState: initial,
+          middleware: [ActionPlanMiddleware(repository, MockActionPlanHelpRepository()).call],
+        );
+        store.dispatch(action);
+        await started.future;
+        store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
+        store.dispatch(LoginSuccessAction(otherUser));
+        response.complete();
+        await Future<void>.delayed(Duration.zero);
+
+        verifyNever(() => repository.toggleDone(any()));
+        verifyNever(() => repository.deleteAction(any()));
+        expect(store.state.actionPlanDeclarationState, isA<ActionPlanDeclarationNotInitializedState>());
+      });
+    }
+  });
 
   test('generation without a signed-in user fails without contacting the server', () async {
     final request = ActionPlanGenerateAction(const OnboardingQuestionnaireAnswers());

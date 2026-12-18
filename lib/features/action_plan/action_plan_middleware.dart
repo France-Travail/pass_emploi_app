@@ -76,7 +76,9 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     if (userId != null) {
       final current = before?.findAction(actionId);
       if (current == null) return;
-      if (!await _repository.sendDone(userId, actionId, done: !current.done)) {
+      final sent = await _repository.sendDone(userId, actionId, done: !current.done);
+      if (!publisher.isCurrent) return;
+      if (!sent) {
         store.dispatch(ActionPlanFailureAction());
         return;
       }
@@ -91,7 +93,9 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     final userId = _persistedPlanUserId(store);
     if (userId != null) {
       if (before?.findAction(actionId) == null) return;
-      if (!await _repository.sendDelete(userId, actionId)) {
+      final sent = await _repository.sendDelete(userId, actionId);
+      if (!publisher.isCurrent) return;
+      if (!sent) {
         store.dispatch(ActionPlanFailureAction());
         return;
       }
@@ -120,6 +124,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       date: action.date,
       commentaire: action.commentaire,
     );
+    if (!publisher.isCurrent) return;
     if (result case ActionPlanDeclarationFailure(:final reason)) {
       store.dispatch(ActionPlanDeclarationFailureAction(actionId, reason));
       return;
