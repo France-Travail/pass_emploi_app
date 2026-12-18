@@ -22,105 +22,127 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     final owner = store.state.user();
     next(action);
 
-    if (action is RequestLogoutAction || action is RepriseCompteInviteSuccessAction) {
-      // Un compte invité supprimé ou rattaché ne doit pas transmettre son historique.
-      if (owner != null &&
-          store.state.configurationState.getBrand().isCej &&
-          (owner.loginMode.isInvite() ||
-              owner.loginMode.isDemo() ||
-              (action is RequestLogoutAction && action.reason == LogoutReason.accountSuppression))) {
-        await _repository.clearFirstCheck(owner.planHistoryKey);
-      }
-    } else if (action is ActionPlanRequestAction) {
-      // For a jeune accompagné, the plan is synced with the server by the onboarding questionnaire middleware.
-      if (_persistedPlanUserId(store) != null) return;
-      await _loadStoredPlan(store);
-    } else if (action is ActionPlanGenerateAction) {
-      final userId = store.state.userId();
-      if (userId == null) {
-        store.dispatch(ActionPlanFailureAction());
-        return;
-      }
-      store.dispatch(ActionPlanLoadingAction());
-      final plan = await _repository.generate(
-        userId,
-        action.answers,
-        keepLocalProgress: store.state.isInviteLoginMode(),
-      );
-      if (plan == null) {
-        store.dispatch(ActionPlanFailureAction());
-      } else {
-        await store.publishActionPlan(_repository, owner, plan);
-      }
-    } else if (action is ActionPlanToggleDoneAction) {
-      final before = _currentPlan(store);
-      final userId = _persistedPlanUserId(store);
-      if (userId != null) {
-        final current = before?.findAction(action.actionId);
-        if (current == null) return;
-        final sent = await _repository.sendDone(userId, action.actionId, done: !current.done);
-        if (!sent) {
-          store.dispatch(ActionPlanFailureAction());
-          return;
-        }
-      }
-      final plan = await _repository.toggleDone(action.actionId);
-      if (plan != null) {
-        await store.publishActionPlan(_repository, owner, plan);
-        if (store.hasPlanOwnerChanged(owner)) return;
-        _track(before, plan, action.actionId, deleted: false);
-      }
-    } else if (action is ActionPlanDeleteAction) {
-      final before = _currentPlan(store);
-      final userId = _persistedPlanUserId(store);
-      if (userId != null) {
-        if (before?.findAction(action.actionId) == null) return;
-        final sent = await _repository.sendDelete(userId, action.actionId);
-        if (!sent) {
-          store.dispatch(ActionPlanFailureAction());
-          return;
-        }
-      }
-      final plan = await _repository.deleteAction(action.actionId);
-      if (plan != null) {
-        await store.publishActionPlan(_repository, owner, plan);
-        if (store.hasPlanOwnerChanged(owner)) return;
-        _track(before, plan, action.actionId, deleted: true);
-      }
-    } else if (action is ActionPlanDeclareAction) {
-      final declaration = store.state.actionPlanDeclarationState;
-      if (declaration is ActionPlanDeclarationLoadingState && declaration.actionId == action.actionId) return;
-      final before = _currentPlan(store);
-      final userId = _persistedPlanUserId(store);
-      if (userId == null || before?.findAction(action.actionId) == null) {
-        store.dispatch(ActionPlanDeclarationFailureAction(action.actionId, ActionPlanDeclarationFailureReason.autre));
-        return;
-      }
-      store.dispatch(ActionPlanDeclarationLoadingAction(action.actionId));
-      final result = await _repository.sendDeclaration(
-        userId,
-        action.actionId,
-        date: action.date,
-        commentaire: action.commentaire,
-      );
-      switch (result) {
-        case ActionPlanDeclarationFailure(:final reason):
-          store.dispatch(ActionPlanDeclarationFailureAction(action.actionId, reason));
-        case ActionPlanDeclarationSuccess():
-          if (_currentPlan(store)?.findAction(action.actionId)?.done != true) {
-            final plan = await _repository.toggleDone(action.actionId);
-            if (plan != null) {
-              await store.publishActionPlan(_repository, owner, plan);
-              if (store.hasPlanOwnerChanged(owner)) return;
-              _track(before, plan, action.actionId, deleted: false);
-            }
-          }
-          store.dispatch(ActionPlanDeclarationSuccessAction(action.actionId));
-      }
-    } else if (action is ActionPlanFeedbackAction) {
-      final plan = await _repository.giveFeedback(action.objectiveId);
-      if (plan != null) await store.publishActionPlan(_repository, owner, plan);
+    switch (action) {
+      case RequestLogoutAction(:final reason):
+        await _onSessionEnd(store.state, owner, reason: reason);
+      case RepriseCompteInviteSuccessAction():
+        await _onSessionEnd(store.state, owner);
+      case ActionPlanRequestAction():
+        if (_persistedPlanUserId(store) == null) await _loadStoredPlan(store);
+      case ActionPlanGenerateAction():
+        await _generate(store, owner, action);
+      case ActionPlanToggleDoneAction(:final actionId):
+        await _toggleDone(store, owner, actionId);
+      case ActionPlanDeleteAction(:final actionId):
+        await _delete(store, owner, actionId);
+      case ActionPlanDeclareAction():
+        await _declare(store, owner, action);
+      case ActionPlanFeedbackAction(:final objectiveId):
+        await _giveFeedback(store, owner, objectiveId);
     }
+  }
+
+  Future<void> _onSessionEnd(AppState state, User? owner, {LogoutReason? reason}) async {
+    if (owner == null || !state.configurationState.getBrand().isCej) return;
+    final temporaryProfile = owner.loginMode.isInvite() || owner.loginMode.isDemo();
+    if (temporaryProfile || reason == LogoutReason.accountSuppression) {
+      await _repository.clearFirstCheck(owner.planHistoryKey);
+    }
+  }
+
+  Future<void> _generate(Store<AppState> store, User? owner, ActionPlanGenerateAction action) async {
+    final userId = store.state.userId();
+    if (userId == null) {
+      store.dispatch(ActionPlanFailureAction());
+      return;
+    }
+    store.dispatch(ActionPlanLoadingAction());
+    final plan = await _repository.generate(userId, action.answers, keepLocalProgress: store.state.isInviteLoginMode());
+    if (plan == null) {
+      store.dispatch(ActionPlanFailureAction());
+      return;
+    }
+    await store.publishActionPlan(_repository, owner, plan);
+  }
+
+  Future<void> _toggleDone(Store<AppState> store, User? owner, String actionId) async {
+    final before = _currentPlan(store);
+    final userId = _persistedPlanUserId(store);
+    if (userId != null) {
+      final current = before?.findAction(actionId);
+      if (current == null) return;
+      if (!await _repository.sendDone(userId, actionId, done: !current.done)) {
+        store.dispatch(ActionPlanFailureAction());
+        return;
+      }
+    }
+    final plan = await _repository.toggleDone(actionId);
+    await _publishChange(store, owner, before, plan, actionId, deleted: false);
+  }
+
+  Future<void> _delete(Store<AppState> store, User? owner, String actionId) async {
+    final before = _currentPlan(store);
+    final userId = _persistedPlanUserId(store);
+    if (userId != null) {
+      if (before?.findAction(actionId) == null) return;
+      if (!await _repository.sendDelete(userId, actionId)) {
+        store.dispatch(ActionPlanFailureAction());
+        return;
+      }
+    }
+    final plan = await _repository.deleteAction(actionId);
+    await _publishChange(store, owner, before, plan, actionId, deleted: true);
+  }
+
+  Future<void> _declare(Store<AppState> store, User? owner, ActionPlanDeclareAction action) async {
+    final actionId = action.actionId;
+    final declaration = store.state.actionPlanDeclarationState;
+    if (declaration is ActionPlanDeclarationLoadingState && declaration.actionId == actionId) return;
+
+    final before = _currentPlan(store);
+    final userId = _persistedPlanUserId(store);
+    if (userId == null || before?.findAction(actionId) == null) {
+      store.dispatch(ActionPlanDeclarationFailureAction(actionId, ActionPlanDeclarationFailureReason.autre));
+      return;
+    }
+
+    store.dispatch(ActionPlanDeclarationLoadingAction(actionId));
+    final result = await _repository.sendDeclaration(
+      userId,
+      actionId,
+      date: action.date,
+      commentaire: action.commentaire,
+    );
+    if (result case ActionPlanDeclarationFailure(:final reason)) {
+      store.dispatch(ActionPlanDeclarationFailureAction(actionId, reason));
+      return;
+    }
+
+    if (_currentPlan(store)?.findAction(actionId)?.done != true) {
+      final plan = await _repository.toggleDone(actionId);
+      await _publishChange(store, owner, before, plan, actionId, deleted: false);
+      if (store.hasPlanOwnerChanged(owner)) return;
+    }
+    store.dispatch(ActionPlanDeclarationSuccessAction(actionId));
+  }
+
+  Future<void> _giveFeedback(Store<AppState> store, User? owner, String objectiveId) async {
+    final plan = await _repository.giveFeedback(objectiveId);
+    if (plan != null) await store.publishActionPlan(_repository, owner, plan);
+  }
+
+  Future<void> _publishChange(
+    Store<AppState> store,
+    User? owner,
+    ActionPlan? before,
+    ActionPlan? after,
+    String actionId, {
+    required bool deleted,
+  }) async {
+    if (after == null) return;
+    await store.publishActionPlan(_repository, owner, after);
+    if (store.hasPlanOwnerChanged(owner)) return;
+    _track(before, after, actionId, deleted: deleted);
   }
 
   Future<void> _loadStoredPlan(Store<AppState> store) async {
