@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_badge.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_checkbox_rich.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
@@ -9,9 +10,10 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
 
 class OnboardingQuestionnaireObjectifsStep extends StatelessWidget {
-  const OnboardingQuestionnaireObjectifsStep({super.key, required this.form});
+  const OnboardingQuestionnaireObjectifsStep({super.key, required this.form, this.showBadge = false});
 
   final OnboardingQuestionnaireFormChangeNotifier form;
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,8 @@ class OnboardingQuestionnaireObjectifsStep extends StatelessWidget {
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
+        if (showBadge)
+          OnboardingQuestionnaireBadge.indispensable(question: Strings.onboardingQuestionnaireObjectifsTitle),
         const SizedBox(height: Margins.spacing_base),
         ...QuestionnaireObjectif.values.map(
           (objectif) => Padding(

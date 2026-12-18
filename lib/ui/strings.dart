@@ -210,15 +210,59 @@ class Strings {
   static String firstLaunchOnboardingDescription =
       "L'app des 15-30 ans qui t'accompagne dans tous tes projets : études, emploi, logement, mobilité, santé, loisirs et bien plus";
 
-  static String firstLaunchOnboardingCardTitle1 =
-      "Des suggestions d’actions personnalisées pour démarrer selon tes objectifs";
-  static String firstLaunchOnboardingCardTitle2 = "Des offres d’emploi et des événements adaptés à ton projet";
-  static String firstLaunchOnboardingCardTitle3 = "Echange avec ton conseiller pour t’aider";
+  static const onboardingService = "1jeune1solution";
+  static String onboardingPage(int number, int total) => "Page $number sur $total";
+  static const onboardingActionsTitle = "Des pistes\nd’actions";
+  static const onboardingActionsHighlight = "pour avancer.";
+  static const onboardingActionsDescription = "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingPermis = "Je me renseigne sur les aides au permis";
+  static const onboardingMetier = "Je découvre un métier qui me plaît";
+  static const onboardingCv = "Je prépare mon CV pour postuler";
+  static const onboardingAidesTitle = "Les aides\nauxquelles";
+  static const onboardingAidesHighlight = "tu as droit.";
+  static const onboardingAidesDescription = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDisponibles = "Aides dispo";
+  static const onboardingLogement = "Logement";
+  static const onboardingMobilite = "Mobilité";
+  static const onboardingSante = "Santé";
+  static const onboardingRepas = "Repas";
+  static const onboardingOffresTitle = "Des offres\nprès de";
+  static const onboardingOffresHighlight = "chez toi.";
+  static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresCarteA11y =
+      "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
+  static const onboardingToi = "Toi";
+  static const onboardingCdi = "CDI · 3 km";
+  static const onboardingAlternance = "Alternance · 5 km";
+  static const onboardingSalon = "Salon · 2 km";
+  static const onboardingConseillerTitle = "Déjà accompagné ?";
+  static const onboardingConseillerHighlight = "Retrouve ton\nconseiller.";
+  static const onboardingConseillerDescription = "Avec France Travail ou une Mission Locale, échange avec lui dans l’app.";
+  static const onboardingConseillere = "Samia, ta conseillère";
+  static const onboardingMessageConseillere = "Salut Léa ! J’ai vu ta piste sur l’alternance. On en parle jeudi ?";
+  static const onboardingReponse = "Oui, carrément !";
+  static const onboardingJeudi = "Jeudi · 14h";
+  static const onboardingAgenda = "Ajouté à ton agenda";
+
+  static const onboardingPromesseTitle = "On te prépare";
+  static const onboardingPromesseHighlight = "des pistes d’actions.";
+  static String onboardingQuestions(int count) => "$count questions";
+  static const onboardingDuree = "Environ 2 min";
+  static const onboardingPromesseSituation = "Tu nous dis où tu en es";
+  static const onboardingPromesseSituationDetail = "Ta situation, ce que tu cherches, tes difficultés.";
+  static const onboardingPromesseActions = "On te propose des pistes d’actions";
+  static const onboardingPromesseActionsDetail = "Adaptées à ta situation, près de chez toi.";
+  static const onboardingPromesseChoix = "Tu choisis celles que tu fais";
+  static const onboardingPromesseChoixInvite = "Coche-les quand c’est fait pour suivre tes progrès.";
+  static const onboardingPromesseChoixAccompagne =
+      "Coche-les quand c’est fait : elles vont dans ton agenda et ton conseiller est prévenu.";
+  static const onboardingPromessePlusTard = "Tu peux choisir « Plus tard » si tu ne sais pas.";
+  static const onboardingPromesseCommencer = "Commencer le questionnaire";
 
   // Entree
   static String republiqueFrancaise = "République Française, liberté, égalité, fraternité";
   static String askAccount = "Demander un compte";
-  static String loginChooseAccountTitle = "Choisis un compte";
+  static String loginChooseAccountTitle = "Choisis ton compte.";
   static String loginChooseAccountDescription =
       "Si tu disposes de plusieurs accès, sélectionne l'organisme qui t'accompagne actuellement.";
   static String loginPassEmploiTitle = "Bienvenue";
@@ -370,6 +414,8 @@ class Strings {
   static String onboardingQuestionnaireLogoutConfirm = logoutAction;
   static String onboardingQuestionnaireLogoutCancel = "Continuer le questionnaire";
   static String onboardingQuestionnaireContinue = "Continuer";
+  static const onboardingQuestionnairePlusTard = "Plus tard";
+  static const onboardingQuestionnaireIndispensable = "Indispensable pour tes suggestions";
   static String onboardingQuestionnaireSkip = "Passer cette étape";
   static String onboardingQuestionnaireStepOf(int current, int total) => "Étape $current sur $total";
 
@@ -475,6 +521,22 @@ class Strings {
     return "Les autres cases ont été décochées : $names";
   }
 
+  static const onboardingAnalyse = "Analyse en cours";
+  static const onboardingRecherche = "On cherche des suggestions d’actions";
+  static String onboardingActionsCourtes(int count) => switch (count) {
+    0 => "Des actions",
+    1 => "action",
+    _ => "actions",
+  };
+  static String onboardingSuggestionsTrouvees(int count) =>
+      count == 1 ? "suggestion d’action trouvée" : "suggestions d’actions trouvées";
+  static const onboardingPourToi = "pour toi.";
+  static const onboardingTri = "Encore quelques secondes : on les trie pour que les plus utiles arrivent en premier.";
+  static const onboardingRechercheLocale = "On cherche près de chez toi";
+  static const onboardingTriSuggestions = "On trie tes suggestions";
+  static const onboardingPreparationAccueil = "On prépare ton accueil";
+  static String onboardingQuestionnaireLoaderStepCurrentA11y(String step) => "$step, en cours";
+
   static String onboardingQuestionnaireLoaderTitle = "On construit tes suggestions d'actions";
   static String onboardingQuestionnaireLoaderSubtitle =
       "Quelques secondes le temps de croiser tes réponses avec nos solutions.";
@@ -505,6 +567,14 @@ class Strings {
     return "Bonjour\n$name 👋";
   }
 
+  static const inviteAccueilSuggestionsTitle = "Mes suggestions à explorer";
+  static const inviteAccueilSuggestionsSubtitle = "Voici des actions pour avancer sur chacun de tes objectifs.";
+  static const inviteAccueilPlanHelpTitle = "Comment ça marche ?";
+  static const inviteAccueilPlanHelpCheck = "Coche une action quand tu l’as faite.";
+  static const inviteAccueilPlanHelpProgress = "Tu vois tes progrès sur chaque objectif.";
+  static const inviteAccueilPlanHelpAgenda = "Elle s’ajoute à ton agenda.";
+  static const inviteAccueilPlanHelpConseiller = "Ton conseiller en est informé.";
+  static const inviteAccueilPlanHelpDelete = "Tu peux supprimer celles qui ne t’intéressent pas.";
   static String inviteAccueilPlanTitle = "Mes pistes à explorer";
   static String inviteAccueilPlanSubtitleComplet =
       "Voici nos suggestions d’actions. Coche-les au fur et à mesure de ton avancement, et supprime celles qui ne t'intéressent pas.";

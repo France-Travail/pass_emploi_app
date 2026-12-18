@@ -12,11 +12,12 @@ class ActionPlanLoadingState extends ActionPlanState {}
 
 class ActionPlanSuccessState extends ActionPlanState {
   final ActionPlan plan;
+  final bool showHelp;
 
-  ActionPlanSuccessState(this.plan);
+  ActionPlanSuccessState(this.plan, {this.showHelp = false});
 
   @override
-  List<Object?> get props => [plan];
+  List<Object?> get props => [plan, showHelp];
 }
 
 class ActionPlanEmptyState extends ActionPlanState {}

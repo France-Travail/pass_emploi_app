@@ -197,6 +197,11 @@ class ActionPlanRepository {
     return ActionPlanDeclarationFailureReason.autre;
   }
 
+  Future<bool> hasStoredCompletedTasks({required String excludingPlanId}) async {
+    final state = await _loadState();
+    return state != null && state.plan.id != excludingPlanId && state.doneIds.isNotEmpty;
+  }
+
   Future<void> clear() async {
     await _preferences.delete(key: _planKey);
     await _preferences.delete(key: _progressKey);
