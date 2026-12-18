@@ -58,6 +58,14 @@ void main() {
 
   bool isFailure(ActionPlanState state) => state is ActionPlanFailureState;
 
+  test('generation without a signed-in user fails without contacting the server', () async {
+    final request = ActionPlanGenerateAction(const OnboardingQuestionnaireAnswers());
+    final state = await dispatchAndWait(givenState(), request, isFailure);
+
+    expect(state.actionPlanState, isA<ActionPlanFailureState>());
+    verifyNever(() => repository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')));
+  });
+
   group('for a jeune accompagné', () {
     final loggedIn = givenState().loggedInMiloUser();
     final withUncheckedPlan = loggedIn.copyWith(actionPlanState: ActionPlanSuccessState(planWith(done: false)));
@@ -247,6 +255,14 @@ void main() {
       });
     });
 
+    test('a failed generation leaves the loading state and reports a failure', () async {
+      final request = ActionPlanGenerateAction(const OnboardingQuestionnaireAnswers());
+      final state = await dispatchAndWait(loggedIn, request, isFailure);
+
+      expect(state.actionPlanState, isA<ActionPlanFailureState>());
+      verify(() => repository.generate(loggedIn.userId()!, request.answers, keepLocalProgress: false)).called(1);
+    });
+
     test('generates the plan without keeping local progress', () async {
       const answers = OnboardingQuestionnaireAnswers(
         situation: QuestionnaireSituation.lycee,
@@ -265,6 +281,13 @@ void main() {
   group('for an invite', () {
     final invite = givenState().loggedInUser(loginMode: LoginMode.INVITE);
     final withPlan = invite.copyWith(actionPlanState: ActionPlanSuccessState(planWith(done: false)));
+
+    test('request returns an empty state when no plan is stored', () async {
+      final state = await dispatchAndWait(invite, ActionPlanRequestAction(), (s) => s is ActionPlanEmptyState);
+
+      expect(state.actionPlanState, isA<ActionPlanEmptyState>());
+      verifyNever(() => repository.fetch(any()));
+    });
 
     test('request loads the stored plan', () async {
       when(() => repository.getStoredPlan()).thenAnswer((_) async => planWith(done: true));

@@ -1,5 +1,6 @@
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_publisher.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
@@ -9,13 +10,15 @@ import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:redux/redux.dart';
 
 class ActionPlanMiddleware extends MiddlewareClass<AppState> {
   final ActionPlanRepository _repository;
+  final ActionPlanHelpRepository _helpRepository;
 
-  ActionPlanMiddleware(this._repository);
+  ActionPlanMiddleware(this._repository, this._helpRepository);
 
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
@@ -30,15 +33,15 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       case ActionPlanRequestAction():
         if (_persistedPlanUserId(store) == null) await _loadStoredPlan(store);
       case ActionPlanGenerateAction():
-        await _generate(store, owner, action);
+        await _generate(store, action);
       case ActionPlanToggleDoneAction(:final actionId):
-        await _toggleDone(store, owner, actionId);
+        await _toggleDone(store, actionId);
       case ActionPlanDeleteAction(:final actionId):
-        await _delete(store, owner, actionId);
+        await _delete(store, actionId);
       case ActionPlanDeclareAction():
-        await _declare(store, owner, action);
+        await _declare(store, action);
       case ActionPlanFeedbackAction(:final objectiveId):
-        await _giveFeedback(store, owner, objectiveId);
+        await _giveFeedback(store, objectiveId);
     }
   }
 
@@ -46,11 +49,12 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     if (owner == null || !state.configurationState.getBrand().isCej) return;
     final temporaryProfile = owner.loginMode.isInvite() || owner.loginMode.isDemo();
     if (temporaryProfile || reason == LogoutReason.accountSuppression) {
-      await _repository.clearFirstCheck(owner.planHistoryKey);
+      await _helpRepository.clearFirstCheck(owner);
     }
   }
 
-  Future<void> _generate(Store<AppState> store, User? owner, ActionPlanGenerateAction action) async {
+  Future<void> _generate(Store<AppState> store, ActionPlanGenerateAction action) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final userId = store.state.userId();
     if (userId == null) {
       store.dispatch(ActionPlanFailureAction());
@@ -62,10 +66,11 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       store.dispatch(ActionPlanFailureAction());
       return;
     }
-    await store.publishActionPlan(_repository, owner, plan);
+    await publisher.publish(plan);
   }
 
-  Future<void> _toggleDone(Store<AppState> store, User? owner, String actionId) async {
+  Future<void> _toggleDone(Store<AppState> store, String actionId) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final before = _currentPlan(store);
     final userId = _persistedPlanUserId(store);
     if (userId != null) {
@@ -77,10 +82,11 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       }
     }
     final plan = await _repository.toggleDone(actionId);
-    await _publishChange(store, owner, before, plan, actionId, deleted: false);
+    await _publishChange(publisher, before, plan, actionId, deleted: false);
   }
 
-  Future<void> _delete(Store<AppState> store, User? owner, String actionId) async {
+  Future<void> _delete(Store<AppState> store, String actionId) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final before = _currentPlan(store);
     final userId = _persistedPlanUserId(store);
     if (userId != null) {
@@ -91,10 +97,11 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       }
     }
     final plan = await _repository.deleteAction(actionId);
-    await _publishChange(store, owner, before, plan, actionId, deleted: true);
+    await _publishChange(publisher, before, plan, actionId, deleted: true);
   }
 
-  Future<void> _declare(Store<AppState> store, User? owner, ActionPlanDeclareAction action) async {
+  Future<void> _declare(Store<AppState> store, ActionPlanDeclareAction action) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final actionId = action.actionId;
     final declaration = store.state.actionPlanDeclarationState;
     if (declaration is ActionPlanDeclarationLoadingState && declaration.actionId == actionId) return;
@@ -120,39 +127,39 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
 
     if (_currentPlan(store)?.findAction(actionId)?.done != true) {
       final plan = await _repository.toggleDone(actionId);
-      await _publishChange(store, owner, before, plan, actionId, deleted: false);
-      if (store.hasPlanOwnerChanged(owner)) return;
+      await _publishChange(publisher, before, plan, actionId, deleted: false);
+      if (!publisher.isCurrent) return;
     }
     store.dispatch(ActionPlanDeclarationSuccessAction(actionId));
   }
 
-  Future<void> _giveFeedback(Store<AppState> store, User? owner, String objectiveId) async {
+  Future<void> _giveFeedback(Store<AppState> store, String objectiveId) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final plan = await _repository.giveFeedback(objectiveId);
-    if (plan != null) await store.publishActionPlan(_repository, owner, plan);
+    if (plan != null) await publisher.publish(plan);
   }
 
   Future<void> _publishChange(
-    Store<AppState> store,
-    User? owner,
+    ActionPlanPublisher publisher,
     ActionPlan? before,
     ActionPlan? after,
     String actionId, {
     required bool deleted,
   }) async {
     if (after == null) return;
-    await store.publishActionPlan(_repository, owner, after);
-    if (store.hasPlanOwnerChanged(owner)) return;
+    await publisher.publish(after);
+    if (!publisher.isCurrent) return;
     _track(before, after, actionId, deleted: deleted);
   }
 
   Future<void> _loadStoredPlan(Store<AppState> store) async {
-    final owner = store.state.user();
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     store.dispatch(ActionPlanLoadingAction());
     final plan = await _repository.getStoredPlan();
     if (plan == null) {
       store.dispatch(ActionPlanEmptyAction());
     } else {
-      await store.publishActionPlan(_repository, owner, plan);
+      await publisher.publish(plan);
     }
   }
 
@@ -170,31 +177,5 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     for (final event in actionPlanChangeEvents(before: before, after: after, actionId: actionId, deleted: deleted)) {
       event.send();
     }
-  }
-}
-
-extension ActionPlanProfile on User {
-  String get planHistoryKey => '${loginMode.name}_$id';
-}
-
-extension PublishActionPlan on Store<AppState> {
-  bool hasPlanOwnerChanged(User? owner) => state.configurationState.getBrand().isCej && state.user() != owner;
-
-  // Seul le plan confirmé (généré, restauré ou modifié) fait foi, jamais l'intention de cocher.
-  Future<void> publishActionPlan(
-    ActionPlanRepository repository,
-    User? owner,
-    ActionPlan plan,
-  ) async {
-    if (hasPlanOwnerChanged(owner)) return;
-    if (!state.configurationState.getBrand().isCej || owner == null || plan.objectives.isEmpty) {
-      dispatch(ActionPlanSuccessAction(plan));
-      return;
-    }
-    final showHelp = await repository.shouldShowHelp(
-      owner.planHistoryKey,
-      checked: plan.doneActionIds.isNotEmpty,
-    );
-    if (!hasPlanOwnerChanged(owner)) dispatch(ActionPlanSuccessAction(plan, showHelp: showHelp));
   }
 }

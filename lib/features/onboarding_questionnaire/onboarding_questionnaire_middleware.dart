@@ -1,5 +1,5 @@
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
-import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_publisher.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/bootstrap/bootstrap_action.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
@@ -16,6 +16,7 @@ import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:redux/redux.dart';
@@ -23,8 +24,9 @@ import 'package:redux/redux.dart';
 class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   final OnboardingQuestionnaireRepository _repository;
   final ActionPlanRepository _actionPlanRepository;
+  final ActionPlanHelpRepository _helpRepository;
 
-  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository);
+  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository, this._helpRepository);
 
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
@@ -36,13 +38,12 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
       if (await _actionPlanRepository.getStoredPlanId() == ModeDemoPlanAction.planId) await _clear();
     } else if (action is LoginSuccessAction && action.user.loginMode.isInvite()) {
       if (store.state.configurationState.getBrand().isCej) {
-        // Avant la restauration ou la régénération du plan, y compris si un objectif a été retiré.
-        await _actionPlanRepository.initializeGuestHistory(
-          action.user.planHistoryKey,
+        await _helpRepository.initializeGuestHistory(
+          action.user,
           restoredSession: restoredSession,
           demoPlanId: ModeDemoPlanAction.planId,
         );
-        if (store.hasPlanOwnerChanged(action.user)) return;
+        if (store.state.user() != action.user) return;
       }
       await _load(store);
     } else if (action is FonctionnalitesSuccessAction && action.actives.contains(Fonctionnalite.planAction)) {
@@ -94,10 +95,10 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   }
 
   Future<void> _syncWithServer(Store<AppState> store) async {
-    final owner = store.state.user();
-    final userId = owner?.id;
+    final userId = store.state.userId();
     if (userId == null || store.state.isInviteLoginMode()) return _load(store);
 
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     // A plan already displayed is refreshed silently, and so is a retry after a failure:
     // a loading state before the questionnaire is loaded would replace the app by the splash screen.
     final actionPlanState = store.state.actionPlanState;
@@ -106,10 +107,10 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     }
     switch (await _actionPlanRepository.fetch(userId)) {
       case ActionPlanFetchFound(:final plan):
-        if (store.hasPlanOwnerChanged(owner)) return;
+        if (!publisher.isCurrent) return;
         await _repository.setFinished(true);
-        await store.publishActionPlan(_actionPlanRepository, owner, plan);
-        if (store.hasPlanOwnerChanged(owner)) return;
+        await publisher.publish(plan);
+        if (!publisher.isCurrent) return;
         await _restoreAnswers(userId);
         await _load(store);
       case ActionPlanFetchNotFound():
@@ -145,22 +146,22 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     // Mode démo : quelles que soient les réponses, étapes passées comprises, la démo rend son plan.
     final demo = store.state.demoState;
     if (answers.canGenerateActionPlan || demo) {
-      final owner = store.state.user();
-      final userId = owner?.id;
+      final userId = store.state.userId();
       if (userId == null) {
         store.dispatch(ActionPlanLoadingAction());
         store.dispatch(ActionPlanFailureAction());
         tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.echec);
       } else {
         store.dispatch(ActionPlanLoadingAction());
+        final publisher = ActionPlanPublisher(store, _helpRepository);
         final plan = await _actionPlanRepository.generate(
           userId,
           demo ? answersForDemoGeneration(answers) : answers,
           keepLocalProgress: store.state.isInviteLoginMode(),
         );
         if (plan != null) {
-          await store.publishActionPlan(_actionPlanRepository, owner, plan);
-          if (store.hasPlanOwnerChanged(owner)) return;
+          await publisher.publish(plan);
+          if (!publisher.isCurrent) return;
           tracker.trackGenerationOutcome(
             plan.objectives.isEmpty
                 ? OnboardingQuestionnaireGenerationOutcome.planVide

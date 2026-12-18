@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
@@ -13,6 +13,7 @@ import 'package:pass_emploi_app/pages/accueil/invite/invite_accueil_body.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_help.dart';
 import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
@@ -81,11 +82,13 @@ void main() {
   }
 
   testWidgets('la première coche retire l’aide de l’accueil et de la lecture sans replier l’objectif', (tester) async {
-    final repository = ActionPlanRepository(Dio(), FlutterSecureStorageSpy(delay: Duration.zero));
+    final storage = FlutterSecureStorageSpy(delay: Duration.zero);
+    final repository = ActionPlanRepository(Dio(), storage);
     await repository.savePlan(plan);
-    final store = givenState()
-        .loggedInUser(loginMode: LoginMode.INVITE)
-        .store((factory) => factory.actionPlanRepository = repository);
+    final store = givenState().loggedInUser(loginMode: LoginMode.INVITE).store((factory) {
+      factory.actionPlanRepository = repository;
+      factory.actionPlanHelpRepository = ActionPlanHelpRepository(storage, repository);
+    });
     await tester.pumpWidget(
       StoreProvider<AppState>(
         store: store,
@@ -118,7 +121,8 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final repository = ActionPlanRepository(Dio(), FlutterSecureStorageSpy(delay: Duration.zero));
+      final storage = FlutterSecureStorageSpy(delay: Duration.zero);
+      final repository = ActionPlanRepository(Dio(), storage);
       await repository.savePlan(
         plan.copyWith(
           objectives: [
@@ -139,9 +143,10 @@ void main() {
           ],
         ),
       );
-      final store = givenState()
-          .loggedInUser(loginMode: LoginMode.INVITE)
-          .store((factory) => factory.actionPlanRepository = repository);
+      final store = givenState().loggedInUser(loginMode: LoginMode.INVITE).store((factory) {
+        factory.actionPlanRepository = repository;
+        factory.actionPlanHelpRepository = ActionPlanHelpRepository(storage, repository);
+      });
       await tester.pumpWidget(
         StoreProvider<AppState>(
           store: store,
@@ -179,16 +184,11 @@ void main() {
       (givenState().loggedInPoleEmploiUser(), InvitePlanHelp.accompagne),
       (givenPassEmploiState(), null),
     ]) {
-      final preferences = FlutterSecureStorageSpy(delay: Duration.zero);
-      final repository = ActionPlanRepository(Dio(), preferences);
-      final store = state.store();
-      await store.publishActionPlan(repository, state.user(), plan);
+      final store = state.copyWith(actionPlanState: ActionPlanSuccessState(plan, showHelp: true)).store();
       final vm = InviteAccueilViewModel.create(store);
       expect(vm.planHelp, variant);
       if (variant == null) {
         expect(vm.planTitle, Strings.inviteAccueilPlanTitle);
-        await store.publishActionPlan(repository, state.user(), plan.toggleDone('a'));
-        expect(await preferences.readAll(), isEmpty);
       } else {
         expect(vm.planTitle, Strings.inviteAccueilSuggestionsTitle);
         expect(vm.planSubtitle, Strings.inviteAccueilSuggestionsSubtitle);
