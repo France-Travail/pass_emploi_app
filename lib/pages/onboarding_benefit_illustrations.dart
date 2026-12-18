@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -79,58 +81,74 @@ class OnboardingAides extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final largeText = MediaQuery.textScalerOf(context).scale(16) > 18;
+    const gap = 10.0;
+    const tilePadding = EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+    const badgePadding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
+    const labelStyle = DsfrTextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.bold, color: _ink);
+    const badgeStyle = DsfrTextStyle(fontSize: 12, height: 1.5, fontWeight: FontWeight.w500, color: _blue);
+    double textWidth(String text, TextStyle style) => TextPainter.computeWidth(
+      text: TextSpan(
+        text: text,
+        style: MediaQuery.boldTextOf(context) ? style.copyWith(fontWeight: FontWeight.bold) : style,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+
+    // La grille tient tant que le libellé le plus long et la pastille tiennent sur une ligne.
+    final labelWidth = textWidth(Strings.onboardingLogement, labelStyle);
+    final badgeWidth = textWidth(Strings.onboardingAidesDisponibles, badgeStyle) + badgePadding.horizontal;
+    final minWidth = tilePadding.horizontal + math.max(labelWidth, badgeWidth);
+
     Widget tile(String emoji, String label, Color color, double angle) {
-      return MergeSemantics(
-        child: Transform.rotate(
-          angle: largeText ? 0 : angle,
-          child: Container(
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: [
-                MediaQuery.withNoTextScaling(
-                  child: EmojiTile(emoji: emoji, backgroundColor: color, size: 32, emojiSize: 28),
-                ),
-                Text(label, style: const DsfrTextStyle.bodyMdBold(color: _ink)),
-                Container(
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  child: Text(
-                    Strings.onboardingAidesDisponibles,
-                    style: const DsfrTextStyle.bodyXsMedium(color: _blue),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: angle == 0 ? 0 : 3),
+        child: MergeSemantics(
+          child: Transform.rotate(
+            angle: angle,
+            child: Container(
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+              padding: tilePadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [
+                  MediaQuery.withNoTextScaling(
+                    child: EmojiTile(emoji: emoji, backgroundColor: color, size: 36, emojiSize: 30),
                   ),
-                ),
-              ],
+                  Text(label, style: labelStyle),
+                  Container(
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                    padding: badgePadding,
+                    child: Text(Strings.onboardingAidesDisponibles, style: badgeStyle),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    final tiles = [
-      tile('🏠', Strings.onboardingLogement, DsfrColors.greenBourgeon950, .035),
-      tile('🚗', Strings.onboardingMobilite, DsfrColors.purpleGlycine950, 0),
-      tile('🩺', Strings.onboardingSante, DsfrColors.purpleGlycine975, 0),
-      tile('🍽️', Strings.onboardingRepas, DsfrColors.greenBourgeon975, -.035),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: largeText
-          ? tiles
-          : [
-              for (final index in [0, 2])
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(child: tiles[index]),
-                    Expanded(child: tiles[index + 1]),
-                  ],
-                ),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final halfWidth = (constraints.maxWidth - gap) / 2;
+        final twoColumns = halfWidth >= minWidth;
+        final angle = twoColumns ? .035 : 0.0;
+        final tiles = [
+          tile('🏠', Strings.onboardingLogement, DsfrColors.greenBourgeon950, angle),
+          tile('🚗', Strings.onboardingMobilite, DsfrColors.purpleGlycine950, 0),
+          tile('🩺', Strings.onboardingSante, DsfrColors.purpleGlycine975, 0),
+          tile('🍽️', Strings.onboardingRepas, DsfrColors.greenBourgeon975, -angle),
+        ];
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final tile in tiles) SizedBox(width: twoColumns ? halfWidth : constraints.maxWidth, child: tile),
+          ],
+        );
+      },
     );
   }
 }
@@ -140,6 +158,16 @@ class OnboardingOffres extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      image: true,
+      label: Strings.onboardingOffresCarteA11y,
+      excludeSemantics: true,
+      child: _map(),
+    );
+  }
+
+  Widget _map() {
     Widget pin(String emoji, String label) {
       return Container(
         decoration: BoxDecoration(

@@ -229,6 +229,8 @@ class Strings {
   static const onboardingOffresTitle = "Des offres\nprès de";
   static const onboardingOffresHighlight = "chez toi.";
   static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresCarteA11y =
+      "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
   static const onboardingToi = "Toi";
   static const onboardingCdi = "CDI · 3 km";
   static const onboardingAlternance = "Alternance · 5 km";
