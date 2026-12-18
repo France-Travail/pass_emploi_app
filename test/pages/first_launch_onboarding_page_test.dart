@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_redux/flutter_redux.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/first_launch_onboarding/first_launch_onboarding_actions.dart';
 import 'package:pass_emploi_app/pages/first_lauch_onboarding_page.dart';
@@ -150,6 +151,29 @@ void main() {
       }
       expect(find.text(Strings.onboardingAidesDisponibles), findsNWidgets(4));
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('Le point Toi reste au centre du cercle quand la carte change de taille', (tester) async {
+    for (final (width, scale) in [(432.0, 1.0), (272.0, 1.0), (342.0, 1.0), (272.0, 2.0), (432.0, 1.3)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: SingleChildScrollView(
+              child: Center(
+                child: SizedBox(width: width, child: const OnboardingOffres()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final map = find.byType(OnboardingOffres);
+      final circle = tester.getCenter(find.descendant(of: map, matching: find.byType(Image)));
+      final point = tester.getCenter(find.descendant(of: map, matching: find.byType(SvgPicture)));
+      expect(point, offsetMoreOrLessEquals(circle), reason: 'largeur $width, agrandissement $scale');
+      expect(tester.getCenter(find.text(Strings.onboardingToi)).dx, closeTo(point.dx, 0.01));
     }
   });
 

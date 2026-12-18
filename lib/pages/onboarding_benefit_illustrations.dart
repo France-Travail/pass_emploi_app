@@ -235,12 +235,6 @@ class OnboardingOffres extends StatelessWidget {
               ),
             ),
           ),
-          Positioned.fill(
-            child: Align(
-              alignment: const Alignment(-.12, .2),
-              child: Image.asset(Drawables.onboardingPosition, width: 110, height: 110, excludeFromSemantics: true),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 12, 20),
             child: Column(
@@ -248,29 +242,49 @@ class OnboardingOffres extends StatelessWidget {
               children: [
                 pin('💼', Strings.onboardingCdi),
                 const SizedBox(height: 8),
-                Align(alignment: Alignment.centerRight, child: pin('🤝', Strings.onboardingAlternance)),
-                Padding(
-                  padding: const EdgeInsets.only(top: 16, right: 28, bottom: 10),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        SvgPicture.asset(Drawables.onboardingZone, excludeFromSemantics: true),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(8)),
-                          child: Text(
-                            Strings.onboardingToi,
-                            style: const DsfrTextStyle.bodyXsBold(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                // Peindre le cercle avant l'offre pour que celle-ci reste lisible sur une carte étroite.
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  verticalDirection: VerticalDirection.up,
+                  spacing: 16,
+                  children: [
+                    _position(),
+                    Align(alignment: Alignment.centerRight, child: pin('🤝', Strings.onboardingAlternance)),
+                  ],
                 ),
+                const SizedBox(height: 10),
                 Padding(padding: const EdgeInsets.only(left: 10), child: pin('📅', Strings.onboardingSalon)),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _position() {
+    return Padding(
+      padding: const EdgeInsets.only(right: 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                width: 110,
+                height: 110,
+                child: Image.asset(Drawables.onboardingPosition, excludeFromSemantics: true),
+              ),
+              SvgPicture.asset(Drawables.onboardingZone, width: 18, height: 18, excludeFromSemantics: true),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(8)),
+            child: Text(Strings.onboardingToi, style: const DsfrTextStyle.bodyXsBold(color: Colors.white)),
           ),
         ],
       ),
