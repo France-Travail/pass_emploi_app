@@ -73,6 +73,15 @@ void main() {
     verifyNever(() => help.shouldShowHelp(owner, checked: any(named: 'checked')));
   });
 
+  test('une nouvelle connexion du même profil invalide aussi les opérations précédentes', () async {
+    final store = Store<AppState>(reducer, initialState: connected);
+    final previous = ActionPlanPublisher(store, help);
+    store.dispatch(LoginSuccessAction(owner));
+    await previous.publish(plan);
+    expect(store.state.actionPlanState, isA<ActionPlanNotInitializedState>());
+    verifyZeroInteractions(help);
+  });
+
   test('un changement de compte pendant la lecture du témoin écarte la réponse tardive', () async {
     final store = Store<AppState>(reducer, initialState: connected);
     final pending = Completer<bool>();

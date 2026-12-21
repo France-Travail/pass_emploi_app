@@ -117,7 +117,14 @@ void main() {
     final state = await dispatchAndWait(givenState(), request, isFailure);
 
     expect(state.actionPlanState, isA<ActionPlanFailureState>());
-    verifyNever(() => repository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')));
+    verifyNever(
+      () => repository.generate(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        keepLocalProgress: any(named: 'keepLocalProgress'),
+      ),
+    );
   });
 
   group('for a jeune accompagné', () {
@@ -136,7 +143,7 @@ void main() {
 
       expect(store.state.actionPlanState, isA<ActionPlanFailureState>());
       verifyNever(() => repository.getStoredPlan());
-      verifyNever(() => repository.fetch(any()));
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
     });
 
     group('declare', () {
@@ -314,7 +321,14 @@ void main() {
       final state = await dispatchAndWait(loggedIn, request, isFailure);
 
       expect(state.actionPlanState, isA<ActionPlanFailureState>());
-      verify(() => repository.generate(loggedIn.userId()!, request.answers, keepLocalProgress: false)).called(1);
+      verify(
+        () => repository.generate(
+          loggedIn.userId()!,
+          request.answers,
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: false,
+        ),
+      ).called(1);
     });
 
     test('generates the plan without keeping local progress', () async {
@@ -323,12 +337,24 @@ void main() {
         objectifs: {QuestionnaireObjectif.emploi},
       );
       when(
-        () => repository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+        () => repository.generate(
+          any(),
+          any(),
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: any(named: 'keepLocalProgress'),
+        ),
       ).thenAnswer((_) async => planWith(done: false));
 
       await dispatchAndWait(loggedIn, ActionPlanGenerateAction(answers), isSuccess);
 
-      verify(() => repository.generate(loggedIn.userId()!, answers, keepLocalProgress: false)).called(1);
+      verify(
+        () => repository.generate(
+          loggedIn.userId()!,
+          answers,
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: false,
+        ),
+      ).called(1);
     });
   });
 
@@ -340,7 +366,7 @@ void main() {
       final state = await dispatchAndWait(invite, ActionPlanRequestAction(), (s) => s is ActionPlanEmptyState);
 
       expect(state.actionPlanState, isA<ActionPlanEmptyState>());
-      verifyNever(() => repository.fetch(any()));
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
     });
 
     test('request loads the stored plan', () async {
@@ -349,7 +375,7 @@ void main() {
       await dispatchAndWait(invite, ActionPlanRequestAction(), isSuccess);
 
       verify(() => repository.getStoredPlan()).called(1);
-      verifyNever(() => repository.fetch(any()));
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
     });
 
     test('toggle stays local', () async {

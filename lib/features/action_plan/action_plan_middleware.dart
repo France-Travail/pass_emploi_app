@@ -61,7 +61,13 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
       return;
     }
     store.dispatch(ActionPlanLoadingAction());
-    final plan = await _repository.generate(userId, action.answers, keepLocalProgress: store.state.isInviteLoginMode());
+    final plan = await _repository.generate(
+      userId,
+      action.answers,
+      keepLocalProgress: store.state.isInviteLoginMode(),
+      isCurrent: () => publisher.isCurrent,
+    );
+    if (!publisher.isCurrent) return;
     if (plan == null) {
       store.dispatch(ActionPlanFailureAction());
       return;
@@ -161,6 +167,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     final publisher = ActionPlanPublisher(store, _helpRepository);
     store.dispatch(ActionPlanLoadingAction());
     final plan = await _repository.getStoredPlan();
+    if (!publisher.isCurrent) return;
     if (plan == null) {
       store.dispatch(ActionPlanEmptyAction());
     } else {

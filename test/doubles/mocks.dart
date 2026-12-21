@@ -431,9 +431,14 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
       () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
-      () => generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+      () => generate(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        keepLocalProgress: any(named: 'keepLocalProgress'),
+      ),
     ).thenAnswer((_) async => null);
-    when(() => fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(() => fetch(any(), isCurrent: any(named: 'isCurrent'))).thenAnswer((_) async => ActionPlanFetchNotFound());
     when(() => fetchQuestionnaire(any(), any())).thenAnswer((_) async => null);
     when(() => getStoredPlan()).thenAnswer((_) async => null);
     when(() => getStoredPlanId()).thenAnswer((_) async => null);
