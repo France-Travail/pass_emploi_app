@@ -14,6 +14,19 @@ class Drawables {
   static String franceTravailLogoTitle =
       "${_assets}logo_france_travail_title.webp";
 
+  static const onboardingBasRose = "assets/illustrations/onboarding_bas_rose.svg";
+  static const onboardingBasVert = "assets/illustrations/onboarding_bas_vert.svg";
+  static const onboardingHachures = "assets/illustrations/onboarding_hachures.svg";
+  static const onboardingHautRose = "assets/illustrations/onboarding_haut_rose.svg";
+  static const onboardingHautVert = "assets/illustrations/onboarding_haut_vert.svg";
+  static const onboardingPoints = "assets/illustrations/onboarding_points.svg";
+  static const onboardingPosition = "assets/illustrations/onboarding_position.png";
+  static const onboardingVague = "assets/illustrations/onboarding_vague.svg";
+  static const onboardingZone = "assets/illustrations/onboarding_zone.svg";
+  static const questionnaireAnalyse = "assets/illustrations/questionnaire_analyse.svg";
+  static const questionnaireIndispensable = "assets/illustrations/questionnaire_indispensable.svg";
+  static const questionnairePoints = "assets/illustrations/questionnaire_points.svg";
+
   static String blocMarqueLight = "${_assets}dsfr/bloc_marque_light.svg";
   static String blocMarqueDark = "${_assets}dsfr/bloc_marque_dark.svg";
   static String illustrationRechercheEmpty =

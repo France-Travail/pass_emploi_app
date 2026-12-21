@@ -1,18 +1,22 @@
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_publisher.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/bootstrap/bootstrap_action.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/criteres_recherche_utilisateur.dart';
 import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:redux/redux.dart';
@@ -20,17 +24,27 @@ import 'package:redux/redux.dart';
 class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   final OnboardingQuestionnaireRepository _repository;
   final ActionPlanRepository _actionPlanRepository;
+  final ActionPlanHelpRepository _helpRepository;
 
-  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository);
+  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository, this._helpRepository);
 
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
+    final restoredSession = store.state.loginState is LoginNotInitializedState;
     next(action);
 
     if (action is BootstrapAction) {
       // Mode démo : une démo fermée sans déconnexion laisse son plan et ses réponses, que le compte suivant reprendrait.
       if (await _actionPlanRepository.getStoredPlanId() == ModeDemoPlanAction.planId) await _clear();
     } else if (action is LoginSuccessAction && action.user.loginMode.isInvite()) {
+      if (store.state.configurationState.getBrand().isCej) {
+        await _helpRepository.initializeGuestHistory(
+          action.user,
+          restoredSession: restoredSession,
+          demoPlanId: ModeDemoPlanAction.planId,
+        );
+        if (store.state.user() != action.user) return;
+      }
       await _load(store);
     } else if (action is FonctionnalitesSuccessAction && action.actives.contains(Fonctionnalite.planAction)) {
       // Fonctionnalites are fetched at login, at launch when already logged in and back to foreground:
@@ -84,6 +98,7 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     final userId = store.state.userId();
     if (userId == null || store.state.isInviteLoginMode()) return _load(store);
 
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     // A plan already displayed is refreshed silently, and so is a retry after a failure:
     // a loading state before the questionnaire is loaded would replace the app by the splash screen.
     final actionPlanState = store.state.actionPlanState;
@@ -92,8 +107,10 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     }
     switch (await _actionPlanRepository.fetch(userId)) {
       case ActionPlanFetchFound(:final plan):
+        if (!publisher.isCurrent) return;
         await _repository.setFinished(true);
-        store.dispatch(ActionPlanSuccessAction(plan));
+        await publisher.publish(plan);
+        if (!publisher.isCurrent) return;
         await _restoreAnswers(userId);
         await _load(store);
       case ActionPlanFetchNotFound():
@@ -136,13 +153,15 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
         tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.echec);
       } else {
         store.dispatch(ActionPlanLoadingAction());
+        final publisher = ActionPlanPublisher(store, _helpRepository);
         final plan = await _actionPlanRepository.generate(
           userId,
           demo ? answersForDemoGeneration(answers) : answers,
           keepLocalProgress: store.state.isInviteLoginMode(),
         );
         if (plan != null) {
-          store.dispatch(ActionPlanSuccessAction(plan));
+          await publisher.publish(plan);
+          if (!publisher.isCurrent) return;
           tracker.trackGenerationOutcome(
             plan.objectives.isEmpty
                 ? OnboardingQuestionnaireGenerationOutcome.planVide

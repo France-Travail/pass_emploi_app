@@ -187,6 +187,7 @@ import 'package:pass_emploi_app/repositories/soft_update_repository.dart';
 import 'package:pass_emploi_app/repositories/criteres_recherche_persist_repository.dart';
 import 'package:pass_emploi_app/repositories/communications_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/fonctionnalites_repository.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
@@ -281,6 +282,7 @@ class StoreFactory {
   final CommunicationsRepository communicationsRepository;
   final OnboardingQuestionnaireRepository onboardingQuestionnaireRepository;
   final ActionPlanRepository actionPlanRepository;
+  final ActionPlanHelpRepository actionPlanHelpRepository;
   final FonctionnalitesRepository fonctionnalitesRepository;
   final RepriseCompteInviteRepository repriseCompteInviteRepository;
   final StructuresAccompagnementRepository structuresAccompagnementRepository;
@@ -373,6 +375,7 @@ class StoreFactory {
     this.communicationsRepository,
     this.onboardingQuestionnaireRepository,
     this.actionPlanRepository,
+    this.actionPlanHelpRepository,
     this.fonctionnalitesRepository,
     this.repriseCompteInviteRepository,
     this.structuresAccompagnementRepository,
@@ -485,8 +488,12 @@ class StoreFactory {
         SoftUpdateMiddleware(softUpdateRepository, remoteConfigRepository).call,
         CriteresRecherchePersistMiddleware(criteresRecherchePersistRepository).call,
         CommunicationsMiddleware(communicationsRepository).call,
-        OnboardingQuestionnaireMiddleware(onboardingQuestionnaireRepository, actionPlanRepository).call,
-        ActionPlanMiddleware(actionPlanRepository).call,
+        OnboardingQuestionnaireMiddleware(
+          onboardingQuestionnaireRepository,
+          actionPlanRepository,
+          actionPlanHelpRepository,
+        ).call,
+        ActionPlanMiddleware(actionPlanRepository, actionPlanHelpRepository).call,
         FonctionnalitesMiddleware(fonctionnalitesRepository).call,
         RepriseCompteInviteMiddleware(
           repriseCompteInviteRepository,

@@ -30,6 +30,7 @@ import 'package:pass_emploi_app/push/push_notification_manager.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/redux/store_factory.dart';
 import 'package:pass_emploi_app/repositories/accueil_repository.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/actualite_mission_locale_repository.dart';
 import 'package:pass_emploi_app/repositories/alerte/alerte_delete_repository.dart';
@@ -251,6 +252,7 @@ class AppInitializer {
     final chatRepository = ChatRepository(chatCrypto, crashlytics, modeDemoRepository);
     final pieceJointeRepository = PieceJointeRepository(dioClient, PieceJointeFileSaver(), crashlytics);
     final thematiqueDemarcheRepository = ThematiqueDemarcheRepository(dioClient, crashlytics);
+    final actionPlanRepository = ActionPlanRepository(dioClient, securedPreferences, crashlytics);
     final reduxStore = StoreFactory(
       configuration,
       authenticator,
@@ -337,7 +339,8 @@ class AppInitializer {
       CriteresRecherchePersistRepository(securedPreferences),
       CommunicationsRepository(dioClient, crashlytics),
       OnboardingQuestionnaireRepository(securedPreferences),
-      ActionPlanRepository(dioClient, securedPreferences, crashlytics),
+      actionPlanRepository,
+      ActionPlanHelpRepository(securedPreferences, actionPlanRepository, crashlytics),
       FonctionnalitesRepository(dioClient, crashlytics),
       RepriseCompteInviteRepository(dioClient, crashlytics),
       StructuresAccompagnementRepository(dioClient, crashlytics),
