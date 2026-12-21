@@ -31,9 +31,8 @@ class _OnboardingQuestionnaireLoaderStepState
   static const _timeConstantSeconds = 2.5;
   static const _tickInterval = Duration(milliseconds: 50);
 
-  bool _dispatched = false;
   bool _completionStarted = false;
-  bool _seenNonTerminalState = false;
+  StreamSubscription<ActionPlanState>? _generation;
   double _progress = 0;
   DateTime? _startedAt;
   Timer? _tickTimer;
@@ -42,17 +41,22 @@ class _OnboardingQuestionnaireLoaderStepState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_dispatched) return;
-    _dispatched = true;
+    if (_generation != null) return;
     _startedAt = DateTime.now();
     final store = StoreProvider.of<AppState>(context);
-    _seenNonTerminalState = !_isGenerationDone(store.state.actionPlanState);
+    _generation = store.onChange
+        .map((state) => state.actionPlanState)
+        .skipWhile(_isGenerationDone)
+        .where(_isGenerationDone)
+        .take(1)
+        .listen((_) => _completeToFull());
     _tickTimer = Timer.periodic(_tickInterval, (_) => _onTick());
     store.dispatch(OnboardingQuestionnaireCompleteAction(widget.answers));
   }
 
   @override
   void dispose() {
+    _generation?.cancel();
     _tickTimer?.cancel();
     _completeController?.dispose();
     super.dispose();
@@ -60,16 +64,6 @@ class _OnboardingQuestionnaireLoaderStepState
 
   void _onTick() {
     if (!mounted || _completionStarted) return;
-    final actionPlanState = StoreProvider.of<AppState>(
-      context,
-      listen: false,
-    ).state.actionPlanState;
-    if (!_isGenerationDone(actionPlanState)) {
-      _seenNonTerminalState = true;
-    } else if (_seenNonTerminalState) {
-      _completeToFull();
-      return;
-    }
     final startedAt = _startedAt;
     if (startedAt == null) return;
     final t = DateTime.now().difference(startedAt).inMilliseconds / 1000.0;

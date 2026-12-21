@@ -33,8 +33,7 @@ void main() {
     ],
   );
 
-  testWidgets('annonce l’attente une fois et ne montre le nombre d’actions qu’après la génération', (tester) async {
-    final actions = <dynamic>[];
+  Future<Store<AppState>> openWithPreviousPlan(WidgetTester tester, List<dynamic> actions) async {
     final store = Store<AppState>(
       reducer,
       initialState: AppState.initialState().copyWith(actionPlanState: ActionPlanSuccessState(plan)),
@@ -55,6 +54,12 @@ void main() {
         ),
       ),
     );
+    return store;
+  }
+
+  testWidgets('annonce l’attente une fois et ne montre le nombre d’actions qu’après la génération', (tester) async {
+    final actions = <dynamic>[];
+    final store = await openWithPreviousPlan(tester, actions);
     final status = find.bySemanticsLabel(Strings.onboardingAnalyse);
     final node = tester.getSemantics(status);
     expect(node.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
@@ -74,6 +79,20 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     expect(status, findsNothing);
   });
+
+  for (final result in [ActionPlanSuccessAction(plan), ActionPlanFailureAction()]) {
+    testWidgets('la reprise se termine même si ${result.runtimeType} arrive en moins de 50 ms', (tester) async {
+      final actions = <dynamic>[];
+      final store = await openWithPreviousPlan(tester, actions);
+      store.dispatch(ActionPlanLoadingAction());
+      store.dispatch(result);
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(actions.whereType<OnboardingQuestionnaireFinishAction>(), hasLength(1));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('un seul statut stable, sans annonce manuelle sur $platform', (tester) async {
