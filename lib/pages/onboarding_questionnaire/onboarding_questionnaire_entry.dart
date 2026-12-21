@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
-import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
-import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_logout.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_page.dart';
+import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_profile.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
@@ -30,17 +28,9 @@ class _OnboardingQuestionnaireEntryState extends State<OnboardingQuestionnaireEn
   Widget build(BuildContext context) {
     final store = StoreProvider.of<AppState>(context);
     final state = store.state;
-    final questionnaire = state.onboardingQuestionnaireState;
+    if (_started || !state.shouldShowQuestionnaireIntro) return const OnboardingQuestionnairePage();
+
     final invite = state.isInviteLoginMode();
-    if (_started ||
-        !state.configurationState.getBrand().isCej ||
-        questionnaire is! OnboardingQuestionnaireSuccessState ||
-        questionnaire.finished ||
-        questionnaire.everFinished ||
-        questionnaire.resumedFromApp ||
-        questionnaire.answers.answeredStepsCount(withPrenom: invite) > 0) {
-      return const OnboardingQuestionnairePage();
-    }
     void back() => confirmQuestionnaireLogout(context, store);
     return Theme(
       data: Theme.of(context).brightness == Brightness.dark ? PassEmploiTheme.darkData : PassEmploiTheme.data,
@@ -75,7 +65,7 @@ class _OnboardingQuestionnaireEntryState extends State<OnboardingQuestionnaireEn
                       Expanded(
                         child: _Promesse(
                           count: OnboardingQuestionnaireAnswers.totalStepsCount(withPrenom: invite),
-                          accompagne: !invite && state.accompagnement() != Accompagnement.ftEspaceCandidat,
+                          accompagne: !state.isAutonomousForActionPlan,
                           onStart: () => setState(() => _started = true),
                         ),
                       ),

@@ -9,7 +9,6 @@ import 'package:pass_emploi_app/features/communications/communications_state.dar
 import 'package:pass_emploi_app/features/onboarding/onboarding_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
@@ -18,6 +17,7 @@ import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_item.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
+import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_profile.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -140,8 +140,7 @@ class InviteAccueilViewModel extends Equatable {
         actionPlanState is ActionPlanSuccessState &&
         actionPlanState.showHelp &&
         !hasNoObjectives;
-    final isAutonome =
-        store.state.isInviteLoginMode() || store.state.accompagnement() == Accompagnement.ftEspaceCandidat;
+    final helpVariant = store.state.isAutonomousForActionPlan ? InvitePlanHelp.autonome : InvitePlanHelp.accompagne;
     final showPlanEmptyState = showPlanSection && (isFailure || hasNoObjectives);
     final planEmptyKind = !showPlanEmptyState
         ? null
@@ -168,7 +167,7 @@ class InviteAccueilViewModel extends Equatable {
       questionnaireAnsweredSteps: answers.answeredStepsCount(withPrenom: withPrenom),
       questionnaireStepsCount: OnboardingQuestionnaireAnswers.totalStepsCount(withPrenom: withPrenom),
       plan: plan,
-      planHelp: showHelp ? (isAutonome ? InvitePlanHelp.autonome : InvitePlanHelp.accompagne) : null,
+      planHelp: showHelp ? helpVariant : null,
       planSubtitle: showHelp
           ? Strings.inviteAccueilSuggestionsSubtitle
           : switch (mode) {

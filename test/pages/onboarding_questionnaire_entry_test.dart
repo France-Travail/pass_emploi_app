@@ -73,6 +73,16 @@ void main() {
       ),
     ),
     (
+      'questionnaire déjà terminé sans réponse, puis rouvert',
+      givenState().loggedIn().copyWith(
+        onboardingQuestionnaireState: OnboardingQuestionnaireSuccessState(
+          finished: false,
+          everFinished: true,
+          answers: const OnboardingQuestionnaireAnswers(),
+        ),
+      ),
+    ),
+    (
       'reprise depuis l’accueil',
       givenState().loggedIn().copyWith(
         onboardingQuestionnaireState: OnboardingQuestionnaireSuccessState(
