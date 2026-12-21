@@ -55,15 +55,47 @@ void main() {
     expect(await history.shouldShowHelp(guest, checked: false), isFalse);
   });
 
-  test('une écriture en échec ne fait pas réapparaître l’aide sur un plan déjà coché', () async {
-    final unavailable = MockFlutterSecureStorage();
+  test('une suppression pendant la première coche efface aussi l’écriture en cours', () async {
+    final pending = repository.shouldShowHelp(owner, checked: true);
+    await repository.clearFirstCheck(owner);
+    await pending;
+    expect(await storage.readAll(), isEmpty);
+    expect(await repository.shouldShowHelp(owner, checked: false), isTrue);
+  });
+
+  test('une suppression pendant la migration ne laisse aucun historique invité', () async {
+    final guest = owner.copyWith(loginMode: LoginMode.INVITE);
+    final plans = MockActionPlanRepository();
+    when(() => plans.hasStoredCompletedTasks(excludingPlanId: 'demo')).thenAnswer((_) async => true);
+    final history = ActionPlanHelpRepository(storage, plans);
+    final pending = history.initializeGuestHistory(guest, restoredSession: true, demoPlanId: 'demo');
+    await history.clearFirstCheck(guest);
+    await pending;
+    expect(await storage.readAll(), isEmpty);
+  });
+
+  test('après une écriture en échec, la décoche réessaie sans réafficher l’aide', () async {
+    final disk = MockFlutterSecureStorage();
+    final history = ActionPlanHelpRepository(disk, MockActionPlanRepository());
     when(
-      () => unavailable.write(
+      () => disk.write(
         key: any(named: 'key'),
-        value: any(named: 'value'),
+        value: 'true',
       ),
     ).thenThrow(Exception());
-    final repository = ActionPlanHelpRepository(unavailable, MockActionPlanRepository());
-    expect(await repository.shouldShowHelp(owner, checked: true), isFalse);
+    expect(await history.shouldShowHelp(owner, checked: true), isFalse);
+    expect(await history.shouldShowHelp(owner.copyWith(id: 'autre'), checked: false), isTrue);
+
+    when(
+      () => disk.write(
+        key: any(named: 'key'),
+        value: 'true',
+      ),
+    ).thenAnswer((call) {
+      return storage.write(key: call.namedArguments[#key] as String, value: 'true');
+    });
+    expect(await history.shouldShowHelp(owner, checked: false), isFalse);
+    final reopened = ActionPlanHelpRepository(storage, MockActionPlanRepository());
+    expect(await reopened.shouldShowHelp(owner, checked: false), isFalse);
   });
 }
