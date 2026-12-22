@@ -8,6 +8,7 @@ import 'package:pass_emploi_app/presentation/user_action/user_action_bottom_shee
 import 'package:pass_emploi_app/presentation/user_action/user_action_state_source.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 
 class UserActionDetailsBottomSheet extends StatelessWidget {
@@ -26,23 +27,31 @@ class UserActionDetailsBottomSheet extends StatelessWidget {
     return showDsfrBottomSheet(
       context: context,
       name: AnalyticsScreenNames.userActionUpdate,
-      builder: (context) =>
-          UserActionDetailsBottomSheet(source: source, actionId: actionId),
+      builder: (context) => UserActionDetailsBottomSheet(source: source, actionId: actionId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return StoreConnector<AppState, UserActionBottomSheetViewModel>(
-      converter: (store) =>
-          UserActionBottomSheetViewModel.create(store, source, actionId),
+      converter: (store) => UserActionBottomSheetViewModel.create(store, source, actionId),
       builder: (context, viewModel) {
         return DsfrBottomSheet(
-          shrinkWrap: true,
-          leading: const DsfrBottomSheetMoreActionsTitle(),
-          actions: Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              AutoFocusA11y(
+                child: Semantics(
+                  headingLevel: 1,
+                  child: Text(
+                    Strings.userActionBottomSheetTitle,
+                    style: DsfrTextStyle.headline5(
+                      color: DsfrColorDecisions.textTitleGrey(context),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: DsfrSpacings.s4w),
               DsfrButton(
                 label: Strings.duplicate,
                 icon: DsfrIcons.documentFileAddLine,
@@ -94,7 +103,6 @@ class UserActionDetailsBottomSheet extends StatelessWidget {
               ],
             ],
           ),
-          child: const SizedBox.shrink(),
         );
       },
     );

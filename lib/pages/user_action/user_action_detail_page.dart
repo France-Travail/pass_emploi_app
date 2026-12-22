@@ -157,20 +157,16 @@ class _Sheet extends StatelessWidget {
     return Stack(
       children: [
         DsfrBottomSheet(
-          leading: viewModel.displayState == DisplayState.CONTENT && !isSuccess
-              ? DsfrBottomSheetMoreActionsButton(
-                  onPressed: () => UserActionDetailsBottomSheet.show(
-                    context,
-                    source,
-                    viewModel.id,
-                  ),
-                )
-              : null,
           actions: _actions(context, isSuccess),
           child: _Body(
             viewModel: viewModel,
             doneViewModel: doneViewModel,
             isSuccess: isSuccess,
+            onManage: () => UserActionDetailsBottomSheet.show(
+              context,
+              source,
+              viewModel.id,
+            ),
           ),
         ),
         if (_isLoading(viewModel) || doneViewModel.displayState == DisplayState.LOADING)
@@ -211,18 +207,20 @@ class _Body extends StatelessWidget {
   final UserActionDetailsViewModel viewModel;
   final UserActionDoneBottomSheetViewModel doneViewModel;
   final bool isSuccess;
+  final VoidCallback onManage;
 
   const _Body({
     required this.viewModel,
     required this.doneViewModel,
     required this.isSuccess,
+    required this.onManage,
   });
 
   @override
   Widget build(BuildContext context) {
     if (isSuccess) return const _SuccessContent();
     return switch (viewModel.displayState) {
-      DisplayState.CONTENT => _Content(viewModel, doneViewModel),
+      DisplayState.CONTENT => _Content(viewModel, doneViewModel, onManage),
       DisplayState.LOADING => const Center(child: CircularProgressIndicator()),
       _ => Retry(Strings.userActionDetailsError, () => viewModel.onRetry()),
     };
@@ -271,7 +269,9 @@ class _Content extends StatelessWidget {
   final UserActionDetailsViewModel viewModel;
   final UserActionDoneBottomSheetViewModel doneViewModel;
 
-  const _Content(this.viewModel, this.doneViewModel);
+  final VoidCallback onManage;
+
+  const _Content(this.viewModel, this.doneViewModel, this.onManage);
 
   @override
   Widget build(BuildContext context) {
@@ -321,6 +321,16 @@ class _Content extends StatelessWidget {
           semanticsLabel: viewModel.creationDetails.toDateForScreenReaders(),
           style: DsfrTextStyle.bodyXs(
             color: DsfrColorDecisions.textMentionGrey(context),
+          ),
+        ),
+        const SizedBox(height: DsfrSpacings.s3w),
+        SizedBox(
+          width: double.infinity,
+          child: DsfrButton(
+            label: Strings.manageUserAction,
+            variant: DsfrButtonVariant.tertiary,
+            size: DsfrComponentSize.lg,
+            onPressed: onManage,
           ),
         ),
         if (viewModel.withFinishedButton) ...[

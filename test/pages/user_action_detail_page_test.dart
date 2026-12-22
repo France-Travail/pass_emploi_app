@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/models/user_action.dart';
+import 'package:pass_emploi_app/pages/user_action/user_action_detail_page.dart';
+import 'package:pass_emploi_app/presentation/user_action/user_action_state_source.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
+
+import '../doubles/fixtures.dart';
+import '../dsl/app_state_dsl.dart';
+
+void main() {
+  for (final (brand, state, qualified) in [
+    ('CEJ', givenState(), false),
+    ('CEJ', givenState(), true),
+    ('BRSA', givenPassEmploiState(), false),
+  ]) {
+    testWidgets(
+      '$brand - Gérer mon action ouvre les options autorisées (action qualifiée = $qualified)',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 480);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final action = mockUserAction(
+          id: '42',
+          content: 'Relancer ma candidature',
+          qualificationStatus: qualified
+              ? UserActionQualificationStatus.QUALIFIEE
+              : UserActionQualificationStatus.A_QUALIFIER,
+        );
+        final store = state.monSuivi(monSuivi: mockMonSuivi(actions: [action])).store();
+        await tester.pumpWidget(
+          StoreProvider<AppState>(
+            store: store,
+            child: MaterialApp(
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+                child: child!,
+              ),
+              home: const Scaffold(),
+            ),
+          ),
+        );
+        UserActionDetailPage.show(
+          tester.element(find.byType(Scaffold)),
+          action.id,
+          UserActionStateSource.monSuivi,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(Strings.moreActions), findsNothing);
+        final manage = find.text('Gérer mon action');
+        await tester.ensureVisible(manage);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(manage),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+        await tester.tap(manage);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Gérer cette action'), findsOneWidget);
+        expect(find.text(Strings.duplicate), findsOneWidget);
+        expect(
+          find.text(Strings.userActionBottomSheetEdit),
+          qualified ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text(Strings.userActionBottomSheetDelete),
+          qualified ? findsNothing : findsOneWidget,
+        );
+      },
+    );
+  }
+}
