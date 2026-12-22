@@ -1,14 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_actions.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_middleware.dart';
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_state.dart';
-import 'package:pass_emploi_app/widgets/compteur_anneaux.dart';
-import 'package:pass_emploi_app/presentation/compteur_memoire.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/comptage_des_heures.dart';
 import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model.dart';
+import 'package:pass_emploi_app/presentation/compteur_memoire.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/widgets/comptage_des_heures_card.dart';
+import 'package:pass_emploi_app/widgets/compteur_anneaux.dart';
+import 'package:redux/redux.dart';
 
 import '../doubles/fixtures.dart';
+import '../doubles/mocks.dart';
 import '../dsl/app_state_dsl.dart';
 
 const _mention = "Objectif 15h · Actualisé il y a 5 min";
@@ -101,6 +113,16 @@ void main() {
       expect(find.bySemanticsLabel("0 heures validées"), findsOneWidget);
     });
 
+    testWidgets("aucun flash des totaux avant le début de l’animation", (tester) async {
+      await tester.pumpWidget(
+        _app(const CompteurAnneaux(profil: 'A', heuresRealisees: 10, heuresValidees: 8, mention: _mention)),
+      );
+      final opacite = find.ancestor(of: find.text(_mention), matching: find.byType(Opacity)).first;
+      expect(tester.widget<Opacity>(opacite).opacity, 0);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Opacity>(opacite).opacity, 1);
+    });
+
     testWidgets("la 1re fois de la semaine, les anneaux se remplissent et les chiffres défilent depuis 0", (
       tester,
     ) async {
@@ -168,7 +190,7 @@ void main() {
       await _pump(tester, const CompteurAnneaux(profil: 'A', heuresRealisees: 10, heuresValidees: 8, mention: ""));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(CompteurAnneaux));
+      await tester.tapAt(tester.getCenter(find.byType(CompteurAnneaux)));
       await tester.pumpAndSettle();
 
       expect(find.text("10h"), findsOneWidget);
@@ -247,6 +269,31 @@ void main() {
       expect(find.text("😊"), findsOneWidget);
     });
   });
+
+  for (final succes in [true, false]) {
+    testWidgets("La réponse tardive de A ne modifie ni Redux ni les heures de B (succès $succes)", (tester) async {
+      final reponse = Completer<ComptageDesHeures?>();
+      final repository = MockComptageDesHeuresRepository();
+      when(() => repository.get(userId: 'A')).thenAnswer((_) => reponse.future);
+      final store = Store<AppState>(
+        reducer,
+        initialState: givenState(),
+        middleware: [ComptageDesHeuresMiddleware(repository).call],
+      );
+      store.dispatch(LoginSuccessAction(mockUser(id: 'A')));
+      store.dispatch(ComptageDesHeuresRequestAction());
+      store.dispatch(LoginSuccessAction(mockUser(id: 'B')));
+      final heuresB = mockComptageDesHeures(nbHeuresDeclarees: 3, nbHeuresValidees: 2);
+      store.dispatch(ComptageDesHeuresSuccessAction(heuresB));
+      await _pump(tester, StoreProvider<AppState>(store: store, child: const ComptageDesHeuresCard()));
+      await tester.pumpAndSettle();
+      reponse.complete(succes ? mockComptageDesHeures(nbHeuresDeclarees: 12, nbHeuresValidees: 10) : null);
+      await tester.pumpAndSettle();
+      expect(store.state.comptageDesHeuresState, ComptageDesHeuresSuccessState(comptageDesHeures: heuresB));
+      expect(await const CompteurMemoire('B').lire(semaineCompteur(DateTime.now())), (3.0, 2.0));
+      expect(find.text('2h'), findsOneWidget);
+    });
+  }
 
   group("mémoire du téléphone", () {
     testWidgets("après un redémarrage de l'app, les mêmes heures s'affichent sans animation", (tester) async {

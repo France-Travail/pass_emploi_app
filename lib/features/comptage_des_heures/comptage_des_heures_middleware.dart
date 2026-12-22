@@ -18,6 +18,7 @@ class ComptageDesHeuresMiddleware extends MiddlewareClass<AppState> {
     if (!store.state.isMiloLoginMode()) return;
     if (action is ComptageDesHeuresRequestAction || _shouldLoadWithMonSuivi(store, action)) {
       final result = await _repository.get(userId: userId);
+      if (store.state.userId() != userId || !store.state.isMiloLoginMode()) return;
       if (result != null) {
         store.dispatch(ComptageDesHeuresSuccessAction(result));
       } else {

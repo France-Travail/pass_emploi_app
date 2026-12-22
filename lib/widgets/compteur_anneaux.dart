@@ -231,8 +231,6 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
     });
   }
 
-  // la 1re fois de la semaine, les anneaux partent de zéro ; ensuite, seulement si les heures ont
-  // bougé, depuis les heures d'avant. Sinon la carte s'affiche déjà remplie.
   void _decider(String semaine, (double, double)? dejaVu) {
     final heures = (_realisees, _validees);
     _memoire.retenir(semaine, heures);
@@ -488,7 +486,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
           ),
         ),
       ),
-      child: contenu,
+      child: Opacity(opacity: _pret || sansAnimation ? 1 : 0, alwaysIncludeSemantics: true, child: contenu),
     );
     if (!widget.modeDemo) return carte;
     // Démo : un appui fait défiler les cas de la maquette, puis revient aux heures de la démo.
