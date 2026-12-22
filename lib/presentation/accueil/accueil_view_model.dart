@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/features/in_app_notifications/in_app_notificatio
 import 'package:pass_emploi_app/features/rating/rating_state.dart';
 import 'package:pass_emploi_app/features/remote_campagne_accueil/remote_campagne_accueil_actions.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/user.dart';
@@ -135,6 +136,7 @@ List<AccueilItem> _items(Store<AppState> store) {
       AccueilColorSeparatorItem(),
     ], // divide home colors from gradient and gray
     _prochainRendezvousItem(user, accueilState),
+    _orientationItem(store.state),
     _alertesItem(accueilState),
     _suiviDesOffresItem(),
     _evenementsItem(accueilState),
@@ -212,6 +214,10 @@ AccueilItem? _evenementsItem(AccueilSuccessState successState) {
 AccueilItem? _alertesItem(AccueilSuccessState successState) {
   final alertes = successState.accueil.alertes;
   return alertes != null ? AccueilAlertesItem(alertes) : null;
+}
+
+AccueilItem? _orientationItem(AppState state) {
+  return state.configurationState.getBrand().isCej ? AccueilOrientationItem() : null;
 }
 
 AccueilItem? _suiviDesOffresItem() {

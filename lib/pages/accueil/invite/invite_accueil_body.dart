@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_entry_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_help.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
@@ -174,6 +175,10 @@ class _Content extends StatelessWidget {
               onHide: viewModel.hideDiscovery,
             ),
             const SizedBox(height: Margins.spacing_s),
+          ],
+          if (viewModel.showOrientationTile) ...[
+            const OrientationEntryTile(entryPoint: OrientationEntryPoint.accueilPlanAction),
+            const SizedBox(height: Margins.spacing_base),
           ],
           if (viewModel.showQuestionnaireCard && viewModel.mode == InviteAccueilMode.incomplet) ...[
             OnboardingQuestionnaireProgressCard(

@@ -41,6 +41,8 @@ class AccueilCetteSemaineItem extends AccueilItem {
 
 class AccueilColorSeparatorItem extends AccueilItem {}
 
+class AccueilOrientationItem extends AccueilItem {}
+
 class AccueilProchainRendezvousItem extends AccueilItem {
   final String rendezvousId;
 

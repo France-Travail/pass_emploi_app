@@ -84,6 +84,7 @@ void main() {
           ),
           AccueilColorSeparatorItem(),
           AccueilProchainRendezvousItem(mockRendezvousMiloCV().id),
+          AccueilOrientationItem(),
           AccueilAlertesItem(getMockedAlerte()),
           AccueilSuiviDesOffresItem(),
           AccueilEvenementsItem([
@@ -129,6 +130,7 @@ void main() {
           ),
           AccueilColorSeparatorItem(),
           AccueilProchaineSessionMiloItem(sessionMilo.id),
+          AccueilOrientationItem(),
           AccueilAlertesItem(getMockedAlerte()),
           AccueilSuiviDesOffresItem(),
           AccueilEvenementsItem([
@@ -165,6 +167,7 @@ void main() {
           ),
           AccueilColorSeparatorItem(),
           AccueilProchainRendezvousItem(mockRendezvousPoleEmploi().id),
+          AccueilOrientationItem(),
           AccueilAlertesItem(getMockedAlerte()),
           AccueilSuiviDesOffresItem(),
         ],
@@ -196,6 +199,7 @@ void main() {
           ),
           AccueilColorSeparatorItem(),
           AccueilProchainRendezvousItem(mockRendezvousPoleEmploi().id),
+          AccueilOrientationItem(),
           AccueilAlertesItem(getMockedAlerte()),
           AccueilSuiviDesOffresItem(),
         ],
@@ -470,6 +474,45 @@ void main() {
       viewModel.items.whereType<AccueilProchainRendezvousItem>().isEmpty,
       isTrue,
     );
+  });
+
+  group('tuile orientation', () {
+    test('1j1s : la tuile suit le prochain rendez-vous', () {
+      // Given
+      final store = givenState().loggedInMiloUser().withAccueilMiloSuccess().store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      final indexRendezVous = viewModel.items.indexOf(AccueilProchainRendezvousItem(mockRendezvousMiloCV().id));
+      expect(viewModel.items.indexOf(AccueilOrientationItem()), indexRendezVous + 1);
+    });
+
+    test('1j1s : la tuile reste affichée sans prochain rendez-vous', () {
+      // Given
+      final store = givenState()
+          .loggedInUser(accompagnement: Accompagnement.avenirPro)
+          .withAccueilPoleEmploiSuccess()
+          .store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.items, contains(AccueilOrientationItem()));
+    });
+
+    test("pass emploi : pas de tuile", () {
+      // Given
+      final store = givenPassEmploiState().loggedInPoleEmploiUser().withAccueilPoleEmploiSuccess().store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.items, isNot(contains(AccueilOrientationItem())));
+    });
   });
 
   group('withNewNotifications', () {

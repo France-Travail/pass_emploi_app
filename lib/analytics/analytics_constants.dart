@@ -343,6 +343,11 @@ class AnalyticsEventNames {
   static const softUpdateCategory = "Mise à jour disponible";
   static const softUpdateDownload = "Télécharger";
   static const softUpdateDismiss = "Plus tard";
+
+  static const orientationCategory = "Orientation";
+  static const orientationEntryTileAction = "Clic - tuile d'accueil";
+  static const orientationEntryPointAccueil = "Accueil";
+  static const orientationEntryPointAccueilPlanAction = "Accueil plan d'action";
 }
 
 class AnalyticsCustomDimensions {

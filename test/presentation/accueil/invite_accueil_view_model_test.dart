@@ -486,6 +486,26 @@ void main() {
     });
   });
 
+  group('tuile orientation', () {
+    test('1j1s : affichée pour un invité', () {
+      final store = givenState().loggedInUser(loginMode: LoginMode.INVITE).store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isTrue);
+    });
+
+    test('1j1s : affichée pour un jeune connecté', () {
+      final store = givenState().loggedInMiloUser().store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isTrue);
+    });
+
+    test('pass emploi : masquée', () {
+      final store = givenPassEmploiState().loggedInPoleEmploiUser().store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isFalse);
+    });
+  });
+
   group('centre de notifications', () {
     test('est masqué pour un invité', () {
       final store = givenState().loggedInUser(loginMode: LoginMode.INVITE).store();

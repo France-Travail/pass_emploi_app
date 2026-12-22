@@ -2431,4 +2431,8 @@ class Strings {
   // Actualite Mission Locale
   static String externalUrlAlertTitle = "Ce lien redirige vers un site externe";
   static String actualiteMissionLocaleSupprime = "Actualité supprimée";
+
+  // Orientation
+  static const String orientationEntryTileTitle = "Tu ne sais pas quoi faire ?";
+  static const String orientationEntryTileSubtitle = "Découvre des métiers selon ce que tu aimes.";
 }
