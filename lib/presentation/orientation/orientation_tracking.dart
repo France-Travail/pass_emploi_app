@@ -23,6 +23,9 @@ class OrientationTrackingEvent extends Equatable {
   OrientationTrackingEvent.tuile(OrientationEntryPoint entryPoint)
     : this(AnalyticsEventNames.orientationEntryTileAction, name: entryPoint.trackingLabel);
 
+  const OrientationTrackingEvent.voirLesMetiers({required int choixCount})
+    : this(AnalyticsEventNames.orientationVoirLesMetiersAction, value: choixCount);
+
   void send() {
     PassEmploiMatomoTracker.instance.trackEvent(
       eventCategory: AnalyticsEventNames.orientationCategory,

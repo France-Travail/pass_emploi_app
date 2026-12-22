@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_questions_form.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
+
+import '../../doubles/orientation_questions_fixtures.dart';
+
+void main() {
+  OrientationQuestionsForm formAtLastStep() => OrientationQuestionsForm(mockOrientationQuestions()).next().next();
+
+  group('étapes', () {
+    test('commence à la première étape sur 3, avec le titre de la suivante', () {
+      final form = OrientationQuestionsForm(mockOrientationQuestions());
+
+      expect(form.stepNumber, 1);
+      expect(form.stepsCount, 3);
+      expect(form.isFirstStep, isTrue);
+      expect(form.question.titre, "Qu'est-ce que tu aimes faire ?");
+      expect(form.nextStepTitle, "Qu'est-ce qui compte pour toi ?");
+    });
+
+    test('on avance sans aucun choix', () {
+      final form = OrientationQuestionsForm(mockOrientationQuestions());
+
+      expect(form.isPrimaryEnabled, isTrue);
+      expect(form.primaryLabel, Strings.orientationQuestionsContinuer);
+      expect(form.next().stepNumber, 2);
+    });
+
+    test('la dernière étape n’a pas d’étape suivante et propose de voir les métiers', () {
+      final form = formAtLastStep();
+
+      expect(form.isLastStep, isTrue);
+      expect(form.nextStepTitle, isNull);
+      expect(form.primaryLabel, Strings.orientationQuestionsVoirLesMetiers);
+      expect(form.next(), form);
+    });
+
+    test('revenir en arrière garde les choix, et ne va pas avant la première étape', () {
+      final form = OrientationQuestionsForm(mockOrientationQuestions()).toggle(pastilleCuisiner).next();
+
+      final previous = form.previous();
+
+      expect(previous.stepNumber, 1);
+      expect(previous.isSelected(pastilleCuisiner), isTrue);
+      expect(previous.previous(), previous);
+    });
+  });
+
+  group('choix', () {
+    test('un second appui désélectionne la pastille', () {
+      final form = OrientationQuestionsForm(mockOrientationQuestions()).toggle(pastilleCuisiner);
+
+      expect(form.isSelected(pastilleCuisiner), isTrue);
+      expect(form.toggle(pastilleCuisiner).isSelected(pastilleCuisiner), isFalse);
+    });
+
+    test('le compteur additionne les choix de toutes les étapes', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestions(),
+      ).toggle(pastilleCuisiner).next().toggle(pastilleAnimaux);
+
+      expect(form.selectedCount, 2);
+      expect(form.compteurLabel, Strings.orientationQuestionsCompteurInsuffisant(2, 3));
+    });
+
+    test('à 3 choix, le compteur dit que c’est bon', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestions(),
+      ).toggle(pastilleCuisiner).toggle(pastilleMains).toggle(pastilleAnimaux);
+
+      expect(form.hasEnoughChoices, isTrue);
+      expect(form.compteurLabel, Strings.orientationQuestionsCompteurSuffisant(3));
+    });
+  });
+
+  group('voir les métiers', () {
+    test('désactivé sous 3 choix au total', () {
+      final form = formAtLastStep().toggle(pastilleCuisiner).toggle(pastilleVoyages);
+
+      expect(form.isPrimaryEnabled, isFalse);
+    });
+
+    test('activé dès 3 choix, même répartis sur plusieurs étapes', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestions(),
+      ).toggle(pastilleCuisiner).next().toggle(pastilleNature).next().toggle(pastilleVoyages);
+
+      expect(form.isPrimaryEnabled, isTrue);
+    });
+
+    test('envoie les codes dans l’ordre des questions, quel que soit l’ordre des choix', () {
+      final form = formAtLastStep().toggle(pastilleVoyages).toggle(pastilleNature).toggle(pastilleCuisiner);
+
+      expect(form.codesCentreInteret, ["27", "9", "16"]);
+    });
+  });
+}

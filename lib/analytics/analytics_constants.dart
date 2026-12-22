@@ -17,6 +17,8 @@ class AnalyticsScreenNames {
 
   static String cejInformationPage(int pageNumber) => "entree2/etape-$pageNumber";
 
+  static String orientationQuestions(int stepNumber) => "orientation/questions/etape-$stepNumber";
+
   static const accueil = "accueil";
   static const monSuivi = "mon_suivi/v2";
   static const chat = "chat";
@@ -348,6 +350,7 @@ class AnalyticsEventNames {
   static const orientationEntryTileAction = "Clic sur la tuile de l'accueil";
   static const orientationEntryPointAccueil = "Accueil";
   static const orientationEntryPointAccueilPlanAction = "Accueil plan d'action";
+  static const orientationVoirLesMetiersAction = "Voir les métiers";
 }
 
 class AnalyticsCustomDimensions {
