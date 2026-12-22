@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set Environment Variables
         uses: ./.github/actions/setvars
@@ -24,6 +26,10 @@ jobs:
           cache: true
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
-      - name: Launch Dart, Flutter & custom analysis
-        run: |
-          flutter analyze
+      - name: Verify local tooling
+        run: python3 -m unittest discover -s scripts/tests
+
+      - name: Check changed Dart files and analyze the app
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: ./scripts/check.sh --analysis-only --base "$BASE_SHA"

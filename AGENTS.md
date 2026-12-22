@@ -29,8 +29,9 @@ Pour le suivi des écrans, consulte l’[ADR sur le tracking](docs/decisions/ADR
 Pour chaque règle ajoutée ou modifiée, quel test échouerait si elle était supprimée ou inversée ?
 Ajoute les cas manquants au niveau où le comportement est observable.
 
-Utilise la version de Flutter de [pubspec.yaml](pubspec.yaml). Pour une modification Dart, lance
-`flutter analyze` et les tests concernés avec `flutter test <chemin>`. La CI lance `flutter test --coverage`.
+Pour une modification Dart, lance `./scripts/check.sh` avec les chemins des tests concernés.
+Les [modes de vérification](CONTRIBUTING.md#vérifier-ses-changements) précisent la sélection automatique,
+la couverture et les builds de staging. Pour une revue technique, utilise [REVIEW.md](REVIEW.md).
 
 En fin de tâche, indique les comportements vérifiés et les limites de la vérification. Pour l’accessibilité,
 distingue les tests de sémantique Flutter des parcours réellement effectués avec TalkBack ou VoiceOver.
