@@ -397,7 +397,7 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
                       : _LimitReachedBanner(Strings.monSuiviPePastLimitReached),
                 );
               }
-              return pastItems[index].toWidget();
+              return pastItems[index].toWidget(viewModel.ctaType);
             },
           ),
           // La carte d'objectif, quand elle n'est pas fixée, ouvre la liste au niveau d'aujourd'hui.
@@ -446,8 +446,8 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
                 ),
                 child: index == 0
                     // A11y - 10.2: required to focus on today item when app bar button is clicked
-                    ? AutoFocusA11y(child: presentAndFutureItems[0].toWidget())
-                    : presentAndFutureItems[index].toWidget(),
+                    ? AutoFocusA11y(child: presentAndFutureItems[0].toWidget(viewModel.ctaType))
+                    : presentAndFutureItems[index].toWidget(viewModel.ctaType),
               );
             },
           ),
@@ -554,8 +554,9 @@ class _FilledDayItem extends StatelessWidget {
 class _EmptyDayItem extends StatefulWidget {
   final MonSuiviDay day;
   final String text;
+  final MonSuiviCtaType ctaType;
 
-  const _EmptyDayItem(this.day, this.text);
+  const _EmptyDayItem(this.day, this.text, this.ctaType);
 
   @override
   State<_EmptyDayItem> createState() => _EmptyDayItemState();
@@ -575,6 +576,8 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
   @override
   Widget build(BuildContext context) {
     return Focus(
+      canRequestFocus: false,
+      includeSemantics: false,
       onFocusChange: (focused) {
         setState(() {
           _textColor = focused
@@ -587,6 +590,7 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
       },
       child: _AgendaTile(
         dashed: true,
+        onTap: () => widget.ctaType.openForm(context),
         borderColor: _borderColor,
         backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
         child: _DayRow(
@@ -594,6 +598,7 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
           crossAxisAlignment: CrossAxisAlignment.center,
           child: Text(
             widget.text,
+            semanticsLabel: "${widget.text}. ${widget.ctaType.label}",
             style: DsfrTextStyle.bodySm(color: _textColor),
           ),
         ),
@@ -663,7 +668,7 @@ class _AgendaTile extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: borderRadius,
-          child: ColoredBox(
+          child: Material(
             color: resolvedBackground,
             child: interactiveChild,
           ),
@@ -935,13 +940,13 @@ class _MonSuiviItemLoader extends StatelessWidget {
 }
 
 extension on MonSuiviItem {
-  Widget toWidget() {
+  Widget toWidget(MonSuiviCtaType ctaType) {
     return switch (this) {
       final SemaineSectionMonSuiviItem item => _SemaineSectionItem(
         item.interval,
         item.boldTitle,
       ),
-      final EmptyDayMonSuiviItem item => _EmptyDayItem(item.day, item.text),
+      final EmptyDayMonSuiviItem item => _EmptyDayItem(item.day, item.text, ctaType),
       final FilledDayMonSuiviItem item => _FilledDayItem(
         item.day,
         item.entries,
@@ -1057,25 +1062,11 @@ class _CreateDemarcheButtonState extends State<CreateDemarcheButton> with Single
   Widget build(BuildContext context) {
     return Builder(
       builder: (context) {
-        final label = widget.ctaType == MonSuiviCtaType.createAction ? Strings.addAnAction : Strings.addADemarche;
         final button = DsfrButton(
-          label: label,
+          label: widget.ctaType.label,
           variant: DsfrButtonVariant.primary,
           size: DsfrComponentSize.lg,
-          onPressed: () {
-            switch (widget.ctaType) {
-              case MonSuiviCtaType.createDemarche:
-                Navigator.push(context, CreateDemarcheFormPage.route());
-                break;
-              case MonSuiviCtaType.createAction:
-                CreateUserActionFormPage.pushUserActionCreationTunnel(
-                  StoreProvider.of<AppState>(context),
-                  Navigator.of(context),
-                  UserActionStateSource.monSuivi,
-                );
-                break;
-            }
-          },
+          onPressed: () => widget.ctaType.openForm(context),
         );
         return SizedBox(
           width: double.infinity,
@@ -1115,5 +1106,22 @@ class _CreateDemarcheButtonState extends State<CreateDemarcheButton> with Single
         );
       },
     );
+  }
+}
+
+extension on MonSuiviCtaType {
+  String get label => this == MonSuiviCtaType.createAction ? Strings.addAnAction : Strings.addADemarche;
+
+  void openForm(BuildContext context) {
+    switch (this) {
+      case MonSuiviCtaType.createDemarche:
+        Navigator.push(context, CreateDemarcheFormPage.route());
+      case MonSuiviCtaType.createAction:
+        CreateUserActionFormPage.pushUserActionCreationTunnel(
+          StoreProvider.of<AppState>(context),
+          Navigator.of(context),
+          UserActionStateSource.monSuivi,
+        );
+    }
   }
 }
