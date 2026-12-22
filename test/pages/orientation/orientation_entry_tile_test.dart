@@ -38,4 +38,29 @@ void main() {
 
     expect(find.byType(OrientationQuestionsPage), findsOneWidget);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('pas de débordement à 200 % sur un écran de 320 dp, thème ${brightness.name}', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: OrientationEntryTile(entryPoint: OrientationEntryPoint.accueil),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(Strings.newPillule), findsOneWidget);
+    });
+  }
 }

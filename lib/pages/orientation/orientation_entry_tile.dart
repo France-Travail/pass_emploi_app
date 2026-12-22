@@ -41,40 +41,7 @@ class OrientationEntryTile extends StatelessWidget {
                 focusColor: DsfrColorDecisions.backgroundTransparent(context),
                 child: Padding(
                   padding: const EdgeInsets.all(Margins.spacing_base),
-                  child: Row(
-                    children: [
-                      const _CompassIcon(),
-                      const SizedBox(width: Margins.spacing_base),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DsfrBadge(
-                              label: Strings.newPillule,
-                              type: DsfrBadgeType.news,
-                              size: DsfrComponentSize.sm,
-                              withIcon: true,
-                            ),
-                            const SizedBox(height: Margins.spacing_s),
-                            Text(
-                              Strings.orientationEntryTileTitle,
-                              style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),
-                            ),
-                            Text(
-                              Strings.orientationEntryTileSubtitle,
-                              style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textTitleGrey(context)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: Margins.spacing_s),
-                      Icon(
-                        DsfrIcons.systemArrowRightSLine,
-                        color: DsfrColorDecisions.textTitleBlueFrance(context),
-                        size: 16,
-                      ),
-                    ],
-                  ),
+                  child: _largeText(context) ? const _LargeTextContent() : const _Content(),
                 ),
               ),
             ),
@@ -90,8 +57,107 @@ class OrientationEntryTile extends StatelessWidget {
   }
 }
 
+// À 200 %, le badge DSFR (une Row sans Flexible) déborde à côté de l'icône : il passe sur sa propre ligne.
+bool _largeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 20;
+
 Color _backgroundColor(BuildContext context) {
   return DsfrColorDecisions.isLightMode(context) ? DsfrColors.greenMenthe975 : DsfrColors.greenMenthe125;
+}
+
+class _Content extends StatelessWidget {
+  const _Content();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const _CompassIcon(),
+        const SizedBox(width: Margins.spacing_base),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _NewBadge(),
+              const SizedBox(height: Margins.spacing_s),
+              const _Texts(),
+            ],
+          ),
+        ),
+        const SizedBox(width: Margins.spacing_s),
+        const _Chevron(),
+      ],
+    );
+  }
+}
+
+class _LargeTextContent extends StatelessWidget {
+  const _LargeTextContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _NewBadge(),
+        const SizedBox(height: Margins.spacing_s),
+        Row(
+          children: [
+            const Expanded(child: _Texts()),
+            const SizedBox(width: Margins.spacing_s),
+            const _Chevron(),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NewBadge extends StatelessWidget {
+  const _NewBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return DsfrBadge(
+      label: Strings.newPillule,
+      type: DsfrBadgeType.news,
+      size: DsfrComponentSize.sm,
+      withIcon: true,
+    );
+  }
+}
+
+class _Texts extends StatelessWidget {
+  const _Texts();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          Strings.orientationEntryTileTitle,
+          style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),
+        ),
+        Text(
+          Strings.orientationEntryTileSubtitle,
+          style: DsfrTextStyle.bodySm(color: DsfrColorDecisions.textTitleGrey(context)),
+        ),
+      ],
+    );
+  }
+}
+
+class _Chevron extends StatelessWidget {
+  const _Chevron();
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      DsfrIcons.systemArrowRightSLine,
+      color: DsfrColorDecisions.textTitleBlueFrance(context),
+      size: 16,
+    );
+  }
 }
 
 class _CompassIcon extends StatelessWidget {
