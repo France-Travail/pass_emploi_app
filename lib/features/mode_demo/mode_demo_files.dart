@@ -49,6 +49,11 @@ String? getDemoFileName(String url, String query) {
   return null;
 }
 
+String? getDemoPostFileName(String url) {
+  if (url.endsWith('/orientation/explorations')) return 'orientation_exploration';
+  return null;
+}
+
 bool _queryIntervalContainsNow(String query) {
   try {
     final interval = Interval(

@@ -1,0 +1,315 @@
+{
+  "id": "demo-exploration",
+  "propositions": [
+    {
+      "id": "demo-proposition-1",
+      "ordre": 1,
+      "codeRome": "D1102",
+      "libelle": "Boulanger / Boulangère",
+      "definition": "Le Boulanger, artisan essentiel du quotidien, fabrique le pain et les viennoiseries.\nPrépare et réalise les pâtes à pain et à viennoiserie.\nSurveille la fermentation et la cuisson des fournées.\nFaçonne les pâtons à la main ou à la machine.\nPeut vendre les produits en boutique.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Boulanger. Un brevet professionnel (BP) Boulanger permet d'évoluer.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail de nuit"
+        },
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail les week-ends et jours fériés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Station debout prolongée"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Commerce de proximité"
+        },
+        {
+          "categorie": "STATUT_EMPLOI",
+          "libelle": "Salarié"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        },
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1102"
+    },
+    {
+      "id": "demo-proposition-2",
+      "ordre": 2,
+      "codeRome": "G1602",
+      "libelle": "Cuisinier / Cuisinière",
+      "definition": "Le Cuisinier prépare des plats selon les recettes et les règles d'hygiène.\nPrépare et cuisine les plats chauds et froids.\nSoigne la présentation des assiettes.\nTravaille en équipe dans la brigade de cuisine.\nEntretient le poste de travail et le matériel.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP ou un Bac professionnel en cuisine. Il est aussi accessible avec une expérience professionnelle sans diplôme particulier.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Horaires décalés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Exposition à la chaleur"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restaurant"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restauration collective"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1602"
+    },
+    {
+      "id": "demo-proposition-3",
+      "ordre": 3,
+      "codeRome": "D1104",
+      "libelle": "Pâtissier / Pâtissière",
+      "definition": "Le Pâtissier réalise des gâteaux, des entremets et des desserts.\nPrépare les pâtes, crèmes et garnitures.\nCuit et assemble les éléments des pâtisseries.\nDécore les pièces selon les commandes.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Pâtissier. Un brevet technique des métiers (BTM) peut être demandé.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail les week-ends et jours fériés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Station debout prolongée"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Commerce de proximité"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        },
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1104"
+    },
+    {
+      "id": "demo-proposition-4",
+      "ordre": 4,
+      "codeRome": "D1101",
+      "libelle": "Boucher / Bouchère",
+      "definition": "Le Boucher prépare et vend les viandes au détail.\nDécoupe et désosse les carcasses.\nPrépare les morceaux selon les demandes des clients.\nConseille les clients sur la cuisson.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Boucher.",
+      "contextesTravail": [
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Travail en environnement froid"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Port et manipulation de charges lourdes ou encombrantes"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Grande distribution"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1101"
+    },
+    {
+      "id": "demo-proposition-5",
+      "ordre": 5,
+      "codeRome": "G1603",
+      "libelle": "Employé polyvalent / Employée polyvalente de restauration",
+      "definition": "L'employé polyvalent assure la préparation et le service des repas.\nPrépare les produits selon les fiches techniques.\nSert les clients au comptoir ou en salle.\nNettoie la salle et le matériel.",
+      "accesEmploi": "Cet emploi est accessible sans diplôme ni expérience professionnelle.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail à temps partiel"
+        },
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Horaires décalés"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restauration rapide"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1603"
+    },
+    {
+      "id": "demo-proposition-6",
+      "ordre": 6,
+      "codeRome": "G1601",
+      "libelle": "Chef / Cheffe de cuisine",
+      "definition": "Le Chef de cuisine organise et dirige la production de la cuisine.\nCrée les menus et les recettes.\nGère les commandes et les stocks.\nEncadre l'équipe de cuisine.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP en cuisine complété par une expérience professionnelle confirmée.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Horaires décalés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Exposition à la chaleur"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restaurant gastronomique"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1601"
+    },
+    {
+      "id": "demo-proposition-7",
+      "ordre": 7,
+      "codeRome": "A1414",
+      "libelle": "Maraîcher / Maraîchère",
+      "definition": "Le Maraîcher cultive des légumes de plein champ ou sous serre.\nPrépare les sols et sème les cultures.\nEntretient et récolte les légumes.\nVend parfois sa production sur les marchés.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP agricole ou un Bac professionnel en productions horticoles.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail saisonnier"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Travail en extérieur"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Exploitation agricole"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/A1414"
+    },
+    {
+      "id": "demo-proposition-8",
+      "ordre": 8,
+      "codeRome": "H2206",
+      "libelle": "Menuisier / Menuisière",
+      "definition": "Le Menuisier fabrique et pose des ouvrages en bois.\nLit les plans et prend les mesures.\nDécoupe et assemble les pièces de bois.\nPose les portes, fenêtres et escaliers.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Menuisier fabricant.",
+      "contextesTravail": [
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Port et manipulation de charges lourdes ou encombrantes"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Exposition au bruit"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Entreprise artisanale"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/H2206"
+    },
+    {
+      "id": "demo-proposition-9",
+      "ordre": 9,
+      "codeRome": "G1605",
+      "libelle": "Traiteur / Traiteuse",
+      "definition": "Le Traiteur prépare des plats pour des réceptions et des événements.\nPrépare les buffets et les plateaux repas.\nLivre et installe les commandes.\nConseille les clients sur les menus.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Cuisine. Une mention complémentaire Employé traiteur est appréciée.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail les week-ends et jours fériés"
+        },
+        {
+          "categorie": "LIEU_ET_DEPLACEMENT",
+          "libelle": "Déplacements fréquents"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Entreprise de traiteur"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1605"
+    },
+    {
+      "id": "demo-proposition-10",
+      "ordre": 10,
+      "codeRome": "G1604",
+      "libelle": "Restaurateur ambulant / Restauratrice ambulante",
+      "definition": "Le Restaurateur ambulant prépare et vend des repas en se déplaçant.\nPrépare des repas rapides à emporter.\nSert les clients sur les marchés et les événements.\nGère son approvisionnement et sa caisse.",
+      "accesEmploi": "Cet emploi est accessible sans diplôme particulier. Une formation à l'hygiène alimentaire est obligatoire.",
+      "contextesTravail": [
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Travail en extérieur"
+        },
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail saisonnier"
+        },
+        {
+          "categorie": "STATUT_EMPLOI",
+          "libelle": "Indépendant"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1604"
+    }
+  ]
+}

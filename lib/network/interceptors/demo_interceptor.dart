@@ -60,7 +60,9 @@ class DemoInterceptor extends PassEmploiBaseInterceptor {
     if (options.method == "GET") {
       handler.resolve(Response(requestOptions: options, data: await _readFile(demoFileName!), statusCode: 200));
     } else {
-      handler.resolve(Response(requestOptions: options, statusCode: 201));
+      final postFileName = options.method == "POST" ? getDemoPostFileName(options.uri.path) : null;
+      final data = postFileName != null ? await _readFile(postFileName) : null;
+      handler.resolve(Response(requestOptions: options, data: data, statusCode: 201));
     }
   }
 
