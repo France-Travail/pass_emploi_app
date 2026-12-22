@@ -16,7 +16,10 @@ class AutoInscriptionMiddleware extends MiddlewareClass<AppState> {
     if (userId == null) return;
     if (action is AutoInscriptionRequestAction) {
       store.dispatch(AutoInscriptionLoadingAction());
+      final pending = store.state.autoInscriptionState;
       final result = await _repository.inscrire(userId, action.eventId);
+      if (store.state.userId() != userId || !identical(store.state.autoInscriptionState, pending)) return;
+
       (switch (result) {
         AutoInscriptionSuccess() => _autoInscriptionSuccess(store, action.eventId),
         final AutoInscriptionError error => store.dispatch(AutoInscriptionFailureAction(error: error)),

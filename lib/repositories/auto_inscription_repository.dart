@@ -13,16 +13,17 @@ class AutoInscriptionRepository {
       await _httpClient.post(url);
       return AutoInscriptionSuccess();
     } catch (e, stack) {
-      if (e is DioException && e.response?.data?["code"] == "NOMBRE_PLACE_INSUFFISANT") {
-        return AutoInscriptionNombrePlacesInsuffisantes();
-      }
-
-      if (e is DioException && e.response?.data?["code"] == "CONFLIT_HORAIRE") {
-        return AutoInscriptionConflitHoraire.fromJson(eventId, e.response?.data?["evenement"]);
-      }
-
-      if (e is DioException && e.response?.statusCode == 422) {
-        return AutoInscriptionConseillerInactif();
+      if (e is DioException) {
+        final data = e.response?.data;
+        if (data is Map) {
+          switch (data["code"]) {
+            case "NOMBRE_PLACE_INSUFFISANT":
+              return AutoInscriptionNombrePlacesInsuffisantes();
+            case "CONFLIT_HORAIRE":
+              return AutoInscriptionConflitHoraire.fromJson(eventId, data["evenement"]);
+          }
+        }
+        if (e.response?.statusCode == 422) return AutoInscriptionConseillerInactif();
       }
 
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
