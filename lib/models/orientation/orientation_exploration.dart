@@ -28,7 +28,7 @@ class PropositionMetier extends Equatable {
   final String? accesEmploi;
   final List<ContexteTravail> contextesTravail;
   final List<RaisonProposition> raisons;
-  final String lienMetierScope;
+  final String? lienMetierScope;
 
   const PropositionMetier({
     required this.id,
@@ -56,8 +56,13 @@ class PropositionMetier extends Equatable {
       raisons: (json["raisons"] as List<dynamic>? ?? [])
           .map((raison) => RaisonProposition.fromJson(raison as Map<String, dynamic>))
           .toList(),
-      lienMetierScope: json["lienMetierScope"] as String,
+      lienMetierScope: _httpsUrlOrNull(json["lienMetierScope"] as String?),
     );
+  }
+
+  static String? _httpsUrlOrNull(String? url) {
+    final uri = url == null ? null : Uri.tryParse(url.trim());
+    return uri != null && uri.scheme == "https" && uri.host.isNotEmpty ? uri.toString() : null;
   }
 
   @override

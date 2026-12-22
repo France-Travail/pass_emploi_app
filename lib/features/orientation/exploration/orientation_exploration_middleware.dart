@@ -11,8 +11,8 @@ import 'package:redux/redux.dart';
 class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
   final OrientationExplorationRepository _repository;
   final Crashlytics _crashlytics;
-  final List<_DecisionEnAttente> _decisionsEnAttente = [];
-  Future<void>? _envoiEnCours;
+  final List<_PendingDecision> _pendingDecisions = [];
+  Future<void>? _sendInProgress;
 
   OrientationExplorationMiddleware(this._repository, this._crashlytics);
 
@@ -23,17 +23,18 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
 
     switch (action) {
       case RequestLogoutAction() || RepriseCompteInviteSuccessAction():
-        _decisionsEnAttente.clear();
+        _pendingDecisions.clear();
       case OrientationExplorationRequestAction():
         await _create(store, action.codesCentreInteret);
       case OrientationExplorationDecisionAction():
-        _mettreEnAttente(store, before, action);
-        await _envoyer();
+        _enqueue(store, before, action);
+        await _send();
       case OrientationExplorationExitAction():
-        await _envoiEnCours;
-        await _envoyer();
-        if (_decisionsEnAttente.isNotEmpty) {
-          _crashlytics.recordNonNetworkException(DecisionsOrientationNonEnvoyeesException(_decisionsEnAttente.length));
+        await _sendInProgress;
+        await _send();
+        if (_pendingDecisions.isNotEmpty) {
+          _crashlytics.recordNonNetworkException(UnsentOrientationDecisionsException(_pendingDecisions.length));
+          _pendingDecisions.clear();
         }
     }
   }
@@ -55,7 +56,7 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
     }
   }
 
-  void _mettreEnAttente(
+  void _enqueue(
     Store<AppState> store,
     OrientationExplorationState before,
     OrientationExplorationDecisionAction action,
@@ -63,8 +64,8 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
     final userId = store.state.userId();
     if (userId == null || before is! OrientationExplorationSuccessState) return;
     if (before.propositionCourante?.id != action.idProposition) return;
-    _decisionsEnAttente.add(
-      _DecisionEnAttente(
+    _pendingDecisions.add(
+      _PendingDecision(
         userId: userId,
         idExploration: before.exploration.id,
         idProposition: action.idProposition,
@@ -73,31 +74,32 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
     );
   }
 
-  Future<void> _envoyer() => _envoiEnCours ??= _envoyerDansLOrdre().whenComplete(() => _envoiEnCours = null);
+  Future<void> _send() => _sendInProgress ??= _sendInOrder().whenComplete(() => _sendInProgress = null);
 
-  // Une décision en échec reste en tête de file : elle est rejouée, avant les suivantes, à la décision d'après.
-  Future<void> _envoyerDansLOrdre() async {
-    while (_decisionsEnAttente.isNotEmpty) {
-      final decision = _decisionsEnAttente.first;
-      final sent = await _repository.decide(
+  // Une décision à rejouer reste en tête de file : elle repart, avant les suivantes, à la décision d'après. Une décision
+  // refusée par l'API (4xx) sort de la file : la rejouer échouerait toujours et bloquerait les suivantes.
+  Future<void> _sendInOrder() async {
+    while (_pendingDecisions.isNotEmpty) {
+      final decision = _pendingDecisions.first;
+      final delivery = await _repository.decide(
         decision.userId,
         idExploration: decision.idExploration,
         idProposition: decision.idProposition,
         decision: decision.decision,
       );
-      if (!sent) return;
-      _decisionsEnAttente.remove(decision);
+      if (delivery == DecisionDelivery.toRetry) return;
+      _pendingDecisions.remove(decision);
     }
   }
 }
 
-class _DecisionEnAttente {
+class _PendingDecision {
   final String userId;
   final String idExploration;
   final String idProposition;
   final DecisionProposition decision;
 
-  _DecisionEnAttente({
+  _PendingDecision({
     required this.userId,
     required this.idExploration,
     required this.idProposition,
@@ -105,10 +107,10 @@ class _DecisionEnAttente {
   });
 }
 
-class DecisionsOrientationNonEnvoyeesException implements Exception {
+class UnsentOrientationDecisionsException implements Exception {
   final int count;
 
-  DecisionsOrientationNonEnvoyeesException(this.count);
+  UnsentOrientationDecisionsException(this.count);
 
   @override
   String toString() => "$count orientation decision(s) not sent when leaving the exploration";

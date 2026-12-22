@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
@@ -67,6 +68,90 @@ void main() {
       });
     });
 
+    group('create, lecture d’une réponse incomplète', () {
+      sut.when((repository) => repository.create("userId", ["27"]));
+
+      Map<String, dynamic> proposition(Map<String, dynamic> overrides) => {
+        "id": "proposition-1",
+        "ordre": 1,
+        "codeRome": "D1102",
+        "libelle": "Boulanger / Boulangère",
+        "definition": "Le Boulanger fabrique le pain.",
+        "accesEmploi": null,
+        "contextesTravail": [],
+        "raisons": [],
+        "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1102",
+        ...overrides,
+      };
+
+      void givenPropositions(List<Map<String, dynamic>> propositions) {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(),
+            statusCode: 201,
+            data: {"id": "exploration-1", "propositions": propositions},
+          ),
+        );
+      }
+
+      group('quand la définition est null', () {
+        givenPropositions([
+          proposition({"definition": null}),
+        ]);
+
+        test('la définition est vide et la proposition reste lisible', () async {
+          await sut.expectResult<OrientationExploration?>((result) {
+            expect(result?.propositions.single.definition, "");
+          });
+        });
+      });
+
+      group('quand les contextes de travail et les raisons sont absents', () {
+        givenPropositions([
+          proposition({"contextesTravail": null, "raisons": null}),
+        ]);
+
+        test('les deux listes sont vides', () async {
+          await sut.expectResult<OrientationExploration?>((result) {
+            expect(result?.propositions.single.contextesTravail, isEmpty);
+            expect(result?.propositions.single.raisons, isEmpty);
+          });
+        });
+      });
+
+      group('quand une catégorie de contexte est inconnue', () {
+        givenPropositions([
+          proposition({
+            "contextesTravail": [
+              {"categorie": "CATEGORIE_DU_FUTUR", "libelle": "Inconnu"},
+              {"categorie": "CONDITIONS_TRAVAIL", "libelle": "Travail en extérieur"},
+            ],
+          }),
+        ]);
+
+        test('seul ce contexte passe en catégorie « autre », les autres sont lus', () async {
+          await sut.expectResult<OrientationExploration?>((result) {
+            expect(result?.propositions.single.contextesTravail, [
+              ContexteTravail(categorie: CategorieContexteTravail.autre, libelle: "Inconnu"),
+              ContexteTravail(categorie: CategorieContexteTravail.conditionsTravail, libelle: "Travail en extérieur"),
+            ]);
+          });
+        });
+      });
+
+      group('quand le lien MétierScope n’est pas en https', () {
+        givenPropositions([
+          proposition({"lienMetierScope": "javascript:alert(1)"}),
+        ]);
+
+        test('le lien est écarté', () async {
+          await sut.expectResult<OrientationExploration?>((result) {
+            expect(result?.propositions.single.lienMetierScope, isNull);
+          });
+        });
+      });
+    });
+
     group('decide', () {
       sut.when(
         (repository) => repository.decide(
@@ -88,24 +173,36 @@ void main() {
           );
         });
 
-        test('le résultat est vrai', () async {
-          await sut.expectTrueAsResult();
+        test('la décision est envoyée', () async {
+          await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.sent));
         });
       });
 
-      group('quand le code HTTP est invalide', () {
-        sut.givenResponseCode(500);
+      for (final code in [500, 503, 408, 429]) {
+        group('quand le code HTTP est $code', () {
+          sut.givenResponseCode(code);
 
-        test('le résultat est faux', () async {
-          await sut.expectFalseAsResult();
+          test('la décision est à rejouer', () async {
+            await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.toRetry));
+          });
         });
-      });
+      }
+
+      for (final code in [400, 403, 404]) {
+        group('quand le code HTTP est $code', () {
+          sut.givenResponseCode(code);
+
+          test('la décision est refusée : la rejouer échouerait toujours', () async {
+            await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.rejected));
+          });
+        });
+      }
 
       group('quand une exception est levée', () {
         sut.givenThrowingExceptionResponse();
 
-        test('le résultat est faux', () async {
-          await sut.expectFalseAsResult();
+        test('la décision est à rejouer', () async {
+          await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.toRetry));
         });
       });
     });

@@ -72,7 +72,7 @@ class OrientationMetierViewModel extends Equatable {
   final List<String> contextes;
   final List<String> lieux;
   final String? accesEmploi;
-  final String lienMetierScope;
+  final String? lienMetierScope;
 
   const OrientationMetierViewModel({
     required this.idProposition,

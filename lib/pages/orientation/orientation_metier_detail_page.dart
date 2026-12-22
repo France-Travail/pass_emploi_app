@@ -73,18 +73,19 @@ class OrientationMetierDetailPage extends StatelessWidget {
                 style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
               ),
               const SizedBox(height: Margins.spacing_s),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  hint: Strings.a11yOpensExternalSite,
-                  child: DsfrLink(
-                    label: Strings.orientationVoirMetierScope,
-                    icon: DsfrIcons.systemExternalLinkLine,
-                    iconPosition: DsfrLinkIconPosition.end,
-                    onTap: _openMetierScope,
+              if (metier.lienMetierScope case final lienMetierScope?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    hint: Strings.a11yOpensExternalSite,
+                    child: DsfrLink(
+                      label: Strings.orientationVoirMetierScope,
+                      icon: DsfrIcons.systemExternalLinkLine,
+                      iconPosition: DsfrLinkIconPosition.end,
+                      onTap: () => _openMetierScope(lienMetierScope),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -95,9 +96,9 @@ class OrientationMetierDetailPage extends StatelessWidget {
     );
   }
 
-  void _openMetierScope() {
+  void _openMetierScope(String lienMetierScope) {
     OrientationTrackingEvent.metierScope(metier.codeRome).send();
-    launchExternalUrl(metier.lienMetierScope);
+    launchExternalUrl(lienMetierScope);
   }
 }
 

@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
 import 'package:redux/redux.dart';
 
 import '../../../doubles/dummies.dart';
@@ -36,7 +38,7 @@ void main() {
     );
   }
 
-  void givenDecision(String idProposition, DecisionProposition decision, Future<bool> Function() answer) {
+  void givenDecision(String idProposition, DecisionProposition decision, Future<DecisionDelivery> Function() answer) {
     when(
       () => repository.decide(
         any(),
@@ -105,7 +107,7 @@ void main() {
     final initial = givenState().loggedInMiloUser().withOrientationExploration(mockOrientationExploration());
 
     test("passe à la carte suivante sans attendre la réponse de l'API", () async {
-      final response = Completer<bool>();
+      final response = Completer<DecisionDelivery>();
       givenDecision("proposition-1", DecisionProposition.aime, () => response.future);
       final store = storeFrom(initial);
 
@@ -114,11 +116,11 @@ void main() {
       final state = store.state.orientationExplorationState as OrientationExplorationSuccessState;
       expect(state.indexCourant, 1);
       expect(state.propositionCourante?.id, "proposition-2");
-      response.complete(true);
+      response.complete(DecisionDelivery.sent);
     });
 
     test("envoie la décision de la carte courante", () async {
-      givenDecision("proposition-1", DecisionProposition.passe, () async => true);
+      givenDecision("proposition-1", DecisionProposition.passe, () async => DecisionDelivery.sent);
       final store = storeFrom(initial);
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.passe));
@@ -135,7 +137,7 @@ void main() {
     });
 
     test("une décision sur une autre carte que la courante (double tap) est ignorée", () async {
-      givenDecision("proposition-1", DecisionProposition.aime, () async => true);
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.sent);
       final store = storeFrom(initial);
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
@@ -156,11 +158,11 @@ void main() {
     test("une décision en échec est rejouée avant la suivante, puis n'est plus renvoyée", () async {
       var firstAttempt = true;
       givenDecision("proposition-1", DecisionProposition.aime, () async {
-        final result = !firstAttempt;
+        final result = firstAttempt ? DecisionDelivery.toRetry : DecisionDelivery.sent;
         firstAttempt = false;
         return result;
       });
-      givenDecision("proposition-2", DecisionProposition.passe, () async => true);
+      givenDecision("proposition-2", DecisionProposition.passe, () async => DecisionDelivery.sent);
       final store = storeFrom(initial);
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
@@ -193,8 +195,50 @@ void main() {
       expect(crashlytics.recorded, isEmpty);
     });
 
+    test("une décision refusée par l'API sort de la file et ne bloque pas les suivantes", () async {
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.rejected);
+      givenDecision("proposition-2", DecisionProposition.passe, () async => DecisionDelivery.sent);
+      givenDecision("proposition-3", DecisionProposition.aime, () async => DecisionDelivery.sent);
+      final store = storeFrom(initial);
+
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+      store.dispatch(OrientationExplorationDecisionAction("proposition-2", DecisionProposition.passe));
+      await flush();
+      store.dispatch(OrientationExplorationDecisionAction("proposition-3", DecisionProposition.aime));
+      await flush();
+      store.dispatch(OrientationExplorationExitAction());
+      await flush();
+
+      verify(
+        () => repository.decide(
+          any(),
+          idExploration: "exploration-1",
+          idProposition: "proposition-1",
+          decision: any(named: "decision"),
+        ),
+      ).called(1);
+      verify(
+        () => repository.decide(
+          any(),
+          idExploration: "exploration-1",
+          idProposition: "proposition-2",
+          decision: DecisionProposition.passe,
+        ),
+      ).called(1);
+      verify(
+        () => repository.decide(
+          any(),
+          idExploration: "exploration-1",
+          idProposition: "proposition-3",
+          decision: DecisionProposition.aime,
+        ),
+      ).called(1);
+      expect(crashlytics.recorded, isEmpty);
+    });
+
     test("après la dernière carte, l'exploration est terminée", () async {
-      givenDecision("proposition-1", DecisionProposition.aime, () async => true);
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.sent);
       final store = storeFrom(
         givenState().loggedInMiloUser().withOrientationExploration(mockOrientationExploration(nombrePropositions: 1)),
       );
@@ -220,7 +264,7 @@ void main() {
     });
 
     test("une décision qui échoue encore à la sortie est signalée à Crashlytics", () async {
-      givenDecision("proposition-1", DecisionProposition.aime, () async => false);
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
       final store = storeFrom(initial);
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
@@ -228,11 +272,77 @@ void main() {
       store.dispatch(OrientationExplorationExitAction());
       await flush();
 
-      expect(crashlytics.recorded.single, isA<DecisionsOrientationNonEnvoyeesException>());
+      expect(crashlytics.recorded.single, isA<UnsentOrientationDecisionsException>());
+    });
+
+    test("une décision non envoyée à la sortie n'est pas comptée deux fois, et n'est pas rejouée dans l'exploration suivante", () async {
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
+      final store = storeFrom(initial);
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+      store.dispatch(OrientationExplorationExitAction());
+      await flush();
+      expect(crashlytics.recorded, hasLength(1));
+      clearInteractions(repository);
+
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.sent);
+      store.dispatch(OrientationExplorationSuccessAction(mockOrientationExploration()));
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+      store.dispatch(OrientationExplorationExitAction());
+      await flush();
+
+      expect(crashlytics.recorded, hasLength(1));
+      verify(
+        () => repository.decide(
+          any(),
+          idExploration: "exploration-1",
+          idProposition: "proposition-1",
+          decision: DecisionProposition.aime,
+        ),
+      ).called(1);
+    });
+
+    test("une décision en échec avant la sortie est envoyée au rejeu de sortie, sans rien signaler", () async {
+      var attempts = 0;
+      givenDecision("proposition-1", DecisionProposition.aime, () async {
+        attempts++;
+        return attempts == 1 ? DecisionDelivery.toRetry : DecisionDelivery.sent;
+      });
+      final store = storeFrom(initial);
+
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+      store.dispatch(OrientationExplorationExitAction());
+      await flush();
+
+      expect(attempts, 2);
+      expect(crashlytics.recorded, isEmpty);
+    });
+
+    test("après une reprise de compte invité, les décisions en attente ne sont plus envoyées", () async {
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
+      final store = storeFrom(initial);
+
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+      store.dispatch(RepriseCompteInviteSuccessAction());
+      store.dispatch(OrientationExplorationExitAction());
+      await flush();
+
+      verify(
+        () => repository.decide(
+          any(),
+          idExploration: any(named: "idExploration"),
+          idProposition: any(named: "idProposition"),
+          decision: DecisionProposition.aime,
+        ),
+      ).called(1);
+      expect(crashlytics.recorded, isEmpty);
     });
 
     test("après une déconnexion, les décisions en attente ne sont plus envoyées", () async {
-      givenDecision("proposition-1", DecisionProposition.aime, () async => false);
+      givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
       final store = storeFrom(initial);
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
