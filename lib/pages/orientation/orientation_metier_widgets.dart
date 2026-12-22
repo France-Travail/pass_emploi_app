@@ -44,7 +44,7 @@ class OrientationMetierCard extends StatelessWidget {
                     OrientationMetierTitle(libelle: metier.libelle, autoFocus: autoFocus),
                     if (metier.activitesCarte.isNotEmpty) ...[
                       const SizedBox(height: Margins.spacing_base),
-                      OrientationSectionTitle(Strings.orientationQuotidien),
+                      const OrientationSectionTitle(Strings.orientationQuotidien),
                       const SizedBox(height: Margins.spacing_s),
                       OrientationBullets(metier.activitesCarte),
                     ],

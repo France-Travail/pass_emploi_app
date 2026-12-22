@@ -136,7 +136,7 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
       DisplayState.FAILURE => Retry(Strings.miscellaneousErrorRetry, viewModel.retry),
       DisplayState.CONTENT when viewModel.courant != null => _pile(context, viewModel, viewModel.courant!),
       DisplayState.CONTENT => const SizedBox.shrink(),
-      _ => Center(child: CircularProgressIndicator(semanticsLabel: Strings.orientationExplorationLoadingA11y)),
+      _ => const Center(child: CircularProgressIndicator(semanticsLabel: Strings.orientationExplorationLoadingA11y)),
     };
     if (!largeText) return content;
     // Texte agrandi : la page défile, et la pile garde une hauteur fixe pour que la carte reste manipulable.
