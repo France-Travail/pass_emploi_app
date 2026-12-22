@@ -11,19 +11,21 @@ import '../doubles/fixtures.dart';
 import '../dsl/app_state_dsl.dart';
 
 void main() {
-  for (final (brand, state, qualified) in [
-    ('CEJ', givenState(), false),
-    ('CEJ', givenState(), true),
-    ('BRSA', givenPassEmploiState(), false),
+  for (final (brand, state, qualified, status) in [
+    ('CEJ', givenState(), false, UserActionStatus.IN_PROGRESS),
+    ('CEJ', givenState(), false, UserActionStatus.DONE),
+    ('CEJ', givenState(), true, UserActionStatus.DONE),
+    ('BRSA', givenPassEmploiState(), false, UserActionStatus.IN_PROGRESS),
   ]) {
     testWidgets(
-      '$brand - Gérer mon action ouvre les options autorisées (action qualifiée = $qualified)',
+      '$brand - Gérer mon action ouvre les options autorisées ($status, qualifiée = $qualified)',
       (tester) async {
         tester.view.physicalSize = const Size(320, 480);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final action = mockUserAction(
           id: '42',
+          status: status,
           content: 'Relancer ma candidature',
           qualificationStatus: qualified
               ? UserActionQualificationStatus.QUALIFIEE
@@ -60,16 +62,20 @@ void main() {
         await tester.tap(manage);
         await tester.pumpAndSettle();
 
-        expect(find.text('Gérer cette action'), findsOneWidget);
+        expect(tester.getSemantics(find.text('Gérer cette action')).headingLevel, 1);
         expect(find.text(Strings.duplicate), findsOneWidget);
         expect(
           find.text(Strings.userActionBottomSheetEdit),
           qualified ? findsNothing : findsOneWidget,
         );
-        expect(
-          find.text(Strings.userActionBottomSheetDelete),
-          qualified ? findsNothing : findsOneWidget,
-        );
+        final delete = find.text(Strings.userActionBottomSheetDelete);
+        if (qualified || status == UserActionStatus.DONE) {
+          expect(delete, findsNothing);
+        } else {
+          await tester.ensureVisible(delete);
+          await tester.pumpAndSettle();
+          expect(delete.hitTestable(), findsOneWidget);
+        }
       },
     );
   }
