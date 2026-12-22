@@ -249,8 +249,9 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       listenToAccessibility(tester);
+      useScreen(tester, size: const Size(390, 844));
       await pumpPage(tester, realStore: true);
-      await tester.tap(find.byType(DsfrLink).last);
+      await tester.tap(find.byType(DsfrLink).first);
       await tester.pumpAndSettle();
       await _laisserPasserLesDelaisA11y(tester);
       accessibilityMessages.clear();

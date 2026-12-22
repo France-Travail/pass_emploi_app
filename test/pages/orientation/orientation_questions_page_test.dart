@@ -160,6 +160,7 @@ void main() {
 
     await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers));
     await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers), warnIfMissed: false);
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(OrientationExplorationPage), findsOneWidget);
