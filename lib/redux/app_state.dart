@@ -97,12 +97,14 @@ import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_state.dart';
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_state.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_state.dart';
+
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
 class AppState extends Equatable {
   final ConfigurationState configurationState;
   final FeatureFlipState featureFlipState;
   final LoginState loginState;
+  final bool showProfileChange;
   final DeepLinkState deepLinkState;
   final UserActionDetailsState userActionDetailsState;
   final UserActionCreateState userActionCreateState;
@@ -199,6 +201,7 @@ class AppState extends Equatable {
     required this.configurationState,
     required this.featureFlipState,
     required this.loginState,
+    this.showProfileChange = false,
     required this.deepLinkState,
     required this.userActionDetailsState,
     required this.userActionCreateState,
@@ -295,6 +298,7 @@ class AppState extends Equatable {
   AppState copyWith({
     FeatureFlipState? featureFlipState,
     LoginState? loginState,
+    bool? showProfileChange,
     UserActionDetailsState? userActionDetailsState,
     UserActionCreateState? userActionCreateState,
     UserActionCreatePendingState? userActionCreatePendingState,
@@ -391,6 +395,7 @@ class AppState extends Equatable {
     return AppState(
       featureFlipState: featureFlipState ?? this.featureFlipState,
       loginState: loginState ?? this.loginState,
+      showProfileChange: showProfileChange ?? this.showProfileChange,
       deepLinkState: deepLinkState ?? this.deepLinkState,
       userActionDetailsState: userActionDetailsState ?? this.userActionDetailsState,
       userActionCreateState: userActionCreateState ?? this.userActionCreateState,
@@ -607,6 +612,7 @@ class AppState extends Equatable {
     searchLocationState,
     searchMetierState,
     loginState,
+    showProfileChange,
     rendezvousDetailsState,
     immersionDetailsState,
     offreEmploiAlerteCreateState,

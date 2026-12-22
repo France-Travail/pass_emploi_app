@@ -38,6 +38,7 @@ class RappelRendezvousTile extends StatelessWidget {
         context,
         rappel.isSession ? RendezvousStateSource.sessionMiloDetails : RendezvousStateSource.accueilProchainRendezvous,
         rdv.id,
+        closeOnProfileChange: true,
       );
     }
 

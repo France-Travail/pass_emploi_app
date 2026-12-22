@@ -83,12 +83,14 @@ void main() {
         }
 
         final userId = initial.userId()!;
-        when(() => repository.sendDone(userId, actionId, done: true)).thenAnswer((_) => delayedResponse(true));
+        when(() => repository.sendDone(userId, actionId, isCurrent: any(named: 'isCurrent'), done: true))
+            .thenAnswer((_) => delayedResponse(true));
         when(() => repository.sendDelete(userId, actionId)).thenAnswer((_) => delayedResponse(true));
         when(
           () => repository.sendDeclaration(
             userId,
             actionId,
+            isCurrent: any(named: 'isCurrent'),
             date: any(named: 'date'),
             commentaire: any(named: 'commentaire'),
           ),
@@ -165,8 +167,15 @@ void main() {
           (state) => state is ActionPlanDeclarationSuccessState,
         );
 
-        verify(() => repository.sendDeclaration(loggedIn.userId()!, actionId, date: date, commentaire: 'Mon CV'))
-            .called(1);
+        verify(
+          () => repository.sendDeclaration(
+            loggedIn.userId()!,
+            actionId,
+            isCurrent: any(named: 'isCurrent'),
+            date: date,
+            commentaire: 'Mon CV',
+          ),
+        ).called(1);
         expect(state.actionPlanState, ActionPlanSuccessState(planWith(done: true)));
         expect(state.actionPlanDeclarationState, ActionPlanDeclarationSuccessState(actionId));
       });
@@ -185,14 +194,22 @@ void main() {
       test('ignores a declaration received while the same action is loading', () async {
         final factory = TestStoreFactory()..actionPlanRepository = repository;
         final store = factory.initializeReduxStore(
-          initialState: withUncheckedPlan.copyWith(actionPlanDeclarationState: ActionPlanDeclarationLoadingState(actionId)),
+          initialState: withUncheckedPlan.copyWith(
+            actionPlanDeclarationState: ActionPlanDeclarationLoadingState(actionId),
+          ),
         );
 
         store.dispatch(ActionPlanDeclareAction(actionId, date, 'Mon CV'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
         verifyNever(
-          () => repository.sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+          () => repository.sendDeclaration(
+            any(),
+            any(),
+            isCurrent: any(named: 'isCurrent'),
+            date: any(named: 'date'),
+            commentaire: any(named: 'commentaire'),
+          ),
         );
       });
 
@@ -200,20 +217,31 @@ void main() {
         when(() => repository.toggleDone(actionId)).thenAnswer((_) async => planWith(done: true));
         final factory = TestStoreFactory()..actionPlanRepository = repository;
         final store = factory.initializeReduxStore(initialState: withUncheckedPlan);
-        final result = store.onChange.firstWhere((state) => state.actionPlanDeclarationState is ActionPlanDeclarationSuccessState);
+        final result = store.onChange.firstWhere(
+          (state) => state.actionPlanDeclarationState is ActionPlanDeclarationSuccessState,
+        );
 
         store.dispatch(ActionPlanDeclareAction(actionId, date, 'Mon CV'));
         store.dispatch(ActionPlanDeclareAction(actionId, date, 'Mon CV'));
         await result;
 
-        verify(() => repository.sendDeclaration(loggedIn.userId()!, actionId, date: date, commentaire: 'Mon CV'))
-            .called(1);
+        verify(
+          () => repository.sendDeclaration(
+            loggedIn.userId()!,
+            actionId,
+            isCurrent: any(named: 'isCurrent'),
+            date: date,
+            commentaire: 'Mon CV',
+          ),
+        ).called(1);
       });
 
       test('carries the action id in the loading state', () async {
         final factory = TestStoreFactory()..actionPlanRepository = repository;
         final store = factory.initializeReduxStore(initialState: withUncheckedPlan);
-        final result = store.onChange.firstWhere((state) => state.actionPlanDeclarationState is ActionPlanDeclarationLoadingState);
+        final result = store.onChange.firstWhere(
+          (state) => state.actionPlanDeclarationState is ActionPlanDeclarationLoadingState,
+        );
 
         store.dispatch(ActionPlanDeclareAction(actionId, date, 'Mon CV'));
 
@@ -222,7 +250,13 @@ void main() {
 
       test('keeps the plan untouched and fails with the reason when the server refuses', () async {
         when(
-          () => repository.sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+          () => repository.sendDeclaration(
+            any(),
+            any(),
+            isCurrent: any(named: 'isCurrent'),
+            date: any(named: 'date'),
+            commentaire: any(named: 'commentaire'),
+          ),
         ).thenAnswer((_) async => ActionPlanDeclarationFailure(ActionPlanDeclarationFailureReason.solutionRetiree));
 
         final state = await declareAndWait(
@@ -249,7 +283,13 @@ void main() {
           ActionPlanDeclarationFailureState(actionId, ActionPlanDeclarationFailureReason.autre),
         );
         verifyNever(
-          () => repository.sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+          () => repository.sendDeclaration(
+            any(),
+            any(),
+            isCurrent: any(named: 'isCurrent'),
+            date: any(named: 'date'),
+            commentaire: any(named: 'commentaire'),
+          ),
         );
       });
 
@@ -257,7 +297,10 @@ void main() {
         final factory = TestStoreFactory()..actionPlanRepository = repository;
         final store = factory.initializeReduxStore(
           initialState: withUncheckedPlan.copyWith(
-            actionPlanDeclarationState: ActionPlanDeclarationFailureState(actionId, ActionPlanDeclarationFailureReason.autre),
+            actionPlanDeclarationState: ActionPlanDeclarationFailureState(
+              actionId,
+              ActionPlanDeclarationFailureReason.autre,
+            ),
           ),
         );
 
@@ -274,7 +317,8 @@ void main() {
         dispatchFrom(withUncheckedPlan, ActionPlanToggleDoneAction(actionId));
 
         await untilCalled(() => repository.toggleDone(actionId));
-        verify(() => repository.sendDone(loggedIn.userId()!, actionId, done: true)).called(1);
+        verify(() => repository.sendDone(loggedIn.userId()!, actionId, isCurrent: any(named: 'isCurrent'), done: true))
+            .called(1);
       });
 
       test('unchecks the action on the server', () async {
@@ -283,11 +327,19 @@ void main() {
         dispatchFrom(withCheckedPlan, ActionPlanToggleDoneAction(actionId));
 
         await untilCalled(() => repository.toggleDone(actionId));
-        verify(() => repository.sendDone(loggedIn.userId()!, actionId, done: false)).called(1);
+        verify(() => repository.sendDone(loggedIn.userId()!, actionId, isCurrent: any(named: 'isCurrent'), done: false))
+            .called(1);
       });
 
       test('shows failure and keeps local plan untouched when the server fails', () async {
-        when(() => repository.sendDone(any(), any(), done: any(named: 'done'))).thenAnswer((_) async => false);
+        when(
+          () => repository.sendDone(
+            any(),
+            any(),
+            isCurrent: any(named: 'isCurrent'),
+            done: any(named: 'done'),
+          ),
+        ).thenAnswer((_) async => false);
 
         final state = await dispatchAndWait(withUncheckedPlan, ActionPlanToggleDoneAction(actionId), isFailure);
 
@@ -384,7 +436,14 @@ void main() {
       dispatchFrom(withPlan, ActionPlanToggleDoneAction(actionId));
 
       await untilCalled(() => repository.toggleDone(actionId));
-      verifyNever(() => repository.sendDone(any(), any(), done: any(named: 'done')));
+      verifyNever(
+        () => repository.sendDone(
+          any(),
+          any(),
+          isCurrent: any(named: 'isCurrent'),
+          done: any(named: 'done'),
+        ),
+      );
     });
 
     test('delete stays local', () async {

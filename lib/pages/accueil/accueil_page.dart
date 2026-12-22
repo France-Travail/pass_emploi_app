@@ -13,6 +13,7 @@ import 'package:pass_emploi_app/features/in_app_notifications/in_app_notificatio
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_alertes.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_cette_semaine.dart';
+import 'package:pass_emploi_app/pages/accueil/accueil_changement_profil.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_evenements.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_loading.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
@@ -209,6 +210,7 @@ class _Body extends StatelessWidget {
             title: viewModel.greeting,
             withNewNotifications: viewModel.withNewNotifications,
           ),
+          const SliverToBoxAdapter(child: AccueilChangementProfil()),
           SliverToBoxAdapter(
             child: AnimatedSwitcher(
               duration: AnimationDurations.fast,

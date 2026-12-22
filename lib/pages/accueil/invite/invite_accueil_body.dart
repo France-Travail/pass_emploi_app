@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/models/brand.dart';
+import 'package:pass_emploi_app/pages/accueil/accueil_changement_profil.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
@@ -67,6 +68,7 @@ class _InviteAccueilBodyState extends State<InviteAccueilBody> {
                 withNewNotifications: viewModel.withNewNotifications,
                 withNotificationCenter: viewModel.withNotificationCenter,
               ),
+              const SliverToBoxAdapter(child: AccueilChangementProfil()),
               SliverToBoxAdapter(child: _Content(viewModel: viewModel)),
             ],
           );

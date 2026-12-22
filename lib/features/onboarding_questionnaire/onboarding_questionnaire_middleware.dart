@@ -144,13 +144,15 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
 
   Future<void> _complete(Store<AppState> store, OnboardingQuestionnaireAnswers answers) async {
     final publisher = ActionPlanPublisher(store, _helpRepository);
+    final shouldGenerate = answers.canGenerateActionPlan || store.state.demoState;
+    if (shouldGenerate) store.dispatch(ActionPlanLoadingAction());
     final tracker = OnboardingQuestionnaireTracker(isUpdate: await _repository.hasEverFinished());
     if (!publisher.isCurrent) return;
     await _repository.saveAnswers(answers);
     if (!publisher.isCurrent) return;
     _persistRechercheCriteres(store, answers);
 
-    if (answers.canGenerateActionPlan || store.state.demoState) {
+    if (shouldGenerate) {
       await _generatePlan(store, answers, publisher, tracker);
       if (!publisher.isCurrent) return;
     } else {
@@ -170,7 +172,6 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     ActionPlanPublisher publisher,
     OnboardingQuestionnaireTracker tracker,
   ) async {
-    store.dispatch(ActionPlanLoadingAction());
     final userId = store.state.userId();
     final plan = userId == null
         ? null
@@ -219,9 +220,21 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
 
   // Le questionnaire rouvert depuis l'app est refermé : l'état « terminé » d'avant la reprise est rétabli, les réponses sont conservées.
   Future<void> _closeResumed(Store<AppState> store) async {
+    final userId = store.state.userId();
+    final questionnaire = store.state.onboardingQuestionnaireState;
+    bool isCurrentQuestionnaire() =>
+        userId == store.state.userId() && identical(questionnaire, store.state.onboardingQuestionnaireState);
+
     final answers = await _getAnswers(store);
+    if (!isCurrentQuestionnaire()) return;
     await _repository.setFinished(true);
     final everFinished = await _repository.hasEverFinished();
+    if (!isCurrentQuestionnaire()) return;
     store.dispatch(OnboardingQuestionnaireSuccessAction(finished: true, everFinished: everFinished, answers: answers));
+    // Si les fonctionnalités arrivent après la fermeture, leur succès déclenche déjà la synchronisation.
+    final plan = store.state.actionPlanState;
+    if (plan is ActionPlanRefreshDeferredState && plan.fonctionnalitesResolved && store.state.hasPlanAction()) {
+      await _syncWithServer(store);
+    }
   }
 }

@@ -1,4 +1,3 @@
-import 'package:pass_emploi_app/auth/auth_id_token.dart';
 import 'package:pass_emploi_app/auth/authenticator.dart';
 import 'package:pass_emploi_app/auth/firebase_auth_wrapper.dart';
 import 'package:pass_emploi_app/crashlytics/crashlytics.dart';
@@ -93,16 +92,12 @@ class LoginMiddleware extends MiddlewareClass<AppState> {
   }
 
   void _dispatchLoginSuccess(Store<AppState> store) async {
-    final AuthIdToken idToken = (await _authenticator.idToken())!;
-    final user = User(
-      id: idToken.userId,
-      firstName: idToken.firstName,
-      lastName: idToken.lastName,
-      email: idToken.email,
-      loginMode: idToken.getLoginMode(),
-      accompagnement: idToken.getAccompagnement(),
-    );
-    store.dispatch(LoginSuccessAction(user));
+    final idToken = await _authenticator.idToken();
+    if (idToken == null || !idToken.hasKnownProfile) {
+      store.dispatch(NotLoggedInAction());
+      return;
+    }
+    store.dispatch(LoginSuccessAction(idToken.toUser()));
   }
 
   void _logout(Store<AppState> store, String? userId, LogoutReason reason) async {

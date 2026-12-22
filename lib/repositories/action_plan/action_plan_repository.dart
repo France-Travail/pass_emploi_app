@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pass_emploi_app/crashlytics/crashlytics.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/network/interceptors/auth_interceptor.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_request_mapper.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 import 'package:synchronized/synchronized.dart';
@@ -164,10 +165,19 @@ class ActionPlanRepository {
     return state.plan.applyFeedback(feedbackThemes).withoutEmptyObjectives();
   });
 
-  Future<bool> sendDone(String userId, String actionId, {required bool done}) async {
+  Future<bool> sendDone(
+    String userId,
+    String actionId, {
+    required bool done,
+    required bool Function() isCurrent,
+  }) async {
     final url = '/jeunes/$userId/plan-action/taches/$actionId';
     try {
-      await _httpClient.patch(url, data: {'terminee': done});
+      await _httpClient.patch(
+        url,
+        options: AuthInterceptor.forSession(isCurrent),
+        data: {'terminee': done},
+      );
       return true;
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
@@ -189,6 +199,7 @@ class ActionPlanRepository {
   Future<ActionPlanDeclarationResult> sendDeclaration(
     String userId,
     String actionId, {
+    required bool Function() isCurrent,
     required DateTime date,
     String? commentaire,
   }) async {
@@ -196,6 +207,7 @@ class ActionPlanRepository {
     try {
       await _httpClient.patch(
         url,
+        options: AuthInterceptor.forSession(isCurrent),
         data: {
           'terminee': true,
           'date': date.toIso8601WithOffsetDateTime(),

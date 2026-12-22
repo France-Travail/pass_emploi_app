@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
@@ -82,7 +83,12 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     if (userId != null) {
       final current = before?.findAction(actionId);
       if (current == null) return;
-      final sent = await _repository.sendDone(userId, actionId, done: !current.done);
+      final sent = await _repository.sendDone(
+        userId,
+        actionId,
+        done: !current.done,
+        isCurrent: () => publisher.isCurrent,
+      );
       if (!publisher.isCurrent) return;
       if (!sent) {
         store.dispatch(ActionPlanFailureAction());
@@ -118,6 +124,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
 
     final before = _currentPlan(store);
     final userId = _persistedPlanUserId(store);
+    if (store.state.accompagnement() == Accompagnement.ftEspaceCandidat) return;
     if (userId == null || before?.findAction(actionId) == null) {
       store.dispatch(ActionPlanDeclarationFailureAction(actionId, ActionPlanDeclarationFailureReason.autre));
       return;
@@ -127,6 +134,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     final result = await _repository.sendDeclaration(
       userId,
       actionId,
+      isCurrent: () => publisher.isCurrent,
       date: action.date,
       commentaire: action.commentaire,
     );

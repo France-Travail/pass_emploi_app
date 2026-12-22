@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -20,25 +24,25 @@ void main() {
   const actionId = 'tache-1';
 
   ActionPlan plan() => ActionPlan(
-        id: 'plan',
-        greeting: '',
-        objectives: [
-          ActionPlanObjective(
-            id: 'objective',
-            title: 'Trouver un emploi',
-            theme: 'EMPLOI',
-            actions: [
-              ActionPlanAction(
-                id: actionId,
-                label: 'Je crée mon CV',
-                kind: ActionPlanActionKind.advice,
-                declarationRequise: true,
-                categorie: 'Emploi',
-              ),
-            ],
+    id: 'plan',
+    greeting: '',
+    objectives: [
+      ActionPlanObjective(
+        id: 'objective',
+        title: 'Trouver un emploi',
+        theme: 'EMPLOI',
+        actions: [
+          ActionPlanAction(
+            id: actionId,
+            label: 'Je crée mon CV',
+            kind: ActionPlanActionKind.advice,
+            declarationRequise: true,
+            categorie: 'Emploi',
           ),
         ],
-      );
+      ),
+    ],
+  );
 
   Future<StoreSpy> pump(WidgetTester tester, AppState state) async {
     final store = StoreSpy.withState(state);
@@ -56,9 +60,9 @@ void main() {
   }
 
   AppState milo([ActionPlanDeclarationState? declaration]) => givenState().loggedInMiloUser().copyWith(
-        actionPlanState: ActionPlanSuccessState(plan()),
-        actionPlanDeclarationState: declaration ?? ActionPlanDeclarationNotInitializedState(),
-      );
+    actionPlanState: ActionPlanSuccessState(plan()),
+    actionPlanDeclarationState: declaration ?? ActionPlanDeclarationNotInitializedState(),
+  );
 
   AppState franceTravail() =>
       givenState().loggedInPoleEmploiUser().copyWith(actionPlanState: ActionPlanSuccessState(plan()));
@@ -137,7 +141,10 @@ void main() {
   });
 
   testWidgets("affiche le message d'échec", (tester) async {
-    await pump(tester, milo(ActionPlanDeclarationFailureState(actionId, ActionPlanDeclarationFailureReason.solutionRetiree)));
+    await pump(
+      tester,
+      milo(ActionPlanDeclarationFailureState(actionId, ActionPlanDeclarationFailureReason.solutionRetiree)),
+    );
 
     expect(find.text(Strings.actionPlanDeclarationSolutionRetiree), findsOneWidget);
   });
@@ -188,6 +195,29 @@ void main() {
     expect(find.byType(ActionPlanDeclarationBottomSheet), findsOneWidget);
   });
 
+  testWidgets('la déclaration ouverte se ferme si le jeune passe en espace candidat', (tester) async {
+    final initial = givenState()
+        .loggedInUser(loginMode: LoginMode.POLE_EMPLOI, accompagnement: Accompagnement.ftDemandeurDEmploi)
+        .withActionPlanSuccess(plan());
+    final store = Store<AppState>(reducer, initialState: initial);
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: const MaterialApp(home: Scaffold(body: Text('accueil'))),
+      ),
+    );
+    ActionPlanDeclarationBottomSheet.show(tester.element(find.text('accueil')), actionId);
+    await tester.pumpAndSettle();
+    expect(find.text(Strings.markActionAsDone), findsOneWidget);
+
+    final user = store.state.user()!;
+    store.dispatch(UserProfileChangedAction(user, user.copyWith(accompagnement: Accompagnement.ftEspaceCandidat)));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActionPlanDeclarationBottomSheet), findsNothing);
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
   group("annonces pour lecteur d'écran", () {
     Future<List<String>> pumpEtCapteAnnonces(WidgetTester tester, AppState initial, List<AppState> transitions) async {
       final annonces = <String>[];
@@ -202,7 +232,9 @@ void main() {
       await tester.pumpWidget(
         StoreProvider<AppState>(
           store: store,
-          child: const MaterialApp(home: Scaffold(body: ActionPlanDeclarationBottomSheet(actionId: actionId))),
+          child: const MaterialApp(
+            home: Scaffold(body: ActionPlanDeclarationBottomSheet(actionId: actionId)),
+          ),
         ),
       );
       for (final transition in transitions) {

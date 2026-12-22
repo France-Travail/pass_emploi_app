@@ -48,6 +48,7 @@ extension on RequestOptions {
       !_isComptageDesHeuresRequest() &&
       !_isUserActionRequest() &&
       !_isPlanActionRequest() &&
+      !_dependsOnCurrentProfile() &&
       !_isCguRequest();
 
   bool _isMonSuiviRequest() => uri.toString().contains('mon-suivi');
@@ -62,6 +63,9 @@ extension on RequestOptions {
 
   // The plan must always come from the server: a cached plan served on network failure could be stale.
   bool _isPlanActionRequest() => uri.toString().contains('plan-action');
+
+  // L'URL et l'identifiant ne changent pas quand un renouvellement modifie les droits du jeune.
+  bool _dependsOnCurrentProfile() => uri.path.endsWith('/communications') || uri.path.endsWith('/fonctionnalites');
 
   // The CGU signature must always come from the server: a cached "never signed" answer (the API allows 20 minutes)
   // would bring the CGU page back on next launch, right after the user accepted them.

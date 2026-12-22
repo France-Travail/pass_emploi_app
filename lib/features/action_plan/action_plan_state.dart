@@ -8,6 +8,15 @@ sealed class ActionPlanState extends Equatable {
 
 class ActionPlanNotInitializedState extends ActionPlanState {}
 
+class ActionPlanRefreshDeferredState extends ActionPlanNotInitializedState {
+  final bool fonctionnalitesResolved;
+
+  ActionPlanRefreshDeferredState({required this.fonctionnalitesResolved});
+
+  @override
+  List<Object?> get props => [fonctionnalitesResolved];
+}
+
 class ActionPlanLoadingState extends ActionPlanState {}
 
 class ActionPlanSuccessState extends ActionPlanState {

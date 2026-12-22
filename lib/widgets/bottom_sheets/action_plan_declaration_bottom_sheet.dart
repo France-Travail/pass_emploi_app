@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
+import 'package:pass_emploi_app/widgets/close_on_profile_change.dart';
 import 'package:pass_emploi_app/widgets/date_pickers/past_date_choice.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
@@ -23,12 +24,18 @@ class ActionPlanDeclarationBottomSheet extends StatefulWidget {
 
   final String actionId;
 
-  static Future<void> show(BuildContext context, String actionId) {
-    StoreProvider.of<AppState>(context).dispatch(ActionPlanDeclarationResetAction());
-    return showDsfrBottomSheet<void>(
+  static Future<void> show(BuildContext context, String actionId) async {
+    final store = StoreProvider.of<AppState>(context);
+    final user = store.state.user();
+    if (user == null) return;
+    store.dispatch(ActionPlanDeclarationResetAction());
+    await showDsfrBottomSheet<void>(
       context: context,
       name: AnalyticsScreenNames.actionPlanDeclaration,
-      builder: (context) => ActionPlanDeclarationBottomSheet(actionId: actionId),
+      builder: (context) => CloseOnProfileChange(
+        owner: user,
+        child: ActionPlanDeclarationBottomSheet(actionId: actionId),
+      ),
     );
   }
 

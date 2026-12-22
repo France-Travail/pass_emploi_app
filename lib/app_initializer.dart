@@ -31,6 +31,7 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/redux/store_factory.dart';
 import 'package:pass_emploi_app/repositories/accueil_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
+import 'package:pass_emploi_app/repositories/profile_change_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/actualite_mission_locale_repository.dart';
 import 'package:pass_emploi_app/repositories/alerte/alerte_delete_repository.dart';
@@ -341,6 +342,7 @@ class AppInitializer {
       OnboardingQuestionnaireRepository(securedPreferences),
       actionPlanRepository,
       ActionPlanHelpRepository(securedPreferences, actionPlanRepository, crashlytics),
+      ProfileChangeRepository(securedPreferences),
       FonctionnalitesRepository(dioClient, crashlytics),
       RepriseCompteInviteRepository(dioClient, crashlytics),
       StructuresAccompagnementRepository(dioClient, crashlytics),

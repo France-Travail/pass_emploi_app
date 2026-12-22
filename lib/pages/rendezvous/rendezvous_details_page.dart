@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actions.dart';
 import 'package:pass_emploi_app/features/rendezvous/details/rendezvous_details_actions.dart';
 import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_actions.dart';
+import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/pages/auto_desinscription_page.dart';
 import 'package:pass_emploi_app/pages/auto_inscription_page.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_bottom_sheet.dart';
@@ -20,6 +21,7 @@ import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/utils/platform.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
+import 'package:pass_emploi_app/widgets/close_on_profile_change.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
 import 'package:pass_emploi_app/widgets/retry.dart';
@@ -32,26 +34,32 @@ class RendezvousDetailsPage extends StatefulWidget {
   final RendezvousDetailsViewModel Function(Store<AppState>) _converter;
   static final _platform = PlatformUtils.getPlatform;
 
-  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter);
+  final User? _owner;
+
+  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter, this._owner);
 
   static Future<void> show(
     BuildContext context,
     RendezvousStateSource source,
-    String rendezvousId,
-  ) {
+    String rendezvousId, {
+    bool closeOnProfileChange = false,
+  }) {
+    final owner = closeOnProfileChange ? StoreProvider.of<AppState>(context, listen: false).state.user() : null;
+    final page = RendezvousDetailsPage._(
+      rendezvousId,
+      source,
+      (store) => RendezvousDetailsViewModel.create(
+        store: store,
+        source: source,
+        rdvId: rendezvousId,
+        platform: _platform,
+      ),
+      owner,
+    );
     return showDsfrBottomSheet(
       context: context,
       name: AnalyticsScreenNames.rendezvousDetails,
-      builder: (context) => RendezvousDetailsPage._(
-        rendezvousId,
-        source,
-        (store) => RendezvousDetailsViewModel.create(
-          store: store,
-          source: source,
-          rdvId: rendezvousId,
-          platform: _platform,
-        ),
-      ),
+      builder: (context) => owner == null ? page : CloseOnProfileChange(owner: owner, child: page),
     );
   }
 
@@ -67,6 +75,7 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, RendezvousDetailsViewModel>(
       onInit: _onInit,
+      ignoreChange: (state) => widget._owner != null && !identical(widget._owner, state.user()),
       converter: widget._converter,
       builder: _sheet,
       onDispose: (store) {

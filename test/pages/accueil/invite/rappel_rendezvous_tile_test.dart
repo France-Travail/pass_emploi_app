@@ -3,9 +3,12 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/accueil/accueil.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_page.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/rappel_rendezvous_tile.dart';
+import 'package:pass_emploi_app/pages/rendezvous/rendezvous_details_page.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -49,6 +52,30 @@ void main() {
       expect(find.byType(RappelRendezvousTile), cej ? findsOneWidget : findsNothing);
     });
   }
+
+  testWidgets('le changement de profil ferme le détail du rappel et efface les données précédentes', (tester) async {
+    final rdv = mockRendezvous(id: 'a', date: DateTime(2100), title: 'Rendez-vous');
+    final state = givenState(configuration())
+        .loggedInPoleEmploiUser()
+        .withPlanActionFonctionnalite()
+        .withAccueilMiloSuccess(Accueil(prochainRendezVous: rdv));
+    final store = Store<AppState>(reducer, initialState: state);
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(home: AccueilPage()),
+      ),
+    );
+    await tester.tap(find.byType(RappelRendezvousTile));
+    await tester.pumpAndSettle();
+    expect(find.byType(RendezvousDetailsPage), findsOneWidget);
+    final owner = store.state.user()!;
+    store.dispatch(UserProfileChangedAction(owner, owner.copyWith(accompagnement: Accompagnement.ftEspaceCandidat)));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(RendezvousDetailsPage), findsNothing);
+    expect(find.byType(RappelRendezvousTile), findsNothing);
+  });
 
   testWidgets('annonce le rappel dans un seul bouton à 200 % sur petit écran', (tester) async {
     final rdv = mockRendezvous(date: DateTime(2030, 9, 25, 14, 30), title: 'Point mensuel', organism: 'Mission Locale');

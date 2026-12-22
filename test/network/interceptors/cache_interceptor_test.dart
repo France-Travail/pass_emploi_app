@@ -87,8 +87,13 @@ void main() {
     verify(() => errorHandler.next(error)).called(1);
   });
 
-  for (final path in ['/jeunes/id-jeune/cgu', '/jeunes/id-jeune/invite/cgu']) {
-    test('for GET$path route, cache should NOT be used, so CGU page does not come back after acceptance', () {
+  for (final path in [
+    '/jeunes/id-jeune/cgu',
+    '/jeunes/id-jeune/invite/cgu',
+    '/jeunes/id-jeune/communications',
+    '/jeunes/id-jeune/fonctionnalites',
+  ]) {
+    test('GET $path ne réutilise pas une réponse périmée, même en cas d’erreur réseau', () {
       // Given
       final options = RequestOptions(baseUrl: 'https://api.passemploi.fr', path: path);
       final response = Response(requestOptions: options);

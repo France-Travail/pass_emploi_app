@@ -11,6 +11,7 @@ import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actio
 import 'package:pass_emploi_app/features/demarche/create/create_demarche_actions.dart';
 import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions.dart';
 import 'package:pass_emploi_app/features/favori/update/favori_update_actions.dart';
+import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/suggestions_recherche/traiter/traiter_suggestion_recherche_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/pending/user_action_create_pending_actions.dart';
@@ -19,6 +20,7 @@ import 'package:pass_emploi_app/features/user_action/delete/user_action_delete_a
 import 'package:pass_emploi_app/features/user_action/update/user_action_update_actions.dart';
 import 'package:pass_emploi_app/models/accueil/accueil.dart';
 import 'package:pass_emploi_app/models/favori.dart';
+import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -32,6 +34,19 @@ import '../../dsl/matchers.dart';
 import '../../dsl/sut_redux.dart';
 
 void main() {
+  test('refreshes the reminder when the plan becomes available on an existing home', () async {
+    final repository = AccueilRepositorySuccessStub();
+    final store = Store<AppState>(
+      reducer,
+      initialState: givenState().loggedInMiloUser(),
+      middleware: [AccueilMiddleware(repository).call],
+    );
+    store.dispatch(FonctionnalitesSuccessAction({Fonctionnalite.planAction}));
+    await Future<void>.delayed(Duration.zero);
+    expect(store.state.accueilState, isA<AccueilSuccessState>());
+    expect(repository.cacheBypassed, isTrue);
+  });
+
   for (final action in [AutoDesinscriptionSuccessAction(true), AutoInscriptionSuccessAction()]) {
     test('refreshes the reminder after ${action.runtimeType} without using the shared cache', () async {
       final initial = givenState().loggedInMiloUser().withPlanActionFonctionnalite().withAccueilMiloSuccess(

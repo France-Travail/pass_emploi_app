@@ -8,6 +8,7 @@ import 'package:pass_emploi_app/features/campagne/campagne_actions.dart';
 import 'package:pass_emploi_app/features/demarche/create/create_demarche_actions.dart';
 import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions.dart';
 import 'package:pass_emploi_app/features/favori/update/favori_update_actions.dart';
+import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/suggestions_recherche/traiter/traiter_suggestion_recherche_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/pending/user_action_create_pending_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/user_action_create_actions.dart';
@@ -30,7 +31,15 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     // Need to be done before the action is dispatched to the reducer
     final int currentPendingActionsCount = store.state.userActionCreatePendingState.getPendingCreationsCount();
 
+    final before = store.state;
     next(action);
+    if (action is FonctionnalitesSuccessAction && before.isFonctionnalitesResolved()) {
+      if (before.hasPlanAction() && !store.state.hasPlanAction()) {
+        store.dispatch(AccueilRequestAction(forceRefresh: true));
+      } else if (!before.hasPlanAction() && canShowRappel(store.state)) {
+        store.dispatch(AccueilRappelRequestAction());
+      }
+    }
 
     final user = store.state.user();
     if (user == null) return;
@@ -43,10 +52,8 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
       store.dispatch(AccueilLoadingAction());
       final loading = store.state.accueilState;
       final result = await getAccueil(user, rappel: rappel);
-      if (store.state.user() != user || !identical(store.state.accueilState, loading)) return;
-      store.dispatch(
-        result != null ? AccueilSuccessAction(result) : AccueilFailureAction(),
-      );
+      if (!identical(user, store.state.user()) || !identical(store.state.accueilState, loading)) return;
+      store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
       if (!rappel) store.dispatch(CampagneFetchedAction(result?.campagne));
     }
   }

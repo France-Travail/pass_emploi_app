@@ -10,6 +10,8 @@ class ActionPlanGenerateAction {
   ActionPlanGenerateAction(this.answers);
 }
 
+class ActionPlanRefreshDeferredAction {}
+
 class ActionPlanLoadingAction {}
 
 class ActionPlanSuccessAction {
