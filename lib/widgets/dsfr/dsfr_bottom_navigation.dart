@@ -38,6 +38,7 @@ class DsfrBottomNavigation extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
+                key: ValueKey(items[i].label),
                 child: _DsfrBottomNavigationTile(
                   item: items[i],
                   selected: i == currentIndex,
@@ -84,8 +85,7 @@ class _DsfrBottomNavigationTile extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_DsfrBottomNavigationTile> createState() =>
-      _DsfrBottomNavigationTileState();
+  State<_DsfrBottomNavigationTile> createState() => _DsfrBottomNavigationTileState();
 }
 
 class _DsfrBottomNavigationTileState extends State<_DsfrBottomNavigationTile>
@@ -98,9 +98,7 @@ class _DsfrBottomNavigationTileState extends State<_DsfrBottomNavigationTile>
     final color = selected
         ? DsfrColorDecisions.textActiveBlueFrance(context)
         : DsfrColorDecisions.textMentionGrey(context);
-    final labelStyle = selected
-        ? DsfrTextStyle.bodyXsBold(color: color)
-        : DsfrTextStyle.bodyXs(color: color);
+    final labelStyle = selected ? DsfrTextStyle.bodyXsBold(color: color) : DsfrTextStyle.bodyXs(color: color);
 
     Widget icon = SizedBox(
       width: DsfrSpacings.s3w,
@@ -146,9 +144,7 @@ class _DsfrBottomNavigationTileState extends State<_DsfrBottomNavigationTile>
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(
-                  color: selected
-                      ? DsfrColorDecisions.borderPlainBlueFrance(context)
-                      : Colors.transparent,
+                  color: selected ? DsfrColorDecisions.borderPlainBlueFrance(context) : Colors.transparent,
                   width: DsfrSpacings.s0v5,
                 ),
               ),

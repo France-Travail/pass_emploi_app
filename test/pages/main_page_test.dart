@@ -40,6 +40,20 @@ void main() {
     expect(_navigation(tester).items, hasLength(4));
   });
 
+  testWidgets('la disparition de l’agenda ne transfère pas son nœud sémantique à Offres', (tester) async {
+    final store = await _open(tester, MainPageDisplayState.monSuivi);
+    int tabId(String label) => tester.getSemantics(find.bySemanticsLabel(RegExp('^$label, '))).id;
+    final agenda = tabId('Agenda');
+    final offres = tabId('Offres');
+
+    await _changeProfile(tester, store, Accompagnement.ftEspaceCandidat);
+
+    expect(tabId('Offres'), isNot(agenda));
+    expect(tabId('Offres'), offres);
+    await _changeProfile(tester, store, Accompagnement.ftDemandeurDEmploi);
+    expect(tabId('Offres'), offres);
+  });
+
   testWidgets('l’onglet Événements reste sélectionné quand l’agenda disparaît puis revient', (tester) async {
     final store = await _open(tester, MainPageDisplayState.evenements);
     expect(_navigation(tester).currentIndex, 3);
