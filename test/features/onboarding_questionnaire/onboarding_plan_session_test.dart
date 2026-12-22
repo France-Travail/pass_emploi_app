@@ -90,6 +90,14 @@ void main() {
     final state = store.state;
     if (status == 200) {
       pending.complete(response(plan('planA', checked: true)));
+    } else if (status == 204) {
+      pending.complete(
+        Response<dynamic>(
+          requestOptions: RequestOptions(path: planUrl),
+          statusCode: status,
+          data: '',
+        ),
+      );
     } else {
       final options = RequestOptions(path: planUrl);
       pending.completeError(
@@ -114,7 +122,7 @@ void main() {
     expect(await storage.readAll(), isEmpty);
   });
 
-  for (final status in [200, 404, 500]) {
+  for (final status in [200, 204, 404, 500]) {
     test(
       'une synchronisation tardive ($status) laisse le plan et le questionnaire du nouveau compte intacts',
       () async {

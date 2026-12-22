@@ -14,7 +14,7 @@ void main() {
         final store = givenState().copyWith(autoInscriptionState: state).store();
 
         // When
-        final viewModel = AutoInscriptionViewModel.create(store);
+        final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
         // Then
         expect(viewModel.displayState, expected);
@@ -34,7 +34,7 @@ void main() {
         final store = givenState().copyWith(autoInscriptionState: state).store();
 
         // When
-        final viewModel = AutoInscriptionViewModel.create(store);
+        final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
         // Then
         expect(viewModel.errorMessage, expected);
@@ -54,8 +54,46 @@ void main() {
       "Ton conseiller est inactif",
     );
     assertErrorMessage(
+      AutoInscriptionFailureState(error: AutoInscriptionConflitHoraire(sessionId: "id-session")),
+      null,
+    );
+    assertErrorMessage(
       AutoInscriptionSuccessState(),
       null,
     );
+  });
+
+  group('conflit horaire', () {
+    test('est vrai quand l’inscription échoue pour conflit horaire', () {
+      // Given
+      final store = givenState()
+          .copyWith(
+            autoInscriptionState: AutoInscriptionFailureState(
+              error: AutoInscriptionConflitHoraire(sessionId: "id-session"),
+            ),
+          )
+          .store();
+
+      // When
+      final viewModel = AutoInscriptionViewModel.create(store, "id-session");
+
+      // Then
+      expect(viewModel.estConflitHoraire, isTrue);
+      expect(viewModel.displayState, DisplayState.LOADING);
+      expect(AutoInscriptionViewModel.create(store, "autre-session").estConflitHoraire, isFalse);
+    });
+
+    test('est faux pour une autre erreur', () {
+      // Given
+      final store = givenState()
+          .copyWith(autoInscriptionState: AutoInscriptionFailureState(error: AutoInscriptionGenericError()))
+          .store();
+
+      // When
+      final viewModel = AutoInscriptionViewModel.create(store, "id-session");
+
+      // Then
+      expect(viewModel.estConflitHoraire, isFalse);
+    });
   });
 }

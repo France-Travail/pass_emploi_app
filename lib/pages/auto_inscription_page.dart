@@ -15,12 +15,14 @@ import 'package:pass_emploi_app/widgets/success/bottom_actions.dart';
 import 'package:pass_emploi_app/widgets/success/success_illustration.dart';
 
 class AutoInscriptionPage extends StatelessWidget {
-  const AutoInscriptionPage({super.key});
+  final String sessionId;
 
-  static Route<bool?> route() {
+  const AutoInscriptionPage(this.sessionId, {super.key});
+
+  static MaterialPageRoute<bool?> route(String sessionId) {
     return MaterialPageRoute<bool?>(
       fullscreenDialog: true,
-      builder: (_) => const AutoInscriptionPage(),
+      builder: (_) => AutoInscriptionPage(sessionId),
     );
   }
 
@@ -29,9 +31,10 @@ class AutoInscriptionPage extends StatelessWidget {
     return ConfettiWrapper(
       builder: (context, confettiController) {
         return StoreConnector<AppState, AutoInscriptionViewModel>(
-          converter: (store) => AutoInscriptionViewModel.create(store),
+          converter: (store) => AutoInscriptionViewModel.create(store, sessionId),
           builder: (context, vm) => _Builder(vm),
-          onWillChange: (oldVm, newVm) => _onWillChange(oldVm, newVm, confettiController),
+          onInitialBuild: (vm) => _onResult(context, null, vm, confettiController),
+          onDidChange: (previous, vm) => _onResult(context, previous, vm, confettiController),
           onDispose: (store) => store.dispatch(EventListRequestAction(DateTime.now(), forceRefresh: true)),
           distinct: true,
         );
@@ -39,13 +42,18 @@ class AutoInscriptionPage extends StatelessWidget {
     );
   }
 
-  void _onWillChange(
+  void _onResult(
+    BuildContext context,
     AutoInscriptionViewModel? oldVm,
     AutoInscriptionViewModel newVm,
     ConfettiController confettiController,
   ) {
+    if (!context.mounted || ModalRoute.isCurrentOf(context) != true) return;
     if (newVm.displayState == DisplayState.CONTENT && oldVm?.displayState != DisplayState.CONTENT) {
       confettiController.play();
+    }
+    if (newVm.estConflitHoraire) {
+      Navigator.of(context).pop(false);
     }
   }
 }

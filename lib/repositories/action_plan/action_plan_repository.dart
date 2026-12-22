@@ -57,6 +57,7 @@ class ActionPlanRepository {
     final url = '/jeunes/$userId/plan-action';
     try {
       final response = await _httpClient.get(url);
+      if (response.statusCode == 204) return ActionPlanFetchNotFound();
       final data = response.data;
       if (data is! Map<String, dynamic>) return ActionPlanFetchFailure();
       final plan = await _storeRemotePlan(ActionPlan.fromApiJson(data), isCurrent, keepLocalProgress: false);

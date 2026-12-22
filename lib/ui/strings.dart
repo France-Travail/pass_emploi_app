@@ -2408,6 +2408,15 @@ class Strings {
   static String autoInscriptionConfirmation(String eventTitle) =>
       "Ton inscription à l’événement $eventTitle est confirmée";
   static String autoInscriptionContent = "Bravo pour ton engagement !";
+  static String autoInscriptionConflitHoraireTitre = "Tu ne peux pas t’inscrire à cet événement";
+  static String autoInscriptionConflitHoraireDescription = "Tu as déjà un événement à cette heure-là.";
+  static String autoInscriptionConflitHoraireDescriptionAvecEvenement(
+    String titre,
+    String date,
+    String heureDebut,
+    String heureFin,
+  ) => "L’événement « $titre » est déjà prévu le $date de $heureDebut à $heureFin.";
+  static String voirMonAgenda = "Voir mon agenda";
 
   // Suivi des offres
   static String offreSuivieBottomSheetTitle = Brand.isPassEmploi()

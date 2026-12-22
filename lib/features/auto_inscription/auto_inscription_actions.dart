@@ -17,3 +17,5 @@ class AutoInscriptionFailureAction {
 
   AutoInscriptionFailureAction({required this.error});
 }
+
+class AutoInscriptionResetAction {}
