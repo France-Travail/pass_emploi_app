@@ -33,11 +33,14 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     if (user == null) return;
     if (user.loginMode.isInvite()) return;
 
-    if (_needFetchingAccueil(currentPendingActionsCount, action)) {
+    if (action is AccueilRappelRequestAction || _needFetchingAccueil(currentPendingActionsCount, action)) {
       store.dispatch(AccueilLoadingAction());
       final result = await getAccueil(user);
-      store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
-      store.dispatch(CampagneFetchedAction(result?.campagne));
+      if (store.state.user() != user) return;
+      store.dispatch(
+        result != null ? AccueilSuccessAction(result) : AccueilFailureAction(),
+      );
+      if (action is! AccueilRappelRequestAction) store.dispatch(CampagneFetchedAction(result?.campagne));
     }
   }
 

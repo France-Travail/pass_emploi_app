@@ -1,3 +1,8 @@
+import 'package:pass_emploi_app/features/accueil/accueil_middleware.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:redux/redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_state.dart';
@@ -23,6 +28,23 @@ import '../../dsl/matchers.dart';
 import '../../dsl/sut_redux.dart';
 
 void main() {
+  for (final switchAccount in [false, true]) {
+    test('loads reminder only for the original account (switch: $switchAccount)', () async {
+      final store = Store<AppState>(
+        reducer,
+        initialState: givenState().loggedInMiloUser(),
+        middleware: [AccueilMiddleware(AccueilRepositorySuccessStub()).call],
+      );
+      store.dispatch(AccueilRappelRequestAction());
+      if (switchAccount) {
+        store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
+        store.dispatch(LoginSuccessAction(givenState().loggedInPoleEmploiUser().user()!));
+      }
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.accueilState is AccueilSuccessState, !switchAccount);
+    });
+  }
+
   group('Accueil', () {
     final sut = StoreSut();
 
@@ -30,41 +52,46 @@ void main() {
       sut.whenDispatchingAction(() => AccueilRequestAction());
 
       test('should load then succeed when request succeed for milo', () {
-        sut.givenStore = givenState() //
-            .loggedInMiloUser()
-            .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
+        sut.givenStore =
+            givenState() //
+                .loggedInMiloUser()
+                .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
 
         sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldSucceedMilo()]);
       });
 
       test('should load then fail when request fail for milo', () {
-        sut.givenStore = givenState() //
-            .loggedInMiloUser()
-            .store((f) => {f.accueilRepository = AccueilRepositoryErrorStub()});
+        sut.givenStore =
+            givenState() //
+                .loggedInMiloUser()
+                .store((f) => {f.accueilRepository = AccueilRepositoryErrorStub()});
 
         sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldFail()]);
       });
 
       test('should load then succeed when request succeed for PoleEmploi', () {
-        sut.givenStore = givenState() //
-            .loggedInPoleEmploiUser()
-            .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
+        sut.givenStore =
+            givenState() //
+                .loggedInPoleEmploiUser()
+                .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
 
         sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldSucceedPoleEmploi()]);
       });
 
       test('should load then fail when request fail for PoleEmploi', () {
-        sut.givenStore = givenState() //
-            .loggedInPoleEmploiUser()
-            .store((f) => {f.accueilRepository = AccueilRepositoryErrorStub()});
+        sut.givenStore =
+            givenState() //
+                .loggedInPoleEmploiUser()
+                .store((f) => {f.accueilRepository = AccueilRepositoryErrorStub()});
 
         sut.thenExpectChangingStatesThroughOrder([_shouldLoad(), _shouldFail()]);
       });
 
       test('should not fetch when user is invite', () {
-        sut.givenStore = givenState() //
-            .loggedInUser(loginMode: LoginMode.INVITE)
-            .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
+        sut.givenStore =
+            givenState() //
+                .loggedInUser(loginMode: LoginMode.INVITE)
+                .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
 
         sut.thenExpectNever(_shouldLoad());
       });
@@ -75,9 +102,10 @@ void main() {
         sut.whenDispatchingAction(() => action);
 
         test('should load then succeed when request succeed for milo', () {
-          sut.givenStore = givenState() //
-              .loggedIn()
-              .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
+          sut.givenStore =
+              givenState() //
+                  .loggedIn()
+                  .store((f) => {f.accueilRepository = AccueilRepositorySuccessStub()});
 
           sut.thenExpectChangingStatesThroughOrder([_shouldLoad()]);
         });

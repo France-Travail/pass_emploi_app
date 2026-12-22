@@ -27,6 +27,7 @@ import 'package:pass_emploi_app/pages/rendezvous/rendezvous_details_page.dart';
 import 'package:pass_emploi_app/pages/user_action/create/create_user_action_form_page.dart';
 import 'package:pass_emploi_app/pages/user_action/user_action_detail_page.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_item.dart';
+import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_state_source.dart';
@@ -61,6 +62,7 @@ class _AccueilPageState extends State<AccueilPage> {
           if (store.state.hasPlanAction()) {
             store.dispatch(ActionPlanRequestAction());
             store.dispatch(CommunicationsRequestAction());
+            if (canShowRappel(store.state)) store.dispatch(AccueilRappelRequestAction());
             store.dispatch(InAppNotificationsRequestAction());
             store.dispatch(DateConsultationNotificationRequestAction());
             return;
@@ -233,9 +235,7 @@ class _Blocs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visibleItems = viewModel.items
-        .where((item) => item is! AccueilColorSeparatorItem)
-        .toList();
+    final visibleItems = viewModel.items.where((item) => item is! AccueilColorSeparatorItem).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DsfrSpacings.s2w,
@@ -248,8 +248,7 @@ class _Blocs extends StatelessWidget {
         children: [
           for (int i = 0; i < visibleItems.length; i++) ...[
             _buildItem(visibleItems[i]),
-            if (i < visibleItems.length - 1)
-              const SizedBox(height: DsfrSpacings.s2w),
+            if (i < visibleItems.length - 1) const SizedBox(height: DsfrSpacings.s2w),
           ],
         ],
       ),
@@ -285,10 +284,8 @@ class _Blocs extends StatelessWidget {
         description: item.description,
       ),
       final AccueilCetteSemaineItem item => AccueilCetteSemaine(item),
-      final AccueilProchainRendezvousItem item =>
-        AccueilProchainRendezVous.fromRendezVous(item.rendezvousId),
-      final AccueilProchaineSessionMiloItem item =>
-        AccueilProchainRendezVous.fromSession(item.sessionId),
+      final AccueilProchainRendezvousItem item => AccueilProchainRendezVous.fromRendezVous(item.rendezvousId),
+      final AccueilProchaineSessionMiloItem item => AccueilProchainRendezVous.fromSession(item.sessionId),
       final AccueilEvenementsItem item => AccueilEvenements(item),
       final AccueilAlertesItem item => AccueilAlertes(item),
       final AccueilSuiviDesOffresItem item => AccueilSuiviDesOffres(item),
@@ -310,8 +307,7 @@ class _CampagneCard extends StatelessWidget {
       leading: DsfrTuileCardImage(imageAsset: Drawables.evalImage),
       title: title,
       description: description,
-      onTap: () =>
-          Navigator.push(context, CampagneQuestionPage.materialPageRoute(0)),
+      onTap: () => Navigator.push(context, CampagneQuestionPage.materialPageRoute(0)),
     );
   }
 }
