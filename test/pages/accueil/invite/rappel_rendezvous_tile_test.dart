@@ -1,13 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/models/accueil/accueil.dart';
+import 'package:pass_emploi_app/pages/accueil/accueil_page.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/rappel_rendezvous_tile.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:redux/redux.dart';
 
 import '../../../doubles/fixtures.dart';
+import '../../../dsl/app_state_dsl.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
+  for (final cej in [true, false]) {
+    testWidgets('demande et affiche le rappel une seule fois avec le plan (CEJ = $cej)', (tester) async {
+      final state = cej ? givenState(configuration()).loggedInMiloUser() : givenPassEmploiState();
+      final requests = <Object>[];
+      final store = Store<AppState>(
+        reducer,
+        initialState: state.withPlanActionFonctionnalite(),
+        middleware: [
+          (store, action, next) {
+            if (action is AccueilRappelRequestAction || action is AccueilRequestAction) requests.add(action as Object);
+            next(action);
+          },
+        ],
+      );
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp(home: AccueilPage()),
+        ),
+      );
+      expect(requests, cej ? [isA<AccueilRappelRequestAction>()] : isEmpty);
+      expect(find.byType(RappelRendezvousTile), findsNothing);
+      store.dispatch(
+        AccueilSuccessAction(
+          Accueil(
+            prochainRendezVous: mockRendezvous(date: DateTime(2100), title: 'Rendez-vous'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(RappelRendezvousTile), cej ? findsOneWidget : findsNothing);
+    });
+  }
+
   testWidgets('annonce le rappel dans un seul bouton à 200 % sur petit écran', (tester) async {
     final rdv = mockRendezvous(date: DateTime(2030, 9, 25, 14, 30), title: 'Point mensuel', organism: 'Mission Locale');
     await tester.pumpWidget(
@@ -24,6 +66,10 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+    expect(
+      tester.getBottomLeft(find.text('25')).dy,
+      lessThan(tester.getTopLeft(find.text(Strings.accueilRendezvousSection)).dy),
+    );
     expect(find.text('14h30 · Mission Locale'), findsOneWidget);
     final button = find.bySemanticsLabel(RegExp(Strings.accueilRendezvousSection));
     expect(button, findsOneWidget);

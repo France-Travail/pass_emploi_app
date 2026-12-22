@@ -3,6 +3,10 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:pass_emploi_app/network/interceptors/pass_emploi_base_interceptor.dart';
 
 class CacheInterceptor extends PassEmploiBaseInterceptor {
+  static const _skipCache = 'skipCache';
+
+  static Options withoutCache() => Options(extra: {_skipCache: true});
+
   final DioCacheInterceptor _decorated;
 
   CacheInterceptor(this._decorated);
@@ -37,6 +41,7 @@ class CacheInterceptor extends PassEmploiBaseInterceptor {
 
 extension on RequestOptions {
   bool shouldCache() =>
+      extra[CacheInterceptor._skipCache] != true &&
       !_isMonSuiviRequest() &&
       !_isDetailsJeuneRequest() &&
       !_isSessionsDetailsRequest() &&

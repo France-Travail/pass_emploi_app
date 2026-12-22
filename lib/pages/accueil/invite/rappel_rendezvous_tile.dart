@@ -98,7 +98,8 @@ class RappelRendezvousTile extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                if (constraints.maxWidth < MediaQuery.textScalerOf(context).scale(240)) {
+                final titleFontSize = MediaQuery.textScalerOf(context).scale(16);
+                if (constraints.maxWidth < 15 * titleFontSize) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: DsfrSpacings.s1w,

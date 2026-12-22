@@ -19,6 +19,14 @@ void main() {
     errorHandler = MockErrorInterceptorHandler();
   });
 
+  test('reminders neither read nor write the shared home cache', () {
+    final options = RequestOptions(path: '/jeunes/id/milo/accueil', extra: CacheInterceptor.withoutCache().extra);
+    cacheInterceptor.onPassEmploiRequest(options, requestHandler);
+    cacheInterceptor.onPassEmploiResponse(Response(requestOptions: options), responseHandler);
+    cacheInterceptor.onPassEmploiError(DioException(requestOptions: options), errorHandler);
+    verifyZeroInteractions(decorated);
+  });
+
   test('for non blacklisted routes, cache should be used', () {
     // Given
     final options = RequestOptions(baseUrl: 'https://api.passemploi.fr', path: '/accueil');

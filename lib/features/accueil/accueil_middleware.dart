@@ -1,6 +1,9 @@
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
 import 'package:pass_emploi_app/features/alerte/create/alerte_create_actions.dart';
 import 'package:pass_emploi_app/features/alerte/delete/alerte_delete_actions.dart';
+import 'package:pass_emploi_app/features/auto_desinscription/auto_desinscription_actions.dart';
+import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actions.dart';
 import 'package:pass_emploi_app/features/campagne/campagne_actions.dart';
 import 'package:pass_emploi_app/features/demarche/create/create_demarche_actions.dart';
 import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions.dart';
@@ -33,22 +36,26 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     if (user == null) return;
     if (user.loginMode.isInvite()) return;
 
-    if (action is AccueilRappelRequestAction || _needFetchingAccueil(currentPendingActionsCount, action)) {
+    final rappel = canShowRappel(store.state);
+    final inscriptionChanged = action is AutoInscriptionSuccessAction || action is AutoDesinscriptionSuccessAction;
+    if ((rappel && (action is AccueilRappelRequestAction || inscriptionChanged)) ||
+        _needFetchingAccueil(currentPendingActionsCount, action)) {
       store.dispatch(AccueilLoadingAction());
-      final result = await getAccueil(user);
-      if (store.state.user() != user) return;
+      final loading = store.state.accueilState;
+      final result = await getAccueil(user, rappel: rappel);
+      if (store.state.user() != user || !identical(store.state.accueilState, loading)) return;
       store.dispatch(
         result != null ? AccueilSuccessAction(result) : AccueilFailureAction(),
       );
-      if (action is! AccueilRappelRequestAction) store.dispatch(CampagneFetchedAction(result?.campagne));
+      if (!rappel) store.dispatch(CampagneFetchedAction(result?.campagne));
     }
   }
 
-  Future<Accueil?> getAccueil(User user) {
+  Future<Accueil?> getAccueil(User user, {required bool rappel}) {
     if (user.loginMode.isPe()) {
-      return _repository.getAccueilPoleEmploi(user.id, DateTime.now());
+      return _repository.getAccueilPoleEmploi(user.id, DateTime.now(), bypassCache: rappel);
     }
-    return _repository.getAccueilMissionLocale(user.id, DateTime.now());
+    return _repository.getAccueilMissionLocale(user.id, DateTime.now(), bypassCache: rappel);
   }
 }
 
