@@ -37,25 +37,30 @@ class OrientationTrackingEvent extends Equatable {
   const OrientationTrackingEvent.voirLesMetiers({required int choicesCount})
     : this(AnalyticsEventNames.orientationVoirLesMetiersAction, value: choicesCount);
 
-  const OrientationTrackingEvent.carteAffichee(int numero)
-    : this(AnalyticsEventNames.orientationCarteAfficheeAction, value: numero);
+  const OrientationTrackingEvent.carteAffichee(String codeRome, int numero)
+    : this(AnalyticsEventNames.orientationCarteAfficheeAction, name: codeRome, value: numero);
 
-  const OrientationTrackingEvent.detail(int numero) : this(AnalyticsEventNames.orientationDetailAction, value: numero);
+  const OrientationTrackingEvent.detail(String codeRome, int numero)
+    : this(AnalyticsEventNames.orientationDetailAction, name: codeRome, value: numero);
 
-  OrientationTrackingEvent.decision(DecisionProposition decision, OrientationDecisionSource source, int numero)
-    : this(
+  OrientationTrackingEvent.decision(
+    DecisionProposition decision,
+    OrientationDecisionSource source,
+    String codeRome,
+    int numero,
+  ) : this(
         decision == DecisionProposition.aime
             ? AnalyticsEventNames.orientationJaimeAction
             : AnalyticsEventNames.orientationJePasseAction,
-        name: source.trackingLabel,
+        name: "$codeRome - ${source.trackingLabel}",
         value: numero,
       );
 
   const OrientationTrackingEvent.metierScope(String codeRome)
     : this(AnalyticsEventNames.orientationMetierScopeAction, name: codeRome);
 
-  const OrientationTrackingEvent.abandon(int numero)
-    : this(AnalyticsEventNames.orientationAbandonAction, value: numero);
+  const OrientationTrackingEvent.abandon(String codeRome, int numero)
+    : this(AnalyticsEventNames.orientationAbandonAction, name: codeRome, value: numero);
 
   void send() {
     PassEmploiMatomoTracker.instance.trackEvent(

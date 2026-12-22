@@ -70,13 +70,14 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     final courant = viewModel.courant;
     if (courant == null || courant.numero == _carteSuivie) return;
     _carteSuivie = courant.numero;
-    OrientationTrackingEvent.carteAffichee(courant.numero).send();
+    OrientationTrackingEvent.carteAffichee(courant.codeRome, courant.numero).send();
   }
 
   void _onDispose(Store<AppState> store) {
     final state = store.state.orientationExplorationState;
-    if (state is OrientationExplorationSuccessState && !state.isTerminee) {
-      OrientationTrackingEvent.abandon(state.indexCourant + 1).send();
+    final courante = state is OrientationExplorationSuccessState ? state.propositionCourante : null;
+    if (state is OrientationExplorationSuccessState && courante != null) {
+      OrientationTrackingEvent.abandon(courante.codeRome, state.indexCourant + 1).send();
     }
     store.dispatch(OrientationExplorationExitAction());
   }
@@ -211,7 +212,7 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
   }
 
   Future<void> _openDetail(OrientationExplorationViewModel viewModel, OrientationMetierViewModel metier) async {
-    OrientationTrackingEvent.detail(metier.numero).send();
+    OrientationTrackingEvent.detail(metier.codeRome, metier.numero).send();
     final decision = await Navigator.of(context).push(OrientationMetierDetailPage.route(metier));
     if (decision == null || !mounted) return;
     _decide(viewModel, metier, decision, OrientationDecisionSource.detail);
@@ -223,7 +224,7 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     DecisionProposition decision,
     OrientationDecisionSource source,
   ) {
-    OrientationTrackingEvent.decision(decision, source, metier.numero).send();
+    OrientationTrackingEvent.decision(decision, source, metier.codeRome, metier.numero).send();
     A11yUtils.announce(
       decision == DecisionProposition.aime
           ? Strings.orientationJaimeA11y(metier.libelle)
