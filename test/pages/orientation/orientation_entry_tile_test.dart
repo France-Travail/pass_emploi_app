@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_entry_tile.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+
+import '../../doubles/spies.dart';
 
 void main() {
   Future<void> pumpTile(WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: OrientationEntryTile(entryPoint: OrientationEntryPoint.accueil)),
+      StoreProvider<AppState>(
+        store: StoreSpy(),
+        child: MaterialApp(
+          home: Scaffold(body: OrientationEntryTile(entryPoint: OrientationEntryPoint.accueil)),
+        ),
       ),
     );
   }
@@ -34,7 +41,8 @@ void main() {
     await pumpTile(tester);
 
     await tester.tap(find.byType(OrientationEntryTile));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(OrientationQuestionsPage), findsOneWidget);
   });
