@@ -43,6 +43,7 @@ void main() {
 
   testWidgets("affiche toutes les sections quand la fiche a les données", (tester) async {
     await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: metier())));
+    await _laisserPasserLesDelaisA11y(tester);
 
     expect(find.text(Strings.orientationQuotidien), findsOneWidget);
     expect(find.text(Strings.orientationConditions), findsOneWidget);
@@ -57,6 +58,7 @@ void main() {
         home: OrientationMetierDetailPage(metier: metier(contextesTravail: [], accesEmploi: null)),
       ),
     );
+    await _laisserPasserLesDelaisA11y(tester);
 
     expect(find.text(Strings.orientationConditions), findsNothing);
     expect(find.text(Strings.orientationOuTuTravailles), findsNothing);
@@ -77,9 +79,13 @@ void main() {
           home: OrientationMetierDetailPage(metier: metier()),
         ),
       );
+      await _laisserPasserLesDelaisA11y(tester);
 
       expect(tester.takeException(), isNull);
       expect(find.text(Strings.orientationJaime), findsOneWidget);
     });
   }
 }
+
+// Le focus du lecteur d'écran part après un court délai.
+Future<void> _laisserPasserLesDelaisA11y(WidgetTester tester) => tester.pump(const Duration(milliseconds: 200));

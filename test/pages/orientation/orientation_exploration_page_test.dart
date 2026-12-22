@@ -26,7 +26,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await _laisserPasserLesDelaisA11y(tester);
   }
 
   List<OrientationExplorationDecisionAction> decisions() =>
@@ -45,6 +45,7 @@ void main() {
 
     await tester.tap(find.text(Strings.orientationJaime));
     await tester.pumpAndSettle();
+    await _laisserPasserLesDelaisA11y(tester);
 
     expect(decisions().single.idProposition, "proposition-1");
     expect(decisions().single.decision, DecisionProposition.aime);
@@ -55,6 +56,7 @@ void main() {
 
     await tester.drag(find.byType(OrientationMetierCard).last, const Offset(-400, 0));
     await tester.pumpAndSettle();
+    await _laisserPasserLesDelaisA11y(tester);
 
     expect(decisions().single.decision, DecisionProposition.passe);
   });
@@ -68,6 +70,7 @@ void main() {
       const Duration(seconds: 1),
     );
     await tester.pumpAndSettle();
+    await _laisserPasserLesDelaisA11y(tester);
 
     expect(decisions(), isEmpty);
   });
@@ -95,3 +98,6 @@ void main() {
     });
   }
 }
+
+// Le focus et les annonces du lecteur d'écran partent après un court délai.
+Future<void> _laisserPasserLesDelaisA11y(WidgetTester tester) => tester.pump(const Duration(milliseconds: 200));
