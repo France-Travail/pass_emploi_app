@@ -26,9 +26,9 @@ class OrientationCardStack extends StatefulWidget {
 }
 
 class OrientationCardStackState extends State<OrientationCardStack> with SingleTickerProviderStateMixin {
-  static const _seuilDeDepart = 0.3;
-  static const _vitesseDeDepart = 800.0;
-  static const _rotationMaximale = 0.25;
+  static const _swipeThreshold = 0.3;
+  static const _swipeVelocity = 800.0;
+  static const _maxRotation = 0.25;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -80,9 +80,10 @@ class OrientationCardStackState extends State<OrientationCardStack> with SingleT
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (_isLeaving) return;
+    final current = _offset;
     setState(() {
       _controller.value = 0;
-      _from = _to = _offset + Offset(details.delta.dx, 0);
+      _from = _to = current + Offset(details.delta.dx, 0);
     });
   }
 
@@ -90,9 +91,9 @@ class OrientationCardStackState extends State<OrientationCardStack> with SingleT
     if (_isLeaving) return;
     final dx = _offset.dx;
     final velocity = details.primaryVelocity ?? 0;
-    final leaves = dx.abs() > width * _seuilDeDepart || velocity.abs() > _vitesseDeDepart;
+    final leaves = dx.abs() > width * _swipeThreshold || velocity.abs() > _swipeVelocity;
     if (leaves) {
-      final towardsRight = dx.abs() > width * _seuilDeDepart ? dx > 0 : velocity > 0;
+      final towardsRight = dx.abs() > width * _swipeThreshold ? dx > 0 : velocity > 0;
       swipe(towardsRight ? DecisionProposition.aime : DecisionProposition.passe, byGesture: true);
     } else {
       _animateTo(Offset.zero);
@@ -114,7 +115,10 @@ class OrientationCardStackState extends State<OrientationCardStack> with SingleT
                 if (widget.next case final next?)
                   Positioned.fill(
                     child: ExcludeSemantics(
-                      child: Transform.scale(scale: 0.95 + 0.05 * progress, child: next),
+                      child: Transform.scale(
+                        scale: 0.95 + 0.05 * progress,
+                        child: RepaintBoundary(child: next),
+                      ),
                     ),
                   ),
                 Positioned.fill(
@@ -124,10 +128,10 @@ class OrientationCardStackState extends State<OrientationCardStack> with SingleT
                     child: Transform.translate(
                       offset: offset,
                       child: Transform.rotate(
-                        angle: _rotationMaximale * offset.dx / width,
+                        angle: _maxRotation * offset.dx / width,
                         child: Stack(
                           children: [
-                            Positioned.fill(child: widget.current),
+                            Positioned.fill(child: RepaintBoundary(child: widget.current)),
                             if (offset.dx != 0) _DecisionBadge(towardsRight: offset.dx > 0, opacity: progress),
                           ],
                         ),
