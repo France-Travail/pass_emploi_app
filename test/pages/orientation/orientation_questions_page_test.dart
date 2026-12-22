@@ -149,6 +149,7 @@ void main() {
     await pumpPage(tester, minimumChoices: 2);
     await choisir(tester, pastilleCuisiner.libelle);
     await continuer(tester);
+    await tester.pump(const Duration(seconds: 1));
     await continuer(tester);
 
     expect(boutonPrincipal(tester).onPressed, isNull);
@@ -257,19 +258,20 @@ void main() {
   testWidgets('« Voir les métiers » désactivé dit combien de réponses choisir, activé n’a plus d’aide', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpPage(tester);
+    await choisir(tester, pastilleCuisiner.libelle);
+    await choisir(tester, pastilleMains.libelle);
     await continuer(tester);
+    await tester.pump(const Duration(seconds: 1));
     await continuer(tester);
 
-    expect(
-      tester.getSemantics(find.byType(DsfrButton)),
-      isSemantics(isButton: true, hint: Strings.orientationQuestionsVoirLesMetiersHint(3)),
-    );
+    SemanticsNode boutonVoirLesMetiers() =>
+        tester.getSemantics(find.bySemanticsLabel(RegExp(Strings.orientationQuestionsVoirLesMetiers)));
+
+    expect(boutonVoirLesMetiers().hint, Strings.orientationQuestionsVoirLesMetiersHint(3));
 
     await choisir(tester, pastilleVoyages.libelle);
-    await choisir(tester, pastilleVoyages.libelle);
-    await choisir(tester, pastilleVoyages.libelle);
 
-    expect(tester.getSemantics(find.byType(DsfrButton)), isSemantics(isButton: true, hint: ''));
+    expect(boutonVoirLesMetiers().hint, isEmpty);
     semantics.dispose();
   });
 

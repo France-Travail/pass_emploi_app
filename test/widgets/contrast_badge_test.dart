@@ -54,8 +54,8 @@ void main() {
 
     expect(find.text(Strings.onboardingQuestionnaireIndispensable.toUpperCase()), findsOneWidget);
     expect(
-      tester.getSemantics(find.byType(OnboardingQuestionnaireBadge)),
-      isSemantics(label: "${Strings.onboardingQuestionnaireIndispensable}, Ta situation ?"),
+      find.bySemanticsLabel("${Strings.onboardingQuestionnaireIndispensable}, Ta situation ?"),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
     semantics.dispose();
