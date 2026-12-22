@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
@@ -186,10 +187,9 @@ void main() {
       await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
 
       await tester.tap(find.text(Strings.orientationJaime));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(find.byType(OrientationExplorationPage), findsNothing);
       expect(find.text("accueil"), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
       expect(find.text(Strings.orientationExplorationVide), findsOneWidget);
       expect(find.text(Strings.orientationExplorationTerminee), findsNothing);
 
-      await tester.tap(find.text(Strings.back));
+      await tester.tap(find.byWidgetPredicate((widget) => widget is DsfrButton && widget.label == Strings.back));
       await tester.pumpAndSettle();
 
       expect(find.byType(OrientationExplorationPage), findsNothing);
@@ -250,7 +250,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       listenToAccessibility(tester);
       await pumpPage(tester, realStore: true);
-      await tester.tap(find.text(Strings.orientationVoirDetail).last);
+      await tester.tap(find.byType(DsfrLink).last);
       await tester.pumpAndSettle();
       await _laisserPasserLesDelaisA11y(tester);
       accessibilityMessages.clear();
@@ -362,6 +362,7 @@ void main() {
       await tester.ensureVisible(find.text(Strings.orientationJePasse));
       await tester.tap(find.text(Strings.orientationJePasse));
       await tester.pump();
+      await _laisserPasserLesDelaisA11y(tester);
 
       expect(decisions().single.decision, DecisionProposition.passe);
       expect(

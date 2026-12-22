@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
@@ -88,8 +89,8 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: metier())));
     await _laisserPasserLesDelaisA11y(tester);
 
-    await tester.ensureVisible(find.text(Strings.orientationVoirMetierScope));
-    await tester.tap(find.text(Strings.orientationVoirMetierScope));
+    await tester.ensureVisible(find.byType(DsfrLink));
+    await tester.tap(find.byType(DsfrLink));
     await tester.pump();
 
     expect(events, contains(OrientationTrackingEvent.metierScope("D1102")));
@@ -110,7 +111,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: sansLien)));
     await _laisserPasserLesDelaisA11y(tester);
 
-    expect(find.text(Strings.orientationVoirMetierScope), findsNothing);
+    expect(find.byType(DsfrLink), findsNothing);
   });
 
   testWidgets("en paysage à 130 %, pas de débordement et les boutons suivent le contenu", (tester) async {

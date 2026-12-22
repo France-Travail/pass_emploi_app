@@ -156,6 +156,7 @@ void main() {
     await choisir(tester, pastilleAnimaux.libelle);
     await continuer(tester);
     await choisir(tester, pastilleVoyages.libelle);
+    await tester.pump(const Duration(seconds: 1));
 
     await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers));
     await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers), warnIfMissed: false);

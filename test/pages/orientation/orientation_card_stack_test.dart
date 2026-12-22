@@ -14,7 +14,7 @@ void main() {
             width: 300,
             height: 400,
             child: OrientationCardStack(
-              current: const SizedBox(key: currentKey),
+              current: const SizedBox.expand(key: currentKey),
               next: const SizedBox(),
               onSwiped: onSwiped ?? (_, {required byGesture}) {},
             ),
