@@ -88,10 +88,20 @@ void main() {
       expect(form.isPrimaryEnabled, isTrue);
     });
 
-    test('envoie les codes dans l’ordre des questions, quel que soit l’ordre des choix', () {
+    test('chaque code choisi est envoyé une fois, dans l’ordre de sélection', () {
       final form = formAtLastStep().toggle(pastilleVoyages).toggle(pastilleNature).toggle(pastilleCuisiner);
 
-      expect(form.codesCentreInteret, ["27", "9", "16"]);
+      expect(form.codesCentreInteret, ["16", "9", "27"]);
+    });
+
+    test('un choix décoché puis refait passe en dernier, sans doublon', () {
+      final form = formAtLastStep()
+          .toggle(pastilleCuisiner)
+          .toggle(pastilleNature)
+          .toggle(pastilleCuisiner)
+          .toggle(pastilleCuisiner);
+
+      expect(form.codesCentreInteret, ["9", "27"]);
     });
   });
 }

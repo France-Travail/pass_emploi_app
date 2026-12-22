@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_question.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
-const orientationMinimumChoix = 3;
+const orientationMinimumChoices = 3;
 
 class OrientationQuestionsForm extends Equatable {
   final List<OrientationQuestion> questions;
@@ -25,22 +25,19 @@ class OrientationQuestionsForm extends Equatable {
 
   int get selectedCount => selectedCodes.length;
 
-  bool get hasEnoughChoices => selectedCount >= orientationMinimumChoix;
+  bool get hasEnoughChoices => selectedCount >= orientationMinimumChoices;
 
   String get compteurLabel => hasEnoughChoices
       ? Strings.orientationQuestionsCompteurSuffisant(selectedCount)
-      : Strings.orientationQuestionsCompteurInsuffisant(selectedCount, orientationMinimumChoix);
+      : Strings.orientationQuestionsCompteurInsuffisant(selectedCount, orientationMinimumChoices);
 
   String get primaryLabel =>
       isLastStep ? Strings.orientationQuestionsVoirLesMetiers : Strings.orientationQuestionsContinuer;
 
   bool get isPrimaryEnabled => !isLastStep || hasEnoughChoices;
 
-  List<String> get codesCentreInteret => [
-    for (final question in questions)
-      for (final pastille in question.pastilles)
-        if (selectedCodes.contains(pastille.codeCentreInteret)) pastille.codeCentreInteret,
-  ];
+  /// Les codes choisis, dans l'ordre où le jeune les a choisis.
+  List<String> get codesCentreInteret => selectedCodes.toList();
 
   bool isSelected(OrientationPastille pastille) => selectedCodes.contains(pastille.codeCentreInteret);
 

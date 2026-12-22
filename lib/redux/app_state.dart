@@ -99,7 +99,6 @@ import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_in
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_state.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_state.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
-
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
 class AppState extends Equatable {

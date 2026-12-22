@@ -81,6 +81,7 @@ class _QuestionsState extends State<_Questions> {
         if (!didPop) _goTo(_form.previous());
       },
       child: Tracker(
+        // Toute l'étape est remontée exprès : page vue comptée, focus redonné au titre, défilement et bouton remis à zéro.
         key: ValueKey(form.stepIndex),
         tracking: AnalyticsScreenNames.orientationQuestions(form.stepNumber),
         child: Column(
@@ -88,7 +89,6 @@ class _QuestionsState extends State<_Questions> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                key: ValueKey(form.stepIndex),
                 padding: const EdgeInsets.all(Margins.spacing_base),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,10 +120,8 @@ class _QuestionsState extends State<_Questions> {
               child: Semantics(
                 hint: form.isPrimaryEnabled
                     ? null
-                    : Strings.orientationQuestionsVoirLesMetiersHint(orientationMinimumChoix),
+                    : Strings.orientationQuestionsVoirLesMetiersHint(orientationMinimumChoices),
                 child: DsfrButton(
-                  // A11y 10.2 : le bouton de l'étape précédente perd son focus lors de son remplacement.
-                  key: ValueKey(form.stepIndex),
                   label: form.primaryLabel,
                   variant: DsfrButtonVariant.primary,
                   size: DsfrComponentSize.lg,
@@ -179,7 +177,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     // A11y 10.2 : à chaque étape, le focus du lecteur d'écran va sur le titre, lu en un seul en-tête.
     return AutoFocusA11y(
-      key: ValueKey(form.stepIndex),
       child: Semantics(
         headingLevel: 1,
         label: Strings.orientationQuestionsStepA11y(
@@ -277,7 +274,7 @@ class _Consigne extends StatelessWidget {
         children: [
           const TextSpan(text: Strings.orientationQuestionsConsignePrefixe),
           TextSpan(
-            text: Strings.orientationQuestionsConsigneMinimum(orientationMinimumChoix),
+            text: Strings.orientationQuestionsConsigneMinimum(orientationMinimumChoices),
             style: DsfrTextStyle.bodyMdBold(color: color),
           ),
           TextSpan(text: Strings.orientationQuestionsConsigneSuffixe(questionsCount)),
