@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_actions.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_question.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_exploration_page.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_questions_form.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_questions_view_model.dart';
@@ -51,8 +52,8 @@ class OrientationQuestionsPage extends StatelessWidget {
     );
   }
 
-  void _onVoirLesMetiers(BuildContext context, List<String> codesCentreInteret) {
-    // TODO: pousser OrientationExplorationPage.route(codesCentreInteret) quand la PR 3 (S1-S3) l'aura créée.
+  Future<void> _onVoirLesMetiers(BuildContext context, List<String> codesCentreInteret) {
+    return Navigator.of(context).push(OrientationExplorationPage.route(codesCentreInteret));
   }
 }
 
@@ -60,7 +61,7 @@ class _Questions extends StatefulWidget {
   const _Questions({required this.questionnaire, required this.onVoirLesMetiers});
 
   final OrientationQuestionnaire questionnaire;
-  final void Function(BuildContext context, List<String> codesCentreInteret) onVoirLesMetiers;
+  final Future<void> Function(BuildContext context, List<String> codesCentreInteret) onVoirLesMetiers;
 
   @override
   State<_Questions> createState() => _QuestionsState();
@@ -153,6 +154,8 @@ class _QuestionsState extends State<_Questions> {
     });
   }
 
+  bool _isExplorationOpening = false;
+
   void _onPrimary() {
     if (_isStepJustChanged) return;
     final form = _form;
@@ -160,8 +163,10 @@ class _QuestionsState extends State<_Questions> {
       _goTo(form.next());
       return;
     }
+    if (_isExplorationOpening) return;
+    _isExplorationOpening = true;
     OrientationTrackingEvent.voirLesMetiers(choicesCount: form.selectedCount).send();
-    widget.onVoirLesMetiers(context, form.codesCentreInteret);
+    widget.onVoirLesMetiers(context, form.codesCentreInteret).whenComplete(() => _isExplorationOpening = false);
   }
 
   // Le bouton est recréé à chaque étape, donc sans l'anti-rebond du DsfrButton : un double appui sauterait l'étape.

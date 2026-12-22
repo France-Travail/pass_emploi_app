@@ -5,6 +5,8 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart' hide Retry;
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_actions.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
+import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_exploration_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -143,6 +145,30 @@ void main() {
 
     expect(boutonPrincipal(tester).onPressed, isNotNull);
     expect(find.text(Strings.orientationQuestionsCompteurSuffisant(3).toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('« Voir les métiers » ouvre les cartes avec les codes dans l’ordre de sélection, une seule fois', (
+    tester,
+  ) async {
+    final store = await pumpPage(tester);
+    await choisir(tester, pastilleCuisiner.libelle);
+    await continuer(tester);
+    await choisir(tester, pastilleAnimaux.libelle);
+    await continuer(tester);
+    await choisir(tester, pastilleVoyages.libelle);
+
+    await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers));
+    await tester.tap(find.text(Strings.orientationQuestionsVoirLesMetiers), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(OrientationExplorationPage), findsOneWidget);
+    final requests = store.dispatchedActions.whereType<OrientationExplorationRequestAction>().toList();
+    expect(requests, hasLength(1));
+    expect(requests.single.codesCentreInteret, [
+      pastilleCuisiner.codeCentreInteret,
+      pastilleAnimaux.codeCentreInteret,
+      pastilleVoyages.codeCentreInteret,
+    ]);
   });
 
   testWidgets('le seuil de « Voir les métiers » vient du questionnaire', (tester) async {
