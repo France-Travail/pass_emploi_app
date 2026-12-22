@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/auth/auth_access_token_retriever.dart';
 import 'package:pass_emploi_app/auth/auth_id_token.dart';
 import 'package:pass_emploi_app/auth/auth_refresh_token_request.dart';
 import 'package:pass_emploi_app/auth/auth_token_response.dart';
+import 'package:pass_emploi_app/auth/auth_wrapper.dart';
 import 'package:pass_emploi_app/auth/authenticator.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/login/login_state.dart';
@@ -23,6 +24,7 @@ import 'profile_token.dart';
 
 void main() {
   late FlutterSecureStorageSpy storage;
+  late MockAuthWrapper wrapper;
   late Authenticator authenticator;
   late AuthAccessTokenRetriever retriever;
   late Store<AppState> store;
@@ -62,7 +64,7 @@ void main() {
     response = Completer<AuthTokenResponse>();
     changes.clear();
     storage = FlutterSecureStorageSpy(delay: Duration.zero);
-    final wrapper = MockAuthWrapper();
+    wrapper = MockAuthWrapper();
     when(() => wrapper.refreshToken(any())).thenAnswer((_) {
       started.complete();
       return response.future;
@@ -143,6 +145,32 @@ void main() {
     await expectLater(retriever.accessToken(), throwsException);
     expect(changes, isEmpty);
     await expectStored(replacement);
+  });
+
+  test('le jeton valide de B ne peut pas être transmis à une requête démarrée par A', () async {
+    await authenticator.saveTokens(tokens(candidat));
+    final pending = expectLater(retriever.accessToken(), throwsException);
+    final replacement = tokens(demandeur, id: 'B');
+    await authenticator.saveTokens(replacement);
+
+    await pending;
+    expect(store.state.user()?.id, 'id');
+    expect(changes, isEmpty);
+    await expectStored(replacement);
+  });
+
+  test('le jeton expiré de A ne peut pas provoquer un refresh de B pendant le basculement', () async {
+    when(() => wrapper.refreshToken(any())).thenThrow(AuthWrapperRefreshTokenExpiredException('expired'));
+    final pending = expectLater(retriever.accessToken(), throwsException);
+    final replacement = tokens(demandeur, id: 'B');
+    await authenticator.saveTokens(replacement);
+    store.dispatch(LoginSuccessAction(AuthIdToken.parse(replacement.idToken).toUser()));
+
+    await pending;
+    expect(store.state.user()?.id, 'B');
+    expect(changes, isEmpty);
+    await expectStored(replacement);
+    verifyNever(() => wrapper.refreshToken(any()));
   });
 
   test('la réponse tardive de A ne remplace ni les tokens ni le profil de B', () async {

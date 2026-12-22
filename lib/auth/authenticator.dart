@@ -126,6 +126,8 @@ class Authenticator {
     }
   }
 
+  int get sessionVersion => _sessionVersion;
+
   Future<void> saveTokens(AuthTokenResponse tokens) {
     _sessionVersion++;
     return _tokenLock.synchronized(() => _saveToken(tokens));

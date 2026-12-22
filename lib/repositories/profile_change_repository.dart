@@ -30,6 +30,7 @@ class ProfileChangeRepository {
   Future<void> clear(User user) {
     return _guard<void>(null, () => _storage.delete(key: _key(user)));
   }
+
   Future<T> _guard<T>(T fallback, Future<T> Function() operation) async {
     try {
       return await _lock.synchronized(operation);

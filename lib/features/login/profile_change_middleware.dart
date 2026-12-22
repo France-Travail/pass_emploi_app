@@ -1,5 +1,6 @@
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/communications/communications_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
@@ -47,18 +48,24 @@ class ProfileChangeMiddleware extends MiddlewareClass<AppState> {
     if (store.state.hasMonSuivi()) store.dispatch(MonSuiviRequestAction(MonSuiviPeriod.current));
     store.dispatch(ActionPlanDeclarationResetAction());
     if (store.state.hasPlanAction()) {
-      // La nécessité de déclarer chaque étape est portée par le plan renvoyé pour le nouveau profil.
-      final questionnaire = store.state.onboardingQuestionnaireState;
-      if (questionnaire is OnboardingQuestionnaireSuccessState && !questionnaire.finished) {
-        // La synchronisation est suspendue pendant la saisie. Ne pas bloquer le loader d'une génération interrompue.
-        store.dispatch(ActionPlanFailureAction());
-      } else {
-        store.dispatch(ActionPlanLoadingAction());
-      }
+      _invalidatePlan(store);
       store.dispatch(CommunicationsRequestAction());
     } else {
       store.dispatch(AccueilRequestAction(forceRefresh: true));
     }
     store.dispatch(FonctionnalitesRefreshAction());
+  }
+
+  void _invalidatePlan(Store<AppState> store) {
+    final questionnaire = store.state.onboardingQuestionnaireState;
+    if (questionnaire is OnboardingQuestionnaireSuccessState && !questionnaire.finished) {
+      if (store.state.actionPlanState is ActionPlanLoadingState) {
+        store.dispatch(ActionPlanFailureAction());
+      } else if (questionnaire.resumedFromApp) {
+        store.dispatch(ActionPlanRefreshDeferredAction());
+      }
+      return;
+    }
+    store.dispatch(ActionPlanLoadingAction());
   }
 }

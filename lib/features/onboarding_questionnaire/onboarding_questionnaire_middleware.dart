@@ -219,9 +219,17 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
 
   // Le questionnaire rouvert depuis l'app est refermé : l'état « terminé » d'avant la reprise est rétabli, les réponses sont conservées.
   Future<void> _closeResumed(Store<AppState> store) async {
+    final session = store.state.loginState;
     final answers = await _getAnswers(store);
+    if (!identical(session, store.state.loginState)) return;
     await _repository.setFinished(true);
     final everFinished = await _repository.hasEverFinished();
+    if (!identical(session, store.state.loginState)) return;
     store.dispatch(OnboardingQuestionnaireSuccessAction(finished: true, everFinished: everFinished, answers: answers));
+    // Si les fonctionnalités arrivent après la fermeture, leur succès déclenche déjà la synchronisation.
+    final plan = store.state.actionPlanState;
+    if (plan is ActionPlanRefreshDeferredState && plan.fonctionnalitesResolved && store.state.hasPlanAction()) {
+      await _syncWithServer(store);
+    }
   }
 }

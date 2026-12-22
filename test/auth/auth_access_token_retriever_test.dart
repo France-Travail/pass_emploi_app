@@ -19,6 +19,7 @@ void main() {
 
   setUp(() {
     authenticator = MockAuthenticator();
+    when(() => authenticator.sessionVersion).thenReturn(1);
     remoteConfig = MockRemoteConfigRepository();
     storage = FlutterSecureStorageSpy(delay: Duration.zero);
     tokenRetriever = AuthAccessTokenRetriever(authenticator, remoteConfig, storage)..setStore(StoreSpy());
