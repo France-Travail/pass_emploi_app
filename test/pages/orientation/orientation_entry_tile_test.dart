@@ -60,7 +60,7 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.text(Strings.newPillule), findsOneWidget);
+      expect(find.text(Strings.newPillule.toUpperCase()), findsOneWidget);
     });
   }
 }
