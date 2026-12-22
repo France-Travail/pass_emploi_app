@@ -8,7 +8,7 @@ class CommunesRepository {
   static final _codePostal = RegExp(r'^\d{5}$');
   static final _firstNumber = RegExp(r'\d+');
   // Paris, Lyon, Marseille : l'API renvoie la commune seule, les arrondissements sont à aller chercher à part.
-  static const _communesAvecArrondissements = {'75056', '69123', '13055'};
+  static const _communesAvecArrondissements = QuestionnaireCommune.codesCommunesAvecArrondissements;
 
   final Dio _httpClient;
   final Crashlytics? _crashlytics;
@@ -149,9 +149,65 @@ class CommunesRepository {
     }
   }
 
+  /// Communes d'un code postal, triées par nom, sans les arrondissements : 75014 donne Paris (75056), le back de
+  /// pass emploi retrouvant l'arrondissement à partir du code postal. `null` si la recherche a échoué.
+  Future<List<QuestionnaireCommune>?> communesDuCodePostal(String codePostal) async {
+    if (!_codePostal.hasMatch(codePostal)) return [];
+    const path = '/communes';
+    try {
+      final response = await _httpClient.get<List<dynamic>>(
+        path,
+        queryParameters: {'codePostal': codePostal, 'fields': 'nom,code,codesPostaux,centre'},
+        // L'API répond parfois en une dizaine de secondes : au-delà de 15, l'invité peut réessayer.
+        options: Options(receiveTimeout: const Duration(seconds: 15)),
+      );
+      final data = response.data;
+      if (data == null) return null;
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map((json) => QuestionnaireCommune.fromJson(json, preferredCodePostal: codePostal))
+          .toList()
+        ..sort((a, b) => _cleDeTri(a.nom).compareTo(_cleDeTri(b.nom)));
+    } catch (e, stack) {
+      _crashlytics?.recordNonNetworkExceptionUrl(e, stack, '$_baseUrl$path');
+      return null;
+    }
+  }
+
+  // Ordre alphabétique : « Écouché » se range avec les E.
+  static String _cleDeTri(String nom) {
+    const avecAccents = 'àâäçéèêëîïôöùûüÿ';
+    const sansAccents = 'aaaceeeeiioouuuy';
+    final minuscules = nom.toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae');
+    return minuscules.split('').map((c) {
+      final index = avecAccents.indexOf(c);
+      return index < 0 ? c : sansAccents[index];
+    }).join();
+  }
+
+  /// [preferArrondissement] : à Paris, Lyon et Marseille, renvoie l'arrondissement où se trouve la position plutôt que
+  /// la commune entière.
   Future<QuestionnaireCommune?> findByCoordinates({
     required double latitude,
     required double longitude,
+    bool preferArrondissement = false,
+  }) async {
+    final commune = await _findByCoordinates(latitude: latitude, longitude: longitude);
+    if (!preferArrondissement || commune == null || !_communesAvecArrondissements.contains(commune.code)) {
+      return commune;
+    }
+    final arrondissement = await _findByCoordinates(
+      latitude: latitude,
+      longitude: longitude,
+      type: 'arrondissement-municipal',
+    );
+    return arrondissement ?? commune;
+  }
+
+  Future<QuestionnaireCommune?> _findByCoordinates({
+    required double latitude,
+    required double longitude,
+    String? type,
   }) async {
     const path = '/communes';
     try {
@@ -160,6 +216,7 @@ class CommunesRepository {
         queryParameters: {
           'lat': latitude,
           'lon': longitude,
+          'type': ?type,
           'fields': 'nom,code,codesPostaux,centre',
         },
       );

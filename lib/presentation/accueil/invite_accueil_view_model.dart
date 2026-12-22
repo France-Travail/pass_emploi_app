@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
@@ -10,17 +11,21 @@ import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_que
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
 import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_item.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
+import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_profile.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:redux/redux.dart';
 
 enum InviteAccueilMode { incomplet, partiel, complet }
+
+enum InvitePlanHelp { autonome, accompagne }
 
 enum InvitePlanEmptyKind { failure, loadingFailure, empty }
 
@@ -31,6 +36,8 @@ class InviteAccueilViewModel extends Equatable {
   final int questionnaireAnsweredSteps;
   final int questionnaireStepsCount;
   final ActionPlan? plan;
+  final InvitePlanHelp? planHelp;
+  String get planTitle => planHelp == null ? Strings.inviteAccueilPlanTitle : Strings.inviteAccueilSuggestionsTitle;
   final String planSubtitle;
   final bool showDiscoveryTile;
   final int discoveryProgressPercent;
@@ -66,6 +73,7 @@ class InviteAccueilViewModel extends Equatable {
     required this.questionnaireAnsweredSteps,
     required this.questionnaireStepsCount,
     required this.plan,
+    required this.planHelp,
     required this.planSubtitle,
     required this.showDiscoveryTile,
     required this.discoveryProgressPercent,
@@ -127,6 +135,12 @@ class InviteAccueilViewModel extends Equatable {
           };
 
     final hasNoObjectives = plan == null || plan.objectives.isEmpty;
+    final showHelp =
+        store.state.configurationState.getBrand().isCej &&
+        actionPlanState is ActionPlanSuccessState &&
+        actionPlanState.showHelp &&
+        !hasNoObjectives;
+    final helpVariant = store.state.isAutonomousForActionPlan ? InvitePlanHelp.autonome : InvitePlanHelp.accompagne;
     final showPlanEmptyState = showPlanSection && (isFailure || hasNoObjectives);
     final planEmptyKind = !showPlanEmptyState
         ? null
@@ -153,11 +167,14 @@ class InviteAccueilViewModel extends Equatable {
       questionnaireAnsweredSteps: answers.answeredStepsCount(withPrenom: withPrenom),
       questionnaireStepsCount: OnboardingQuestionnaireAnswers.totalStepsCount(withPrenom: withPrenom),
       plan: plan,
-      planSubtitle: switch (mode) {
-        InviteAccueilMode.incomplet => Strings.inviteAccueilPlanSubtitleIncomplet,
-        InviteAccueilMode.partiel => Strings.inviteAccueilPlanSubtitlePartiel,
-        InviteAccueilMode.complet => Strings.inviteAccueilPlanSubtitleComplet,
-      },
+      planHelp: showHelp ? helpVariant : null,
+      planSubtitle: showHelp
+          ? Strings.inviteAccueilSuggestionsSubtitle
+          : switch (mode) {
+              InviteAccueilMode.incomplet => Strings.inviteAccueilPlanSubtitleIncomplet,
+              InviteAccueilMode.partiel => Strings.inviteAccueilPlanSubtitlePartiel,
+              InviteAccueilMode.complet => Strings.inviteAccueilPlanSubtitleComplet,
+            },
       showDiscoveryTile: showDiscoveryTile,
       discoveryProgressPercent: discoveryProgressPercent,
       discoveryCompleted: discoveryCompleted,
@@ -165,9 +182,9 @@ class InviteAccueilViewModel extends Equatable {
       showPlanSection: showPlanSection,
       showPlanEmptyState: showPlanEmptyState,
       planEmptyKind: planEmptyKind,
-
-      // showConseillerCta: mode == InviteAccueilMode.complet && store.state.isInviteLoginMode(),
-      showConseillerCta: false, // NOT IMPLEMENTED YET
+      // Tuile « Être accompagné par un conseiller ? » : invité seulement, quel que soit l'avancement du questionnaire,
+      // sauf collégien, lycéen ou moins de 16 ans. Situation ou date de naissance pas encore renseignée : affichée.
+      showConseillerCta: store.state.isInviteLoginMode() && !_isTropJeunePourEtreAccompagne(answers),
       showModifierButton: mode == InviteAccueilMode.complet && !isFailure,
       showExplorerTip: isQuestionnaireResolved && mode == InviteAccueilMode.incomplet,
       showRetry: showPlanEmptyState && isFailure && (isPlanPersisted || answers.canGenerateActionPlan),
@@ -213,6 +230,7 @@ class InviteAccueilViewModel extends Equatable {
     questionnaireAnsweredSteps,
     questionnaireStepsCount,
     plan,
+    planHelp,
     planSubtitle,
     showDiscoveryTile,
     discoveryProgressPercent,
@@ -232,6 +250,14 @@ class InviteAccueilViewModel extends Equatable {
     messageInformatif,
     remoteCampagnes,
   ];
+}
+
+const _ageMinimumEtreAccompagne = 16;
+
+bool _isTropJeunePourEtreAccompagne(OnboardingQuestionnaireAnswers answers) {
+  return answers.situation == QuestionnaireSituation.college ||
+      answers.situation == QuestionnaireSituation.lycee ||
+      answers.isYoungerThan(_ageMinimumEtreAccompagne, clock.now());
 }
 
 ActionPlanTrackingEvent _planDisplayEvent({required bool isFailure, required ActionPlan? plan}) {

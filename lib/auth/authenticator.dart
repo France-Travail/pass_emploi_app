@@ -17,7 +17,14 @@ const String _accessTokenKey = "accessToken";
 const String _refreshTokenKey = "refreshToken";
 const String _appAuthFlowMarkerStorageKey = "loginInProgress";
 
-enum RefreshTokenStatus { SUCCESSFUL, GENERIC_ERROR, USER_NOT_LOGGED_IN, NETWORK_UNREACHABLE, EXPIRED_REFRESH_TOKEN }
+enum RefreshTokenStatus {
+  SUCCESSFUL,
+  GENERIC_ERROR,
+  USER_NOT_LOGGED_IN,
+  NETWORK_UNREACHABLE,
+  EXPIRED_REFRESH_TOKEN,
+  TEMPORARILY_REFUSED,
+}
 
 enum AuthenticationMode { GENERIC, SIMILO, POLE_EMPLOI, INVITE, DEMO }
 
@@ -51,6 +58,9 @@ class SuccessAuthenticatorResponse extends AuthenticatorResponse {
 class CancelledAuthenticatorResponse extends AuthenticatorResponse {}
 
 class WrongDeviceClockAuthenticatorResponse extends AuthenticatorResponse {}
+
+/// Connect a refusé la connexion pour excès de requêtes (rate limit) : réessayer dans quelques minutes.
+class TooManyRequestsAuthenticatorResponse extends AuthenticatorResponse {}
 
 class FailureAuthenticatorResponse extends AuthenticatorResponse {
   final String message;
@@ -103,6 +113,7 @@ class Authenticator {
     } catch (e) {
       if (e is UserCanceledLoginException) return CancelledAuthenticatorResponse();
       if (e is AuthWrapperWrongDeviceClockException) return WrongDeviceClockAuthenticatorResponse();
+      if (e is AuthWrapperLoginTemporarilyRefusedException) return TooManyRequestsAuthenticatorResponse();
       return FailureAuthenticatorResponse(e.toString());
     } finally {
       await _deleteAppAuthFlowMarker();
@@ -175,6 +186,8 @@ class Authenticator {
       }
       await _deleteToken();
       return RefreshTokenStatus.EXPIRED_REFRESH_TOKEN;
+    } on AuthWrapperRefreshTemporarilyRefusedException {
+      return RefreshTokenStatus.TEMPORARILY_REFUSED;
     } on AuthWrapperRefreshTokenException {
       return RefreshTokenStatus.GENERIC_ERROR;
     }

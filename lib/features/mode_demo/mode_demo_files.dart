@@ -70,7 +70,10 @@ extension UrlExtensions on String {
         !contains('/idp-token') &&
         !contains('/actions/') &&
         !contains('/plan-action') &&
-        !contains('/questionnaire');
+        !contains('/questionnaire') &&
+        !contains('/cgu') &&
+        // Réservée au mode invité, jamais appelée en mode démo.
+        !contains('referentiels/structures-accompagnement');
   }
 
   String removeLastPath() => substring(0, lastIndexOf('/'));

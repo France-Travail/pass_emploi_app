@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 class CreateDemarcheForm extends StatefulWidget {
   const CreateDemarcheForm({
@@ -177,7 +178,7 @@ class _CreateDemarcheAppBarState extends State<_CreateDemarcheAppBar> {
       titleSpacing: 0,
       centerTitle: false,
       // A11y : l'AppBar marquerait tout le bloc (bouton Retour compris) comme en-tête ;
-      // seul le titre porte ce rôle, via son propre Semantics(header).
+      // seul le titre porte ce rôle, via son propre Semantics(headingLevel).
       excludeHeaderSemantics: true,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,7 +216,9 @@ class _CreateDemarcheAppBarState extends State<_CreateDemarcheAppBar> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s2w),
             child: Semantics(
-              header: true,
+              headingLevel: 1,
+              // A11y 10.2 : revenu sur le titre (TalkBack reboucle après le dernier élément), l'étape repart du haut.
+              onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
               child: Text(
                 _appBarTitle,
                 style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
@@ -280,7 +283,7 @@ class _Body extends StatelessWidget {
               key: ValueKey(changeNotifier.displayState),
               // A11y 7.1 : « Étape X sur 3, titre » restitué en un seul en-tête.
               child: Semantics(
-                header: true,
+                headingLevel: 2,
                 label: Strings.onboardingQuestionnaireStepA11y(
                   currentStepIndex + 1,
                   CreateDemarcheDisplayState.stepsTotalCount,

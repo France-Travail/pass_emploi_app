@@ -207,4 +207,117 @@ void main() {
       },
     );
   });
+
+  group('communesDuCodePostal', () {
+    void givenCommunes(String codePostal, int status, [Object? body]) {
+      adapter.onGet(
+        '/communes',
+        (server) => server.reply(status, body),
+        queryParameters: {'codePostal': codePostal, 'fields': 'nom,code,codesPostaux,centre'},
+      );
+    }
+
+    test('returns the communes of the code postal, sorted by name, with this code postal', () async {
+      givenCommunes('14500', 200, [
+        {
+          'nom': 'Vire Normandie',
+          'code': '14762',
+          'codesPostaux': ['14500'],
+        },
+        {
+          'nom': 'Écouché-les-Vallées',
+          'code': '61153',
+          'codesPostaux': ['61150', '14500'],
+        },
+        {
+          'nom': 'Campagnolles',
+          'code': '14127',
+          'codesPostaux': ['14500'],
+        },
+      ]);
+
+      final result = await repository.communesDuCodePostal('14500');
+
+      expect(result?.map((c) => c.nom), ['Campagnolles', 'Écouché-les-Vallées', 'Vire Normandie']);
+      expect(result?.map((c) => c.codePostal), everyElement('14500'));
+    });
+
+    test('Paris code postal gives the whole city, never the arrondissement', () async {
+      givenCommunes('75014', 200, [
+        {
+          'nom': 'Paris',
+          'code': '75056',
+          'codesPostaux': ['75001', '75014'],
+        },
+      ]);
+
+      final result = await repository.communesDuCodePostal('75014');
+
+      expect(result?.single.code, '75056');
+      expect(result?.single.codePostal, '75014');
+      expect(result?.single.nomCourt, 'Paris 14e');
+    });
+
+    test('unknown code postal gives an empty list', () async {
+      givenCommunes('75000', 200, []);
+
+      expect(await repository.communesDuCodePostal('75000'), isEmpty);
+    });
+
+    test('failure gives null, to tell it from an unknown code postal', () async {
+      givenCommunes('14500', 500);
+
+      expect(await repository.communesDuCodePostal('14500'), isNull);
+    });
+
+    test('not 5 digits: empty, without calling the API', () async {
+      expect(await repository.communesDuCodePostal('1450'), isEmpty);
+    });
+  });
+
+  group('findByCoordinates with preferArrondissement', () {
+    void givenCommuneAt(Map<String, dynamic> commune, {String? type}) {
+      adapter.onGet(
+        '/communes',
+        (server) => server.reply(200, [commune]),
+        queryParameters: {
+          'lat': 48.83,
+          'lon': 2.32,
+          'type': ?type,
+          'fields': 'nom,code,codesPostaux,centre',
+        },
+      );
+    }
+
+    test('returns the arrondissement in Paris', () async {
+      givenCommuneAt({
+        'nom': 'Paris',
+        'code': '75056',
+        'codesPostaux': ['75001'],
+      });
+      givenCommuneAt({
+        'nom': 'Paris 14e Arrondissement',
+        'code': '75114',
+        'codesPostaux': ['75014'],
+      }, type: 'arrondissement-municipal');
+
+      final result = await repository.findByCoordinates(latitude: 48.83, longitude: 2.32, preferArrondissement: true);
+
+      expect(result?.code, '75114');
+      expect(result?.codePostal, '75014');
+      expect(result?.nomCourt, 'Paris 14e');
+    });
+
+    test('returns the commune elsewhere, and in Paris by default', () async {
+      givenCommuneAt({
+        'nom': 'Paris',
+        'code': '75056',
+        'codesPostaux': ['75001'],
+      });
+
+      final result = await repository.findByCoordinates(latitude: 48.83, longitude: 2.32);
+
+      expect(result?.code, '75056');
+    });
+  });
 }

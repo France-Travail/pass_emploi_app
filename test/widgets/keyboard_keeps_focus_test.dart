@@ -169,7 +169,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         for (var i = 0; i < skippedSteps; i++) {
-          await tester.tap(find.text(Strings.onboardingQuestionnaireSkip));
+          await tester.tap(find.text(Strings.onboardingQuestionnairePlusTard));
           await tester.pumpAndSettle();
         }
         // Laisse passer le délai de l'annonce Android pour ne laisser aucun minuteur en attente.

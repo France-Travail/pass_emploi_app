@@ -33,6 +33,7 @@ import 'package:pass_emploi_app/repositories/demarche/create_demarche_repository
 import 'package:pass_emploi_app/repositories/demarche/search_demarche_repository.dart';
 import 'package:pass_emploi_app/repositories/demarche/update_demarche_repository.dart';
 import 'package:pass_emploi_app/repositories/derniere_offre_consultee_repository.dart';
+import 'package:pass_emploi_app/repositories/cgu/cgu_repository.dart';
 import 'package:pass_emploi_app/repositories/details_jeune/details_jeune_repository.dart';
 import 'package:pass_emploi_app/repositories/developer_option_repository.dart';
 import 'package:pass_emploi_app/repositories/evenement_emploi/evenement_emploi_details_repository.dart';
@@ -84,9 +85,11 @@ import 'package:pass_emploi_app/repositories/soft_update_repository.dart';
 import 'package:pass_emploi_app/repositories/criteres_recherche_persist_repository.dart';
 import 'package:pass_emploi_app/repositories/communications_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/fonctionnalites_repository.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
+import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-IMPORT*/
 import 'package:redux/redux.dart';
 
@@ -130,6 +133,7 @@ class TestStoreFactory {
   ServiceCiviqueDetailRepository serviceCiviqueDetailRepository = DummyServiceCiviqueDetailRepository();
   ServiceCiviqueFavorisRepository serviceCiviqueFavorisRepository = DummyServiceCiviqueFavorisRepository();
   DetailsJeuneRepository detailsJeuneRepository = MockDetailsJeuneRepository();
+  CguRepository cguRepository = MockCguRepository();
   SuppressionCompteRepository suppressionCompteRepository = DummySuppressionCompteRepository();
   CampagneRepository campagneRepository = DummyCampagneRepository();
   ModeDemoRepository demoRepository = ModeDemoRepository();
@@ -182,8 +186,10 @@ class TestStoreFactory {
   CommunicationsRepository communicationsRepository = MockCommunicationsRepository();
   OnboardingQuestionnaireRepository onboardingQuestionnaireRepository = MockOnboardingQuestionnaireRepository();
   ActionPlanRepository actionPlanRepository = MockActionPlanRepository();
+  ActionPlanHelpRepository actionPlanHelpRepository = MockActionPlanHelpRepository();
   FonctionnalitesRepository fonctionnalitesRepository = MockFonctionnalitesRepository();
   RepriseCompteInviteRepository repriseCompteInviteRepository = MockRepriseCompteInviteRepository();
+  StructuresAccompagnementRepository structuresAccompagnementRepository = MockStructuresAccompagnementRepository();
   /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-PROPERTY*/
 
   Store<AppState> initializeReduxStore({required AppState initialState}) {
@@ -223,6 +229,7 @@ class TestStoreFactory {
       serviceCiviqueRepository,
       serviceCiviqueDetailRepository,
       detailsJeuneRepository,
+      cguRepository,
       suppressionCompteRepository,
       demoRepository,
       campagneRepository,
@@ -273,8 +280,10 @@ class TestStoreFactory {
       communicationsRepository,
       onboardingQuestionnaireRepository,
       actionPlanRepository,
+      actionPlanHelpRepository,
       fonctionnalitesRepository,
       repriseCompteInviteRepository,
+      structuresAccompagnementRepository,
       /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-CONSTRUCTOR*/
     ).initializeReduxStore(initialState: initialState);
   }

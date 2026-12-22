@@ -75,22 +75,44 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('indication explicite (destination non dite par le libellé)', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExternalLinkSemantics(
-            label: 'Pas vraiment',
-            hint: 'Ouvre un formulaire de retour',
-            url: 'https://tally.so/r/x',
-            onTap: () {},
-            child: const SizedBox(width: 50, height: 50),
+    Future<void> pumpWithHint(WidgetTester tester) => tester.pumpWidget(
+          MaterialApp(
+            home: ExternalLinkSemantics(
+              label: 'Pas vraiment',
+              hint: 'Ouvre un formulaire de retour',
+              url: 'https://tally.so/r/x',
+              onTap: () {},
+              child: const SizedBox(width: 50, height: 50),
+            ),
           ),
-        ),
-      );
+        );
+
+    // Contre-audit du 15/12/2026 : nom et aide séparés étaient lus par TalkBack sans l'indication de lien.
+    testWidgets('Android : indication explicite à la fin du nom du lien', (tester) async {
+      final handle = tester.ensureSemantics();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await pumpWithHint(tester);
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Pas vraiment, Ouvre un formulaire de retour'))
+          .getSemanticsData();
+      expect(data.hint, isEmpty);
+      expect(data.flagsCollection.isLink, isTrue);
+      expect(data.linkUrl, Uri.parse('https://tally.so/r/x'));
+
+      debugDefaultTargetPlatformOverride = null;
+      handle.dispose();
+    });
+
+    testWidgets('iOS : indication explicite (destination non dite par le libellé)', (tester) async {
+      final handle = tester.ensureSemantics();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pumpWithHint(tester);
 
       final data = tester.getSemantics(find.bySemanticsLabel('Pas vraiment')).getSemanticsData();
       expect(data.hint, 'Ouvre un formulaire de retour');
+
+      debugDefaultTargetPlatformOverride = null;
       handle.dispose();
     });
   });
@@ -299,8 +321,8 @@ void main() {
         );
 
     testWidgets(
-        "Android : l'état termine le nom, dans une région live relue au changement (pas d'annonce dépréciée)",
-        (tester) async {
+        "Android : l'état termine le nom, dans une région live relue au changement (pas d'annonce dépréciée), "
+        "active seulement après un changement d'état et jusqu'à la perte du focus", (tester) async {
       final handle = tester.ensureSemantics();
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       final announcements = <String>[];
@@ -315,14 +337,24 @@ void main() {
 
       var data = tester.getSemantics(headerFinder()).getSemanticsData();
       expect(data.label, endsWith(', ${Strings.a11yCollapsed}'));
-      expect(data.flagsCollection.isLiveRegion, isTrue);
+      // Le moteur traite la création du nœud comme un changement de nom : une région live dès l'affichage serait lue
+      // par TalkBack à l'arrivée sur l'écran, sans que le focus soit sur l'en-tête.
+      expect(data.flagsCollection.isLiveRegion, isFalse);
       expect(data.flagsCollection.isButton, isTrue);
 
       await tester.tap(headerFinder());
       await tester.pump(const Duration(seconds: 1));
+      final header = tester.getSemantics(headerFinder());
+      data = header.getSemanticsData();
+      expect(data.label, endsWith(', ${Strings.a11yExpanded}'));
+      expect(data.flagsCollection.isLiveRegion, isTrue);
+      expect(announcements, isEmpty);
+
+      header.owner!.performAction(header.id, SemanticsAction.didLoseAccessibilityFocus);
+      await tester.pump();
       data = tester.getSemantics(headerFinder()).getSemanticsData();
       expect(data.label, endsWith(', ${Strings.a11yExpanded}'));
-      expect(announcements, isEmpty);
+      expect(data.flagsCollection.isLiveRegion, isFalse);
 
       tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, null);
       debugDefaultTargetPlatformOverride = null;
@@ -365,10 +397,9 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ActionPlanFeedbackBottomSheet())));
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(
-      tester.getSemantics(find.text(Strings.actionPlanFeedbackTitle)),
-      isSemantics(label: Strings.actionPlanFeedbackTitle, isHeader: true),
-    );
+    final titre = tester.getSemantics(find.text(Strings.actionPlanFeedbackTitle));
+    expect(titre, isSemantics(label: Strings.actionPlanFeedbackTitle));
+    expect(titre.headingLevel, greaterThan(0));
     handle.dispose();
   });
 

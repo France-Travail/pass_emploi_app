@@ -301,7 +301,7 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
               // A11y : le titre est un en-tête et reçoit le focus du lecteur d'écran à l'ouverture.
               AutoFocusA11y(
                 child: Semantics(
-                  header: true,
+                  headingLevel: 1,
                   child: Text(
                     Strings.inviteAccueilDeleteConfirmTitle,
                     style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
@@ -342,6 +342,18 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
       return Strings.actionPlanDeclarationOuvreFormulaireA11y;
     }
     return _hasLink ? null : action.serviceName;
+  }
+
+  // A11y 5.1 (Android, contre-audit du 15/12/2026) : avec un nom et une aide séparés, TalkBack a lu
+  // « not checked », le nom puis l'aide, sans le rôle « Check box » ni l'indication « Double-tap to toggle ».
+  // Le moteur Flutter (3.47) pose une langue (LocaleSpan) sur le nom et sur l'aide séparément, d'où une
+  // description lue en plusieurs morceaux ; les autres cases de l'app, au nom seul, sont lues avec leur rôle.
+  // Sur Android, l'aide est donc mise à la fin du nom.
+  static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
+  String get _labelCase {
+    final hint = _hintCase;
+    return _isAndroid && hint != null ? '${action.label}, $hint' : action.label;
   }
 
   bool get _hasScreen => action.screen != null;
@@ -388,20 +400,26 @@ class _InviteActionPlanActionTileState extends State<InviteActionPlanActionTile>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Semantics(
-                      key: widget.focusKey,
-                      container: true,
-                      sortKey: const OrdinalSortKey(1),
-                      // Sans `enabled: true` explicite, iOS annonce la case « estompé » (désactivée).
-                      enabled: true,
-                      checked: action.done,
-                      label: action.label,
-                      hint: _hintCase,
-                      onTap: widget.onToggleDone,
-                      excludeSemantics: true,
-                      child: _FocusableCheckbox(
-                        done: action.done,
-                        onTap: widget.onToggleDone,
+                    Builder(
+                      builder: (caseContext) => Semantics(
+                        key: widget.focusKey,
+                        container: true,
+                        sortKey: const OrdinalSortKey(1),
+                        // Sans `enabled: true` explicite, iOS annonce la case « estompé » (désactivée).
+                        enabled: true,
+                        checked: action.done,
+                        label: _labelCase,
+                        hint: _isAndroid ? null : _hintCase,
+                        onTap: () {
+                          widget.onToggleDone();
+                          // A11y 5.5 : sans cet évènement, TalkBack (avant Android 16) n'annonçait pas le nouvel état.
+                          A11yUtils.notifyTap(caseContext);
+                        },
+                        excludeSemantics: true,
+                        child: _FocusableCheckbox(
+                          done: action.done,
+                          onTap: widget.onToggleDone,
+                        ),
                       ),
                     ),
                     const SizedBox(width: Margins.spacing_xs),
@@ -654,7 +672,7 @@ class InviteObjectiveFeedback extends StatelessWidget {
               children: [
                 // A11y 7.1 : titre du bloc de retour sur les actions.
                 Semantics(
-                  header: true,
+                  headingLevel: 3,
                   child: Text(
                     Strings.inviteAccueilObjectiveFeedbackTitle,
                     style: titleStyle,

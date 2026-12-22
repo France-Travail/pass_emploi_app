@@ -173,6 +173,17 @@ void main() {
       expect(result, isA<WrongDeviceClockAuthenticatorResponse>());
     });
 
+    test('response is too many requests when connect temporarily refuses the code exchange (rate limit)', () async {
+      // Given
+      when(() => wrapper.login(_tokenRequest())).thenThrow(AuthWrapperLoginTemporarilyRefusedException(''));
+
+      // When
+      final result = await authenticator.login(AuthenticationMode.GENERIC);
+
+      // Then
+      expect(result, isA<TooManyRequestsAuthenticatorResponse>());
+    });
+
     test('isLoggedIn is TRUE when login is successful', () async {
       // Given
       final wrapper = MockAuthWrapper();
@@ -452,6 +463,23 @@ void main() {
         expect(result, RefreshTokenStatus.GENERIC_ERROR);
       },
     );
+
+    test('refresh token returns TEMPORARILY_REFUSED and keeps the session when connect refuses temporarily', () async {
+      // Given
+      when(() => wrapper.login(_tokenRequest())).thenAnswer((_) async => authTokenResponse());
+      when(
+        () => wrapper.refreshToken(_refreshTokenRequest()),
+      ).thenThrow(AuthWrapperRefreshTemporarilyRefusedException(''));
+
+      await authenticator.login(AuthenticationMode.GENERIC);
+
+      // When
+      final result = await authenticator.refreshStoredSession();
+
+      // Then
+      expect(result, RefreshTokenStatus.TEMPORARILY_REFUSED);
+      expect(await secureStorage.read(key: "refreshToken"), "refreshToken");
+    });
 
     test('refresh token returns USER_NOT_LOGGED_IN when user is not logged in', () async {
       // Given user not logged in

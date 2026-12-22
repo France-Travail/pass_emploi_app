@@ -8,6 +8,7 @@ import 'package:pass_emploi_app/ui/dimens.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
+import 'package:pass_emploi_app/widgets/onboarding/showcase_route_guard.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class FtIaShowcaseWrapper extends StatelessWidget {
@@ -37,7 +38,7 @@ class FtIaShowcase extends StatefulWidget {
   State<FtIaShowcase> createState() => _FtIaShowcaseState();
 }
 
-class _FtIaShowcaseState extends State<FtIaShowcase> {
+class _FtIaShowcaseState extends State<FtIaShowcase> with ShowcaseRouteGuard {
   final GlobalKey key = GlobalKey();
 
   bool shown = false;
@@ -48,7 +49,7 @@ class _FtIaShowcaseState extends State<FtIaShowcase> {
       converter: (store) => FtIaTutorialViewModel.create(store),
       builder: (context, vm) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (vm.isVisible && !shown) {
+          if (vm.isVisible && !shown && canStartShowcase()) {
             shown = true;
             // A11y 5.1 / 10.2 (audit RAAM du 15/10/2026) : le calque de mise en avant (showcaseview) laisse la page
             // accessible derrière lui et pose sur la cible une zone tactile sans nom ni rôle. Avec un lecteur d'écran,

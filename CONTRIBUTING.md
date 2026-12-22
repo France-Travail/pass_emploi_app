@@ -9,6 +9,8 @@ Ce document liste les différentes pratiques de dev mises en place sur le projet
 
 
 # Sommaire
+* [Développer un ticket](#développer-un-ticket)
+* [Vérifier ses changements](#vérifier-ses-changements)
 * [Les conventions de code](#les-conventions-de-code)
     * [Code style du projet](#code-style-du-projet)
     * [L'usage du français et de l'anglais](#lusage-du-français-et-de-langlais)
@@ -40,6 +42,61 @@ Ce document liste les différentes pratiques de dev mises en place sur le projet
     * [Nommage des commits](#nommage-des-commits)
 
 
+
+# Développer un ticket
+
+[AGENTS.md](AGENTS.md) rassemble les arbitrages durables du projet et [REVIEW.md](REVIEW.md)
+les questions de revue. Dans Codex, ouvrir le dépôt sur une branche qui contient les skills.
+Une nouvelle conversation peut commencer par cette demande, complétée avec les liens du ticket.
+
+> $develop-us Prends en charge ce ticket CEJ et les maquettes jointes. Préserve pass emploi.
+> Coordonne les agents utiles, dont une revue indépendante et une recette TalkBack sur Bot.
+> Regroupe les questions fonctionnelles avant de coder. Ouvre une PR en brouillon pour ma revue.
+
+Adapter la variante, les plateformes et la livraison au ticket. Une correction locale peut se faire
+seul. Pour utiliser une compétence séparément, reprendre l'une des demandes suivantes.
+
+| Skill | Exemple de demande |
+|---|---|
+| [$develop-us](.agents/skills/develop-us/SKILL.md) | Développe ce ticket BRSA et vérifie aussi le comportement CEJ. |
+| [$analyse-figma](.agents/skills/analyse-figma/SKILL.md) | Compare ces deux frames et identifie les composants DSFR à réutiliser. |
+| [$revue-technique](.agents/skills/revue-technique/SKILL.md) | Relis cette PR en lecture seule et cherche un contre-exemple aux règles introduites. |
+| [$recette-accessibilite](.agents/skills/recette-accessibilite/SKILL.md) | Teste ce parcours invité sous TalkBack sur Bot, sans consulter les sources. |
+| [$recette-visuelle](.agents/skills/recette-visuelle/SKILL.md) | Compare ce build aux maquettes en portrait, en paysage et à 200 %. |
+
+Le [guide Bot](.agents/skills/recette-accessibilite/references/bot.md) décrit les commandes utilisables
+sans agent. Conserver les preuves de recette localement. Un compte de test, son mot de passe et les
+captures de données personnelles restent hors des commits et des PR.
+
+En fin de ticket, préférer un test pour une anomalie reproductible, une règle de revue pour un arbitrage
+récurrent et un script pour une manipulation répétitive. Supprimer les consignes devenues inutiles.
+
+# Vérifier ses changements
+
+Depuis la racine, utiliser Bash, Python 3.8 ou ultérieur et la version de Flutter du
+[pubspec](pubspec.yaml). Le script privilégie `.fvm/flutter_sdk/bin` puis le PATH.
+Installer les dépendances avec `flutter pub get` sur un nouveau clone. Pour compiler une APK,
+préparer le SDK Android et la configuration de staging du [README](README.md).
+
+| Commande | Contrôles |
+|---|---|
+| `./scripts/check.sh` | Format des fichiers Dart modifiés, analyse et sélection automatique des tests |
+| `./scripts/check.sh test/features/action_plan test/repositories/action_plan` | Même contrôle avec une sélection explicite |
+| `./scripts/check.sh --full` | Format, analyse, suite avec couverture et compilation debug de cejStaging et brsaStaging |
+| `./scripts/check.sh --full --app cej` | Même suite, compilation limitée à CEJ. Utiliser `brsa` pour pass emploi |
+| `./scripts/check.sh --analysis-only --base origin/main` | Format et analyse comme dans la CI des PR |
+| `./scripts/check.sh --tests-only` | Suite et couverture dans `coverage/lcov.info`, sans compilation des APK |
+| `python3 -m unittest discover -s scripts/tests` | Tests de l’outillage, hors ligne et sans émulateur |
+
+La base est l’ancêtre commun avec `origin/main` si disponible, sinon `HEAD`. La comparaison inclut les
+changements locaux et les nouveaux fichiers non ignorés. Utiliser `--base REF` pour une autre cible.
+Le formatage contrôle les fichiers entiers à 120 colonnes sans les réécrire. Un échec arrête la commande.
+
+La sélection rapide associe `lib/x.dart` à `test/x_test.dart` et ajoute les fichiers de tests modifiés.
+Un fichier source sans test homonyme, une modification des données de test, des ressources ou du pubspec
+déclenche la suite entière. Ajouter explicitement les suites liées aux autres appelants pour du code partagé.
+Les modes avec couverture utilisent quatre processus par défaut, ajustables par `FLUTTER_TEST_CONCURRENCY`.
+La compilation locale ne distribue aucune application.
 
 # Les conventions de code
 Il n'est pas question ici d'être exhaustif sur le code style d'un projet Flutter / Dart. À cet effet, le 
@@ -188,9 +245,9 @@ Afin d'assurer la stabilité et la documentation du code source, plusieurs types
 systématiquement ajoutés à chaque nouvelle fonctionnalité.
 
 ## Les tests de la couche repository
-La couche repository est testée "en boîte noire" à la façon d'un test d'intégration. L'usage d'un `MockHttpClient` permet
-de tester les repositories de la sorte. Il est possible de s'inspirer de ce qui est notamment fait dans le fichier 
-[`immersion_repository_test.dart`](test/repositories/immersion/immersion_repository_test.dart).
+Tester le contrat public avec un client HTTP simulé. Le projet fournit
+[DioRepositorySut](test/dsl/sut_dio_repository.dart) et un
+[exemple pour les immersions](test/repositories/immersion/immersion_repository_test.dart).
 
 ### Le cas nominal
 Le test du cas nominal doit permettre de s'assurer que les bons paramètres sont passés, et que le parsing est bien fait.
@@ -206,7 +263,7 @@ Ce cas doit être également testé pour s'assurer qu'aucune exception ne soit p
 ## Les tests de la couche Redux
 Afin de s'assurer que toute la boucle Redux fonctionne bien dans son ensemble (action > middleware > reducer > state), 
 la couche Redux est testée "en boîte noire" à la façon d'un test d'intégration. Les tests correspondants se trouvent 
-dans le répertoire `test/feature`, et permettent de s'assurer qu'une action modifie bien le state comme attendu. 
+dans le répertoire `test/features`. Vérifier l’état et les effets observables des actions.
 Des tests unitaires isolés de chacun des composants ne semblent pour l'heure pas pertinents.
 
 Il est à noter que ces tests qui sont de natures asynchrones peuvent échouer à cause d'un timeout qui est dépassé. Par
@@ -221,13 +278,10 @@ couche ViewModel soit testée unitairement.
 
 
 ## Les tests doubles
-Les dernières versions des librairies de tests doubles à l'état de l'art en Dart (ex : [mockito](https://pub.dev/packages/mockito)) 
-fonctionnent par de la génération de classe et offrent une developer experience bien moindre que leur pendant du monde 
-Java. Pour l'heure, les tests doubles sont donc faits à la main comme suit :
-* Dummy : à créer pour un objet qui renvoie toujours une valeur vide ou nulle.
-* Mock : à créer pour un objet qui renvoie une valeur spécifique.
-* Stub : à créer pour un objet qui renvoie une valeur spécifique en fonction de comment il est appelé.
-* Spy : à créer pour un objet dont il est nécessaire de vérifier qu'il est bien appelé.
+Les [doubles existants](test/doubles) combinent Mocktail, stubs et espions.
+Réutiliser les données de départ du [DSL de test](test/dsl) et expliciter ce qui détermine
+le résultat attendu. Pour une écriture, vérifier aussi la valeur relue après l’opération.
+Pour reproduire une réponse tardive, un `Completer` permet de choisir le moment de sa résolution.
 
 ## Les autres tests
 En dehors des cas mentionnés ci-dessus, il est à l'entière liberté du contributeur de tester de manière automatisée un 

@@ -5,6 +5,7 @@ import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 Future<T?> showDsfrBottomSheet<T>({
   required BuildContext context,
@@ -94,13 +95,17 @@ class DsfrBottomSheet extends StatelessWidget {
                   children: [
                     ?leading,
                     if (isDismissible)
-                      DsfrButton(
-                        label: closeLabel ?? Strings.close,
-                        icon: DsfrIcons.systemCloseLine,
-                        iconLocation: DsfrButtonIconLocation.right,
-                        variant: DsfrButtonVariant.tertiaryWithoutBorder,
-                        size: DsfrComponentSize.sm,
-                        onPressed: () => Navigator.of(context).pop(),
+                      // A11y 10.2 : « Fermer » précède le contenu, sur lequel TalkBack reboucle après le dernier
+                      // élément : le contenu repart alors du haut.
+                      ScrollToTopOnA11yFocus(
+                        child: DsfrButton(
+                          label: closeLabel ?? Strings.close,
+                          icon: DsfrIcons.systemCloseLine,
+                          iconLocation: DsfrButtonIconLocation.right,
+                          variant: DsfrButtonVariant.tertiaryWithoutBorder,
+                          size: DsfrComponentSize.sm,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
                       ),
                   ],
                 ),
@@ -179,7 +184,7 @@ class DsfrBottomSheetMoreActionsTitle extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: DsfrSpacings.s1w),
       child: AutoFocusA11y(
         child: Semantics(
-          header: true,
+          headingLevel: 1,
           child: Text(
             Strings.moreActions,
             style: DsfrTextStyle.bodyMdBold(color: DsfrColorDecisions.textTitleGrey(context)),

@@ -22,6 +22,7 @@ import 'package:pass_emploi_app/features/mode_demo/is_mode_demo_repository.dart'
 import 'package:pass_emploi_app/network/cache_manager.dart';
 import 'package:pass_emploi_app/network/interceptors/logout_after_too_many_401_interceptor.dart';
 import 'package:pass_emploi_app/network/interceptors/monitoring_interceptor.dart';
+import 'package:pass_emploi_app/network/interceptors/too_many_requests_interceptor.dart';
 import 'package:pass_emploi_app/network/pass_emploi_dio_builder.dart';
 import 'package:pass_emploi_app/pages/force_update_page.dart';
 import 'package:pass_emploi_app/pass_emploi_app.dart';
@@ -29,6 +30,7 @@ import 'package:pass_emploi_app/push/push_notification_manager.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/redux/store_factory.dart';
 import 'package:pass_emploi_app/repositories/accueil_repository.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/actualite_mission_locale_repository.dart';
 import 'package:pass_emploi_app/repositories/alerte/alerte_delete_repository.dart';
@@ -59,6 +61,7 @@ import 'package:pass_emploi_app/repositories/demarche/create_demarche_repository
 import 'package:pass_emploi_app/repositories/demarche/search_demarche_repository.dart';
 import 'package:pass_emploi_app/repositories/demarche/update_demarche_repository.dart';
 import 'package:pass_emploi_app/repositories/derniere_offre_consultee_repository.dart';
+import 'package:pass_emploi_app/repositories/cgu/cgu_repository.dart';
 import 'package:pass_emploi_app/repositories/details_jeune/details_jeune_repository.dart';
 import 'package:pass_emploi_app/repositories/developer_option_repository.dart';
 import 'package:pass_emploi_app/repositories/evenement_emploi/evenement_emploi_details_repository.dart';
@@ -111,6 +114,7 @@ import 'package:pass_emploi_app/usecases/piece_jointe/piece_jointe_use_case.dart
 import 'package:pass_emploi_app/utils/compress_image.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
+import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 /*AUTOGENERATE-REDUX-APP-INITIALIZER-REPOSITORY-IMPORT*/
 import 'package:pass_emploi_app/utils/secure_storage_exception_handler_decorator.dart';
 import 'package:pass_emploi_app/utils/secure_storage_in_memory_decorator.dart';
@@ -217,7 +221,6 @@ class AppInitializer {
       authenticator,
       remoteConfigRepository,
       securedPreferences,
-      Lock(),
     );
     final authAccessChecker = AuthAccessChecker();
     final cacheStore = FileCacheStore((await getTemporaryDirectory()).path);
@@ -229,6 +232,7 @@ class AppInitializer {
       AppVersionRepository(),
     );
     final unauthorizedInterceptor = LogoutAfterTooMany401Interceptor(remoteConfigRepository);
+    final tooManyRequestsInterceptor = TooManyRequestsInterceptor();
     _setTrustedCertificatesForOldDevices(configuration, crashlytics);
     final dioClient = PassEmploiDioBuilder(
       baseUrl: baseUrl,
@@ -238,6 +242,7 @@ class AppInitializer {
       authAccessChecker: authAccessChecker,
       monitoringInterceptor: monitoringInterceptor,
       unauthorizedInterceptor: unauthorizedInterceptor,
+      tooManyRequestsInterceptor: tooManyRequestsInterceptor,
     ).build();
     logoutRepository.setHttpClient(dioClient);
     logoutRepository.setCacheManager(requestCacheManager);
@@ -247,6 +252,7 @@ class AppInitializer {
     final chatRepository = ChatRepository(chatCrypto, crashlytics, modeDemoRepository);
     final pieceJointeRepository = PieceJointeRepository(dioClient, PieceJointeFileSaver(), crashlytics);
     final thematiqueDemarcheRepository = ThematiqueDemarcheRepository(dioClient, crashlytics);
+    final actionPlanRepository = ActionPlanRepository(dioClient, securedPreferences, crashlytics);
     final reduxStore = StoreFactory(
       configuration,
       authenticator,
@@ -283,6 +289,7 @@ class AppInitializer {
       ServiceCiviqueRepository(dioClient, crashlytics),
       ServiceCiviqueDetailRepository(dioClient, crashlytics),
       DetailsJeuneRepository(dioClient, crashlytics),
+      CguRepository(dioClient, crashlytics),
       SuppressionCompteRepository(dioClient, crashlytics),
       modeDemoRepository,
       CampagneRepository(dioClient, crashlytics),
@@ -332,15 +339,18 @@ class AppInitializer {
       CriteresRecherchePersistRepository(securedPreferences),
       CommunicationsRepository(dioClient, crashlytics),
       OnboardingQuestionnaireRepository(securedPreferences),
-      ActionPlanRepository(dioClient, securedPreferences, crashlytics),
+      actionPlanRepository,
+      ActionPlanHelpRepository(securedPreferences, actionPlanRepository, crashlytics),
       FonctionnalitesRepository(dioClient, crashlytics),
       RepriseCompteInviteRepository(dioClient, crashlytics),
+      StructuresAccompagnementRepository(dioClient, crashlytics),
       /*AUTOGENERATE-REDUX-APP-INITIALIZER-REPOSITORY-CONSTRUCTOR*/
     ).initializeReduxStore(initialState: AppState.initialState(configuration: configuration));
     accessTokenRetriever.setStore(reduxStore);
     authAccessChecker.setStore(reduxStore);
     unauthorizedInterceptor.setStore(reduxStore);
     monitoringInterceptor.setStore(reduxStore);
+    tooManyRequestsInterceptor.setStore(reduxStore);
     chatCrypto.setStore(reduxStore);
     await pushNotificationManager.init(reduxStore);
     return reduxStore;

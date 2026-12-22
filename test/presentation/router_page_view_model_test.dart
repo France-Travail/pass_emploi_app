@@ -287,6 +287,20 @@ void main() {
       expect(viewModel.mainPageDisplayState, MainPageDisplayState.solutionsAlertes);
     });
 
+    test('…and deep link is set to alerte (nouvelle offre) should display main page with alertes', () {
+      final store =
+          givenState() //
+              .loggedIn()
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withHandleDeepLink(AlerteDeepLink(idAlerte: 'id-alerte'))
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.ANDROID);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.main);
+      expect(viewModel.mainPageDisplayState, MainPageDisplayState.solutionsAlertes);
+    });
+
     test('…and deep link is set to event list should display main page with event list display state', () {
       final store =
           givenState() //
@@ -331,6 +345,32 @@ void main() {
       final store =
           givenState() //
               .loggedIn()
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withCguUpdateRequired(Cgu(lastUpdate: DateTime(2022), changes: []))
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.IOS);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.cgu);
+    });
+
+    test('should show CGU when user is logged in as invite and never accepted them', () {
+      final store =
+          givenState() //
+              .copyWith(loginState: successUserState(loginMode: LoginMode.INVITE, accompagnement: Accompagnement.cej))
+              .withFirstLaunchOnboardingSuccessState(false)
+              .withCguNeverAccepted()
+              .store();
+
+      final viewModel = RouterPageViewModel.create(store, Platform.IOS);
+
+      expect(viewModel.routerPageDisplayState, RouterPageDisplayState.cgu);
+    });
+
+    test('should show CGU update when user is logged in as invite and CGU were updated', () {
+      final store =
+          givenState() //
+              .copyWith(loginState: successUserState(loginMode: LoginMode.INVITE, accompagnement: Accompagnement.cej))
               .withFirstLaunchOnboardingSuccessState(false)
               .withCguUpdateRequired(Cgu(lastUpdate: DateTime(2022), changes: []))
               .store();

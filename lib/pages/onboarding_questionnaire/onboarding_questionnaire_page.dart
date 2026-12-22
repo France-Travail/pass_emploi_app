@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
-import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/mode_demo/mode_demo_offline.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_app_bar.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_birthdate_step.dart';
@@ -14,6 +15,7 @@ import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questi
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_freins_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_loader_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_location_step.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_logout.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_objectifs_step.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_over_age_page.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_prenom_step.dart';
@@ -29,7 +31,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
-import 'package:redux/redux.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 class OnboardingQuestionnairePage extends StatefulWidget {
   final bool editMode;
@@ -50,8 +52,11 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
   late final OnboardingQuestionnaireFormChangeNotifier _form;
   late final CommunesRepository _communesRepository;
   late final OnboardingQuestionnaireTracker _tracker;
+  late final bool _isCejOnboarding;
   bool _formInitialized = false;
   OnboardingQuestionnaireStep? _lastAnnouncedStep;
+  GlobalKey? _talkBackTitle;
+  bool _waitingForTitle = false;
   bool _keyboardOpen = false;
 
   @override
@@ -76,6 +81,7 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     if (_formInitialized) return;
     _formInitialized = true;
     final store = StoreProvider.of<AppState>(context);
+    _isCejOnboarding = store.state.configurationState.getBrand().isCej && !widget.editMode;
     final demo = store.state.demoState;
     _communesRepository = demo ? ModeDemoCommunesRepository() : CommunesRepository();
     final questionnaireState = store.state.onboardingQuestionnaireState;
@@ -117,24 +123,47 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     super.dispose();
   }
 
-  // A11y 10.2 : à l'ouverture, TalkBack se place d'abord sur « Retour » et ne suit pas AutoFocusA11y : l'étape est
-  // donc annoncée. Aux changements d'étape, les boutons sont recréés et le focus va sur le titre de la nouvelle étape
-  // (AutoFocusA11y) : une annonce le doublerait.
   void _announceStepIfChanged() {
     final step = _form.step;
     if (_form.isLoading || step.isLoader || step == _lastAnnouncedStep) return;
     final isOpening = _lastAnnouncedStep == null;
     _lastAnnouncedStep = step;
-    if (!isOpening || defaultTargetPlatform != TargetPlatform.android) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     final annonce = Strings.onboardingQuestionnaireStepA11y(
       _form.stepNumber,
       _form.stepsCount,
       _stepTitle(step),
     );
-    // Laisse TalkBack finir de lire le nouveau focus (« Retour ») avant d'annoncer l'étape.
+    if (_isCejOnboarding && MediaQuery.accessibleNavigationOf(context)) {
+      // A11y 10.2 : TalkBack restaure sinon le bouton à la même position (« Plus tard », « Continuer »
+      // ou « Retour »). Le titre est le premier nœud disponible pendant le fondu.
+      final title = _talkBackTitle = GlobalKey();
+      _waitingForTitle = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusStep(title, annonce));
+      return;
+    }
+    _talkBackTitle = null;
+    _waitingForTitle = false;
+    if (!isOpening) return;
+    // Hors parcours CEJ, on conserve l'annonce d'ouverture après le bouton « Retour ».
     Future.delayed(AnimationDurations.slow, () {
       if (mounted && _form.step == step) A11yUtils.announce(annonce);
     });
+  }
+
+  Future<void> _focusStep(GlobalKey title, String announcement) async {
+    bool pending() => title == _talkBackTitle && _waitingForTitle && !_form.step.isLoader;
+    await Future<void>.delayed(AnimationDurations.slow);
+    if (!mounted || !pending()) return;
+    if (ModalRoute.isCurrentOf(context) == true) title.requestA11yFocus();
+    // Laisse le temps à Android de renvoyer didGainAccessibilityFocus. Sans retour, rétablit les
+    // commandes et annonce l'étape une seule fois, sans déplacer de nouveau le focus.
+    await Future<void>.delayed(AnimationDurations.medium);
+    if (!mounted || !pending()) return;
+    setState(() => _waitingForTitle = false);
+    if (ModalRoute.isCurrentOf(context) == true) {
+      await SemanticsService.sendAnnouncement(View.of(context), announcement, Directionality.of(context));
+    }
   }
 
   @override
@@ -159,7 +188,13 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
               appBar: _form.step.isLoader
                   ? null
                   // A11y 10.2 : recréé à chaque étape, comme les boutons du bas (voir _BottomActions).
-                  : OnboardingQuestionnaireAppBar(key: ValueKey(_form.step), onBack: _onBack),
+                  : PreferredSize(
+                      preferredSize: const Size.fromHeight(kToolbarHeight),
+                      child: ExcludeSemantics(
+                        excluding: _waitingForTitle || (_isCejOnboarding && _form.isLoading),
+                        child: OnboardingQuestionnaireAppBar(key: ValueKey(_form.step), onBack: _onBack),
+                      ),
+                    ),
               body: SafeArea(
                 child: _form.isLoading
                     ? const Center(child: CircularProgressIndicator())
@@ -171,6 +206,9 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
                         form: _form,
                         communesRepository: _communesRepository,
                         keyboardOpen: keyboardOpen,
+                        isCejOnboarding: _isCejOnboarding,
+                        talkBackTitle: _talkBackTitle,
+                        onTitleFocused: _waitingForTitle ? () => setState(() => _waitingForTitle = false) : null,
                       ),
               ),
             ),
@@ -200,79 +238,8 @@ class _OnboardingQuestionnairePageState extends State<OnboardingQuestionnairePag
     if (questionnaireState is OnboardingQuestionnaireSuccessState && questionnaireState.resumedFromApp) {
       store.dispatch(OnboardingQuestionnaireCloseResumedAction());
     } else {
-      _confirmLogout(store);
+      confirmQuestionnaireLogout(context, store);
     }
-  }
-
-  // Parcours obligatoire : revenir en arrière déconnecte, on demande donc confirmation avant.
-  Future<void> _confirmLogout(Store<AppState> store) async {
-    final confirmed = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: DsfrColorDecisions.backgroundTransparent(context),
-      barrierColor: DsfrColorDecisions.backgroundOverlayGrey(context),
-      barrierLabel: Strings.bottomSheetBarrierLabel,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(),
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => Theme(
-        data: Theme.of(context).brightness == Brightness.dark
-            ? PassEmploiTheme.darkData
-            : PassEmploiTheme.data,
-        child: DsfrModal(
-          isDismissible: true,
-          closeLabel: Strings.close,
-          child: const _LogoutConfirmation(),
-        ),
-      ),
-    );
-    if (confirmed == true) store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
-  }
-}
-
-class _LogoutConfirmation extends StatelessWidget {
-  const _LogoutConfirmation();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A11y : le titre est un en-tête et reçoit le focus du lecteur d'écran à l'ouverture.
-        AutoFocusA11y(
-          child: Semantics(
-            header: true,
-            child: Text(
-              Strings.onboardingQuestionnaireLogoutTitle,
-              style: DsfrTextStyle.headline4(
-                color: DsfrColorDecisions.textTitleGrey(context),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: DsfrSpacings.s2w),
-        Text(
-          Strings.onboardingQuestionnaireLogoutContent,
-          style: DsfrTextStyle.bodyMd(
-            color: DsfrColorDecisions.textDefaultGrey(context),
-          ),
-        ),
-        const SizedBox(height: DsfrSpacings.s4w),
-        DsfrButton(
-          label: Strings.onboardingQuestionnaireLogoutConfirm,
-          variant: DsfrButtonVariant.primary,
-          size: DsfrComponentSize.lg,
-          onPressed: () => Navigator.pop(context, true),
-        ),
-        const SizedBox(height: DsfrSpacings.s2w),
-        DsfrButton(
-          label: Strings.onboardingQuestionnaireLogoutCancel,
-          variant: DsfrButtonVariant.secondary,
-          size: DsfrComponentSize.lg,
-          onPressed: () => Navigator.pop(context, false),
-        ),
-      ],
-    );
   }
 }
 
@@ -293,11 +260,17 @@ class _QuestionnaireBody extends StatefulWidget {
     required this.form,
     required this.communesRepository,
     required this.keyboardOpen,
+    required this.isCejOnboarding,
+    required this.talkBackTitle,
+    required this.onTitleFocused,
   });
 
   final OnboardingQuestionnaireFormChangeNotifier form;
   final CommunesRepository communesRepository;
   final bool keyboardOpen;
+  final bool isCejOnboarding;
+  final GlobalKey? talkBackTitle;
+  final VoidCallback? onTitleFocused;
 
   @override
   State<_QuestionnaireBody> createState() => _QuestionnaireBodyState();
@@ -312,7 +285,9 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
   final GlobalKey _scrollKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _layout);
+
+  Widget _layout(BuildContext context, BoxConstraints constraints) {
     final form = widget.form;
     final header = Padding(
       key: _headerKey,
@@ -321,15 +296,24 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
       // « Continuer » pour aller sur le titre de la nouvelle étape (Android compris : voir _BottomActions).
       child: AutoFocusA11y(
         key: ValueKey(form.step),
+        enabled: widget.talkBackTitle == null,
         duration: AnimationDurations.slow,
         // A11y 10.2.3 : « Étape X sur Y, titre » restitué en un seul en-tête.
         child: Semantics(
-          header: true,
+          key: widget.talkBackTitle,
+          container: widget.talkBackTitle != null,
+          headingLevel: 1,
           label: Strings.onboardingQuestionnaireStepA11y(
             form.stepNumber,
             form.stepsCount,
             _stepTitle(form.step),
           ),
+          // A11y 10.2 (audit RAAM du 15/10/2026) : revenu sur le titre (TalkBack reboucle après le bouton
+          // de report), l'étape repart du haut au lieu de reprendre au premier choix visible.
+          onDidGainAccessibilityFocus: () {
+            widget.onTitleFocused?.call();
+            scrollScreenToTopForA11y(context);
+          },
           excludeSemantics: true,
           child: DsfrStepper(
             currentStep: form.stepNumber,
@@ -374,16 +358,28 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
           step: form.step,
           form: form,
           communesRepository: widget.communesRepository,
+          isCejOnboarding: widget.isCejOnboarding,
         ),
       ),
     );
-    final actions = _BottomActions(key: _actionsKey, form: form);
+    final actions = ExcludeSemantics(
+      key: _actionsKey,
+      excluding: widget.onTitleFocused != null,
+      child: _BottomActions(
+        form: form,
+        skipLabel: widget.isCejOnboarding
+            ? Strings.onboardingQuestionnairePlusTard
+            : Strings.onboardingQuestionnaireSkip,
+      ),
+    );
 
-    // A11y 8.2 et 11.9 : clavier ouvert (paysage, texte agrandi, petit téléphone), il ne reste presque plus de
-    // place entre l'en-tête et les boutons fixes. Tout défile alors d'un bloc et le champ reste visible.
-    if (widget.keyboardOpen) {
+    // A11y 8.2 et 11.9 : l'en-tête et les boutons fixes peuvent occuper toute la hauteur disponible.
+    final compact =
+        widget.isCejOnboarding && (constraints.maxHeight < 400 || MediaQuery.textScalerOf(context).scale(16) > 20);
+    if (widget.keyboardOpen || compact) {
       return SingleChildScrollView(
-        key: _scrollKey,
+        // Quand le titre défile lui aussi, chaque nouvelle étape doit repartir du haut.
+        key: compact ? ValueKey(form.step) : _scrollKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -415,7 +411,9 @@ class _QuestionnaireBodyState extends State<_QuestionnaireBody> {
 }
 
 class _BottomActions extends StatelessWidget {
-  const _BottomActions({super.key, required this.form});
+  const _BottomActions({required this.form, required this.skipLabel});
+
+  final String skipLabel;
 
   final OnboardingQuestionnaireFormChangeNotifier form;
 
@@ -429,9 +427,7 @@ class _BottomActions extends StatelessWidget {
         Margins.spacing_base,
         Margins.spacing_base,
       ),
-      // A11y 10.2 (audit RAAM du 15/10/2026) : les boutons sont recréés à chaque étape. TalkBack ne suit le focus
-      // demandé (titre de la nouvelle étape, AutoFocusA11y) que si l'élément qu'il lisait disparaît ; sinon il restait
-      // sur « Continuer », désactivé à l'étape suivante.
+      // A11y 10.2 : le bouton de l'ancienne étape perd son focus lors de son remplacement.
       child: Column(
         key: ValueKey(form.step),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -445,7 +441,7 @@ class _BottomActions extends StatelessWidget {
           const SizedBox(height: Margins.spacing_s),
           Center(
             child: DsfrButton(
-              label: Strings.onboardingQuestionnaireSkip,
+              label: skipLabel,
               variant: DsfrButtonVariant.tertiaryWithoutBorder,
               size: DsfrComponentSize.lg,
               onPressed: () => form.skipStep(),
@@ -474,7 +470,10 @@ class _BottomActions extends StatelessWidget {
 }
 
 class _StepContent extends StatelessWidget {
+  final bool isCejOnboarding;
+
   const _StepContent({
+    required this.isCejOnboarding,
     required this.step,
     required this.form,
     required this.communesRepository,
@@ -496,8 +495,14 @@ class _StepContent extends StatelessWidget {
         communesRepository: communesRepository,
         isHabitation: true,
       ),
-      OnboardingQuestionnaireStep.situation => OnboardingQuestionnaireSituationStep(form: form),
-      OnboardingQuestionnaireStep.objectifs => OnboardingQuestionnaireObjectifsStep(form: form),
+      OnboardingQuestionnaireStep.situation => OnboardingQuestionnaireSituationStep(
+        form: form,
+        showBadge: isCejOnboarding,
+      ),
+      OnboardingQuestionnaireStep.objectifs => OnboardingQuestionnaireObjectifsStep(
+        form: form,
+        showBadge: isCejOnboarding,
+      ),
       OnboardingQuestionnaireStep.domaine => OnboardingQuestionnaireDomaineStep(
         form: form,
       ),
@@ -506,9 +511,7 @@ class _StepContent extends StatelessWidget {
         communesRepository: communesRepository,
         isHabitation: false,
       ),
-      OnboardingQuestionnaireStep.freins => OnboardingQuestionnaireFreinsStep(
-        form: form,
-      ),
+      OnboardingQuestionnaireStep.freins => OnboardingQuestionnaireFreinsStep(form: form),
       OnboardingQuestionnaireStep.loader => const SizedBox.shrink(),
     };
   }

@@ -10,8 +10,10 @@ class _PassEmploiStrings {
   static String suppressionAccountLabel = "Supprimer mon compte de l’application pass emploi";
   static String warningInformationParagraph1 =
       "En supprimant votre compte de l’application pass emploi, vous perdrez définitivement toutes les données présentes sur l’application :";
+  static String suppressionDonneesIntroduction =
+      "En supprimant vos données de l’application pass emploi, vous perdrez définitivement toutes les données présentes sur l’application :";
   static String warningInformationParagraph2 =
-      "La suppression de votre compte sur l’application pass emploi n'entraîne pas la suppression de votre accompagnement.";
+      "La suppression de votre compte sur l’application pass emploi n’entraîne pas la suppression de votre accompagnement.";
   static String accountDeletionSuccess = "Votre compte a bien été supprimé de l’application pass emploi";
   static String modeDemoExplicationPremierPoint3 = " l’application pass emploi utilisée par vos bénéficiaires.";
   static String legalNoticeUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/pass_emploi_mentions_legales";
@@ -24,20 +26,23 @@ class _PassEmploiStrings {
 }
 
 class _CejStrings {
-  static String appName = "CEJ";
+  static String appName = "1J1S";
+  static String splashAppName = "1jeune 1solution";
   static String logoDescription = "Contrat d'Engagement Jeune";
   static String shouldInformConseiller =
       "En cas d’imprévu, il est important de prévenir ton conseiller. Tu peux le contacter via la messagerie de l’application";
-  static String suppressionAccountLabel = "Supprimer mon compte de l’application CEJ";
+  static String suppressionAccountLabel = "Supprimer mon compte de l’application 1jeune1solution";
   static String warningInformationParagraph1 =
-      "En supprimant ton compte de l’application CEJ, tu perdras définitivement toutes les données présentes sur l’application :";
+      "En supprimant ton compte de l’application 1jeune1solution, tu perdras définitivement toutes les données présentes sur l’application :";
+  static String suppressionDonneesIntroduction =
+      "En supprimant tes données de l’application 1jeune1solution, tu perdras définitivement toutes les données présentes sur l’application :";
   static String warningInformationParagraph2 =
-      "La suppression de ton compte sur l’application CEJ n'entraîne pas la suppression de ton accompagnement.";
-  static String accountDeletionSuccess = "Ton compte a bien été supprimé de l’application CEJ";
-  static String modeDemoExplicationPremierPoint3 = " l’application CEJ utilisée par vos bénéficiaires.";
+      "La suppression de ton compte sur l’application 1jeune1solution n’entraîne pas la suppression de ton accompagnement.";
+  static String accountDeletionSuccess = "Ton compte a bien été supprimé de l’application 1jeune1solution";
+  static String modeDemoExplicationPremierPoint3 = " l’application 1jeune1solution utilisée par vos bénéficiaires.";
   static String legalNoticeUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_mentions_legales";
   static String privacyPolicyUrl =
-      "https://travail-emploi.gouv.fr/application-contrat-dengagement-jeune-cej-traitement-des-donnees-personnelles";
+      "https://www.francetravail.fr/informations/informations-legales-et-conditio/protection-des-donnees-personnel.html";
   static String termsOfServiceUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_conditions_generales";
   static String accessibilityUrl = "https://doc.pass-emploi.beta.gouv.fr/legal/mobile_accessibilite_application";
 }
@@ -47,6 +52,7 @@ class Strings {
 
   // Common
   static String appName = Brand.isCej() ? _CejStrings.appName : _PassEmploiStrings.appName;
+  static String splashAppName = Brand.isCej() ? _CejStrings.splashAppName : _PassEmploiStrings.appName;
   static String error = "Une erreur s’est produite";
   static String retry = "Réessayer";
   static String logoDescription = Brand.isCej() ? _CejStrings.logoDescription : _PassEmploiStrings.logoDescription;
@@ -199,19 +205,68 @@ class Strings {
   static String softUpdateBottomSheetClose = "Plus tard";
 
   // First Launch Onboarding
+  static String firstLaunchOnboardingTitle = "1jeune\n1solution";
   static String firstLaunchOnboardingTagline = "Tes envies,\ntes projets,\ntes solutions.";
   static String firstLaunchOnboardingDescription =
-      "L'app des 15-25 ans qui t'accompagne dans tous tes projets : études, emploi, logement, mobilité, santé, loisirs et bien plus";
+      "L'app des 15-30 ans qui t'accompagne dans tous tes projets : études, emploi, logement, mobilité, santé, loisirs et bien plus";
 
-  static String firstLaunchOnboardingCardTitle1 =
-      "Des suggestions d’actions personnalisées pour démarrer selon tes objectifs";
-  static String firstLaunchOnboardingCardTitle2 = "Des offres d’emploi et des événements adaptés à ton projet";
-  static String firstLaunchOnboardingCardTitle3 = "Echange avec ton conseiller pour t’aider";
+  static const onboardingService = "1jeune1solution";
+  static String onboardingPage(int number, int total) => "Page $number sur $total";
+  static const onboardingActionsTitle = "Des pistes\nd’actions";
+  static const onboardingActionsHighlight = "pour avancer.";
+  static const onboardingActionsDescription =
+      "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingPermis = "Je me renseigne sur les aides au permis";
+  static const onboardingMetier = "Je découvre un métier qui me plaît";
+  static const onboardingCv = "Je prépare mon CV pour postuler";
+  static const onboardingAidesTitle = "Les aides\nauxquelles";
+  static const onboardingAidesHighlight = "tu as droit.";
+  static const onboardingAidesDescription =
+      "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDisponibles = "Aides dispo";
+  static const onboardingLogement = "Logement";
+  static const onboardingMobilite = "Mobilité";
+  static const onboardingSante = "Santé";
+  static const onboardingRepas = "Repas";
+  static const onboardingOffresTitle = "Des offres\nprès de";
+  static const onboardingOffresHighlight = "chez toi.";
+  static const onboardingOffresDescription =
+      "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresCarteA11y =
+      "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
+  static const onboardingToi = "Toi";
+  static const onboardingCdi = "CDI · 3 km";
+  static const onboardingAlternance = "Alternance · 5 km";
+  static const onboardingSalon = "Salon · 2 km";
+  static const onboardingConseillerTitle = "Déjà accompagné ?";
+  static const onboardingConseillerHighlight = "Retrouve ton\nconseiller.";
+  static const onboardingConseillerDescription =
+      "Écris à ton conseiller France Travail ou Mission Locale, directement dans l’app.";
+  static const onboardingConseillere = "Samia, ta conseillère";
+  static const onboardingMessageConseillere = "Salut Léa ! J’ai vu ta piste sur l’alternance. On en parle jeudi ?";
+  static const onboardingReponse = "Oui, carrément !";
+  static const onboardingJeudi = "Jeudi · 14h";
+  static const onboardingAgenda = "Ajouté à ton agenda";
+
+  static const onboardingPromesseTitle = "On te prépare";
+  static const onboardingPromesseHighlight = "des pistes d’actions.";
+  static String onboardingQuestions(int count) => "$count questions";
+  static const onboardingDuree = "Environ 2 min";
+  static const onboardingPromesseSituation = "Tu nous dis où tu en es";
+  static const onboardingPromesseSituationDetail = "Ta situation, ce que tu cherches, tes difficultés.";
+  static const onboardingPromesseActions = "On te propose des pistes d’actions";
+  static const onboardingPromesseActionsDetail = "Adaptées à ta situation, près de chez toi.";
+  static const onboardingPromesseChoix = "Tu choisis celles que tu fais";
+  static const onboardingPromesseChoixInvite = "Coche-les quand c’est fait pour suivre tes progrès.";
+  static const onboardingPromesseChoixAccompagne =
+      "Coche-les quand c’est fait : elles vont dans ton agenda et ton conseiller est prévenu.";
+  static const onboardingPromessePlusTard = "Tu peux choisir « Plus tard » si tu ne sais pas.";
+  static const onboardingPromesseCommencer = "Commencer le questionnaire";
 
   // Entree
   static String republiqueFrancaise = "République Française, liberté, égalité, fraternité";
   static String askAccount = "Demander un compte";
-  static String loginChooseAccountTitle = "Choisis un compte";
+  static String loginChooseAccountTitle = "Choisis ton compte.";
   static String loginChooseAccountDescription =
       "Si tu disposes de plusieurs accès, sélectionne l'organisme qui t'accompagne actuellement.";
   static String loginPassEmploiTitle = "Bienvenue";
@@ -335,6 +390,9 @@ class Strings {
   static String loginGenericErrorDescription = Brand.isPassEmploi()
       ? "Réessayez plus tard. Si le problème persiste, vous pouvez contacter votre conseiller."
       : "Réessaie plus tard. Si le problème persiste, tu peux contacter ton conseiller.";
+
+  // Un invité n'a pas de conseiller : le mode invité n'existe que pour le CEJ, d'où le tutoiement.
+  static String loginGenericErrorDescriptionInvite = "Réessaie plus tard.";
   static String loginPoleEmploi = "France Travail";
   static String loginMissionLocale = "Mission Locale";
   static String loginAction = "Se connecter";
@@ -360,19 +418,20 @@ class Strings {
   static String onboardingQuestionnaireLogoutConfirm = logoutAction;
   static String onboardingQuestionnaireLogoutCancel = "Continuer le questionnaire";
   static String onboardingQuestionnaireContinue = "Continuer";
+  static const onboardingQuestionnairePlusTard = "Plus tard";
+  static const onboardingQuestionnaireIndispensable = "Indispensable pour tes suggestions";
   static String onboardingQuestionnaireSkip = "Passer cette étape";
   static String onboardingQuestionnaireStepOf(int current, int total) => "Étape $current sur $total";
 
   static String onboardingQuestionnairePrenomTitle = "Ton prénom";
-  static String onboardingQuestionnairePrenomSubtitle =
-      "Juste ton prénom, pour te parler normalement. Rien d'autre. 🙂";
+  static String onboardingQuestionnairePrenomSubtitle = "D'abord, faisons connaissance ! Comment tu t'appelles ? 🙂";
   static String onboardingQuestionnairePrenomLabel = "Ton prénom";
 
   static String onboardingQuestionnaireBirthdateTitle = "Ta date de naissance";
   static String onboardingQuestionnaireBirthdateGreeting(String? prenom) {
     final trimmed = prenom?.trim() ?? '';
-    if (trimmed.isEmpty) return "Salut ! L'app est réservée aux 15-25 ans.";
-    return "Salut $trimmed ! L'app est réservée aux 15-25 ans.";
+    if (trimmed.isEmpty) return "Salut ! L'app est réservée aux 15-30 ans.";
+    return "Salut $trimmed ! L'app est réservée aux 15-30 ans.";
   }
 
   static String onboardingQuestionnaireBirthdateSubtitle =
@@ -384,7 +443,7 @@ class Strings {
   static String onboardingQuestionnaireBirthdateHint = "Exemple : 05 03 2006";
   static String onboardingQuestionnaireBirthdateInvalid = "Cette date n'existe pas. Exemple : 05 03 2006";
   static String onboardingQuestionnaireUnderAgeTitle = "Reviens dans quelque temps\u{00A0}!";
-  static String onboardingQuestionnaireUnderAgeDescription = "Cette appli est destinée aux jeunes de 15 à 25 ans.";
+  static String onboardingQuestionnaireUnderAgeDescription = "Cette appli est destinée aux jeunes de 15 à 30 ans.";
   static String onboardingQuestionnaireUnderAgeNoticeTitle = "Encore un peu de patience";
   static String onboardingQuestionnaireUnderAgeNoticeDescription =
       "Tu pourras l’utiliser dès tes 15 ans. À très vite pour explorer tes pistes ensemble\u{00A0}!";
@@ -466,6 +525,22 @@ class Strings {
     return "Les autres cases ont été décochées : $names";
   }
 
+  static const onboardingAnalyse = "Analyse en cours";
+  static const onboardingRecherche = "On cherche des suggestions d’actions";
+  static String onboardingActionsCourtes(int count) => switch (count) {
+    0 => "Des actions",
+    1 => "action",
+    _ => "actions",
+  };
+  static String onboardingSuggestionsTrouvees(int count) =>
+      count == 1 ? "suggestion d’action trouvée" : "suggestions d’actions trouvées";
+  static const onboardingPourToi = "pour toi.";
+  static const onboardingTri = "Encore quelques secondes : on les trie pour que les plus utiles arrivent en premier.";
+  static const onboardingRechercheLocale = "On cherche près de chez toi";
+  static const onboardingTriSuggestions = "On trie tes suggestions";
+  static const onboardingPreparationAccueil = "On prépare ton accueil";
+  static String onboardingQuestionnaireLoaderStepCurrentA11y(String step) => "$step, en cours";
+
   static String onboardingQuestionnaireLoaderTitle = "On construit tes suggestions d'actions";
   static String onboardingQuestionnaireLoaderSubtitle =
       "Quelques secondes le temps de croiser tes réponses avec nos solutions.";
@@ -496,6 +571,14 @@ class Strings {
     return "Bonjour\n$name 👋";
   }
 
+  static const inviteAccueilSuggestionsTitle = "Mes suggestions à explorer";
+  static const inviteAccueilSuggestionsSubtitle = "Voici des actions pour avancer sur chacun de tes objectifs.";
+  static const inviteAccueilPlanHelpTitle = "Comment ça marche ?";
+  static const inviteAccueilPlanHelpCheck = "Coche une action quand tu l’as faite.";
+  static const inviteAccueilPlanHelpProgress = "Tu vois tes progrès sur chaque objectif.";
+  static const inviteAccueilPlanHelpAgenda = "Elle s’ajoute à ton agenda.";
+  static const inviteAccueilPlanHelpConseiller = "Ton conseiller en est informé.";
+  static const inviteAccueilPlanHelpDelete = "Tu peux supprimer celles qui ne t’intéressent pas.";
   static String inviteAccueilPlanTitle = "Mes pistes à explorer";
   static String inviteAccueilPlanSubtitleComplet =
       "Voici nos suggestions d’actions. Coche-les au fur et à mesure de ton avancement, et supprime celles qui ne t'intéressent pas.";
@@ -578,6 +661,69 @@ class Strings {
     int total,
     String title,
   ) => "Étape $current sur $total, $title";
+
+  // Invité : être accompagné par une Mission Locale ou France Travail
+  static String etreAccompagneTitle = "Être accompagné";
+  static String etreAccompagneSubtitle = "Trouve une structure près de chez toi";
+  static String etreAccompagneCodePostalLabel = "Ton code postal";
+  static String etreAccompagneCodePostalHint = "Format attendu : 5 chiffres";
+  static String etreAccompagneCommuneLabel = "Ta commune";
+  static String etreAccompagneCodePostalChecking = "Vérification du code postal…";
+  static String etreAccompagneGeolocate = "Me géolocaliser";
+  static String etreAccompagneGeolocateError =
+      "Impossible de récupérer ta position. Réessaie ou saisis ton code postal.";
+  static String etreAccompagneStructureTitle = "Choisis quelle structure ?";
+  static String etreAccompagneMissionLocale = "Mission locale";
+  static String etreAccompagneFranceTravail = "France Travail";
+  static String etreAccompagneSubmit = "Voir les structures";
+  static String etreAccompagneErrorCodePostalFormat = "Saisis un code postal à 5 chiffres.";
+  static String etreAccompagneErrorCodePostalInconnu = "Aucune commune ne correspond à ce code postal.";
+  static String etreAccompagneErrorCodePostalVerification =
+      "Impossible de vérifier ce code postal. Vérifie ta connexion puis réessaie.";
+  static String etreAccompagneErrorCommuneChoice = "Choisis ta commune.";
+  static String etreAccompagneErrorA11y(String error) => "Erreur : $error";
+  static String etreAccompagneCommunesA11y(int count) =>
+      "$count communes ont ce code postal : choisis la tienne sous le champ.";
+  static String etreAccompagneGeolocatedA11y(String codePostal, String commune) =>
+      "Code postal trouvé : $codePostal, $commune";
+  static String etreAccompagneMissionLocaleSubtitle(String codePostal) => "pour le $codePostal";
+  static String etreAccompagneFranceTravailSubtitle(int count, String ville) =>
+      "$count ${count > 1 ? "structures" : "structure"} près de $ville";
+  static String etreAccompagneIntroMissionLocale =
+      "Cette Mission Locale peut t’accompagner dans tes démarches. Un conseiller pourra t’aider gratuitement.";
+  static String etreAccompagneIntroMissionLocaleSites(int count, String ville) =>
+      "${_nombreEnLettres(count)} sites reçoivent les jeunes de $ville. Pour être accompagné dans tes démarches, tu peux contacter celui de ton choix. Un conseiller pourra t’aider gratuitement.";
+  static String etreAccompagneIntroFranceTravail(int count) => count > 1
+      ? "Pour être accompagné dans tes démarches, tu peux contacter l’une de ces structures près de chez toi. Un conseiller pourra t’aider gratuitement."
+      : "Pour être accompagné dans tes démarches, tu peux contacter cette structure près de chez toi. Un conseiller pourra t’aider gratuitement.";
+  static String etreAccompagneLoadingA11y = "Recherche des structures en cours";
+  static String etreAccompagneLoadingError =
+      "Les structures n’ont pas pu être chargées. Vérifie ta connexion internet, puis réessaie.";
+  static String etreAccompagneEmptyTitle(String codePostal) => "Aucune structure trouvée pour le $codePostal";
+  static String etreAccompagneEmptyMissionLocale =
+      "Il n’y a pas de Mission Locale avec ce code postal. Essaie avec le code postal d’une grande ville proche de chez toi.";
+  static String etreAccompagneEmptyFranceTravail =
+      "Il n’y a pas d’agence France Travail avec ce code postal. Essaie avec le code postal d’une grande ville proche de chez toi.";
+  static String etreAccompagneModifierRecherche = "Modifier ma recherche";
+  static String etreAccompagne3949Title = "Contacte un conseiller";
+  static String etreAccompagne3949Body = "pour des réponses précises et personnalisées sur ta situation.";
+  static String etreAccompagne3949Horaires =
+      "Du lundi au vendredi, de 8h30 à 16h30. Service gratuit + prix d’un appel.";
+  static String etreAccompagne3949Numero = "3949";
+  static String etreAccompagneCall(String telephone) => "Appelle le $telephone";
+  static String etreAccompagneCallA11y(String telephone, String structure) => "Appelle le $telephone, $structure";
+  static String etreAccompagneItineraire = "Voir l’itinéraire";
+  static String etreAccompagneItineraireA11y(String structure) => "Voir l’itinéraire vers $structure";
+  static String etreAccompagneAdresseA11y(String adresse) => "Adresse : $adresse";
+  static String etreAccompagneHorairesA11y(String horaires) => "Horaires : $horaires";
+
+  static String _nombreEnLettres(int count) => switch (count) {
+    2 => "Deux",
+    3 => "Trois",
+    4 => "Quatre",
+    5 => "Cinq",
+    _ => "$count",
+  };
 
   // Card and subcomponents
   static const String emploiTag = "Offre d’emploi";
@@ -782,7 +928,7 @@ class Strings {
   static const String userActionSubtitleStep1 = 'Choisis une catégorie';
 
   static const String userActionSubtitleStep2 = 'Sélectionne une action (obligatoire)';
-  static const String userActionTitleTextfieldStep2 = '*Nommer mon action';
+  static const String userActionTitleTextfieldStep2 = 'Nommer mon action (obligatoire)';
   static const String userActionDescriptionTextfieldStep2 = 'Décrire mon action';
   static const String userActionDescriptionDescriptionfieldStep2 =
       'Ajouter des détails pour que ton conseiller puisse valider ton action.';
@@ -1040,7 +1186,6 @@ class Strings {
   static String cannotFinishActionInFuture = "On ne peut pas terminer une action dans le futur.";
 
   // User action done bottom sheet
-  static String userActionDoneBottomSheetTitle = "Quand as-tu terminé l'action ?";
   static String updateActionConfirmation = "La mise à jour de ton action a bien été prise en compte";
 
   // Update user action
@@ -1478,6 +1623,13 @@ class Strings {
   static String genericError = Brand.isPassEmploi()
       ? "Une erreur est survenue. Veuillez réessayer"
       : "Une erreur est survenue. Réessaie";
+  static String tooManyRequestsError = Brand.isPassEmploi()
+      ? "Une erreur est survenue suite à de nombreuses requêtes. Réessayez dans quelques minutes."
+      : "Une erreur est survenue suite à de nombreuses requêtes. Réessaie dans quelques minutes.";
+  static String tooManyRequestsTitle = "Trop de requêtes";
+  static String tooManyRequestsDescription = Brand.isPassEmploi()
+      ? "Réessayez dans quelques minutes."
+      : "Réessaie dans quelques minutes.";
   static String genericCreationError = Brand.isPassEmploi()
       ? "Erreur lors de la création. Veuillez réessayer"
       : "Erreur lors de la création. Réessaie";
@@ -1650,34 +1802,78 @@ class Strings {
       : "Autorise le partage pour permettre au conseiller d’avoir un suivi de ton activité.";
   static String warning = "Attention";
   static String suppressionButtonLabel = "Supprimer mon compte";
+  static String suppressionDonneesButtonLabel = "Supprimer mes données";
   static String warningInformationParagraph1 = Brand.isCej()
       ? _CejStrings.warningInformationParagraph1
       : _PassEmploiStrings.warningInformationParagraph1;
+  static String suppressionDonneesIntroduction = Brand.isCej()
+      ? _CejStrings.suppressionDonneesIntroduction
+      : _PassEmploiStrings.suppressionDonneesIntroduction;
   static String warningInformationParagraph2 = Brand.isCej()
       ? _CejStrings.warningInformationParagraph2
       : _PassEmploiStrings.warningInformationParagraph2;
   static String warningInformationPoleEmploi = Brand.isPassEmploi()
       ? "Vos démarches et rendez-vous seront toujours disponibles dans votre portail France Travail."
       : "Tes démarches et rendez-vous seront toujours disponibles dans ton portail France Travail.";
-  static List<String> warningPointsMilo = [
-    "tes actions",
-    "tes messages avec ton conseiller",
-    "tes rendez-vous",
-    "tes recherches et offres sauvegardées",
-  ];
-
-  static List<String> warningPointsPoleEmploi = Brand.isPassEmploi()
+  static List<String> warningPointsMilo = Brand.isPassEmploi()
       ? [
-          "vos messages avec votre conseiller",
-          "vos recherches et offres sauvegardées",
+          "Vos suggestions d’actions",
+          "Vos réponses au questionnaire",
+          "Vos actions",
+          "Vos messages avec votre conseiller",
+          "Vos rendez-vous",
+          "Vos alertes et offres suivies",
         ]
       : [
-          "tes messages avec ton conseiller",
-          "tes recherches et offres sauvegardées",
+          "Tes suggestions d’actions",
+          "Tes réponses au questionnaire",
+          "Tes actions",
+          "Tes messages avec ton conseiller",
+          "Tes rendez-vous",
+          "Tes alertes et offres suivies",
+        ];
+
+  static List<String> warningPointsFtAccompagne = Brand.isPassEmploi()
+      ? [
+          "Vos suggestions de démarches",
+          "Vos réponses au questionnaire",
+          "Vos messages avec votre conseiller",
+          "Vos recherches et offres sauvegardées",
+        ]
+      : [
+          "Tes suggestions de démarches",
+          "Tes réponses au questionnaire",
+          "Tes messages avec ton conseiller",
+          "Tes recherches et offres sauvegardées",
+        ];
+
+  static List<String> warningPointsFtNonAccompagne = Brand.isPassEmploi()
+      ? [
+          "Vos suggestions de démarches",
+          "Vos réponses au questionnaire",
+          "Vos alertes et offres suivies",
+        ]
+      : [
+          "Tes suggestions de démarches",
+          "Tes réponses au questionnaire",
+          "Tes alertes et offres suivies",
+        ];
+
+  static List<String> warningPointsInvite = Brand.isPassEmploi()
+      ? [
+          "Vos suggestions d’actions",
+          "Vos réponses au questionnaire",
+          "Vos alertes et offres suivies",
+        ]
+      : [
+          "Tes suggestions d’actions",
+          "Tes réponses au questionnaire",
+          "Tes alertes et offres suivies",
         ];
   static String lastWarningBeforeSuppression = Brand.isPassEmploi()
-      ? "Tapez le mot “supprimer” pour confirmer la suppression de votre compte (majuscules et minuscules acceptées)."
-      : "Tape le mot “supprimer” pour confirmer la suppression de ton compte (majuscules et minuscules acceptées).";
+      ? "Tapez “supprimer” en minuscules pour confirmer la suppression de votre compte."
+      : "Tape “supprimer” en minuscules pour confirmer la suppression de ton compte.";
+  static String confirmationLabel = "Confirmation";
   static String mandatorySuppressionLabelError = Brand.isPassEmploi()
       ? "Champ invalide. Vérifiez que vous avez bien tapé “supprimer”."
       : "Champ invalide. Vérifie que tu as bien tapé “supprimer”.";
@@ -1692,8 +1888,8 @@ class Strings {
   static String ratingAppSubtitle = Brand.isPassEmploi()
       ? "Votre retour fait évoluer l’appli"
       : "Ton retour fait évoluer l’appli";
-  static String contactTeamLabel = "Contacter l’équipe";
-  static String contactTeamSubtitle = "Une question, un souci ?";
+  static String contactTeamLabel = "Signaler un problème technique";
+  static String contactTeamSubtitle = "Un souci sur l’application ?";
 
   // Notifications settings
   static const String notificationsSettingsSubtitle = "Recevoir des notifications pour les événements suivants :";
@@ -1744,9 +1940,9 @@ class Strings {
 
   // contact page
   static String contactConseilsDepartementaux = "Conseil départemental";
-  static String contactPageTitle = "Contacter l’équipe";
+  static String contactPageTitle = "Signaler un problème technique";
   static String contactPageBody1 = Brand.isCej()
-      ? "L’équipe technique de l’application CEJ est en charge du développement de l’application."
+      ? "L’équipe technique de l’application 1jeune1solution est en charge du développement de l’application."
       : "L’équipe technique de l’application pass emploi est en charge du développement de l’application.";
   static String contactPageBody2 = Brand.isPassEmploi() ? "Contactez-nous pour :" : "Contacte-nous pour :";
   static String contactPageBody3 = Brand.isCej()
@@ -1755,10 +1951,10 @@ class Strings {
   static String contactPageBodyBullet1 = "Un problème sur l’application";
   static String contactPageBodyBullet2 = "Une suggestion d’évolution";
   static String contactPageBodyBullet3 = "Toute autre remarque";
-  static String contactPageButton = "Contacter l'équipe";
+  static String contactPageButton = "Envoyer un e-mail";
 
   static String objetPriseDeContact(Brand brand) => brand.isCej
-      ? "Prise de contact avec l’équipe de l’application du CEJ"
+      ? "Prise de contact avec l’équipe de l’application 1jeune1solution"
       : "Prise de contact avec l’équipe de l’application pass emploi";
   static String corpsPriseDeContact = Brand.isPassEmploi()
       ? "Décrivez-nous votre problème ou vos suggestions d’évolution : "
@@ -1870,7 +2066,7 @@ class Strings {
   static String supportMail = "support@pass-emploi.beta.gouv.fr";
 
   static String ratingEmailObject(Brand brand) =>
-      brand.isCej ? "Mon avis sur l’application du CEJ" : "Mon avis sur l’application pass emploi";
+      brand.isCej ? "Mon avis sur l’application 1jeune1solution" : "Mon avis sur l’application pass emploi";
 
   static String contentSupportMail = "Aide-nous à améliorer l’application en nous donnant ton avis :\n";
 
@@ -2032,7 +2228,7 @@ class Strings {
 
   // CGU
   static String cguNeverAcceptedTitle = Brand.isCej()
-      ? "Bienvenue sur l’application du CEJ"
+      ? "Bienvenue sur l’application 1jeune1solution"
       : "Bienvenue sur l’application pass emploi";
   static String cguUpdateRequiredTitle = "Mise à jour des Conditions Générales d'Utilisation (CGU)";
   static List<String> cguNeverAcceptedDescription = Brand.isPassEmploi()
@@ -2053,18 +2249,21 @@ class Strings {
   static List<String> cguUpdateRequiredDescription = [
     "Nous avons mis à jour nos CGU le ",
     ". L’utilisation de notre service est soumise à l’acceptation préalable de nos ",
-    "CGU.",
+    "Conditions Générales d’Utilisation",
     "\n\nPoints clés de la mise à jour :\n",
   ];
-  static String cguNeverAcceptedSwitch = "J’ai lu et j’accepte les Conditions Générales d’Utilisation";
-  static String cguUpdateRequiredSwitch = "J’ai lu et j’accepte les nouvelles CGU";
+  static String cguNeverAcceptedSwitch = "J’ai lu et j’accepte les";
+  static String cguUpdateRequiredSwitch = "J’ai lu et j’accepte les nouvelles";
+  static String cguSwitchLink = "Conditions Générales d’Utilisation";
   static String cguSwitchError = Brand.isPassEmploi()
       ? "Acceptez les Conditions Générales d’Utilisation pour utiliser l’application."
       : "Accepte les Conditions Générales d’Utilisation pour utiliser l’application.";
   static String cguAccept = "Valider";
   static String cguRefuse = "Refuser et se déconnecter";
+  static String cguInviteRefusalNotice = "Si tu n’acceptes pas, nous ne gardons pas tes informations.";
 
-  static String cguSwitchLabel(bool accepted) => accepted ? "Refuser les cgu" : "Accepter les cgu";
+  /// Nom de l'interrupteur pour les lecteurs d'écran : la phrase visible et son lien, en entier.
+  static String cguSwitchSemanticsLabel(String switchLabel) => "$switchLabel $cguSwitchLink";
 
   // In-app feedback
   static String feedbackBad = "Pas d’accord";
@@ -2080,6 +2279,7 @@ class Strings {
 
   // centre de notifications
   static String notificationsCenterTooltip = "Centre de notifications";
+  static String notificationsCenterWithNewA11y = "$notificationsCenterTooltip, nouvelles notifications";
   static String notificationsCenterTitle = "Notifications";
   static String notificationsCenterError = "Erreur lors de la récupération des notifications";
   static String notificationsCenterEmptyTitle = Brand.isPassEmploi()
@@ -2087,8 +2287,6 @@ class Strings {
       : "Tu n’as pas de nouvelle notification.";
 
   // a11y
-  static String selectedRadioButton = "Sélectionné";
-  static String unselectedRadioButton = "Non sélectionné";
 
   static String deleteSelection = "Supprimer la sélection";
 
@@ -2160,7 +2358,6 @@ class Strings {
   static const String sentimentNeutral = "Emoticone neutre";
   static const String sentimentSatisfied = "Emoticone plutôt d’accord";
   static const String mood = "Emoticone d’accord";
-  static const String emptyDate = "Aucune date sélectionnée";
   static String feedbackCommentaire = Brand.isPassEmploi()
       ? "Dites-nous pourquoi vous avez attribué cette note\u{00A0}?"
       : "Dis-nous pourquoi tu as attribué cette note\u{00A0}?";
@@ -2185,6 +2382,15 @@ class Strings {
   static String autoInscriptionConfirmation(String eventTitle) =>
       "Ton inscription à l’événement $eventTitle est confirmée";
   static String autoInscriptionContent = "Bravo pour ton engagement !";
+  static String autoInscriptionConflitHoraireTitre = "Tu ne peux pas t’inscrire à cet événement";
+  static String autoInscriptionConflitHoraireDescription = "Tu as déjà un événement à cette heure-là.";
+  static String autoInscriptionConflitHoraireDescriptionAvecEvenement(
+    String titre,
+    String date,
+    String heureDebut,
+    String heureFin,
+  ) => "L’événement « $titre » est déjà prévu le $date de $heureDebut à $heureFin.";
+  static String voirMonAgenda = "Voir mon agenda";
 
   // Suivi des offres
   static String offreSuivieBottomSheetTitle = Brand.isPassEmploi()

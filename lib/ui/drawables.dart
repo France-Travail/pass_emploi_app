@@ -1,14 +1,10 @@
-import 'package:pass_emploi_app/models/brand.dart';
-
 class Drawables {
   Drawables._();
 
   static const String _assets = "assets/";
   static const String _svg = ".svg";
 
-  static String appLogo = Brand.isCej()
-      ? "${_assets}logo_app_cej$_svg"
-      : "${_assets}logo_app_brsa$_svg";
+  static String appLogo = "${_assets}logo_app_brsa$_svg";
 
   static String badge = "${_assets}ic_badge$_svg";
 
@@ -17,6 +13,19 @@ class Drawables {
       "${_assets}logo_mission_locale_title.webp";
   static String franceTravailLogoTitle =
       "${_assets}logo_france_travail_title.webp";
+
+  static const onboardingBasRose = "assets/illustrations/onboarding_bas_rose.svg";
+  static const onboardingBasVert = "assets/illustrations/onboarding_bas_vert.svg";
+  static const onboardingHachures = "assets/illustrations/onboarding_hachures.svg";
+  static const onboardingHautRose = "assets/illustrations/onboarding_haut_rose.svg";
+  static const onboardingHautVert = "assets/illustrations/onboarding_haut_vert.svg";
+  static const onboardingPoints = "assets/illustrations/onboarding_points.svg";
+  static const onboardingPosition = "assets/illustrations/onboarding_position.png";
+  static const onboardingVague = "assets/illustrations/onboarding_vague.svg";
+  static const onboardingZone = "assets/illustrations/onboarding_zone.svg";
+  static const questionnaireAnalyse = "assets/illustrations/questionnaire_analyse.svg";
+  static const questionnaireIndispensable = "assets/illustrations/questionnaire_indispensable.svg";
+  static const questionnairePoints = "assets/illustrations/questionnaire_points.svg";
 
   static String blocMarqueLight = "${_assets}dsfr/bloc_marque_light.svg";
   static String blocMarqueDark = "${_assets}dsfr/bloc_marque_dark.svg";

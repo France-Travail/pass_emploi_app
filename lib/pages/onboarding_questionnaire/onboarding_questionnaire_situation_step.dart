@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_badge.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
 
 class OnboardingQuestionnaireSituationStep extends StatefulWidget {
-  const OnboardingQuestionnaireSituationStep({super.key, required this.form});
+  const OnboardingQuestionnaireSituationStep({super.key, required this.form, this.showBadge = false});
 
   final OnboardingQuestionnaireFormChangeNotifier form;
+  final bool showBadge;
 
   @override
   State<OnboardingQuestionnaireSituationStep> createState() => _OnboardingQuestionnaireSituationStepState();
@@ -85,24 +88,30 @@ class _OnboardingQuestionnaireSituationStepState extends State<OnboardingQuestio
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
+        if (widget.showBadge)
+          OnboardingQuestionnaireBadge.indispensable(question: Strings.onboardingQuestionnaireSituationTitle),
         const SizedBox(height: Margins.spacing_base),
         ...QuestionnaireSituation.values.map(
           (situation) => Padding(
             padding: const EdgeInsets.only(bottom: Margins.spacing_s),
-            child: DsfrRadioRichButton<QuestionnaireSituation>(
-              title: situation.label,
-              value: situation,
-              groupValue: form.draftSituation,
-              size: DsfrComponentSize.md,
-              isExpanded: true,
-              trailingIcon: OnboardingQuestionnaireEmojiIllustration(
-                emoji: situation.emoji,
-                backgroundColor: situation.illustrationColor,
+            // A11y 9.6 : chaque choix reprend la question de l'étape, affichée en titre.
+            child: GroupLabelSemantics(
+              groupLabel: Strings.onboardingQuestionnaireSituationTitle,
+              child: DsfrRadioRichButton<QuestionnaireSituation>(
+                title: situation.label,
+                value: situation,
+                groupValue: form.draftSituation,
+                size: DsfrComponentSize.md,
+                isExpanded: true,
+                trailingIcon: OnboardingQuestionnaireEmojiIllustration(
+                  emoji: situation.emoji,
+                  backgroundColor: situation.illustrationColor,
+                ),
+                // A11y 5.3 : choisir une réponse la sélectionne seulement ; on passe à la suite avec « Continuer ».
+                onChanged: (value) {
+                  if (value != null) form.updateSituation(value);
+                },
               ),
-              // A11y 5.3 : choisir une réponse la sélectionne seulement ; on passe à la suite avec « Continuer ».
-              onChanged: (value) {
-                if (value != null) form.updateSituation(value);
-              },
             ),
           ),
         ),

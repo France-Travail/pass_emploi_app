@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/models/offre_dto.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/push/push_notification_manager.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/actualite_mission_locale_repository.dart';
 import 'package:pass_emploi_app/repositories/auto_desinscription_repository.dart';
@@ -26,6 +27,7 @@ import 'package:pass_emploi_app/repositories/date_consultation_actualite_mission
 import 'package:pass_emploi_app/repositories/date_consultation_notification_repository.dart';
 import 'package:pass_emploi_app/repositories/date_consultation_offre_repository.dart';
 import 'package:pass_emploi_app/repositories/derniere_offre_consultee_repository.dart';
+import 'package:pass_emploi_app/repositories/cgu/cgu_repository.dart';
 import 'package:pass_emploi_app/repositories/details_jeune/details_jeune_repository.dart';
 import 'package:pass_emploi_app/repositories/developer_option_repository.dart';
 import 'package:pass_emploi_app/repositories/evenement_emploi/evenement_emploi_repository.dart';
@@ -64,6 +66,7 @@ import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/wrappers/connectivity_wrapper.dart';
 
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
+import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-IMPORT*/
 
 import 'dio_mock.dart';
@@ -97,6 +100,12 @@ class MockAuthAccessTokenRetriever extends Mock implements AuthAccessTokenRetrie
 class MockDetailsJeuneRepository extends Mock implements DetailsJeuneRepository {
   MockDetailsJeuneRepository() {
     when(() => get(any())).thenAnswer((_) async => null);
+  }
+}
+
+class MockCguRepository extends Mock implements CguRepository {
+  MockCguRepository() {
+    when(() => get(any(), isInvite: any(named: 'isInvite'))).thenAnswer((_) async => null);
   }
 }
 
@@ -268,6 +277,7 @@ class MockOnboardingRepository extends Mock implements OnboardingRepository {
 class MockRemoteConfigRepository extends Mock implements RemoteConfigRepository {
   MockRemoteConfigRepository() {
     when(() => maxRefreshFailuresBeforeLogout()).thenReturn(20);
+    when(() => tokenRefreshFirstPause()).thenReturn(Duration(seconds: 60));
     when(() => monSuiviPoleEmploiStartDateInMonths()).thenReturn(1);
     when(() => campagnesAccueil()).thenReturn([]);
     when(() => softUpdateVersion(isAndroid: any(named: 'isAndroid'))).thenReturn(null);
@@ -402,6 +412,17 @@ class MockOnboardingQuestionnaireRepository extends Mock implements OnboardingQu
   }
 }
 
+class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpRepository {
+  MockActionPlanHelpRepository() {
+    registerFallbackValue(mockUser());
+    when(
+      () => initializeGuestHistory(any(), restoredSession: any(named: 'restoredSession'), demoPlanId: any(named: 'demoPlanId')),
+    ).thenAnswer((_) async {});
+    when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
+    when(() => clearFirstCheck(any())).thenAnswer((_) async {});
+  }
+}
+
 class MockActionPlanRepository extends Mock implements ActionPlanRepository {
   MockActionPlanRepository() {
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
@@ -410,9 +431,14 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
       () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
-      () => generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+      () => generate(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        keepLocalProgress: any(named: 'keepLocalProgress'),
+      ),
     ).thenAnswer((_) async => null);
-    when(() => fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(() => fetch(any(), isCurrent: any(named: 'isCurrent'))).thenAnswer((_) async => ActionPlanFetchNotFound());
     when(() => fetchQuestionnaire(any(), any())).thenAnswer((_) async => null);
     when(() => getStoredPlan()).thenAnswer((_) async => null);
     when(() => getStoredPlanId()).thenAnswer((_) async => null);
@@ -432,5 +458,7 @@ class MockFonctionnalitesRepository extends Mock implements FonctionnalitesRepos
 }
 
 class MockRepriseCompteInviteRepository extends Mock implements RepriseCompteInviteRepository {}
+
+class MockStructuresAccompagnementRepository extends Mock implements StructuresAccompagnementRepository {}
 
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-DECLARATION*/

@@ -74,7 +74,11 @@ class ModeDemoCommunesRepository extends CommunesRepository {
   Future<List<QuestionnaireCommune>> searchByCodePostal(String codePostal, {int limit = 8}) async => [modeDemoCommune];
 
   @override
-  Future<QuestionnaireCommune?> findByCoordinates({required double latitude, required double longitude}) async {
+  Future<QuestionnaireCommune?> findByCoordinates({
+    required double latitude,
+    required double longitude,
+    bool preferArrondissement = false,
+  }) async {
     return modeDemoCommune;
   }
 }

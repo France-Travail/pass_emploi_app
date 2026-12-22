@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revue technique mobile"
+  short_description: "Challenger une PR avec des scénarios de régression"
+  default_prompt: "$revue-technique Relis cette PR et tente de reproduire les risques sans modifier la branche."

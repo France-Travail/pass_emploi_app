@@ -25,6 +25,15 @@ class TokenRefreshGenericErrorAction {
       'TokenRefreshFailedAction(consecutive: $consecutiveFailures)';
 }
 
+class TokenRefreshTemporarilyRefusedAction {
+  final DateTime retryNotBefore;
+
+  TokenRefreshTemporarilyRefusedAction(this.retryNotBefore);
+
+  @override
+  String toString() => 'TokenRefreshTemporarilyRefusedAction(retryNotBefore: $retryNotBefore)';
+}
+
 class LoginRequestAction {}
 
 class LoginLoadingAction {}
@@ -39,11 +48,14 @@ class LoginSuccessAction {
 
 class LoginFailureAction {
   final String message;
+  final LoginMode? mode;
 
-  LoginFailureAction(this.message);
+  LoginFailureAction(this.message, {this.mode});
 }
 
 class LoginWrongDeviceClockAction {}
+
+class LoginTooManyRequestsAction {}
 
 class NotLoggedInAction {}
 

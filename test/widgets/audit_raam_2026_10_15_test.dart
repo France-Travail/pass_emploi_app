@@ -47,16 +47,27 @@ void main() {
 
       final field = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
       expect(field.flagsCollection.isTextField, isTrue);
-      expect(field.label, contains(Strings.lastWarningBeforeSuppression));
+      expect(field.label, contains(Strings.confirmationLabel));
       expect(field.label, contains(Strings.mandatorySuppressionLabelError));
       semantics.dispose();
     });
 
-    testWidgets('A11y 7.1 : « Attention » est le titre de la fenêtre', (tester) async {
+    testWidgets('A11y 7.1 : « Attention » est restitué comme un texte simple, pas comme un titre', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester);
 
-      expect(tester.getSemantics(find.text(Strings.warning)), isSemantics(isHeader: true));
+      final warning = tester.getSemantics(find.text(Strings.warning)).getSemanticsData();
+      expect(warning.label, Strings.warning);
+      expect(warning.headingLevel, 0);
+      semantics.dispose();
+    });
+
+    testWidgets('A11y 5.1 : la consigne lue précise que « supprimer » se tape en minuscules', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      final consigne = tester.getSemantics(find.text(Strings.lastWarningBeforeSuppression)).getSemanticsData();
+      expect(consigne.label, contains('“supprimer” en minuscules'));
       semantics.dispose();
     });
   });

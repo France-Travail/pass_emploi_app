@@ -20,6 +20,7 @@ import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/recherche/actions_recherche.dart';
 import 'package:pass_emploi_app/widgets/recherche/bloc_resultat_recherche.dart';
@@ -302,7 +303,10 @@ class _PageTitle extends StatelessWidget {
       ),
       child: AutoFocusA11y(
         child: Semantics(
-          header: true,
+          headingLevel: 1,
+          // A11y 10.2 : sans barre « Retour », le titre est le premier élément de l'écran, sur lequel TalkBack
+          // reboucle après le dernier : les critères repartent alors du haut.
+          onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
           child: Text(
             title,
             style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),
