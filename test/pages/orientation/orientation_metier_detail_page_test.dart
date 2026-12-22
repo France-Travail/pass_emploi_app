@@ -24,7 +24,8 @@ void main() {
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async =>
-                decision = await Navigator.of(context).push(OrientationMetierDetailPage.route(metier())),
+                decision = await Navigator.of(context)
+                    .push<DecisionProposition?>(OrientationMetierDetailPage.route(metier())),
             child: const Text("ouvrir"),
           ),
         ),

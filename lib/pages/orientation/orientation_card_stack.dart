@@ -161,7 +161,7 @@ class _DecisionBadge extends StatelessWidget {
           opacity: math.min(1.0, opacity * 3),
           child: DsfrBadge(
             label: towardsRight ? Strings.orientationJaime : Strings.orientationJePasse,
-            type: towardsRight ? DsfrBadgeType.success : DsfrBadgeType.info,
+            type: towardsRight ? DsfrBadgeType.success : DsfrBadgeType.information,
             size: DsfrComponentSize.sm,
             withIcon: true,
           ),
