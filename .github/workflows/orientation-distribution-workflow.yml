@@ -1,0 +1,261 @@
+name: Orientation Distribution - Mobile App
+
+on:
+  push:
+    branches: [feature/orientation]
+  workflow_dispatch:
+
+concurrency:
+  group: orientation-distribution
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-orientation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Environment Variables
+        uses: ./.github/actions/setvars
+        with:
+          varFilePath: ./.github/variables/myvars.env
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          cache: true
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install Firebase App Distribution CLI
+        run: |
+          curl -sL https://firebase.tools | bash
+
+      - name: Write Google configuration for Android
+        shell: bash
+        run: |
+          echo "$STAGING_GOOGLE_SERVICE_B64" | base64 --decode > android/app/google-services.json
+        env:
+          STAGING_GOOGLE_SERVICE_B64: ${{ secrets.STAGING_GOOGLE_SERVICE_B64 }}
+
+      - name: Write key properties
+        shell: bash
+        run: |
+          echo "$STAGING_KEY_PROPERTIES_B64" | base64 --decode > android/key.properties
+        env:
+          STAGING_KEY_PROPERTIES_B64: ${{ secrets.STAGING_KEY_PROPERTIES_B64 }}
+
+      - name: Write key store
+        shell: bash
+        run: |
+          mkdir android/keystore
+          echo "$STAGING_KEYSTORE_B64" | base64 --decode > android/keystore/passemploi.jks
+        env:
+          STAGING_KEYSTORE_B64: ${{ secrets.STAGING_KEYSTORE_B64 }}
+
+      - name: Write env
+        shell: bash
+        run: |
+          echo "$STAGING_RUNTIME_ENV_B64" | base64 --decode > env/.env.staging
+        env:
+          STAGING_RUNTIME_ENV_B64: ${{ secrets.STAGING_RUNTIME_ENV_B64 }}
+
+      - name: Set up Firebase Credentials
+        shell: bash
+        run: echo "$FIREBASE_CREDENTIALS_JSON" | base64 --decode > firebase-credentials.json
+        env:
+          FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
+
+      - name: Install Flutter dependencies
+        shell: bash
+        run: |
+          flutter pub get
+
+      # 8.8.8 distingue l'orientation de la POC (9.9.9). Le build number reste un timestamp
+      # (comme sur main) pour passer d'un build à l'autre sans erreur de downgrade.
+      - name: CEJ - Build Android apk
+        run: |
+          flutter build apk \
+          -t lib/cej_main.dart \
+          --flavor cejStaging \
+          --release \
+          --build-name=8.8.8 \
+          --build-number=$(date +%s)
+
+      - name: CEJ - Deploy Android apk to Firebase App Distribution
+        run: |
+          firebase appdistribution:distribute build/app/outputs/flutter-apk/app-cejstaging-release.apk \
+            --app "$CEJ_STAGING_ANDROID_APP_ID" \
+            --groups "$STAGING_FIREBASE_RELEASE_GROUPS" \
+            --release-notes "[ORIENTATION] ${GITHUB_SHA::7} - $HEAD_COMMIT_MESSAGE"
+        env:
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          GOOGLE_APPLICATION_CREDENTIALS: firebase-credentials.json
+          CEJ_STAGING_ANDROID_APP_ID: ${{ secrets.CEJ_STAGING_ANDROID_APP_ID }}
+          STAGING_FIREBASE_RELEASE_GROUPS: ${{ secrets.STAGING_FIREBASE_RELEASE_GROUPS }}
+
+  build-ios-orientation:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Environment Variables
+        uses: ./.github/actions/setvars
+        with:
+          varFilePath: ./.github/variables/myvars.env
+
+      - name: Write ssh gitlab private key
+        shell: bash
+        run: |
+          echo "$SSH_GITLAB_PRIVATE_KEY" > ~/.ssh/id_ed25519
+        env:
+          SSH_GITLAB_PRIVATE_KEY: ${{ secrets.SSH_GITLAB_PRIVATE_KEY }}
+
+      - name: ssh agent
+        shell: bash
+        run: |
+          chmod 600 ~/.ssh/id_ed25519
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+          ssh-keyscan -t rsa gitlab.com >> ~/.ssh/known_hosts
+
+      # Firebase Apple SDK 13 (Swift Package Manager) requires Xcode 26.2+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          cache: true
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Codemagic CLI tools
+        shell: bash
+        run: |
+          pip3 install codemagic-cli-tools
+
+      - name: Install Firebase App Distribution CLI
+        run: |
+          curl -sL https://firebase.tools | bash
+
+      - name: Write Google configuration for ios
+        shell: bash
+        run: |
+          mkdir -p ios/firebase-config/cejStaging
+          echo "$CEJ_STAGING_GOOGLE_SERVICE_IOS_B64" | base64 --decode > ios/firebase-config/cejStaging/GoogleService-Info.plist
+        env:
+          CEJ_STAGING_GOOGLE_SERVICE_IOS_B64: ${{ secrets.CEJ_STAGING_GOOGLE_SERVICE_IOS_B64 }}
+
+      - name: Write env
+        shell: bash
+        run: |
+          echo "$STAGING_RUNTIME_ENV_B64" | base64 --decode > env/.env.staging
+        env:
+          STAGING_RUNTIME_ENV_B64: ${{ secrets.STAGING_RUNTIME_ENV_B64 }}
+
+      - name: Install Flutter dependencies
+        shell: bash
+        run: |
+          flutter pub get
+
+      - name: Check CocoaPods cache
+        uses: actions/cache@v6
+        id: cocoapods-cache
+        with:
+          path: ios/Pods
+          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock') }}
+
+      - name: Install CocoaPods dependencies
+        if: steps.cocoapods-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Write Apple prod API Key
+        shell: bash
+        run: |
+          mkdir ~/.private_keys
+          echo "$APPLE_PROD_API_KEY_B64" | base64 --decode > ios/AuthKey_"$APPLE_PROD_API_KEY".p8
+        env:
+          APPLE_PROD_API_KEY: ${{ secrets.APPLE_PROD_API_KEY }}
+          APPLE_PROD_API_KEY_B64: ${{ secrets.APPLE_PROD_API_KEY_B64 }}
+
+      - name: Set up Firebase Credentials
+        shell: bash
+        run: echo "$FIREBASE_CREDENTIALS_JSON" | base64 --decode > firebase-credentials.json
+        env:
+          FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
+
+      - name: CEJ - Set up a temporary keychain for code signing
+        shell: bash
+        run: |
+          keychain initialize
+
+      - name: CEJ - Fetch the code signing files from App Store Connect
+        shell: bash
+        run: |
+          export APP_STORE_CONNECT_ISSUER_ID="$APPLE_PROD_API_ISSUER"
+          export APP_STORE_CONNECT_KEY_IDENTIFIER="$APPLE_PROD_API_KEY"
+          export APP_STORE_CONNECT_PRIVATE_KEY=`cat ios/AuthKey_"$APPLE_PROD_API_KEY".p8`
+          app-store-connect fetch-signing-files fr.fabrique.social.gouv.passemploi.staging \
+            --platform IOS \
+            --type IOS_APP_ADHOC \
+            --certificate-key=@env:APPLE_P12_PRIVATE_KEY \
+            --create
+        env:
+          APPLE_PROD_API_ISSUER: ${{ secrets.APPLE_PROD_API_ISSUER }}
+          APPLE_PROD_API_KEY: ${{ secrets.APPLE_PROD_API_KEY }}
+          APPLE_P12_PRIVATE_KEY: ${{secrets.APPLE_P12_PRIVATE_KEY}}
+
+      - name: CEJ - Add fetched certificates to keychain
+        shell: bash
+        run: |
+          keychain add-certificates
+
+      - name: CEJ - Update Xcode project settings with fetched code signing profiles and create staging_export_options.plist
+        shell: bash
+        run: |
+          xcode-project use-profiles --export-options-plist ios/staging_export_options.plist
+
+      - name: CEJ - Build IPA with generated staging_export_options.plist
+        shell: bash
+        run: |
+          flutter build ipa \
+          -t lib/cej_main.dart \
+          --flavor cejStaging \
+          --release \
+          --build-name=8.8.8 \
+          --build-number=$(date +%s) \
+          --export-options-plist=ios/staging_export_options.plist \
+          --no-pub
+
+      - name: CEJ - Upload dSYMs to Crashlytics
+        shell: bash
+        run: |
+          chmod +x ios/scripts/upload_crashlytics_dsyms.sh
+          ios/scripts/upload_crashlytics_dsyms.sh cejStaging
+
+      - name: CEJ - Deploy IPA to Firebase App Distribution
+        run: |
+          firebase appdistribution:distribute build/ios/ipa/*.ipa \
+            --app "$CEJ_STAGING_IOS_APP_ID" \
+            --groups "$STAGING_FIREBASE_RELEASE_GROUPS" \
+            --release-notes "[ORIENTATION] ${GITHUB_SHA::7} - $HEAD_COMMIT_MESSAGE"
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: firebase-credentials.json
+          CEJ_STAGING_IOS_APP_ID: ${{ secrets.CEJ_STAGING_IOS_APP_ID }}
+          STAGING_FIREBASE_RELEASE_GROUPS: ${{ secrets.STAGING_FIREBASE_RELEASE_GROUPS }}
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
