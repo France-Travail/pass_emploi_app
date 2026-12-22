@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Retry;
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_actions.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
