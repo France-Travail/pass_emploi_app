@@ -75,6 +75,41 @@ void main() {
     expect(find.text(titreDeLEtape(2)), findsOneWidget);
   });
 
+  group('double appui', () {
+    testWidgets('deux appuis rapprochés sur « Continuer » n’avancent que d’une étape', (tester) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text(Strings.orientationQuestionsContinuer));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(find.text(Strings.orientationQuestionsContinuer));
+      await settle(tester);
+
+      expect(find.text(titreDeLEtape(2)), findsOneWidget);
+      expect(find.text(titreDeLEtape(3)), findsNothing);
+    });
+
+    testWidgets('un appui plus tard, une fois l’étape installée, avance bien', (tester) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text(Strings.orientationQuestionsContinuer));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text(Strings.orientationQuestionsContinuer));
+      await settle(tester);
+
+      expect(find.text(titreDeLEtape(3)), findsOneWidget);
+    });
+  });
+
+  testWidgets('deux choix dans le même instant sont tous les deux gardés', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text(pastilleCuisiner.libelle));
+    await tester.tap(find.text(pastilleMains.libelle));
+    await settle(tester);
+
+    expect(find.text(Strings.orientationQuestionsCompteurInsuffisant(2, 3).toUpperCase()), findsOneWidget);
+  });
+
   testWidgets('le retour revient à l’étape précédente, puis ferme la page à la première', (tester) async {
     await pumpPage(tester);
     await choisir(tester, pastilleCuisiner.libelle);

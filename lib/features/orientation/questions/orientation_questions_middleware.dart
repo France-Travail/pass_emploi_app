@@ -13,7 +13,8 @@ class OrientationQuestionsMiddleware extends MiddlewareClass<AppState> {
   void call(Store<AppState> store, action, NextDispatcher next) async {
     next(action);
     if (action is! OrientationQuestionsRequestAction) return;
-    if (store.state.orientationQuestionsState is OrientationQuestionsSuccessState) return;
+    final current = store.state.orientationQuestionsState;
+    if (current is OrientationQuestionsSuccessState || current is OrientationQuestionsLoadingState) return;
 
     store.dispatch(OrientationQuestionsLoadingAction());
     final questions = await _repository.get();

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
@@ -63,10 +64,13 @@ class _Questions extends StatefulWidget {
 }
 
 class _QuestionsState extends State<_Questions> {
+  static const _stepChangeGuard = Duration(milliseconds: 500);
+
   late OrientationQuestionsForm _form = OrientationQuestionsForm(widget.questions);
   // TalkBack lit une région live dès que son nom change, y compris à son affichage : elle n'est donc active
   // qu'après un choix fait dans l'étape courante.
   bool _choiceMadeInStep = false;
+  DateTime? _lastStepChange;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +78,7 @@ class _QuestionsState extends State<_Questions> {
     return PopScope(
       canPop: form.isFirstStep,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goTo(form.previous());
+        if (!didPop) _goTo(_form.previous());
       },
       child: Tracker(
         key: ValueKey(form.stepIndex),
@@ -103,10 +107,7 @@ class _QuestionsState extends State<_Questions> {
                           SelectableTag(
                             label: pastille.libelle,
                             isSelected: form.isSelected(pastille),
-                            onSelectionChanged: (_) => setState(() {
-                              _form = form.toggle(pastille);
-                              _choiceMadeInStep = true;
-                            }),
+                            onSelectionChanged: (_) => _toggle(pastille),
                           ),
                       ],
                     ),
@@ -126,7 +127,7 @@ class _QuestionsState extends State<_Questions> {
                   label: form.primaryLabel,
                   variant: DsfrButtonVariant.primary,
                   size: DsfrComponentSize.lg,
-                  onPressed: form.isPrimaryEnabled ? () => _onPrimary(form) : null,
+                  onPressed: form.isPrimaryEnabled ? _onPrimary : null,
                 ),
               ),
             ),
@@ -136,20 +137,36 @@ class _QuestionsState extends State<_Questions> {
     );
   }
 
+  void _toggle(OrientationPastille pastille) {
+    setState(() {
+      _form = _form.toggle(pastille);
+      _choiceMadeInStep = true;
+    });
+  }
+
   void _goTo(OrientationQuestionsForm form) {
     setState(() {
       _form = form;
       _choiceMadeInStep = false;
+      _lastStepChange = clock.now();
     });
   }
 
-  void _onPrimary(OrientationQuestionsForm form) {
+  void _onPrimary() {
+    if (_isStepJustChanged) return;
+    final form = _form;
     if (!form.isLastStep) {
       _goTo(form.next());
       return;
     }
-    OrientationTrackingEvent.voirLesMetiers(choixCount: form.selectedCount).send();
+    OrientationTrackingEvent.voirLesMetiers(choicesCount: form.selectedCount).send();
     widget.onVoirLesMetiers(context, form.codesCentreInteret);
+  }
+
+  // Le bouton est recréé à chaque étape, donc sans l'anti-rebond du DsfrButton : un double appui sauterait l'étape.
+  bool get _isStepJustChanged {
+    final lastChange = _lastStepChange;
+    return lastChange != null && clock.now().difference(lastChange) < _stepChangeGuard;
   }
 }
 

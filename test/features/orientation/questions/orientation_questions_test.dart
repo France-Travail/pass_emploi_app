@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_actions.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_question.dart';
 
 import '../../../doubles/mocks.dart';
 import '../../../doubles/orientation_questions_fixtures.dart';
@@ -44,6 +47,26 @@ void main() {
         await sut.thenExpectNothing();
 
         verifyNever(() => repository.get());
+      });
+
+      test('should not request again while a request is running, so a late failure cannot erase a success', () async {
+        final first = Completer<List<OrientationQuestion>?>();
+        final second = Completer<List<OrientationQuestion>?>();
+        final calls = [first, second];
+        final repository = MockOrientationQuestionsRepository();
+        when(() => repository.get()).thenAnswer((_) => calls.removeAt(0).future);
+        final store = givenState().loggedInUser().store((f) => {f.orientationQuestionsRepository = repository});
+        addTearDown(store.teardown);
+
+        store.dispatch(OrientationQuestionsRequestAction());
+        store.dispatch(OrientationQuestionsRequestAction());
+        first.complete(mockOrientationQuestions());
+        await pumpEventQueue();
+        second.complete(null);
+        await pumpEventQueue();
+
+        verify(() => repository.get()).called(1);
+        expect(store.state.orientationQuestionsState, OrientationQuestionsSuccessState(mockOrientationQuestions()));
       });
 
       test('should reload after a failure', () {

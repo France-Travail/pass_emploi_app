@@ -19,7 +19,7 @@ void main() {
 
   test('« Voir les métiers » porte le nombre de choix, sans les choix eux-mêmes', () {
     expect(
-      OrientationTrackingEvent.voirLesMetiers(choixCount: 4),
+      OrientationTrackingEvent.voirLesMetiers(choicesCount: 4),
       OrientationTrackingEvent(AnalyticsEventNames.orientationVoirLesMetiersAction, value: 4),
     );
   });
