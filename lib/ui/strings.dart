@@ -2435,4 +2435,20 @@ class Strings {
   // Orientation
   static const String orientationEntryTileTitle = "Tu ne sais pas quoi faire ?";
   static const String orientationEntryTileSubtitle = "Découvre des métiers selon ce que tu aimes.";
+  static const String orientationQuestionsContinuer = "Continuer";
+  static const String orientationQuestionsVoirLesMetiers = "Voir les métiers";
+  static const String orientationQuestionsEtapeSuivante = "Étape suivante : ";
+  static String orientationQuestionsVoirLesMetiersHint(int minimum) =>
+      "$orientationQuestionsConsignePrefixe${orientationQuestionsConsigneMinimum(minimum)}";
+  static const String orientationQuestionsConsignePrefixe = "Choisis ";
+  static String orientationQuestionsConsigneMinimum(int minimum) => "au moins $minimum réponses en tout";
+  static String orientationQuestionsConsigneSuffixe(int questionsCount) =>
+      ". Tu peux les répartir sur les $questionsCount questions.";
+  static String orientationQuestionsCompteurInsuffisant(int count, int minimum) => "$count choix sur $minimum minimum";
+  static String orientationQuestionsCompteurSuffisant(int count) => "$count choix, c'est bon";
+  static String orientationQuestionsStepA11y(int current, int total, String title, String? nextTitle) => [
+    "Étape $current sur $total",
+    title,
+    if (nextTitle != null) "étape suivante : $nextTitle",
+  ].join(", ");
 }

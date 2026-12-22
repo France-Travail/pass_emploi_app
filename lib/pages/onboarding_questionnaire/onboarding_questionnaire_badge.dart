@@ -5,8 +5,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pass_emploi_app/ui/drawables.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/contrast_badge.dart';
 
-/// DsfrBadge ne permet pas le retour à la ligne du libellé à 200 %.
 class OnboardingQuestionnaireBadge extends StatelessWidget {
   const OnboardingQuestionnaireBadge.indispensable({super.key, required this.question});
   const OnboardingQuestionnaireBadge.analyse({super.key}) : question = null;
@@ -30,30 +30,16 @@ class OnboardingQuestionnaireBadge extends StatelessWidget {
         liveRegion: analyse && !talkBack,
         label: analyse ? label : '$label, $question',
         excludeSemantics: true,
-        child: Container(
+        child: ContrastBadge(
+          label: label,
+          foregroundColor: foreground,
+          backgroundColor: analyse
+              ? DsfrColorDecisions.backgroundContrastSuccess(context)
+              : DsfrColorDecisionsExtension.backgroundContrastNew(context),
           margin: EdgeInsets.only(top: analyse ? 0 : Margins.spacing_s),
-          padding: const EdgeInsets.only(left: Margins.spacing_xs, right: Margins.spacing_s),
-          decoration: BoxDecoration(
-            color: analyse
-                ? DsfrColorDecisions.backgroundContrastSuccess(context)
-                : DsfrColorDecisionsExtension.backgroundContrastNew(context),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Margins.spacing_xs,
-            children: [
-              SvgPicture.asset(
-                analyse ? Drawables.questionnaireAnalyse : Drawables.questionnaireIndispensable,
-                colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
-              ),
-              Flexible(
-                child: Text(
-                  label.toUpperCase(),
-                  style: DsfrTextStyle.bodySmBold(color: foreground).copyWith(height: 24 / 14),
-                ),
-              ),
-            ],
+          icon: SvgPicture.asset(
+            analyse ? Drawables.questionnaireAnalyse : Drawables.questionnaireIndispensable,
+            colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
           ),
         ),
       ),

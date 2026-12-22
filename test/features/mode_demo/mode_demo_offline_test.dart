@@ -57,6 +57,14 @@ void main() {
       expect(reseau.appels, isEmpty);
     });
 
+    test("les questions d'orientation viennent de la démo", () async {
+      final reponse = await client(demo: true).get("/referentiels/orientation/questions");
+
+      expect(reponse.data["nbMinimumChoix"], 3);
+      expect((reponse.data["questions"] as List).expand((question) => question["pastilles"] as List), hasLength(30));
+      expect(reseau.appels, isEmpty);
+    });
+
     test("une lecture que la démo ne simule pas échoue", () async {
       await expectLater(client(demo: true).get("/actions/1"), throwsA(isA<DioException>()));
       expect(reseau.appels, isEmpty);

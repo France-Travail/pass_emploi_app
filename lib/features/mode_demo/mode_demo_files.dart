@@ -44,6 +44,7 @@ String? getDemoFileName(String url, String query) {
   if (url.endsWith('/actualites')) return 'actualites_mission_locale';
   if (url.endsWith('/comptage')) return 'comptage';
   if (url.endsWith('/fonctionnalites')) return 'fonctionnalites';
+  if (url.endsWith('/referentiels/orientation/questions')) return 'orientation_questions';
 
   return null;
 }

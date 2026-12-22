@@ -16,4 +16,11 @@ void main() {
       OrientationTrackingEvent(AnalyticsEventNames.orientationEntryTileAction, name: "Accueil plan d'action"),
     );
   });
+
+  test('« Voir les métiers » porte le nombre de choix, sans les choix eux-mêmes', () {
+    expect(
+      OrientationTrackingEvent.voirLesMetiers(choicesCount: 4),
+      OrientationTrackingEvent(AnalyticsEventNames.orientationVoirLesMetiersAction, value: 4),
+    );
+  });
 }

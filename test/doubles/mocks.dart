@@ -67,6 +67,7 @@ import 'package:pass_emploi_app/wrappers/connectivity_wrapper.dart';
 
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
+import 'package:pass_emploi_app/repositories/orientation_questions_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-IMPORT*/
 
 import 'dio_mock.dart';
@@ -416,7 +417,11 @@ class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpReposit
   MockActionPlanHelpRepository() {
     registerFallbackValue(mockUser());
     when(
-      () => initializeGuestHistory(any(), restoredSession: any(named: 'restoredSession'), demoPlanId: any(named: 'demoPlanId')),
+      () => initializeGuestHistory(
+        any(),
+        restoredSession: any(named: 'restoredSession'),
+        demoPlanId: any(named: 'demoPlanId'),
+      ),
     ).thenAnswer((_) async {});
     when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
     when(() => clearFirstCheck(any())).thenAnswer((_) async {});
@@ -428,7 +433,12 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
     registerFallbackValue(DateTime(2026));
     when(
-      () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+      () => sendDeclaration(
+        any(),
+        any(),
+        date: any(named: 'date'),
+        commentaire: any(named: 'commentaire'),
+      ),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
       () => generate(
@@ -460,5 +470,7 @@ class MockFonctionnalitesRepository extends Mock implements FonctionnalitesRepos
 class MockRepriseCompteInviteRepository extends Mock implements RepriseCompteInviteRepository {}
 
 class MockStructuresAccompagnementRepository extends Mock implements StructuresAccompagnementRepository {}
+
+class MockOrientationQuestionsRepository extends Mock implements OrientationQuestionsRepository {}
 
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-DECLARATION*/

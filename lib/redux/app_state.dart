@@ -98,6 +98,7 @@ import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_state.dart';
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_state.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_state.dart';
+import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
 
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
@@ -195,6 +196,7 @@ class AppState extends Equatable {
   final RepriseCompteInviteState repriseCompteInviteState;
   final StructuresAccompagnementState structuresAccompagnementState;
   final TooManyRequestsState tooManyRequestsState;
+  final OrientationQuestionsState orientationQuestionsState;
   /*AUTOGENERATE-REDUX-APP-STATE-PROPERTY*/
 
   AppState({
@@ -291,6 +293,7 @@ class AppState extends Equatable {
     required this.repriseCompteInviteState,
     required this.structuresAccompagnementState,
     required this.tooManyRequestsState,
+    required this.orientationQuestionsState,
     /*AUTOGENERATE-REDUX-APP-STATE-CONSTRUCTOR*/
   });
 
@@ -388,6 +391,7 @@ class AppState extends Equatable {
     RepriseCompteInviteState? repriseCompteInviteState,
     StructuresAccompagnementState? structuresAccompagnementState,
     TooManyRequestsState? tooManyRequestsState,
+    OrientationQuestionsState? orientationQuestionsState,
     /*AUTOGENERATE-REDUX-APP-STATE-COPYPARAM*/
   }) {
     return AppState(
@@ -485,6 +489,7 @@ class AppState extends Equatable {
       repriseCompteInviteState: repriseCompteInviteState ?? this.repriseCompteInviteState,
       structuresAccompagnementState: structuresAccompagnementState ?? this.structuresAccompagnementState,
       tooManyRequestsState: tooManyRequestsState ?? this.tooManyRequestsState,
+      orientationQuestionsState: orientationQuestionsState ?? this.orientationQuestionsState,
       /*AUTOGENERATE-REDUX-APP-STATE-COPYBODY*/
     );
   }
@@ -584,6 +589,7 @@ class AppState extends Equatable {
       repriseCompteInviteState: RepriseCompteInviteNotInitializedState(),
       structuresAccompagnementState: StructuresAccompagnementNotInitializedState(),
       tooManyRequestsState: TooManyRequestsState(),
+      orientationQuestionsState: OrientationQuestionsNotInitializedState(),
       /*AUTOGENERATE-REDUX-APP-STATE-FACTORY*/
     );
   }
@@ -675,6 +681,7 @@ class AppState extends Equatable {
     repriseCompteInviteState,
     structuresAccompagnementState,
     tooManyRequestsState,
+    orientationQuestionsState,
     /*AUTOGENERATE-REDUX-APP-STATE-EQUATABLE*/
   ];
 
