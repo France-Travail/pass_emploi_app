@@ -100,6 +100,8 @@ import 'package:pass_emploi_app/features/structures_accompagnement/structures_ac
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_state.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_state.dart';
 
+import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
+
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
 class AppState extends Equatable {
@@ -197,6 +199,7 @@ class AppState extends Equatable {
   final StructuresAccompagnementState structuresAccompagnementState;
   final TooManyRequestsState tooManyRequestsState;
   final OrientationQuestionsState orientationQuestionsState;
+  final OrientationExplorationState orientationExplorationState;
   /*AUTOGENERATE-REDUX-APP-STATE-PROPERTY*/
 
   AppState({
@@ -294,6 +297,7 @@ class AppState extends Equatable {
     required this.structuresAccompagnementState,
     required this.tooManyRequestsState,
     required this.orientationQuestionsState,
+    required this.orientationExplorationState,
     /*AUTOGENERATE-REDUX-APP-STATE-CONSTRUCTOR*/
   });
 
@@ -392,6 +396,7 @@ class AppState extends Equatable {
     StructuresAccompagnementState? structuresAccompagnementState,
     TooManyRequestsState? tooManyRequestsState,
     OrientationQuestionsState? orientationQuestionsState,
+    OrientationExplorationState? orientationExplorationState,
     /*AUTOGENERATE-REDUX-APP-STATE-COPYPARAM*/
   }) {
     return AppState(
@@ -490,6 +495,7 @@ class AppState extends Equatable {
       structuresAccompagnementState: structuresAccompagnementState ?? this.structuresAccompagnementState,
       tooManyRequestsState: tooManyRequestsState ?? this.tooManyRequestsState,
       orientationQuestionsState: orientationQuestionsState ?? this.orientationQuestionsState,
+      orientationExplorationState: orientationExplorationState ?? this.orientationExplorationState,
       /*AUTOGENERATE-REDUX-APP-STATE-COPYBODY*/
     );
   }
@@ -590,6 +596,7 @@ class AppState extends Equatable {
       structuresAccompagnementState: StructuresAccompagnementNotInitializedState(),
       tooManyRequestsState: TooManyRequestsState(),
       orientationQuestionsState: OrientationQuestionsNotInitializedState(),
+      orientationExplorationState: OrientationExplorationNotInitializedState(),
       /*AUTOGENERATE-REDUX-APP-STATE-FACTORY*/
     );
   }
@@ -682,6 +689,7 @@ class AppState extends Equatable {
     structuresAccompagnementState,
     tooManyRequestsState,
     orientationQuestionsState,
+    orientationExplorationState,
     /*AUTOGENERATE-REDUX-APP-STATE-EQUATABLE*/
   ];
 

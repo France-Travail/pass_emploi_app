@@ -2451,4 +2451,27 @@ class Strings {
     title,
     if (nextTitle != null) "étape suivante : $nextTitle",
   ].join(", ");
+
+  static const String orientationExplorationTitle = "Les métiers pour toi";
+  static String orientationCompteur(int numero, int total) => "Métier $numero sur $total";
+  static const String orientationSwipeHint = "Glisse à droite si le métier te plaît, à gauche pour passer.";
+  static const String orientationJaime = "J'aime";
+  static const String orientationJePasse = "Je passe";
+  static String orientationJaimeA11y(String metier) => "$metier : j'aime";
+  static String orientationJePasseA11y(String metier) => "$metier : je passe";
+  static String orientationRaisonsA11y(List<String> raisons) => "Proposé pour : ${raisons.join(", ")}";
+  static const String orientationQuotidien = "Ton quotidien";
+  static const String orientationConditions = "Tes conditions de travail";
+  static const String orientationOuTuTravailles = "Où tu travailles";
+  static const String orientationPourYAcceder = "Pour y accéder";
+  static const String orientationVoirDetail = "Voir le métier en détail";
+  static const String orientationVoirMetierScope = "Voir la fiche sur MétierScope";
+  static String orientationSource(String codeRome) => "Source : MétierScope, France Travail (fiche métier $codeRome).";
+  static const String orientationExplorationLoadingA11y = "Chargement des métiers";
+  static const String orientationExplorationLoadedA11y = "Métiers chargés";
+  static const String orientationExplorationVide = "Aucun métier à te proposer pour le moment.";
+  static String orientationCarteSuivanteA11y(String decision, String compteur, String metier) =>
+      "$decision. $compteur : $metier";
+  static const String orientationExplorationTerminee =
+      "Merci ! Tes choix sont enregistrés. La suite du parcours arrive bientôt.";
 }

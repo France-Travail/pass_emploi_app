@@ -103,6 +103,8 @@ import 'package:pass_emploi_app/features/structures_accompagnement/structures_ac
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_reducer.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_reducer.dart';
 
+import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_reducer.dart';
+
 /*AUTOGENERATE-REDUX-APP-REDUCER-IMPORT*/
 
 AppState reducer(AppState current, dynamic action) {
@@ -242,6 +244,7 @@ AppState reducer(AppState current, dynamic action) {
     structuresAccompagnementState: structuresAccompagnementReducer(current.structuresAccompagnementState, action),
     tooManyRequestsState: tooManyRequestsReducer(current.tooManyRequestsState, action),
     orientationQuestionsState: orientationQuestionsReducer(current.orientationQuestionsState, action),
+    orientationExplorationState: orientationExplorationReducer(current.orientationExplorationState, action),
     /*AUTOGENERATE-REDUX-APP-REDUCER-STATE*/
   );
 }

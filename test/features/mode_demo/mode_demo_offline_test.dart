@@ -65,6 +65,21 @@ void main() {
       expect(reseau.appels, isEmpty);
     });
 
+    test("l'exploration d'orientation et ses décisions viennent de la démo", () async {
+      final dio = client(demo: true);
+
+      final exploration = await dio.post(
+        "/jeunes/SEVP/orientation/explorations",
+        data: {
+          "codesCentreInteret": ["27"],
+        },
+      );
+      await dio.put("/jeunes/SEVP/orientation/explorations/demo-exploration/propositions/demo-proposition-1");
+
+      expect((exploration.data as Map<String, dynamic>)["propositions"], hasLength(10));
+      expect(reseau.appels, isEmpty);
+    });
+
     test("une lecture que la démo ne simule pas échoue", () async {
       await expectLater(client(demo: true).get("/actions/1"), throwsA(isA<DioException>()));
       expect(reseau.appels, isEmpty);
