@@ -13,10 +13,10 @@ class OrientationQuestionsLoadingState extends OrientationQuestionsState {}
 class OrientationQuestionsFailureState extends OrientationQuestionsState {}
 
 class OrientationQuestionsSuccessState extends OrientationQuestionsState {
-  final List<OrientationQuestion> questions;
+  final OrientationQuestionnaire questionnaire;
 
-  OrientationQuestionsSuccessState(this.questions);
+  OrientationQuestionsSuccessState(this.questionnaire);
 
   @override
-  List<Object?> get props => [questions];
+  List<Object?> get props => [questionnaire];
 }

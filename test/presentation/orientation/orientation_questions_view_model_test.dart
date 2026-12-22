@@ -20,19 +20,19 @@ void main() {
       final viewModel = OrientationQuestionsViewModel.create(store);
 
       expect(viewModel.displayState, displayState);
-      expect(viewModel.questions, isEmpty);
+      expect(viewModel.questionnaire, isNull);
     });
   }
 
   test('succès : affiche les questions', () {
     final store = givenState()
-        .copyWith(orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestions()))
+        .copyWith(orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestionnaire()))
         .store();
 
     final viewModel = OrientationQuestionsViewModel.create(store);
 
     expect(viewModel.displayState, DisplayState.CONTENT);
-    expect(viewModel.questions, mockOrientationQuestions());
+    expect(viewModel.questionnaire, mockOrientationQuestionnaire());
   });
 
   test('réessayer redemande les questions', () {

@@ -5,11 +5,11 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import '../../doubles/orientation_questions_fixtures.dart';
 
 void main() {
-  OrientationQuestionsForm formAtLastStep() => OrientationQuestionsForm(mockOrientationQuestions()).next().next();
+  OrientationQuestionsForm formAtLastStep() => OrientationQuestionsForm(mockOrientationQuestionnaire()).next().next();
 
   group('étapes', () {
     test('commence à la première étape sur 3, avec le titre de la suivante', () {
-      final form = OrientationQuestionsForm(mockOrientationQuestions());
+      final form = OrientationQuestionsForm(mockOrientationQuestionnaire());
 
       expect(form.stepNumber, 1);
       expect(form.stepsCount, 3);
@@ -19,7 +19,7 @@ void main() {
     });
 
     test('on avance sans aucun choix', () {
-      final form = OrientationQuestionsForm(mockOrientationQuestions());
+      final form = OrientationQuestionsForm(mockOrientationQuestionnaire());
 
       expect(form.isPrimaryEnabled, isTrue);
       expect(form.primaryLabel, Strings.orientationQuestionsContinuer);
@@ -36,7 +36,7 @@ void main() {
     });
 
     test('revenir en arrière garde les choix, et ne va pas avant la première étape', () {
-      final form = OrientationQuestionsForm(mockOrientationQuestions()).toggle(pastilleCuisiner).next();
+      final form = OrientationQuestionsForm(mockOrientationQuestionnaire()).toggle(pastilleCuisiner).next();
 
       final previous = form.previous();
 
@@ -48,7 +48,7 @@ void main() {
 
   group('choix', () {
     test('un second appui désélectionne la pastille', () {
-      final form = OrientationQuestionsForm(mockOrientationQuestions()).toggle(pastilleCuisiner);
+      final form = OrientationQuestionsForm(mockOrientationQuestionnaire()).toggle(pastilleCuisiner);
 
       expect(form.isSelected(pastilleCuisiner), isTrue);
       expect(form.toggle(pastilleCuisiner).isSelected(pastilleCuisiner), isFalse);
@@ -56,16 +56,25 @@ void main() {
 
     test('le compteur additionne les choix de toutes les étapes', () {
       final form = OrientationQuestionsForm(
-        mockOrientationQuestions(),
+        mockOrientationQuestionnaire(),
       ).toggle(pastilleCuisiner).next().toggle(pastilleAnimaux);
 
       expect(form.selectedCount, 2);
       expect(form.compteurLabel, Strings.orientationQuestionsCompteurInsuffisant(2, 3));
     });
 
+    test('le seuil vient du questionnaire', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestionnaire(minimumChoices: 4),
+      ).toggle(pastilleCuisiner).toggle(pastilleMains).toggle(pastilleAnimaux);
+
+      expect(form.hasEnoughChoices, isFalse);
+      expect(form.compteurLabel, Strings.orientationQuestionsCompteurInsuffisant(3, 4));
+    });
+
     test('à 3 choix, le compteur dit que c’est bon', () {
       final form = OrientationQuestionsForm(
-        mockOrientationQuestions(),
+        mockOrientationQuestionnaire(),
       ).toggle(pastilleCuisiner).toggle(pastilleMains).toggle(pastilleAnimaux);
 
       expect(form.hasEnoughChoices, isTrue);
@@ -80,9 +89,25 @@ void main() {
       expect(form.isPrimaryEnabled, isFalse);
     });
 
+    test('activé dès 2 choix quand le questionnaire n’en demande que 2', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestionnaire(minimumChoices: 2),
+      ).next().next().toggle(pastilleCuisiner).toggle(pastilleVoyages);
+
+      expect(form.isPrimaryEnabled, isTrue);
+    });
+
+    test('désactivé à 3 choix quand le questionnaire en demande 4', () {
+      final form = OrientationQuestionsForm(
+        mockOrientationQuestionnaire(minimumChoices: 4),
+      ).next().next().toggle(pastilleCuisiner).toggle(pastilleMains).toggle(pastilleVoyages);
+
+      expect(form.isPrimaryEnabled, isFalse);
+    });
+
     test('activé dès 3 choix, même répartis sur plusieurs étapes', () {
       final form = OrientationQuestionsForm(
-        mockOrientationQuestions(),
+        mockOrientationQuestionnaire(),
       ).toggle(pastilleCuisiner).next().toggle(pastilleNature).next().toggle(pastilleVoyages);
 
       expect(form.isPrimaryEnabled, isTrue);

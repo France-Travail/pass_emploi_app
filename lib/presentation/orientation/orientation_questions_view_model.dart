@@ -9,10 +9,10 @@ import 'package:redux/redux.dart';
 
 class OrientationQuestionsViewModel extends Equatable {
   final DisplayState displayState;
-  final List<OrientationQuestion> questions;
+  final OrientationQuestionnaire? questionnaire;
   final VoidCallback retry;
 
-  const OrientationQuestionsViewModel({required this.displayState, required this.questions, required this.retry});
+  const OrientationQuestionsViewModel({required this.displayState, required this.questionnaire, required this.retry});
 
   factory OrientationQuestionsViewModel.create(Store<AppState> store) {
     final state = store.state.orientationQuestionsState;
@@ -22,11 +22,11 @@ class OrientationQuestionsViewModel extends Equatable {
         OrientationQuestionsFailureState() => DisplayState.FAILURE,
         OrientationQuestionsLoadingState() || OrientationQuestionsNotInitializedState() => DisplayState.LOADING,
       },
-      questions: state is OrientationQuestionsSuccessState ? state.questions : const [],
+      questionnaire: state is OrientationQuestionsSuccessState ? state.questionnaire : null,
       retry: () => store.dispatch(OrientationQuestionsRequestAction()),
     );
   }
 
   @override
-  List<Object?> get props => [displayState, questions];
+  List<Object?> get props => [displayState, questionnaire];
 }

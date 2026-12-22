@@ -1,5 +1,22 @@
 import 'package:equatable/equatable.dart';
 
+class OrientationQuestionnaire extends Equatable {
+  final int nbMinimumChoix;
+  final List<OrientationQuestion> questions;
+
+  const OrientationQuestionnaire({required this.nbMinimumChoix, required this.questions});
+
+  factory OrientationQuestionnaire.fromJson(dynamic json) {
+    return OrientationQuestionnaire(
+      nbMinimumChoix: json['nbMinimumChoix'] as int,
+      questions: (json['questions'] as List).map(OrientationQuestion.fromJson).toList(),
+    );
+  }
+
+  @override
+  List<Object?> get props => [nbMinimumChoix, questions];
+}
+
 class OrientationQuestion extends Equatable {
   final String code;
   final String titre;

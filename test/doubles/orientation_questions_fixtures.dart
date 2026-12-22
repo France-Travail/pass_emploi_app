@@ -6,6 +6,9 @@ const pastilleAnimaux = OrientationPastille(codeCentreInteret: "17", libelle: "M
 const pastilleNature = OrientationPastille(codeCentreInteret: "9", libelle: "Être dans la nature");
 const pastilleVoyages = OrientationPastille(codeCentreInteret: "16", libelle: "Les voyages");
 
+OrientationQuestionnaire mockOrientationQuestionnaire({int minimumChoices = 3}) =>
+    OrientationQuestionnaire(nbMinimumChoix: minimumChoices, questions: mockOrientationQuestions());
+
 List<OrientationQuestion> mockOrientationQuestions() => const [
   OrientationQuestion(
     code: "AIMES_FAIRE",

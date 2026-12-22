@@ -4,6 +4,6 @@ import 'package:pass_emploi_app/features/orientation/questions/orientation_quest
 OrientationQuestionsState orientationQuestionsReducer(OrientationQuestionsState current, dynamic action) {
   if (action is OrientationQuestionsLoadingAction) return OrientationQuestionsLoadingState();
   if (action is OrientationQuestionsFailureAction) return OrientationQuestionsFailureState();
-  if (action is OrientationQuestionsSuccessAction) return OrientationQuestionsSuccessState(action.questions);
+  if (action is OrientationQuestionsSuccessAction) return OrientationQuestionsSuccessState(action.questionnaire);
   return current;
 }

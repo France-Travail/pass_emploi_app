@@ -5,9 +5,9 @@ class OrientationQuestionsRequestAction {}
 class OrientationQuestionsLoadingAction {}
 
 class OrientationQuestionsSuccessAction {
-  final List<OrientationQuestion> questions;
+  final OrientationQuestionnaire questionnaire;
 
-  OrientationQuestionsSuccessAction(this.questions);
+  OrientationQuestionsSuccessAction(this.questionnaire);
 }
 
 class OrientationQuestionsFailureAction {}

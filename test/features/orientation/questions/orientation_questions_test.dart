@@ -21,7 +21,7 @@ void main() {
 
       test('should load then succeed when request succeeds', () {
         final repository = MockOrientationQuestionsRepository();
-        when(() => repository.get()).thenAnswer((_) async => mockOrientationQuestions());
+        when(() => repository.get()).thenAnswer((_) async => mockOrientationQuestionnaire());
 
         sut.givenStore = givenState().loggedInUser().store((f) => {f.orientationQuestionsRepository = repository});
 
@@ -41,7 +41,7 @@ void main() {
         final repository = MockOrientationQuestionsRepository();
         sut.givenStore = givenState()
             .loggedInUser()
-            .copyWith(orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestions()))
+            .copyWith(orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestionnaire()))
             .store((f) => {f.orientationQuestionsRepository = repository});
 
         await sut.thenExpectNothing();
@@ -50,8 +50,8 @@ void main() {
       });
 
       test('should not request again while a request is running, so a late failure cannot erase a success', () async {
-        final first = Completer<List<OrientationQuestion>?>();
-        final second = Completer<List<OrientationQuestion>?>();
+        final first = Completer<OrientationQuestionnaire?>();
+        final second = Completer<OrientationQuestionnaire?>();
         final calls = [first, second];
         final repository = MockOrientationQuestionsRepository();
         when(() => repository.get()).thenAnswer((_) => calls.removeAt(0).future);
@@ -60,18 +60,18 @@ void main() {
 
         store.dispatch(OrientationQuestionsRequestAction());
         store.dispatch(OrientationQuestionsRequestAction());
-        first.complete(mockOrientationQuestions());
+        first.complete(mockOrientationQuestionnaire());
         await pumpEventQueue();
         second.complete(null);
         await pumpEventQueue();
 
         verify(() => repository.get()).called(1);
-        expect(store.state.orientationQuestionsState, OrientationQuestionsSuccessState(mockOrientationQuestions()));
+        expect(store.state.orientationQuestionsState, OrientationQuestionsSuccessState(mockOrientationQuestionnaire()));
       });
 
       test('should reload after a failure', () {
         final repository = MockOrientationQuestionsRepository();
-        when(() => repository.get()).thenAnswer((_) async => mockOrientationQuestions());
+        when(() => repository.get()).thenAnswer((_) async => mockOrientationQuestionnaire());
 
         sut.givenStore = givenState()
             .loggedInUser()
@@ -91,6 +91,6 @@ Matcher _shouldFail() => StateIs<OrientationQuestionsFailureState>((state) => st
 Matcher _shouldSucceed() {
   return StateIs<OrientationQuestionsSuccessState>(
     (state) => state.orientationQuestionsState,
-    (state) => expect(state.questions, mockOrientationQuestions()),
+    (state) => expect(state.questionnaire, mockOrientationQuestionnaire()),
   );
 }

@@ -21,21 +21,25 @@ void main() {
         });
 
         test('response should contain the 3 questions and their pastilles in order', () async {
-          await sut.expectResult<List<OrientationQuestion>?>((result) {
-            expect(result, hasLength(3));
-            expect(result!.first.code, "AIMES_FAIRE");
-            expect(result.first.titre, "Qu'est-ce que tu aimes faire ?");
-            expect(result.first.pastilles.first, OrientationPastille(codeCentreInteret: "27", libelle: "Cuisiner"));
-            expect(result.expand((question) => question.pastilles), hasLength(30));
+          await sut.expectResult<OrientationQuestionnaire?>((result) {
+            expect(result!.nbMinimumChoix, 3);
+            expect(result.questions, hasLength(3));
+            expect(result.questions.first.code, "AIMES_FAIRE");
+            expect(result.questions.first.titre, "Qu'est-ce que tu aimes faire ?");
+            expect(
+              result.questions.first.pastilles.first,
+              OrientationPastille(codeCentreInteret: "27", libelle: "Cuisiner"),
+            );
+            expect(result.questions.expand((question) => question.pastilles), hasLength(30));
           });
         });
       });
 
-      group('when response is an empty list', () {
+      group('when there is no question', () {
         sut.givenResponse(
           () => Response(
             requestOptions: RequestOptions(path: "sut-path"),
-            data: <dynamic>[],
+            data: {"nbMinimumChoix": 3, "questions": <dynamic>[]},
             statusCode: 200,
           ),
         );
@@ -45,8 +49,36 @@ void main() {
         });
       });
 
-      group('when body is not a list', () {
-        sut.givenRawResponse(data: "not a json list");
+      group('when nbMinimumChoix is missing', () {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(path: "sut-path"),
+            data: {"questions": <dynamic>[]},
+            statusCode: 200,
+          ),
+        );
+
+        test('response should be null', () async {
+          await sut.expectNullResult();
+        });
+      });
+
+      group('when nbMinimumChoix is not an integer', () {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(path: "sut-path"),
+            data: {"nbMinimumChoix": "3", "questions": <dynamic>[]},
+            statusCode: 200,
+          ),
+        );
+
+        test('response should be null', () async {
+          await sut.expectNullResult();
+        });
+      });
+
+      group('when body is not an object', () {
+        sut.givenRawResponse(data: "not a json object");
 
         test('response should be null', () async {
           await sut.expectNullResult();

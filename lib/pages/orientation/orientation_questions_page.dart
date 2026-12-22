@@ -37,7 +37,10 @@ class OrientationQuestionsPage extends StatelessWidget {
           converter: OrientationQuestionsViewModel.create,
           distinct: true,
           builder: (context, viewModel) => switch (viewModel.displayState) {
-            DisplayState.CONTENT => _Questions(questions: viewModel.questions, onVoirLesMetiers: _onVoirLesMetiers),
+            DisplayState.CONTENT when viewModel.questionnaire != null => _Questions(
+              questionnaire: viewModel.questionnaire!,
+              onVoirLesMetiers: _onVoirLesMetiers,
+            ),
             DisplayState.FAILURE => SingleChildScrollView(
               child: AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, viewModel.retry)),
             ),
@@ -54,9 +57,9 @@ class OrientationQuestionsPage extends StatelessWidget {
 }
 
 class _Questions extends StatefulWidget {
-  const _Questions({required this.questions, required this.onVoirLesMetiers});
+  const _Questions({required this.questionnaire, required this.onVoirLesMetiers});
 
-  final List<OrientationQuestion> questions;
+  final OrientationQuestionnaire questionnaire;
   final void Function(BuildContext context, List<String> codesCentreInteret) onVoirLesMetiers;
 
   @override
@@ -66,7 +69,7 @@ class _Questions extends StatefulWidget {
 class _QuestionsState extends State<_Questions> {
   static const _stepChangeGuard = Duration(milliseconds: 500);
 
-  late OrientationQuestionsForm _form = OrientationQuestionsForm(widget.questions);
+  late OrientationQuestionsForm _form = OrientationQuestionsForm(widget.questionnaire);
   // TalkBack lit une région live dès que son nom change, y compris à son affichage : elle n'est donc active
   // qu'après un choix fait dans l'étape courante.
   bool _choiceMadeInStep = false;
@@ -97,7 +100,7 @@ class _QuestionsState extends State<_Questions> {
                     const SizedBox(height: Margins.spacing_m),
                     _Compteur(form: form, liveRegion: _choiceMadeInStep),
                     const SizedBox(height: Margins.spacing_base),
-                    _Consigne(questionsCount: form.stepsCount),
+                    _Consigne(questionsCount: form.stepsCount, minimumChoices: form.minimumChoices),
                     const SizedBox(height: Margins.spacing_s),
                     Wrap(
                       spacing: Margins.spacing_s,
@@ -120,7 +123,7 @@ class _QuestionsState extends State<_Questions> {
               child: Semantics(
                 hint: form.isPrimaryEnabled
                     ? null
-                    : Strings.orientationQuestionsVoirLesMetiersHint(orientationMinimumChoices),
+                    : Strings.orientationQuestionsVoirLesMetiersHint(form.minimumChoices),
                 child: DsfrButton(
                   label: form.primaryLabel,
                   variant: DsfrButtonVariant.primary,
@@ -261,9 +264,10 @@ class _Compteur extends StatelessWidget {
 }
 
 class _Consigne extends StatelessWidget {
-  const _Consigne({required this.questionsCount});
+  const _Consigne({required this.questionsCount, required this.minimumChoices});
 
   final int questionsCount;
+  final int minimumChoices;
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +278,7 @@ class _Consigne extends StatelessWidget {
         children: [
           const TextSpan(text: Strings.orientationQuestionsConsignePrefixe),
           TextSpan(
-            text: Strings.orientationQuestionsConsigneMinimum(orientationMinimumChoices),
+            text: Strings.orientationQuestionsConsigneMinimum(minimumChoices),
             style: DsfrTextStyle.bodyMdBold(color: color),
           ),
           TextSpan(text: Strings.orientationQuestionsConsigneSuffixe(questionsCount)),

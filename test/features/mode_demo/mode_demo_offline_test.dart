@@ -60,7 +60,8 @@ void main() {
     test("les questions d'orientation viennent de la démo", () async {
       final reponse = await client(demo: true).get("/referentiels/orientation/questions");
 
-      expect((reponse.data as List).expand((question) => question["pastilles"] as List), hasLength(30));
+      expect(reponse.data["nbMinimumChoix"], 3);
+      expect((reponse.data["questions"] as List).expand((question) => question["pastilles"] as List), hasLength(30));
       expect(reseau.appels, isEmpty);
     });
 

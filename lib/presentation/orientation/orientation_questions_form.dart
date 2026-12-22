@@ -2,14 +2,16 @@ import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_question.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
-const orientationMinimumChoices = 3;
-
 class OrientationQuestionsForm extends Equatable {
-  final List<OrientationQuestion> questions;
+  final OrientationQuestionnaire questionnaire;
   final int stepIndex;
   final Set<String> selectedCodes;
 
-  const OrientationQuestionsForm(this.questions, {this.stepIndex = 0, this.selectedCodes = const {}});
+  const OrientationQuestionsForm(this.questionnaire, {this.stepIndex = 0, this.selectedCodes = const {}});
+
+  List<OrientationQuestion> get questions => questionnaire.questions;
+
+  int get minimumChoices => questionnaire.nbMinimumChoix;
 
   OrientationQuestion get question => questions[stepIndex];
 
@@ -25,11 +27,11 @@ class OrientationQuestionsForm extends Equatable {
 
   int get selectedCount => selectedCodes.length;
 
-  bool get hasEnoughChoices => selectedCount >= orientationMinimumChoices;
+  bool get hasEnoughChoices => selectedCount >= minimumChoices;
 
   String get compteurLabel => hasEnoughChoices
       ? Strings.orientationQuestionsCompteurSuffisant(selectedCount)
-      : Strings.orientationQuestionsCompteurInsuffisant(selectedCount, orientationMinimumChoices);
+      : Strings.orientationQuestionsCompteurInsuffisant(selectedCount, minimumChoices);
 
   String get primaryLabel =>
       isLastStep ? Strings.orientationQuestionsVoirLesMetiers : Strings.orientationQuestionsContinuer;
@@ -44,19 +46,19 @@ class OrientationQuestionsForm extends Equatable {
   OrientationQuestionsForm toggle(OrientationPastille pastille) {
     final code = pastille.codeCentreInteret;
     final codes = selectedCodes.contains(code) ? ({...selectedCodes}..remove(code)) : {...selectedCodes, code};
-    return OrientationQuestionsForm(questions, stepIndex: stepIndex, selectedCodes: codes);
+    return OrientationQuestionsForm(questionnaire, stepIndex: stepIndex, selectedCodes: codes);
   }
 
   OrientationQuestionsForm next() {
     if (isLastStep) return this;
-    return OrientationQuestionsForm(questions, stepIndex: stepIndex + 1, selectedCodes: selectedCodes);
+    return OrientationQuestionsForm(questionnaire, stepIndex: stepIndex + 1, selectedCodes: selectedCodes);
   }
 
   OrientationQuestionsForm previous() {
     if (isFirstStep) return this;
-    return OrientationQuestionsForm(questions, stepIndex: stepIndex - 1, selectedCodes: selectedCodes);
+    return OrientationQuestionsForm(questionnaire, stepIndex: stepIndex - 1, selectedCodes: selectedCodes);
   }
 
   @override
-  List<Object?> get props => [questions, stepIndex, selectedCodes];
+  List<Object?> get props => [questionnaire, stepIndex, selectedCodes];
 }

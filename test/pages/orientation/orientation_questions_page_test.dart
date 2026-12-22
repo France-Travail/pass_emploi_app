@@ -15,10 +15,11 @@ import '../../doubles/spies.dart';
 import '../../dsl/app_state_dsl.dart';
 
 void main() {
-  Future<StoreSpy> pumpPage(WidgetTester tester, {OrientationQuestionsState? state}) async {
+  Future<StoreSpy> pumpPage(WidgetTester tester, {OrientationQuestionsState? state, int minimumChoices = 3}) async {
     final store = StoreSpy.withState(
       givenState().copyWith(
-        orientationQuestionsState: state ?? OrientationQuestionsSuccessState(mockOrientationQuestions()),
+        orientationQuestionsState:
+            state ?? OrientationQuestionsSuccessState(mockOrientationQuestionnaire(minimumChoices: minimumChoices)),
       ),
     );
     await tester.pumpWidget(
@@ -142,6 +143,20 @@ void main() {
 
     expect(boutonPrincipal(tester).onPressed, isNotNull);
     expect(find.text(Strings.orientationQuestionsCompteurSuffisant(3).toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('le seuil de « Voir les métiers » vient du questionnaire', (tester) async {
+    await pumpPage(tester, minimumChoices: 2);
+    await choisir(tester, pastilleCuisiner.libelle);
+    await continuer(tester);
+    await continuer(tester);
+
+    expect(boutonPrincipal(tester).onPressed, isNull);
+
+    await choisir(tester, pastilleVoyages.libelle);
+
+    expect(boutonPrincipal(tester).onPressed, isNotNull);
+    expect(find.text(Strings.orientationQuestionsCompteurSuffisant(2).toUpperCase()), findsOneWidget);
   });
 
   group('compteur', () {
@@ -305,7 +320,9 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       final store = StoreSpy.withState(
-        givenState().copyWith(orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestions())),
+        givenState().copyWith(
+          orientationQuestionsState: OrientationQuestionsSuccessState(mockOrientationQuestionnaire()),
+        ),
       );
       await tester.pumpWidget(
         StoreProvider<AppState>(
