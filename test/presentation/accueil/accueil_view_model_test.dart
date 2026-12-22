@@ -336,11 +336,12 @@ void main() {
     ]) {
       test('${deepLink.runtimeType} > is exposed so that accueil opens the right page', () {
         // Given
-        final store = givenState() //
-            .loggedInMiloUser()
-            .withPlanActionFonctionnalite()
-            .withHandleDeepLink(deepLink)
-            .store();
+        final store =
+            givenState() //
+                .loggedInMiloUser()
+                .withPlanActionFonctionnalite()
+                .withHandleDeepLink(deepLink)
+                .store();
 
         // When
         final viewModel = AccueilViewModel.create(store);
@@ -352,11 +353,12 @@ void main() {
 
     test('CreationDemarcheDeepLink > is exposed for France Travail CEJ', () {
       // Given
-      final store = givenState() //
-          .loggedInPoleEmploiUser()
-          .withPlanActionFonctionnalite()
-          .withHandleDeepLink(CreationDemarcheDeepLink())
-          .store();
+      final store =
+          givenState() //
+              .loggedInPoleEmploiUser()
+              .withPlanActionFonctionnalite()
+              .withHandleDeepLink(CreationDemarcheDeepLink())
+              .store();
 
       // When
       final viewModel = AccueilViewModel.create(store);
@@ -367,11 +369,12 @@ void main() {
 
     test('should reset deeplink once page is opened', () {
       // Given
-      final store = givenState() //
-          .loggedInMiloUser()
-          .withPlanActionFonctionnalite()
-          .withHandleDeepLink(RendezvousDeepLink('id'))
-          .spyStore();
+      final store =
+          givenState() //
+              .loggedInMiloUser()
+              .withPlanActionFonctionnalite()
+              .withHandleDeepLink(RendezvousDeepLink('id'))
+              .spyStore();
       final viewModel = AccueilViewModel.create(store);
 
       // When
@@ -408,11 +411,12 @@ void main() {
 
     test('CampagneDeepLink > is ignored and reset, as campagne is only loaded by former accueil', () {
       // Given
-      final store = givenState() //
-          .loggedInMiloUser()
-          .withPlanActionFonctionnalite()
-          .withHandleDeepLink(CampagneDeepLink())
-          .store();
+      final store =
+          givenState() //
+              .loggedInMiloUser()
+              .withPlanActionFonctionnalite()
+              .withHandleDeepLink(CampagneDeepLink())
+              .store();
 
       // When
       final viewModel = AccueilViewModel.create(store);

@@ -190,7 +190,6 @@ class AnalyticsActionNames {
   static const proposeIdea = "/notation/proposer-idee";
 
   static const contactEmailSent = "/contact/email-sent";
-
 }
 
 class AnalyticsEventNames {
