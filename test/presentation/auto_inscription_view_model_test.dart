@@ -14,7 +14,7 @@ void main() {
         final store = givenState().copyWith(autoInscriptionState: state).store();
 
         // When
-        final viewModel = AutoInscriptionViewModel.create(store);
+        final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
         // Then
         expect(viewModel.displayState, expected);
@@ -34,7 +34,7 @@ void main() {
         final store = givenState().copyWith(autoInscriptionState: state).store();
 
         // When
-        final viewModel = AutoInscriptionViewModel.create(store);
+        final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
         // Then
         expect(viewModel.errorMessage, expected);
@@ -55,7 +55,7 @@ void main() {
     );
     assertErrorMessage(
       AutoInscriptionFailureState(error: AutoInscriptionConflitHoraire(sessionId: "id-session")),
-      "Tu ne peux pas t’inscrire à cet événement",
+      null,
     );
     assertErrorMessage(
       AutoInscriptionSuccessState(),
@@ -75,10 +75,12 @@ void main() {
           .store();
 
       // When
-      final viewModel = AutoInscriptionViewModel.create(store);
+      final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
       // Then
       expect(viewModel.estConflitHoraire, isTrue);
+      expect(viewModel.displayState, DisplayState.LOADING);
+      expect(AutoInscriptionViewModel.create(store, "autre-session").estConflitHoraire, isFalse);
     });
 
     test('est faux pour une autre erreur', () {
@@ -88,7 +90,7 @@ void main() {
           .store();
 
       // When
-      final viewModel = AutoInscriptionViewModel.create(store);
+      final viewModel = AutoInscriptionViewModel.create(store, "id-session");
 
       // Then
       expect(viewModel.estConflitHoraire, isFalse);

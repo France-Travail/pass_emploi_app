@@ -13,13 +13,14 @@ class AutoInscriptionViewModel extends Equatable {
   final String eventTitle;
   final bool estConflitHoraire;
 
-  factory AutoInscriptionViewModel.create(Store<AppState> store) {
+  factory AutoInscriptionViewModel.create(Store<AppState> store, String sessionId) {
     final state = store.state.autoInscriptionState;
+    final error = state is AutoInscriptionFailureState ? state.error : null;
     return AutoInscriptionViewModel(
       displayState: _displayState(store),
       errorMessage: _errorMessage(store),
       eventTitle: _eventTitle(store),
-      estConflitHoraire: state is AutoInscriptionFailureState && state.error is AutoInscriptionConflitHoraire,
+      estConflitHoraire: error is AutoInscriptionConflitHoraire && error.sessionId == sessionId,
     );
   }
 
@@ -32,11 +33,11 @@ class AutoInscriptionViewModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        displayState,
-        errorMessage,
-        eventTitle,
-        estConflitHoraire,
-      ];
+    displayState,
+    errorMessage,
+    eventTitle,
+    estConflitHoraire,
+  ];
 }
 
 String _eventTitle(Store<AppState> store) {
@@ -49,6 +50,7 @@ String _eventTitle(Store<AppState> store) {
 
 DisplayState _displayState(Store<AppState> store) {
   return switch (store.state.autoInscriptionState) {
+    AutoInscriptionFailureState(error: AutoInscriptionConflitHoraire()) => DisplayState.LOADING,
     AutoInscriptionFailureState() => DisplayState.FAILURE,
     AutoInscriptionSuccessState() => DisplayState.CONTENT,
     _ => DisplayState.LOADING,
@@ -61,8 +63,7 @@ String? _errorMessage(Store<AppState> store) {
     return switch (state.error) {
       AutoInscriptionNombrePlacesInsuffisantes() => Strings.nombreDePlacesInssufisantesError,
       AutoInscriptionConseillerInactif() => Strings.conseillerInactifError,
-      AutoInscriptionConflitHoraire() => Strings.autoInscriptionConflitHoraireTitre,
-      AutoInscriptionGenericError() => null,
+      AutoInscriptionConflitHoraire() || AutoInscriptionGenericError() => null,
     };
   }
   return null;

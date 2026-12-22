@@ -214,13 +214,15 @@ class Strings {
   static String onboardingPage(int number, int total) => "Page $number sur $total";
   static const onboardingActionsTitle = "Des pistes\nd’actions";
   static const onboardingActionsHighlight = "pour avancer.";
-  static const onboardingActionsDescription = "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingActionsDescription =
+      "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
   static const onboardingPermis = "Je me renseigne sur les aides au permis";
   static const onboardingMetier = "Je découvre un métier qui me plaît";
   static const onboardingCv = "Je prépare mon CV pour postuler";
   static const onboardingAidesTitle = "Les aides\nauxquelles";
   static const onboardingAidesHighlight = "tu as droit.";
-  static const onboardingAidesDescription = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDescription =
+      "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
   static const onboardingAidesDisponibles = "Aides dispo";
   static const onboardingLogement = "Logement";
   static const onboardingMobilite = "Mobilité";
@@ -228,7 +230,8 @@ class Strings {
   static const onboardingRepas = "Repas";
   static const onboardingOffresTitle = "Des offres\nprès de";
   static const onboardingOffresHighlight = "chez toi.";
-  static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresDescription =
+      "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
   static const onboardingOffresCarteA11y =
       "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
   static const onboardingToi = "Toi";
@@ -2380,15 +2383,13 @@ class Strings {
       "Ton inscription à l’événement $eventTitle est confirmée";
   static String autoInscriptionContent = "Bravo pour ton engagement !";
   static String autoInscriptionConflitHoraireTitre = "Tu ne peux pas t’inscrire à cet événement";
-  static String autoInscriptionConflitHoraireDescription =
-      "Tu as déjà un événement à cette heure-là. Tu peux annuler ton inscription pour t’inscrire ici.";
+  static String autoInscriptionConflitHoraireDescription = "Tu as déjà un événement à cette heure-là.";
   static String autoInscriptionConflitHoraireDescriptionAvecEvenement(
     String titre,
     String date,
     String heureDebut,
     String heureFin,
-  ) =>
-      "Tu es déjà inscrit à « $titre » le $date de $heureDebut à $heureFin. Tu peux annuler ton inscription pour t’inscrire ici.";
+  ) => "L’événement « $titre » est déjà prévu le $date de $heureDebut à $heureFin.";
   static String voirMonAgenda = "Voir mon agenda";
 
   // Suivi des offres

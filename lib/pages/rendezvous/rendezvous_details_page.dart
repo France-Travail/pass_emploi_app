@@ -18,6 +18,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/utils/platform.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
@@ -31,8 +32,7 @@ class RendezvousDetailsPage extends StatefulWidget {
   final RendezvousDetailsViewModel Function(Store<AppState>) _converter;
   static final _platform = PlatformUtils.getPlatform;
 
-  RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter)
-    : super();
+  RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter) : super();
 
   static Future<void> show(
     BuildContext context,
@@ -61,6 +61,7 @@ class RendezvousDetailsPage extends StatefulWidget {
 
 class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   bool _hasBeenTracked = false;
+  bool _inscriptionEnCours = false;
 
   @override
   Widget build(BuildContext context) {
@@ -69,9 +70,7 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
       converter: widget._converter,
       builder: _sheet,
       onDispose: (store) {
-        widget._source == RendezvousStateSource.noSource
-            ? store.dispatch(RendezvousDetailsResetAction())
-            : {};
+        widget._source == RendezvousStateSource.noSource ? store.dispatch(RendezvousDetailsResetAction()) : {};
         if (widget._source == RendezvousStateSource.sessionMiloDetails) {
           store.dispatch(SessionMiloDetailsResetAction());
           store.dispatch(AutoInscriptionResetAction());
@@ -105,21 +104,38 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
     if (viewModel.displayState != DisplayState.CONTENT) return null;
     return switch (viewModel.rdvCta) {
       null => null,
-      final RendezVousAutoInscription rendezvousCta => _AutoInscriptionButton(
-        rendezvousCta,
+      final RendezVousAutoInscription rendezvousCta => DsfrButton(
+        label: rendezvousCta.label,
+        variant: DsfrButtonVariant.primary,
+        size: DsfrComponentSize.md,
+        onPressed: () => _inscrire(rendezvousCta, viewModel.id),
       ),
-      final RendezVousAnnulerInscription rendezvousCta =>
-        _AnnulerInscriptionButton(
-          rendezvousCta,
-          widget._source,
-          widget._rendezvousId,
-        ),
-      final RendezVousShareToConseillerDemandeInscription rendezvousCta =>
-        _DemandeInscriptionButton(rendezvousCta),
+      final RendezVousAnnulerInscription rendezvousCta => _AnnulerInscriptionButton(
+        rendezvousCta,
+        widget._source,
+        widget._rendezvousId,
+      ),
+      final RendezVousShareToConseillerDemandeInscription rendezvousCta => _DemandeInscriptionButton(rendezvousCta),
       final RendezVousShareToConseiller rendezvousCta => _ShareButton(
         rendezvousCta,
       ),
     };
+  }
+
+  Future<void> _inscrire(RendezVousAutoInscription cta, String sessionId) async {
+    if (_inscriptionEnCours) return;
+    setState(() => _inscriptionEnCours = true);
+    cta.onPressed?.call();
+    final route = AutoInscriptionPage.route(sessionId);
+    final closeDetails = await Navigator.of(context).push(route);
+    if (!mounted) return;
+    if (closeDetails == true && ModalRoute.isCurrentOf(context) == true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    // Pendant la transition de retour, le lecteur d’écran ne peut pas encore cibler la fiche.
+    await route.completed;
+    if (mounted) setState(() => _inscriptionEnCours = false);
   }
 
   Widget _body(BuildContext context, RendezvousDetailsViewModel viewModel) {
@@ -162,7 +178,15 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
         ),
         const SizedBox(height: DsfrSpacings.s1w),
         _Header(viewModel),
-        _ConflitHoraireAlert(viewModel.id),
+        if (widget._source.isFromEvenementMiloDetails && !_inscriptionEnCours)
+          StoreConnector<AppState, AutoInscriptionConflitHoraireViewModel?>(
+            converter: (store) => AutoInscriptionConflitHoraireViewModel.create(store, viewModel.id),
+            distinct: true,
+            builder: (context, conflit) {
+              if (conflit == null || ModalRoute.isCurrentOf(context) != true) return const SizedBox.shrink();
+              return _ConflitHoraireAlert(conflit);
+            },
+          ),
         if (viewModel.withModalityPart) _Modality(viewModel),
         if (viewModel.withDescriptionPart) _DescriptionPart(viewModel),
         _Separator(),
@@ -215,8 +239,7 @@ class _Header extends StatelessWidget {
         DsfrDetailIconLine(
           icon: DsfrIcons.systemTimeLine,
           text: viewModel.hourAndDuration,
-          semanticsLabel: viewModel.hourAndDuration
-              .toTimeAndDurationForScreenReaders(),
+          semanticsLabel: viewModel.hourAndDuration.toTimeAndDurationForScreenReaders(),
         ),
         if (viewModel.nombreDePlacesRestantes != null) ...[
           const SizedBox(height: DsfrSpacings.s1w),
@@ -237,49 +260,62 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _ConflitHoraireAlert extends StatelessWidget {
-  final String sessionId;
+class _ConflitHoraireAlert extends StatefulWidget {
+  final AutoInscriptionConflitHoraireViewModel viewModel;
 
-  const _ConflitHoraireAlert(this.sessionId);
+  const _ConflitHoraireAlert(this.viewModel);
+
+  @override
+  State<_ConflitHoraireAlert> createState() => _ConflitHoraireAlertState();
+}
+
+class _ConflitHoraireAlertState extends State<_ConflitHoraireAlert> {
+  final GlobalKey _alert = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(context);
+      _alert.requestA11yFocus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return StoreConnector<AppState, AutoInscriptionConflitHoraireViewModel?>(
-      converter: (store) =>
-          AutoInscriptionConflitHoraireViewModel.create(store, sessionId),
-      distinct: true,
-      builder: (context, viewModel) {
-        if (viewModel == null) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(top: DsfrSpacings.s2w),
-          child: DsfrAlert(
-            type: DsfrAlertType.error,
-            title: viewModel.titre,
-            description: DsfrAlertDescriptionWidget(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    viewModel.description,
-                    style: DsfrTextStyle.bodyMd(
-                      color: DsfrColorDecisions.textDefaultGrey(context),
-                    ),
-                  ),
-                  const SizedBox(height: DsfrSpacings.s1w),
-                  DsfrLink(
-                    label: Strings.voirMonAgenda,
-                    icon: DsfrIcons.systemArrowRightSLine,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      viewModel.onVoirAgenda();
-                    },
-                  ),
-                ],
-              ),
+    final viewModel = widget.viewModel;
+    return Padding(
+      padding: const EdgeInsets.only(top: DsfrSpacings.s2w),
+      child: Semantics(
+        key: _alert,
+        container: true,
+        liveRegion: true,
+        child: DsfrAlert(
+          type: DsfrAlertType.error,
+          title: viewModel.titre,
+          description: DsfrAlertDescriptionWidget(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  viewModel.description,
+                  style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
+                ),
+                const SizedBox(height: DsfrSpacings.s1w),
+                DsfrLink(
+                  label: Strings.voirMonAgenda,
+                  icon: DsfrIcons.systemArrowRightSLine,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    viewModel.onVoirAgenda();
+                  },
+                ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -373,8 +409,7 @@ class _Modality extends StatelessWidget {
               child: DsfrLink(
                 label: Strings.seeItinerary,
                 icon: DsfrIcons.systemExternalLinkLine,
-                onTap: () =>
-                    launchExternalUrl(viewModel.addressRedirectUri!.toString()),
+                onTap: () => launchExternalUrl(viewModel.addressRedirectUri!.toString()),
               ),
             ),
           if (viewModel.phone != null)
@@ -392,11 +427,9 @@ class _Modality extends StatelessWidget {
     );
   }
 
-  bool _withActiveVisioButton() =>
-      viewModel.visioButtonState == VisioButtonState.ACTIVE;
+  bool _withActiveVisioButton() => viewModel.visioButtonState == VisioButtonState.ACTIVE;
 
-  bool _withInactiveVisioButton() =>
-      viewModel.visioButtonState == VisioButtonState.INACTIVE;
+  bool _withInactiveVisioButton() => viewModel.visioButtonState == VisioButtonState.INACTIVE;
 
   void _trackVisioButtonDisplay() {
     if (_withActiveVisioButton()) {
@@ -507,8 +540,7 @@ class _ConseillerPart extends StatelessWidget {
               ),
             ),
         if (viewModel.dateLimiteAnnulation != null) ...[
-          if (viewModel.withConseillerPresencePart)
-            const SizedBox(height: DsfrSpacings.s2w),
+          if (viewModel.withConseillerPresencePart) const SizedBox(height: DsfrSpacings.s2w),
           Text(
             viewModel.dateLimiteAnnulation!,
             style: DsfrTextStyle.bodyMd(
@@ -543,9 +575,7 @@ class _ConseillerPart extends StatelessWidget {
   }
 
   bool _withSepLine() =>
-      (viewModel.withConseillerPresencePart ||
-          viewModel.dateLimiteAnnulation != null) &&
-      viewModel.comment != null;
+      (viewModel.withConseillerPresencePart || viewModel.dateLimiteAnnulation != null) && viewModel.comment != null;
 
   bool _withEndSepLine() =>
       viewModel.withConseillerPresencePart ||
@@ -606,8 +636,7 @@ class _ShareButton extends StatelessWidget {
       label: share.label,
       variant: DsfrButtonVariant.primary,
       size: DsfrComponentSize.md,
-      onPressed: () =>
-          ChatPartageBottomSheet.show(context, share.chatPartageSource),
+      onPressed: () => ChatPartageBottomSheet.show(context, share.chatPartageSource),
     );
   }
 }
@@ -626,29 +655,6 @@ class _DemandeInscriptionButton extends StatelessWidget {
       onPressed: () {
         share.onPressed?.call();
         Navigator.of(context).push(ChatPartageEventPage.route()).then((value) {
-          if (value == true && context.mounted) {
-            Navigator.of(context).pop();
-          }
-        });
-      },
-    );
-  }
-}
-
-class _AutoInscriptionButton extends StatelessWidget {
-  final RendezVousAutoInscription share;
-
-  const _AutoInscriptionButton(this.share);
-
-  @override
-  Widget build(BuildContext context) {
-    return DsfrButton(
-      label: share.label,
-      variant: DsfrButtonVariant.primary,
-      size: DsfrComponentSize.md,
-      onPressed: () {
-        share.onPressed?.call();
-        Navigator.of(context).push(AutoInscriptionPage.route()).then((value) {
           if (value == true && context.mounted) {
             Navigator.of(context).pop();
           }

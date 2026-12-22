@@ -51,7 +51,7 @@ void main() {
     expect(viewModel?.titre, "Tu ne peux pas t’inscrire à cet événement");
     expect(
       viewModel?.description,
-      "Tu es déjà inscrit à « Atelier CV » le 17/07/2026 de 09:00 à 10:30. Tu peux annuler ton inscription pour t’inscrire ici.",
+      "L’événement « Atelier CV » est déjà prévu le 17/07/2026 de 09:00 à 10:30.",
     );
   });
 
@@ -71,7 +71,7 @@ void main() {
     // Then
     expect(
       viewModel?.description,
-      "Tu as déjà un événement à cette heure-là. Tu peux annuler ton inscription pour t’inscrire ici.",
+      "Tu as déjà un événement à cette heure-là.",
     );
   });
 
