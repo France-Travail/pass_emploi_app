@@ -13,7 +13,23 @@ permissions:
   contents: read
 
 jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - name: Release notes from the merged pull request title
+        id: notes
+        shell: bash
+        run: |
+          title=$(printf '%s' "$HEAD_COMMIT_MESSAGE" | head -n 1 | sed -E 's/^[a-z]+(\([^)]*\))?!?: //; s/ \(#[0-9]+\)$//')
+          title=${title:-Build manuel}
+          echo "notes=[ORIENTATION] ${title^}" >> "$GITHUB_OUTPUT"
+        env:
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+
   build-android-orientation:
+    needs: release-notes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -95,14 +111,15 @@ jobs:
           firebase appdistribution:distribute build/app/outputs/flutter-apk/app-cejstaging-release.apk \
             --app "$CEJ_STAGING_ANDROID_APP_ID" \
             --groups "$STAGING_FIREBASE_RELEASE_GROUPS" \
-            --release-notes "[ORIENTATION] ${GITHUB_SHA::7} - $HEAD_COMMIT_MESSAGE"
+            --release-notes "$RELEASE_NOTES"
         env:
-          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          RELEASE_NOTES: ${{ needs.release-notes.outputs.notes }}
           GOOGLE_APPLICATION_CREDENTIALS: firebase-credentials.json
           CEJ_STAGING_ANDROID_APP_ID: ${{ secrets.CEJ_STAGING_ANDROID_APP_ID }}
           STAGING_FIREBASE_RELEASE_GROUPS: ${{ secrets.STAGING_FIREBASE_RELEASE_GROUPS }}
 
   build-ios-orientation:
+    needs: release-notes
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
@@ -253,9 +270,9 @@ jobs:
           firebase appdistribution:distribute build/ios/ipa/*.ipa \
             --app "$CEJ_STAGING_IOS_APP_ID" \
             --groups "$STAGING_FIREBASE_RELEASE_GROUPS" \
-            --release-notes "[ORIENTATION] ${GITHUB_SHA::7} - $HEAD_COMMIT_MESSAGE"
+            --release-notes "$RELEASE_NOTES"
         env:
           GOOGLE_APPLICATION_CREDENTIALS: firebase-credentials.json
           CEJ_STAGING_IOS_APP_ID: ${{ secrets.CEJ_STAGING_IOS_APP_ID }}
           STAGING_FIREBASE_RELEASE_GROUPS: ${{ secrets.STAGING_FIREBASE_RELEASE_GROUPS }}
-          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          RELEASE_NOTES: ${{ needs.release-notes.outputs.notes }}
