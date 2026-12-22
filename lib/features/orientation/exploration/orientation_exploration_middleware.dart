@@ -3,7 +3,7 @@ import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
 import 'package:redux/redux.dart';
@@ -25,7 +25,7 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
       case RequestLogoutAction() || RepriseCompteInviteSuccessAction():
         _decisionsEnAttente.clear();
       case OrientationExplorationRequestAction():
-        await _creer(store, action.codesCentreInteret);
+        await _create(store, action.codesCentreInteret);
       case OrientationExplorationDecisionAction():
         _mettreEnAttente(store, before, action);
         await _envoyer();
@@ -38,7 +38,7 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
     }
   }
 
-  Future<void> _creer(Store<AppState> store, List<String> codesCentreInteret) async {
+  Future<void> _create(Store<AppState> store, List<String> codesCentreInteret) async {
     final userId = store.state.userId();
     if (userId == null) {
       store.dispatch(OrientationExplorationFailureAction());
@@ -46,7 +46,7 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
     }
     store.dispatch(OrientationExplorationLoadingAction());
     final session = store.state.loginState;
-    final exploration = await _repository.creer(userId, codesCentreInteret);
+    final exploration = await _repository.create(userId, codesCentreInteret);
     if (!identical(store.state.loginState, session)) return;
     if (exploration == null) {
       store.dispatch(OrientationExplorationFailureAction());
@@ -79,7 +79,7 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
   Future<void> _envoyerDansLOrdre() async {
     while (_decisionsEnAttente.isNotEmpty) {
       final decision = _decisionsEnAttente.first;
-      final sent = await _repository.decider(
+      final sent = await _repository.decide(
         decision.userId,
         idExploration: decision.idExploration,
         idProposition: decision.idProposition,

@@ -94,7 +94,7 @@ import 'package:pass_emploi_app/models/session_milo.dart';
 import 'package:pass_emploi_app/models/tutorial/tutorial.dart';
 import 'package:pass_emploi_app/models/user_action.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
 
@@ -794,7 +794,7 @@ extension AppStateDSL on AppState {
     return copyWith(actionPlanState: ActionPlanSuccessState(plan));
   }
 
-  AppState withOrientationExploration(ExplorationOrientation exploration, {int indexCourant = 0}) {
+  AppState withOrientationExploration(OrientationExploration exploration, {int indexCourant = 0}) {
     return copyWith(
       orientationExplorationState: OrientationExplorationSuccessState(exploration, indexCourant: indexCourant),
     );

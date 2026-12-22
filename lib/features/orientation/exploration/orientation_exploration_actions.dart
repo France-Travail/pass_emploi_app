@@ -1,4 +1,4 @@
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 
 class OrientationExplorationRequestAction {
   final List<String> codesCentreInteret;
@@ -9,7 +9,7 @@ class OrientationExplorationRequestAction {
 class OrientationExplorationLoadingAction {}
 
 class OrientationExplorationSuccessAction {
-  final ExplorationOrientation exploration;
+  final OrientationExploration exploration;
 
   OrientationExplorationSuccessAction(this.exploration);
 }

@@ -7,7 +7,7 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_card_stack.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';

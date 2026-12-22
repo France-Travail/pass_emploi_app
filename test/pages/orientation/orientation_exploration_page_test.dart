@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_exploration_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -16,7 +16,7 @@ void main() {
   late StoreSpy store;
 
   Future<void> pumpPage(WidgetTester tester, {Brightness brightness = Brightness.light}) async {
-    store = StoreSpy.withState(givenState().loggedInUser().withOrientationExploration(mockExplorationOrientation()));
+    store = StoreSpy.withState(givenState().loggedInUser().withOrientationExploration(mockOrientationExploration()));
     await tester.pumpWidget(
       StoreProvider<AppState>(
         store: store,

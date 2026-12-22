@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';

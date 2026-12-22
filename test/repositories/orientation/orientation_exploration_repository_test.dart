@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
 
 import '../../dsl/sut_dio_repository.dart';
@@ -9,8 +9,8 @@ void main() {
     final sut = DioRepositorySut<OrientationExplorationRepository>();
     sut.givenRepository((client) => OrientationExplorationRepository(client));
 
-    group('creer', () {
-      sut.when((repository) => repository.creer("userId", ["27", "14", "17"]));
+    group('create', () {
+      sut.when((repository) => repository.create("userId", ["27", "14", "17"]));
 
       group('quand la réponse est valide', () {
         sut.givenJsonResponse(fromJson: "orientation_exploration.json");
@@ -26,7 +26,7 @@ void main() {
         });
 
         test('la réponse est lue et les propositions rangées dans leur ordre', () async {
-          await sut.expectResult<ExplorationOrientation?>((result) {
+          await sut.expectResult<OrientationExploration?>((result) {
             expect(result?.id, "exploration-1");
             expect(result?.propositions.map((proposition) => proposition.id), ["proposition-1", "proposition-2"]);
             final boulanger = result!.propositions.first;
@@ -67,9 +67,9 @@ void main() {
       });
     });
 
-    group('decider', () {
+    group('decide', () {
       sut.when(
-        (repository) => repository.decider(
+        (repository) => repository.decide(
           "userId",
           idExploration: "exploration-1",
           idProposition: "proposition-1",

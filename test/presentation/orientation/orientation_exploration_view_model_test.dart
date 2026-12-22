@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
 
@@ -17,7 +17,7 @@ void main() {
       (OrientationExplorationNotInitializedState(), DisplayState.LOADING),
       (OrientationExplorationLoadingState(), DisplayState.LOADING),
       (OrientationExplorationFailureState(), DisplayState.FAILURE),
-      (OrientationExplorationSuccessState(mockExplorationOrientation()), DisplayState.CONTENT),
+      (OrientationExplorationSuccessState(mockOrientationExploration()), DisplayState.CONTENT),
     ]) {
       test("${state.runtimeType} → $expected", () {
         final store = givenState().loggedInUser().copyWith(orientationExplorationState: state).store();
@@ -31,7 +31,7 @@ void main() {
     test("la carte courante et la suivante suivent l'index, numérotées à partir de 1", () {
       final store = givenState()
           .loggedInUser()
-          .withOrientationExploration(mockExplorationOrientation(), indexCourant: 1)
+          .withOrientationExploration(mockOrientationExploration(), indexCourant: 1)
           .store();
 
       final viewModel = OrientationExplorationViewModel.create(store, codes);
@@ -45,7 +45,7 @@ void main() {
     test("le compteur lit la taille de la pile", () {
       final store = givenState()
           .loggedInUser()
-          .withOrientationExploration(mockExplorationOrientation(nombrePropositions: 7), indexCourant: 2)
+          .withOrientationExploration(mockOrientationExploration(nombrePropositions: 7), indexCourant: 2)
           .store();
 
       expect(OrientationExplorationViewModel.create(store, codes).compteur, "Métier 3 sur 7");
@@ -54,7 +54,7 @@ void main() {
     test("après la dernière carte, plus de carte et l'exploration est terminée", () {
       final store = givenState()
           .loggedInUser()
-          .withOrientationExploration(mockExplorationOrientation(nombrePropositions: 2), indexCourant: 2)
+          .withOrientationExploration(mockOrientationExploration(nombrePropositions: 2), indexCourant: 2)
           .store();
 
       final viewModel = OrientationExplorationViewModel.create(store, codes);
@@ -90,7 +90,7 @@ void main() {
 
     test("décider envoie la décision sur la proposition", () {
       final store = StoreSpy.withState(
-        givenState().loggedInUser().withOrientationExploration(mockExplorationOrientation()),
+        givenState().loggedInUser().withOrientationExploration(mockOrientationExploration()),
       );
 
       OrientationExplorationViewModel.create(store, codes).decide("proposition-1", DecisionProposition.passe);

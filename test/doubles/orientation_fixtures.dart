@@ -1,4 +1,4 @@
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 
 PropositionMetier mockPropositionMetier({
   String id = "proposition-1",
@@ -28,8 +28,8 @@ PropositionMetier mockPropositionMetier({
   );
 }
 
-ExplorationOrientation mockExplorationOrientation({int nombrePropositions = 3}) {
-  return ExplorationOrientation(
+OrientationExploration mockOrientationExploration({int nombrePropositions = 3}) {
+  return OrientationExploration(
     id: "exploration-1",
     propositions: [
       for (var ordre = 1; ordre <= nombrePropositions; ordre++)

@@ -6,7 +6,7 @@ import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
@@ -38,7 +38,7 @@ void main() {
 
   void givenDecision(String idProposition, DecisionProposition decision, Future<bool> Function() answer) {
     when(
-      () => repository.decider(
+      () => repository.decide(
         any(),
         idExploration: "exploration-1",
         idProposition: idProposition,
@@ -56,7 +56,7 @@ void main() {
       sut.whenDispatchingAction(() => OrientationExplorationRequestAction(["27", "14", "17"]));
 
       test("charge puis affiche les propositions dans leur ordre, à partir de la première", () {
-        when(() => repository.creer(any(), codes)).thenAnswer((_) async => mockExplorationOrientation());
+        when(() => repository.create(any(), codes)).thenAnswer((_) async => mockOrientationExploration());
         sut.givenStore =
             givenState() //
                 .loggedInUser()
@@ -66,7 +66,7 @@ void main() {
       });
 
       test("charge puis échoue quand l'API échoue", () {
-        when(() => repository.creer(any(), codes)).thenAnswer((_) async => null);
+        when(() => repository.create(any(), codes)).thenAnswer((_) async => null);
         sut.givenStore =
             givenState() //
                 .loggedInUser()
@@ -77,14 +77,14 @@ void main() {
     });
 
     test("une réponse arrivée après un changement de compte n'écrit pas dans l'état du nouveau compte", () async {
-      final response = Completer<ExplorationOrientation?>();
-      when(() => repository.creer(any(), any())).thenAnswer((_) => response.future);
+      final response = Completer<OrientationExploration?>();
+      when(() => repository.create(any(), any())).thenAnswer((_) => response.future);
       final store = storeFrom(givenState().loggedInMiloUser());
 
       store.dispatch(OrientationExplorationRequestAction(codes));
       store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
       store.dispatch(LoginSuccessAction(givenState().loggedInPoleEmploiUser().user()!));
-      response.complete(mockExplorationOrientation());
+      response.complete(mockOrientationExploration());
       await flush();
 
       expect(store.state.orientationExplorationState, isA<OrientationExplorationNotInitializedState>());
@@ -97,12 +97,12 @@ void main() {
       await flush();
 
       expect(store.state.orientationExplorationState, isA<OrientationExplorationFailureState>());
-      verifyNever(() => repository.creer(any(), any()));
+      verifyNever(() => repository.create(any(), any()));
     });
   });
 
   group("décision", () {
-    final initial = givenState().loggedInMiloUser().withOrientationExploration(mockExplorationOrientation());
+    final initial = givenState().loggedInMiloUser().withOrientationExploration(mockOrientationExploration());
 
     test("passe à la carte suivante sans attendre la réponse de l'API", () async {
       final response = Completer<bool>();
@@ -125,7 +125,7 @@ void main() {
       await flush();
 
       verify(
-        () => repository.decider(
+        () => repository.decide(
           initial.userId()!,
           idExploration: "exploration-1",
           idProposition: "proposition-1",
@@ -144,7 +144,7 @@ void main() {
 
       expect((store.state.orientationExplorationState as OrientationExplorationSuccessState).indexCourant, 1);
       verify(
-        () => repository.decider(
+        () => repository.decide(
           any(),
           idExploration: "exploration-1",
           idProposition: "proposition-1",
@@ -171,19 +171,19 @@ void main() {
       await flush();
 
       verifyInOrder([
-        () => repository.decider(
+        () => repository.decide(
           any(),
           idExploration: "exploration-1",
           idProposition: "proposition-1",
           decision: DecisionProposition.aime,
         ),
-        () => repository.decider(
+        () => repository.decide(
           any(),
           idExploration: "exploration-1",
           idProposition: "proposition-1",
           decision: DecisionProposition.aime,
         ),
-        () => repository.decider(
+        () => repository.decide(
           any(),
           idExploration: "exploration-1",
           idProposition: "proposition-2",
@@ -196,7 +196,7 @@ void main() {
     test("après la dernière carte, l'exploration est terminée", () async {
       givenDecision("proposition-1", DecisionProposition.aime, () async => true);
       final store = storeFrom(
-        givenState().loggedInMiloUser().withOrientationExploration(mockExplorationOrientation(nombrePropositions: 1)),
+        givenState().loggedInMiloUser().withOrientationExploration(mockOrientationExploration(nombrePropositions: 1)),
       );
 
       store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
@@ -208,7 +208,7 @@ void main() {
   });
 
   group("sortie de l'exploration", () {
-    final initial = givenState().loggedInMiloUser().withOrientationExploration(mockExplorationOrientation());
+    final initial = givenState().loggedInMiloUser().withOrientationExploration(mockOrientationExploration());
 
     test("réinitialise l'état", () async {
       final store = storeFrom(initial);
@@ -242,7 +242,7 @@ void main() {
       await flush();
 
       verify(
-        () => repository.decider(
+        () => repository.decide(
           any(),
           idExploration: any(named: "idExploration"),
           idProposition: any(named: "idProposition"),
@@ -262,7 +262,7 @@ Matcher _shouldSucceedAt(int indexCourant) {
   return StateIs<OrientationExplorationSuccessState>(
     (state) => state.orientationExplorationState,
     (state) {
-      expect(state.exploration, mockExplorationOrientation());
+      expect(state.exploration, mockOrientationExploration());
       expect(state.indexCourant, indexCourant);
     },
   );

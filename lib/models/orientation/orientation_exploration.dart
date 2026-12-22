@@ -1,18 +1,18 @@
 import 'package:equatable/equatable.dart';
 
-class ExplorationOrientation extends Equatable {
+class OrientationExploration extends Equatable {
   final String id;
   final List<PropositionMetier> propositions;
 
-  const ExplorationOrientation({required this.id, required this.propositions});
+  const OrientationExploration({required this.id, required this.propositions});
 
-  factory ExplorationOrientation.fromJson(Map<String, dynamic> json) {
+  factory OrientationExploration.fromJson(Map<String, dynamic> json) {
     final propositions =
         (json["propositions"] as List<dynamic>)
             .map((proposition) => PropositionMetier.fromJson(proposition as Map<String, dynamic>))
             .toList()
           ..sort((a, b) => a.ordre.compareTo(b.ordre));
-    return ExplorationOrientation(id: json["id"] as String, propositions: propositions);
+    return OrientationExploration(id: json["id"] as String, propositions: propositions);
   }
 
   @override

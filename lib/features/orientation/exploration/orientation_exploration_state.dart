@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:pass_emploi_app/models/orientation/exploration_orientation.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 
 sealed class OrientationExplorationState extends Equatable {
   @override
@@ -13,7 +13,7 @@ class OrientationExplorationLoadingState extends OrientationExplorationState {}
 class OrientationExplorationFailureState extends OrientationExplorationState {}
 
 class OrientationExplorationSuccessState extends OrientationExplorationState {
-  final ExplorationOrientation exploration;
+  final OrientationExploration exploration;
   final int indexCourant;
 
   OrientationExplorationSuccessState(this.exploration, {this.indexCourant = 0});
