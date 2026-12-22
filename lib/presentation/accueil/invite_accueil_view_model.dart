@@ -42,6 +42,7 @@ class InviteAccueilViewModel extends Equatable {
   final bool showDiscoveryTile;
   final int discoveryProgressPercent;
   final bool discoveryCompleted;
+  final bool showOrientationTile;
   final bool showQuestionnaireCard;
   final bool showPlanSection;
   final bool showPlanEmptyState;
@@ -78,6 +79,7 @@ class InviteAccueilViewModel extends Equatable {
     required this.showDiscoveryTile,
     required this.discoveryProgressPercent,
     required this.discoveryCompleted,
+    required this.showOrientationTile,
     required this.showQuestionnaireCard,
     required this.showPlanSection,
     required this.showPlanEmptyState,
@@ -178,6 +180,7 @@ class InviteAccueilViewModel extends Equatable {
       showDiscoveryTile: showDiscoveryTile,
       discoveryProgressPercent: discoveryProgressPercent,
       discoveryCompleted: discoveryCompleted,
+      showOrientationTile: store.state.hasOrientation(),
       showQuestionnaireCard: isQuestionnaireResolved && mode != InviteAccueilMode.complet,
       showPlanSection: showPlanSection,
       showPlanEmptyState: showPlanEmptyState,
@@ -235,6 +238,7 @@ class InviteAccueilViewModel extends Equatable {
     showDiscoveryTile,
     discoveryProgressPercent,
     discoveryCompleted,
+    showOrientationTile,
     showQuestionnaireCard,
     showPlanSection,
     showPlanEmptyState,

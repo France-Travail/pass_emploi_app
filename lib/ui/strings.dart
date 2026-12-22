@@ -214,13 +214,15 @@ class Strings {
   static String onboardingPage(int number, int total) => "Page $number sur $total";
   static const onboardingActionsTitle = "Des pistes\nd’actions";
   static const onboardingActionsHighlight = "pour avancer.";
-  static const onboardingActionsDescription = "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingActionsDescription =
+      "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
   static const onboardingPermis = "Je me renseigne sur les aides au permis";
   static const onboardingMetier = "Je découvre un métier qui me plaît";
   static const onboardingCv = "Je prépare mon CV pour postuler";
   static const onboardingAidesTitle = "Les aides\nauxquelles";
   static const onboardingAidesHighlight = "tu as droit.";
-  static const onboardingAidesDescription = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDescription =
+      "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
   static const onboardingAidesDisponibles = "Aides dispo";
   static const onboardingLogement = "Logement";
   static const onboardingMobilite = "Mobilité";
@@ -228,7 +230,8 @@ class Strings {
   static const onboardingRepas = "Repas";
   static const onboardingOffresTitle = "Des offres\nprès de";
   static const onboardingOffresHighlight = "chez toi.";
-  static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresDescription =
+      "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
   static const onboardingOffresCarteA11y =
       "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
   static const onboardingToi = "Toi";
@@ -2428,4 +2431,8 @@ class Strings {
   // Actualite Mission Locale
   static String externalUrlAlertTitle = "Ce lien redirige vers un site externe";
   static String actualiteMissionLocaleSupprime = "Actualité supprimée";
+
+  // Orientation
+  static const String orientationEntryTileTitle = "Tu ne sais pas quoi faire ?";
+  static const String orientationEntryTileSubtitle = "Découvre des métiers selon ce que tu aimes.";
 }

@@ -345,21 +345,27 @@ void main() {
     expect(viewModel.showModifierButton, isFalse);
   });
 
-  test('for a jeune accompagné whose plan could not be fetched at launch, shows loading failure without questionnaire', () {
-    final store = givenState().loggedInMiloUser().copyWith(actionPlanState: ActionPlanFailureState()).store();
+  test(
+    'for a jeune accompagné whose plan could not be fetched at launch, shows loading failure without questionnaire',
+    () {
+      final store = givenState().loggedInMiloUser().copyWith(actionPlanState: ActionPlanFailureState()).store();
 
-    final viewModel = InviteAccueilViewModel.create(store);
+      final viewModel = InviteAccueilViewModel.create(store);
 
-    expect(viewModel.showPlanSection, isTrue);
-    expect(viewModel.planEmptyKind, InvitePlanEmptyKind.loadingFailure);
-    expect(viewModel.showRetry, isTrue);
-    expect(viewModel.showQuestionnaireCard, isFalse);
-    expect(viewModel.showExplorerTip, isFalse);
-  });
+      expect(viewModel.showPlanSection, isTrue);
+      expect(viewModel.planEmptyKind, InvitePlanEmptyKind.loadingFailure);
+      expect(viewModel.showRetry, isTrue);
+      expect(viewModel.showQuestionnaireCard, isFalse);
+      expect(viewModel.showExplorerTip, isFalse);
+    },
+  );
 
   test('for a jeune accompagné, retry fetches the plan from server again', () {
     final store = StoreSpy.withState(
-      givenState().loggedInMiloUser().withOnboardingQuestionnaire(finished: true).copyWith(
+      givenState()
+          .loggedInMiloUser()
+          .withOnboardingQuestionnaire(finished: true)
+          .copyWith(
             actionPlanState: ActionPlanFailureState(),
           ),
     );
@@ -477,6 +483,26 @@ void main() {
       final store = givenState().loggedInUser().withInAppNotificationsLoading().store();
 
       expect(InviteAccueilViewModel.create(store).withNewNotifications, isFalse);
+    });
+  });
+
+  group('tuile orientation', () {
+    test('1j1s : affichée pour un invité', () {
+      final store = givenState().loggedInUser(loginMode: LoginMode.INVITE).store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isTrue);
+    });
+
+    test('1j1s : affichée pour un jeune connecté', () {
+      final store = givenState().loggedInMiloUser().store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isTrue);
+    });
+
+    test('pass emploi : masquée', () {
+      final store = givenPassEmploiState().loggedInPoleEmploiUser().store();
+
+      expect(InviteAccueilViewModel.create(store).showOrientationTile, isFalse);
     });
   });
 

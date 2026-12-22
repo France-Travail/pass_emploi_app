@@ -135,6 +135,7 @@ List<AccueilItem> _items(Store<AppState> store) {
       AccueilColorSeparatorItem(),
     ], // divide home colors from gradient and gray
     _prochainRendezvousItem(user, accueilState),
+    _orientationItem(store.state),
     _alertesItem(accueilState),
     _suiviDesOffresItem(),
     _evenementsItem(accueilState),
@@ -212,6 +213,10 @@ AccueilItem? _evenementsItem(AccueilSuccessState successState) {
 AccueilItem? _alertesItem(AccueilSuccessState successState) {
   final alertes = successState.accueil.alertes;
   return alertes != null ? AccueilAlertesItem(alertes) : null;
+}
+
+AccueilItem? _orientationItem(AppState state) {
+  return state.hasOrientation() ? AccueilOrientationItem() : null;
 }
 
 AccueilItem? _suiviDesOffresItem() {

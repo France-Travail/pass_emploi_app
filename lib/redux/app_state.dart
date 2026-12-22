@@ -86,6 +86,7 @@ import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/alerte/immersion_alerte.dart';
 import 'package:pass_emploi_app/models/alerte/offre_emploi_alerte.dart';
 import 'package:pass_emploi_app/models/alerte/service_civique_alerte.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/feature_flip.dart';
 import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/immersion.dart';
@@ -97,6 +98,7 @@ import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_state.dart';
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_state.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_state.dart';
+
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
 class AppState extends Equatable {
@@ -700,6 +702,8 @@ extension AppStateUser on AppState {
   String? userId() => user()?.id;
 
   bool hasPlanAction() => isInviteLoginMode() || fonctionnalitesState.actives.contains(Fonctionnalite.planAction);
+
+  bool hasOrientation() => configurationState.getBrand().isCej;
 
   bool isFonctionnalitesResolved() => isInviteLoginMode() || fonctionnalitesState.isResolved;
 
