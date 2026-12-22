@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_state.dart';
@@ -22,13 +24,16 @@ import 'package:pass_emploi_app/models/communications.dart';
 import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/mon_suivi.dart';
+import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/models/user.dart';
+import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_loader_step.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/accueil_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:pass_emploi_app/repositories/profile_change_repository.dart';
+import 'package:pass_emploi_app/ui/animation_durations.dart';
 import 'package:redux/redux.dart';
 
 import '../../doubles/dio_mock.dart';
@@ -286,6 +291,68 @@ void main() {
       expect(plan.doneActionIds, {'a'});
       expect(plan.findAction('b')?.declarationRequise, isTrue);
       expect(await plans.getStoredPlan(), plan);
+    });
+
+    test('un changement de profil pendant la fermeture conserve la sortie et recharge le plan', () async {
+      final store = await editPlan();
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: true));
+      store.dispatch(OnboardingQuestionnaireCloseResumedAction());
+      change(store, demandeur);
+      await Future<void>.delayed(Duration.zero);
+
+      expect((store.state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState).finished, isTrue);
+      expect(await factory.onboardingQuestionnaireRepository.isFinished(), isTrue);
+      verify(() => client.get<dynamic>('/jeunes/a/plan-action')).called(1);
+      final plan = (store.state.actionPlanState as ActionPlanSuccessState).plan;
+      expect(plan.findAction('b')?.declarationRequise, isTrue);
+      expect(await plans.getStoredPlan(), plan);
+    });
+
+    test('un changement de compte pendant la fermeture ne termine pas le questionnaire du nouveau compte', () async {
+      final store = await editPlan();
+      store.dispatch(OnboardingQuestionnaireCloseResumedAction());
+      store.dispatch(LoginSuccessAction(autreCompte));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(store.state.user(), autreCompte);
+      expect((store.state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState).finished, isFalse);
+      expect(await factory.onboardingQuestionnaireRepository.isFinished(), isFalse);
+      verifyNever(() => client.get<dynamic>(any()));
+    });
+
+    testWidgets('le chargement se termine si le profil change dès la première lecture du questionnaire', (
+      tester,
+    ) async {
+      final questionnaire = MockOnboardingQuestionnaireRepository();
+      final history = Completer<bool>();
+      when(() => questionnaire.hasEverFinished()).thenAnswer((_) => history.future);
+      factory.onboardingQuestionnaireRepository = questionnaire;
+      final store = withPlan(candidat);
+      const answers = OnboardingQuestionnaireAnswers(
+        situation: QuestionnaireSituation.lycee,
+        objectifs: {QuestionnaireObjectif.alternance},
+      );
+      store.dispatch(ActionPlanSuccessAction(ActionPlan.fromApiJson(_plan(declaration: false).data!)));
+      store.dispatch(OnboardingQuestionnaireSuccessAction(finished: false, resumedFromApp: true, answers: answers));
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: const MaterialApp(
+            home: Scaffold(body: OnboardingQuestionnaireLoaderStep(answers: answers)),
+          ),
+        ),
+      );
+      verify(() => questionnaire.hasEverFinished()).called(1);
+      change(store, demandeur);
+      history.complete(true);
+      await tester.pumpAndSettle();
+      await tester.pump(AnimationDurations.medium);
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      expect(store.state.actionPlanState, isA<ActionPlanFailureState>());
+      expect((store.state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState).finished, isTrue);
+      verifyNever(() => questionnaire.saveAnswers(any()));
+      verifyNever(() => client.post<dynamic>(any(), data: any(named: 'data')));
     });
 
     test('si les fonctionnalités arrivent après la fermeture, elles déclenchent un seul chargement', () async {

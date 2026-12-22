@@ -197,7 +197,7 @@ void main() {
     group('sendDone', () {
       final sut = DioRepositorySut<ActionPlanRepository>();
       sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-      sut.when((repository) => repository.sendDone('userId', actionId, done: true));
+      sut.when((repository) => repository.sendDone('userId', actionId, isCurrent: () => true, done: true));
       sut.givenResponseCode(204);
 
       test('request should be valid', () async {
@@ -216,7 +216,7 @@ void main() {
     group('sendDone when server fails', () {
       final sut = DioRepositorySut<ActionPlanRepository>();
       sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-      sut.when((repository) => repository.sendDone('userId', actionId, done: false));
+      sut.when((repository) => repository.sendDone('userId', actionId, isCurrent: () => true, done: false));
       sut.givenResponseCode(500);
 
       test('should fail without throwing', () async {
@@ -257,7 +257,10 @@ void main() {
       final date = DateTime(2026, 9, 30);
       final sut = DioRepositorySut<ActionPlanRepository>();
       sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-      sut.when((repository) => repository.sendDeclaration('userId', actionId, date: date, commentaire: 'Mon CV'));
+      sut.when(
+        (repository) =>
+            repository.sendDeclaration('userId', actionId, isCurrent: () => true, date: date, commentaire: 'Mon CV'),
+      );
       sut.givenResponseCode(204);
 
       test('request should carry the date with its offset and the commentaire', () async {
@@ -279,7 +282,7 @@ void main() {
       final date = DateTime(2026, 9, 30);
       final sut = DioRepositorySut<ActionPlanRepository>();
       sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-      sut.when((repository) => repository.sendDeclaration('userId', actionId, date: date));
+      sut.when((repository) => repository.sendDeclaration('userId', actionId, isCurrent: () => true, date: date));
       sut.givenResponseCode(204);
 
       test('request should not carry a commentaire', () async {
@@ -300,7 +303,10 @@ void main() {
       group('sendDeclaration when server answers $code', () {
         final sut = DioRepositorySut<ActionPlanRepository>();
         sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-        sut.when((repository) => repository.sendDeclaration('userId', actionId, date: DateTime(2026, 9, 30)));
+        sut.when(
+          (repository) =>
+              repository.sendDeclaration('userId', actionId, isCurrent: () => true, date: DateTime(2026, 9, 30)),
+        );
         sut.givenResponseCode(code);
 
         test('should fail with $reason', () async {
@@ -314,7 +320,10 @@ void main() {
     group('sendDeclaration when the network fails', () {
       final sut = DioRepositorySut<ActionPlanRepository>();
       sut.givenRepository((client) => ActionPlanRepository(client, FlutterSecureStorageSpy(delay: Duration.zero)));
-      sut.when((repository) => repository.sendDeclaration('userId', actionId, date: DateTime(2026, 9, 30)));
+      sut.when(
+        (repository) =>
+            repository.sendDeclaration('userId', actionId, isCurrent: () => true, date: DateTime(2026, 9, 30)),
+      );
       sut.givenResponse(
         () => throw DioException(
           requestOptions: RequestOptions(path: '/jeunes/userId/plan-action/taches/$actionId'),

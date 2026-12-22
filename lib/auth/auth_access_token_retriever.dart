@@ -25,12 +25,12 @@ class AuthAccessTokenRetriever {
     this._preferences,
   ) : _refreshPause = TokenRefreshPause(firstPause: _remoteConfigRepository.tokenRefreshFirstPause);
 
-  User? get currentUser => _store.state.user();
+  User? get _currentUser => _store.state.user();
 
   /// Les appels faits pendant qu'une demande est en cours partagent son résultat :
   /// un écran qui lance plusieurs requêtes en parallèle ne déclenche qu'un refresh.
   Future<String> accessToken() {
-    final user = currentUser;
+    final user = _currentUser;
     return _pendingAccessTokens[user] ??= _accessToken(user, _authenticator.sessionVersion).whenComplete(() {
       _pendingAccessTokens.remove(user);
     });
@@ -96,7 +96,7 @@ class AuthAccessTokenRetriever {
   }
 
   void _checkSession(User? user, int version) {
-    if (version != _authenticator.sessionVersion || !identical(user, currentUser)) {
+    if (version != _authenticator.sessionVersion || !identical(user, _currentUser)) {
       throw Exception('Session changed during token retrieval');
     }
   }

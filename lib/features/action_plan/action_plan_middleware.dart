@@ -83,7 +83,12 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     if (userId != null) {
       final current = before?.findAction(actionId);
       if (current == null) return;
-      final sent = await _repository.sendDone(userId, actionId, done: !current.done);
+      final sent = await _repository.sendDone(
+        userId,
+        actionId,
+        done: !current.done,
+        isCurrent: () => publisher.isCurrent,
+      );
       if (!publisher.isCurrent) return;
       if (!sent) {
         store.dispatch(ActionPlanFailureAction());
@@ -129,6 +134,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
     final result = await _repository.sendDeclaration(
       userId,
       actionId,
+      isCurrent: () => publisher.isCurrent,
       date: action.date,
       commentaire: action.commentaire,
     );

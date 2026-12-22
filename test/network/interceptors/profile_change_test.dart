@@ -24,48 +24,86 @@ void main() {
   setUpAll(() => registerFallbackValue(AuthRefreshTokenRequest('', '', '', '', '')));
 
   for (final wasRegistered in [true, false]) {
-    test('la coche qui déclenche un changement de profil est annulée avant envoi (inscrit : $wasRegistered)', () async {
-      final storage = FlutterSecureStorageSpy(delay: Duration.zero);
-      final wrapper = MockAuthWrapper();
-      final auth = Authenticator(wrapper, DummyLogoutRepository(), configuration(), storage);
-      final initial = _tokens(registered: wasRegistered, expired: true);
-      final refreshed = _tokens(registered: !wasRegistered, expired: false);
-      await auth.saveTokens(initial);
-      when(() => wrapper.refreshToken(any())).thenAnswer((_) async => refreshed);
+    for (final concurrent in [true, false]) {
+      test(
+        'coche annulée au changement de profil (inscrit : $wasRegistered, renouvellement parallèle : $concurrent)',
+        () async {
+          final storage = FlutterSecureStorageSpy(delay: Duration.zero);
+          final wrapper = MockAuthWrapper();
+          final auth = Authenticator(
+            wrapper,
+            DummyLogoutRepository(),
+            configuration(),
+            storage,
+          );
+          final initial = _tokens(registered: wasRegistered, expired: true);
+          final refreshed = _tokens(registered: !wasRegistered, expired: false);
+          await auth.saveTokens(initial);
+          when(() => wrapper.refreshToken(any())).thenAnswer((_) async => refreshed);
 
-      final owner = AuthIdToken.parse(initial.idToken).toUser();
-      final store = Store<AppState>(reducer, initialState: givenState().copyWith(loginState: LoginSuccessState(owner)));
-      final retriever = AuthAccessTokenRetriever(auth, MockRemoteConfigRepository(), storage)..setStore(store);
-      final sent = <RequestOptions>[];
-      final dio = Dio(BaseOptions(baseUrl: 'https://test.invalid'));
-      dio.interceptors.add(AuthInterceptor(retriever));
-      dio.interceptors.add(
-        InterceptorsWrapper(
-          onRequest: (options, handler) {
-            sent.add(options);
-            handler.resolve(Response(requestOptions: options, statusCode: 200));
-          },
-        ),
+          final owner = AuthIdToken.parse(initial.idToken).toUser();
+          final store = Store<AppState>(
+            reducer,
+            initialState: givenState().copyWith(
+              loginState: LoginSuccessState(owner),
+            ),
+          );
+          final retriever = AuthAccessTokenRetriever(
+            auth,
+            MockRemoteConfigRepository(),
+            storage,
+          )..setStore(store);
+          final sent = <RequestOptions>[];
+          final dio = Dio(BaseOptions(baseUrl: 'https://test.invalid'));
+          dio.interceptors.add(AuthInterceptor(retriever));
+          dio.interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                sent.add(options);
+                handler.resolve(
+                  Response(requestOptions: options, statusCode: 200),
+                );
+              },
+            ),
+          );
+          final repository = ActionPlanRepository(dio, storage);
+
+          Future<void> check({required bool registered}) async {
+            final session = store.state.loginState;
+            bool isCurrent() => identical(session, store.state.loginState);
+            if (registered) {
+              await repository.sendDeclaration(
+                owner.id,
+                'cv',
+                isCurrent: isCurrent,
+                date: DateTime(2026, 12, 1),
+              );
+            } else {
+              await repository.sendDone(
+                owner.id,
+                'cv',
+                isCurrent: isCurrent,
+                done: true,
+              );
+            }
+          }
+
+          final pending = check(registered: wasRegistered);
+          if (concurrent) await retriever.accessToken();
+          await pending;
+          expect(
+            store.state.user(),
+            AuthIdToken.parse(refreshed.idToken).toUser(),
+          );
+          expect(sent, isEmpty);
+
+          await check(registered: !wasRegistered);
+          expect(sent.single.method, 'PATCH');
+          expect(sent.single.headers['Authorization'], 'Bearer nouveau');
+          expect((sent.single.data as Map).containsKey('date'), !wasRegistered);
+        },
       );
-      final repository = ActionPlanRepository(dio, storage);
-
-      Future<void> check({required bool registered}) async {
-        if (registered) {
-          await repository.sendDeclaration(owner.id, 'cv', date: DateTime(2026, 12, 1));
-        } else {
-          await repository.sendDone(owner.id, 'cv', done: true);
-        }
-      }
-
-      await check(registered: wasRegistered);
-      expect(store.state.user(), AuthIdToken.parse(refreshed.idToken).toUser());
-      expect(sent, isEmpty);
-
-      await check(registered: !wasRegistered);
-      expect(sent.single.method, 'PATCH');
-      expect(sent.single.headers['Authorization'], 'Bearer nouveau');
-      expect((sent.single.data as Map).containsKey('date'), !wasRegistered);
-    });
+    }
   }
 }
 
