@@ -20,7 +20,7 @@ class OrientationMetierDetailPage extends StatelessWidget {
 
   final OrientationMetierViewModel metier;
 
-  static Route<DecisionProposition?> route(OrientationMetierViewModel metier) {
+  static MaterialPageRoute<DecisionProposition?> route(OrientationMetierViewModel metier) {
     return MaterialPageRoute<DecisionProposition?>(builder: (_) => OrientationMetierDetailPage(metier: metier));
   }
 
