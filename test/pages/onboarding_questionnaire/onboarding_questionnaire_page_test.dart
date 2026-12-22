@@ -100,12 +100,11 @@ void main() {
       });
     }
 
-    testWidgets('seules les trois questions utiles sont signalées et toutes restent facultatives', (tester) async {
+    testWidgets('seuls la situation et les objectifs portent le badge « Indispensable »', (tester) async {
       final store = await pump(tester, state(resumedFromApp: false));
       final questions = {
         4: Strings.onboardingQuestionnaireSituationTitle,
         5: Strings.onboardingQuestionnaireObjectifsTitle,
-        8: Strings.onboardingQuestionnaireFreinsTitle,
       };
 
       for (var step = 1; step <= 8; step++) {
@@ -114,6 +113,8 @@ void main() {
         if (question != null) {
           final node = tester.getSemantics(find.bySemanticsLabel('$badge, $question'));
           expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
+        } else {
+          expect(find.bySemanticsLabel(RegExp(badge)), findsNothing);
         }
         await tester.tap(find.text('Plus tard'));
         await tester.pumpAndSettle();

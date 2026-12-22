@@ -61,11 +61,12 @@ void main() {
         child: MaterialApp(home: FirstLaunchOnboardingPage()),
       ),
     );
+    const conseillerDescription = 'Écris à ton conseiller France Travail ou Mission Locale, directement dans l’app.';
     final descriptions = [
       Strings.onboardingActionsDescription,
       Strings.onboardingAidesDescription,
       Strings.onboardingOffresDescription,
-      Strings.onboardingConseillerDescription,
+      conseillerDescription,
     ];
     for (final (index, description) in descriptions.indexed) {
       await tester.tap(find.text(Strings.continueLabel).hitTestable());
@@ -76,6 +77,7 @@ void main() {
         labels,
         containsAllInOrder([
           Strings.splashAppName,
+          if (description == conseillerDescription) 'Déjà accompagné ? Retrouve ton conseiller.',
           description,
           Strings.onboardingPage(index + 1, 4),
           Strings.continueLabel,

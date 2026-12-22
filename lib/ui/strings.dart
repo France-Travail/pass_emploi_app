@@ -237,7 +237,8 @@ class Strings {
   static const onboardingSalon = "Salon · 2 km";
   static const onboardingConseillerTitle = "Déjà accompagné ?";
   static const onboardingConseillerHighlight = "Retrouve ton\nconseiller.";
-  static const onboardingConseillerDescription = "Avec France Travail ou une Mission Locale, échange avec lui dans l’app.";
+  static const onboardingConseillerDescription =
+      "Écris à ton conseiller France Travail ou Mission Locale, directement dans l’app.";
   static const onboardingConseillere = "Samia, ta conseillère";
   static const onboardingMessageConseillere = "Salut Léa ! J’ai vu ta piste sur l’alternance. On en parle jeudi ?";
   static const onboardingReponse = "Oui, carrément !";

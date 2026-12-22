@@ -511,10 +511,7 @@ class _StepContent extends StatelessWidget {
         communesRepository: communesRepository,
         isHabitation: false,
       ),
-      OnboardingQuestionnaireStep.freins => OnboardingQuestionnaireFreinsStep(
-        form: form,
-        showBadge: isCejOnboarding,
-      ),
+      OnboardingQuestionnaireStep.freins => OnboardingQuestionnaireFreinsStep(form: form),
       OnboardingQuestionnaireStep.loader => const SizedBox.shrink(),
     };
   }

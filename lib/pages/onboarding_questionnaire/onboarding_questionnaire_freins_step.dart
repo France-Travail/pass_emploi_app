@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
-import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_badge.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_checkbox_rich.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_emoji_illustration.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_form_change_notifier.dart';
@@ -11,10 +10,9 @@ import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/group_label_semantics.dart';
 
 class OnboardingQuestionnaireFreinsStep extends StatelessWidget {
-  const OnboardingQuestionnaireFreinsStep({super.key, required this.form, this.showBadge = false});
+  const OnboardingQuestionnaireFreinsStep({super.key, required this.form});
 
   final OnboardingQuestionnaireFormChangeNotifier form;
-  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +25,6 @@ class OnboardingQuestionnaireFreinsStep extends StatelessWidget {
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
-        if (showBadge) OnboardingQuestionnaireBadge.indispensable(question: Strings.onboardingQuestionnaireFreinsTitle),
         const SizedBox(height: Margins.spacing_base),
         ...QuestionnaireFrein.values.map(
           (frein) => Padding(
