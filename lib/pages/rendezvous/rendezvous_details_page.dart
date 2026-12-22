@@ -35,16 +35,17 @@ class RendezvousDetailsPage extends StatefulWidget {
   static final _platform = PlatformUtils.getPlatform;
 
   final User? _owner;
+  final bool Function(AppState)? _isAvailable;
 
-  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter, this._owner);
+  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter, this._owner, this._isAvailable);
 
   static Future<void> show(
     BuildContext context,
     RendezvousStateSource source,
     String rendezvousId, {
-    bool closeOnProfileChange = false,
+    bool Function(AppState)? isAvailable,
   }) {
-    final owner = closeOnProfileChange ? StoreProvider.of<AppState>(context, listen: false).state.user() : null;
+    final owner = isAvailable != null ? StoreProvider.of<AppState>(context, listen: false).state.user() : null;
     final page = RendezvousDetailsPage._(
       rendezvousId,
       source,
@@ -55,11 +56,13 @@ class RendezvousDetailsPage extends StatefulWidget {
         platform: _platform,
       ),
       owner,
+      isAvailable,
     );
     return showDsfrBottomSheet(
       context: context,
       name: AnalyticsScreenNames.rendezvousDetails,
-      builder: (context) => owner == null ? page : CloseOnProfileChange(owner: owner, child: page),
+      builder: (context) =>
+          owner == null ? page : CloseOnProfileChange(owner: owner, isAvailable: isAvailable, child: page),
     );
   }
 
@@ -75,7 +78,8 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, RendezvousDetailsViewModel>(
       onInit: _onInit,
-      ignoreChange: (state) => widget._owner != null && !identical(widget._owner, state.user()),
+      ignoreChange: (state) =>
+          widget._owner != null && (!identical(widget._owner, state.user()) || !widget._isAvailable!(state)),
       converter: widget._converter,
       builder: _sheet,
       onDispose: (store) {

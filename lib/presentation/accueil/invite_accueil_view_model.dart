@@ -28,7 +28,7 @@ import 'package:redux/redux.dart';
 
 typedef RappelRendezvous = ({Rendezvous rendezvous, bool isSession});
 
-RappelRendezvous? _rappel(AppState state) {
+RappelRendezvous? rappelRendezvous(AppState state) {
   final accueil = state.accueilState;
   if (!canShowRappel(state) || accueil is! AccueilSuccessState) return null;
   final now = clock.now();
@@ -186,7 +186,7 @@ class InviteAccueilViewModel extends Equatable {
     return InviteAccueilViewModel(
       displayState: displayState,
       mode: mode,
-      rappel: _rappel(store.state),
+      rappel: rappelRendezvous(store.state),
       greeting: Strings.inviteAccueilGreeting(prenom),
       questionnaireAnsweredSteps: answers.answeredStepsCount(withPrenom: withPrenom),
       questionnaireStepsCount: OnboardingQuestionnaireAnswers.totalStepsCount(withPrenom: withPrenom),

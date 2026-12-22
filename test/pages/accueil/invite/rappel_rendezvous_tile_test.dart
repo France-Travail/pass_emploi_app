@@ -3,6 +3,7 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/accueil/accueil.dart';
@@ -53,29 +54,42 @@ void main() {
     });
   }
 
-  testWidgets('le changement de profil ferme le détail du rappel et efface les données précédentes', (tester) async {
-    final rdv = mockRendezvous(id: 'a', date: DateTime(2100), title: 'Rendez-vous');
-    final state = givenState(configuration())
-        .loggedInPoleEmploiUser()
-        .withPlanActionFonctionnalite()
-        .withAccueilMiloSuccess(Accueil(prochainRendezVous: rdv));
-    final store = Store<AppState>(reducer, initialState: state);
-    await tester.pumpWidget(
-      StoreProvider<AppState>(
-        store: store,
-        child: MaterialApp(home: AccueilPage()),
-      ),
-    );
-    await tester.tap(find.byType(RappelRendezvousTile));
-    await tester.pumpAndSettle();
-    expect(find.byType(RendezvousDetailsPage), findsOneWidget);
-    final owner = store.state.user()!;
-    store.dispatch(UserProfileChangedAction(owner, owner.copyWith(accompagnement: Accompagnement.ftEspaceCandidat)));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(RendezvousDetailsPage), findsNothing);
-    expect(find.byType(RappelRendezvousTile), findsNothing);
-  });
+  for (final cause in ['changement de profil', 'retrait du plan', 'rechargement']) {
+    testWidgets('le détail du rappel se ferme lors du $cause', (tester) async {
+      final rdv = mockRendezvous(id: 'a', date: DateTime(2100), title: 'Rendez-vous');
+      final state = givenState(configuration())
+          .loggedInPoleEmploiUser()
+          .withPlanActionFonctionnalite()
+          .withAccueilMiloSuccess(Accueil(prochainRendezVous: rdv));
+      final store = Store<AppState>(reducer, initialState: state);
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp(home: AccueilPage()),
+        ),
+      );
+      await tester.tap(find.byType(RappelRendezvousTile));
+      await tester.pumpAndSettle();
+      expect(find.byType(RendezvousDetailsPage), findsOneWidget);
+      final owner = store.state.user()!;
+      switch (cause) {
+        case 'changement de profil':
+          store.dispatch(
+            UserProfileChangedAction(owner, owner.copyWith(accompagnement: Accompagnement.ftEspaceCandidat)),
+          );
+        case 'retrait du plan':
+          store.dispatch(FonctionnalitesSuccessAction({}));
+          store.dispatch(AccueilLoadingAction());
+          store.dispatch(AccueilSuccessAction(Accueil()));
+        default:
+          store.dispatch(AccueilLoadingAction());
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(RendezvousDetailsPage), findsNothing);
+      expect(find.byType(RappelRendezvousTile), findsNothing);
+    });
+  }
 
   testWidgets('annonce le rappel dans un seul bouton à 200 % sur petit écran', (tester) async {
     final rdv = mockRendezvous(date: DateTime(2030, 9, 25, 14, 30), title: 'Point mensuel', organism: 'Mission Locale');
