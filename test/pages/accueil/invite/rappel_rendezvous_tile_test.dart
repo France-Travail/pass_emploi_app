@@ -30,7 +30,7 @@ void main() {
     expect(
       tester.getSemantics(button),
       matchesSemantics(
-        label: RegExp('Point mensuel.*25 septembre.*14.*30.*Mission Locale'),
+        label: 'Ton prochain rendez-vous. Point mensuel. mercredi 25 septembre. 14 heures 30. Mission Locale',
         isButton: true,
         hasTapAction: true,
       ),
