@@ -134,6 +134,27 @@ void main() {
         });
       });
 
+      for (final (status, data, expected) in [
+        (204, null, ActionPlanFetchNotFound()),
+        (204, '', ActionPlanFetchNotFound()),
+        (200, null, ActionPlanFetchFailure()),
+        (200, '', ActionPlanFetchFailure()),
+      ]) {
+        group('when HTTP $status returns ${jsonEncode(data)}', () {
+          sut.givenResponse(
+            () => Response<dynamic>(
+              requestOptions: RequestOptions(path: '/jeunes/userId/plan-action'),
+              statusCode: status,
+              data: data,
+            ),
+          );
+
+          test('response should be ${expected.runtimeType}', () async {
+            await sut.expectResult<ActionPlanFetchResult>((result) => expect(result, expected));
+          });
+        });
+      }
+
       group('when response is invalid', () {
         sut.givenResponseCode(500);
 

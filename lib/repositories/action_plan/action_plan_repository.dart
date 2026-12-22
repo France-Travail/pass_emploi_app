@@ -56,6 +56,7 @@ class ActionPlanRepository {
     final url = '/jeunes/$userId/plan-action';
     try {
       final response = await _httpClient.get(url);
+      if (response.statusCode == 204) return ActionPlanFetchNotFound();
       final data = response.data;
       if (data is! Map<String, dynamic>) return ActionPlanFetchFailure();
       final plan = await _storeRemotePlan(ActionPlan.fromApiJson(data), isCurrent, keepLocalProgress: false);
@@ -193,11 +194,14 @@ class ActionPlanRepository {
   }) async {
     final url = '/jeunes/$userId/plan-action/taches/$actionId';
     try {
-      await _httpClient.patch(url, data: {
-        'terminee': true,
-        'date': date.toIso8601WithOffsetDateTime(),
-        'commentaire': ?commentaire,
-      });
+      await _httpClient.patch(
+        url,
+        data: {
+          'terminee': true,
+          'date': date.toIso8601WithOffsetDateTime(),
+          'commentaire': ?commentaire,
+        },
+      );
       return ActionPlanDeclarationSuccess();
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
