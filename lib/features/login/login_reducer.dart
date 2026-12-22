@@ -8,5 +8,6 @@ LoginState loginReducer(LoginState current, dynamic action) {
   if (action is LoginWrongDeviceClockAction) return LoginWrongDeviceClockState();
   if (action is LoginTooManyRequestsAction) return LoginTooManyRequestsState();
   if (action is LoginSuccessAction) return LoginSuccessState(action.user);
+  if (action is UserProfileChangedAction) return LoginSuccessState(action.current);
   return current;
 }

@@ -416,7 +416,11 @@ class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpReposit
   MockActionPlanHelpRepository() {
     registerFallbackValue(mockUser());
     when(
-      () => initializeGuestHistory(any(), restoredSession: any(named: 'restoredSession'), demoPlanId: any(named: 'demoPlanId')),
+      () => initializeGuestHistory(
+        any(),
+        restoredSession: any(named: 'restoredSession'),
+        demoPlanId: any(named: 'demoPlanId'),
+      ),
     ).thenAnswer((_) async {});
     when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
     when(() => clearFirstCheck(any())).thenAnswer((_) async {});
@@ -425,10 +429,17 @@ class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpReposit
 
 class MockActionPlanRepository extends Mock implements ActionPlanRepository {
   MockActionPlanRepository() {
+    registerFallbackValue(() => true);
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
     registerFallbackValue(DateTime(2026));
     when(
-      () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+      () => sendDeclaration(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        date: any(named: 'date'),
+        commentaire: any(named: 'commentaire'),
+      ),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
       () => generate(
@@ -445,7 +456,14 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
     when(() => toggleDone(any())).thenAnswer((_) async => null);
     when(() => deleteAction(any())).thenAnswer((_) async => null);
     when(() => giveFeedback(any())).thenAnswer((_) async => null);
-    when(() => sendDone(any(), any(), done: any(named: 'done'))).thenAnswer((_) async => true);
+    when(
+      () => sendDone(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        done: any(named: 'done'),
+      ),
+    ).thenAnswer((_) async => true);
     when(() => sendDelete(any(), any())).thenAnswer((_) async => true);
     when(() => clear()).thenAnswer((_) async {});
   }

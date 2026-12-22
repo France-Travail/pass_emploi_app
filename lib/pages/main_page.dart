@@ -71,6 +71,7 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, MainPageViewModel>(
       converter: (store) => MainPageViewModel.create(store),
+      onWillChange: _keepSelectedTab,
       onInitialBuild: (viewModel) {
         if (widget.displayState == MainPageDisplayState.actualisationPoleEmploi) {
           viewModel.resetDeeplink();
@@ -85,6 +86,22 @@ class MainPageState extends State<MainPage> with WidgetsBindingObserver {
       builder: (context, viewModel) => _body(viewModel, context),
       distinct: true,
     );
+  }
+
+  void _keepSelectedTab(MainPageViewModel? previous, MainPageViewModel current) {
+    if (previous == null || _selectedIndex == _indexNotInitialized) return;
+    final selectedTab = previous.tabs[_selectedIndex];
+    final newIndex = current.tabs.indexOf(selectedTab);
+    if (newIndex != -1) {
+      _selectedIndex = newIndex;
+      return;
+    }
+
+    _selectedIndex = current.tabs.indexOf(MainTab.accueil);
+    final route = ModalRoute.of(context);
+    if (route != null && route.isActive) {
+      Navigator.of(context).popUntil((candidate) => candidate == route);
+    }
   }
 
   void _showActualisationPeDialog(String actualisationPoleEmploiUrl) {

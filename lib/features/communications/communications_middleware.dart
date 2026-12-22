@@ -15,8 +15,10 @@ class CommunicationsMiddleware extends MiddlewareClass<AppState> {
     final userId = store.state.userId();
     if (userId == null) return;
     if (action is CommunicationsRequestAction || action is AccueilRequestAction) {
+      final session = store.state.loginState;
       store.dispatch(CommunicationsLoadingAction());
       final result = await _repository.get(userId);
+      if (!identical(session, store.state.loginState)) return;
       if (result != null) {
         store.dispatch(CommunicationsSuccessAction(result));
       } else {

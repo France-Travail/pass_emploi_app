@@ -17,6 +17,7 @@ import '../doubles/dummies.dart';
 import '../doubles/fixtures.dart';
 import '../doubles/mocks.dart';
 import '../doubles/spies.dart';
+import 'profile_token.dart';
 
 void main() {
   late MockAuthWrapper wrapper;
@@ -373,19 +374,21 @@ void main() {
   group('Refresh token tests', () {
     test('token is saved when refresh token is successful and user is logged in', () async {
       // Given
-      when(() => wrapper.login(_tokenRequest())).thenAnswer((_) async => authTokenResponse());
-      when(() => wrapper.refreshToken(_refreshTokenRequest())).thenAnswer(
-        (_) async => AuthTokenResponse(accessToken: 'accessToken2', idToken: 'idToken2', refreshToken: 'refreshToken2'),
+      final original = profileToken(legacyStructure: 'MILO');
+      final renewed = profileToken(legacyStructure: 'MILO', expiresAt: 2000);
+      await authenticator.saveTokens(
+        AuthTokenResponse(accessToken: 'accessToken', idToken: original, refreshToken: 'refreshToken'),
       );
-
-      await authenticator.login(AuthenticationMode.GENERIC);
+      when(() => wrapper.refreshToken(_refreshTokenRequest())).thenAnswer(
+        (_) async => AuthTokenResponse(accessToken: 'accessToken2', idToken: renewed, refreshToken: 'refreshToken2'),
+      );
 
       // When
       final result = await authenticator.refreshStoredSession();
 
       // Then
       expect(result, RefreshTokenStatus.SUCCESSFUL);
-      expect(await secureStorage.read(key: "idToken"), "idToken2");
+      expect(await secureStorage.read(key: "idToken"), renewed);
       expect(await secureStorage.read(key: "accessToken"), "accessToken2");
       expect(await secureStorage.read(key: "refreshToken"), "refreshToken2");
     });

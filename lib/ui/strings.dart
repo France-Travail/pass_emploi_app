@@ -571,6 +571,32 @@ class Strings {
     return "Bonjour\n$name 👋";
   }
 
+  static const changementProfilTitre = "Ta situation";
+  static const changementProfilDetails = "Ce qui change pour toi";
+  static const changementProfilFermer = "Fermer le message de changement de situation";
+  static const changementProfilInscrit = "Tu es inscrit à France Travail";
+  static const changementProfilInscritDescription =
+      "Tu as maintenant l’onglet Agenda. Tu y trouves tes démarches et tes rendez-vous France Travail.";
+  static const changementProfilNonInscrit = "Tu n’es plus inscrit comme demandeur d’emploi";
+  static const changementProfilNonInscritDescription =
+      "Tes démarches et tes rendez-vous France Travail ne sont plus dans l'application.";
+  static const changementProfilDemandeur = "Demandeur d’emploi";
+  static const changementProfilDemandeurDescription = "Tu es inscrit comme demandeur d’emploi à France Travail.";
+  static const changementProfilDemandeurListe = [
+    "L’onglet Agenda apparaît en bas de l’écran.",
+    "Tu y trouves tes démarches et tes rendez-vous France Travail.",
+    "Quand tu coches une étape de ton plan d’action, elle devient une démarche France Travail.",
+  ];
+  static const changementProfilCandidat = "Espace candidat France Travail";
+  static const changementProfilCandidatDescription =
+      "Tu as un compte France Travail, sans inscription comme demandeur d’emploi.";
+  static const changementProfilCandidatListe = [
+    "L’onglet Agenda disparaît. Tu ne vois plus tes démarches et tes rendez-vous France Travail.",
+    "Tu gardes ton plan d’action et tes offres.",
+    "Les étapes que tu coches restent dans ton plan. Elles ne sont plus envoyées à France Travail.",
+    "Pour retrouver ton agenda, inscris-toi comme demandeur d’emploi sur francetravail.fr.",
+  ];
+
   static const inviteAccueilSuggestionsTitle = "Mes suggestions à explorer";
   static const inviteAccueilSuggestionsSubtitle = "Voici des actions pour avancer sur chacun de tes objectifs.";
   static const inviteAccueilPlanHelpTitle = "Comment ça marche ?";

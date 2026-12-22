@@ -81,7 +81,13 @@ void main() {
       ('session expirée du compte accompagné', connected, RequestLogoutAction(LogoutReason.apiResponse401), false),
     ]) {
       test(label, () async {
-        when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenAnswer((_) async => DioFakeResponse());
+        when(
+          () => client.patch<dynamic>(
+            any(),
+            data: any(named: 'data'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer((_) async => DioFakeResponse());
         await repository.savePlan(plan);
         final store = session(profile.withActionPlanSuccess(plan));
         for (final checked in [true, false]) {
@@ -236,7 +242,13 @@ void main() {
     store.dispatch(ActionPlanDeclarationResetAction());
     expect(visible(store), isTrue);
     final request = ActionPlanDeclareAction('b', DateTime(2026, 12, 17), null);
-    when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenThrow(Exception());
+    when(
+      () => client.patch<dynamic>(
+        any(),
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+      ),
+    ).thenThrow(Exception());
     final rejected = store.onChange.firstWhere(
       (s) => s.actionPlanDeclarationState is ActionPlanDeclarationFailureState,
     );
@@ -244,7 +256,13 @@ void main() {
     await rejected;
     expect(visible(store), isTrue);
 
-    when(() => client.patch<dynamic>(any(), data: any(named: 'data'))).thenAnswer((_) async => DioFakeResponse());
+    when(
+      () => client.patch<dynamic>(
+        any(),
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+      ),
+    ).thenAnswer((_) async => DioFakeResponse());
     final done = store.onChange.firstWhere((s) => s.actionPlanDeclarationState is ActionPlanDeclarationSuccessState);
     store.dispatch(request);
     await done;

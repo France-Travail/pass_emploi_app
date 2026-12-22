@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/features/in_app_notifications/in_app_notificatio
 import 'package:pass_emploi_app/features/rating/rating_state.dart';
 import 'package:pass_emploi_app/features/remote_campagne_accueil/remote_campagne_accueil_actions.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/user.dart';
@@ -120,6 +121,9 @@ List<AccueilItem> _items(Store<AppState> store) {
   final accueilState = store.state.accueilState;
   final user = store.state.user();
   if (accueilState is! AccueilSuccessState || user == null) return [];
+  final showAgenda =
+      user.accompagnement != Accompagnement.avenirPro &&
+      !(store.state.configurationState.getBrand().isCej && user.accompagnement == Accompagnement.ftEspaceCandidat);
 
   return [
     _messageInformatifItem(store.state),
@@ -130,11 +134,11 @@ List<AccueilItem> _items(Store<AppState> store) {
     _ratingAppItem(store.state),
     _campagneEvaluationItem(store.state),
     _offreSuivies(store),
-    _cetteSemaineItem(user, accueilState),
+    if (showAgenda) _cetteSemaineItem(user, accueilState),
     ...[
       AccueilColorSeparatorItem(),
     ], // divide home colors from gradient and gray
-    _prochainRendezvousItem(user, accueilState),
+    if (showAgenda) _prochainRendezvousItem(accueilState),
     _alertesItem(accueilState),
     _suiviDesOffresItem(),
     _evenementsItem(accueilState),
@@ -156,7 +160,6 @@ AccueilItem? _accueilZenithMessageItem(AppState state) {
 }
 
 AccueilItem? _cetteSemaineItem(User user, AccueilSuccessState successState) {
-  if (user.accompagnement == Accompagnement.avenirPro) return null;
   final cetteSemaine = successState.accueil.cetteSemaine;
   if (cetteSemaine == null) return null;
   final bool withRendezvousCount =
@@ -169,11 +172,7 @@ AccueilItem? _cetteSemaineItem(User user, AccueilSuccessState successState) {
   );
 }
 
-AccueilItem? _prochainRendezvousItem(
-  User user,
-  AccueilSuccessState successState,
-) {
-  if (user.accompagnement == Accompagnement.avenirPro) return null;
+AccueilItem? _prochainRendezvousItem(AccueilSuccessState successState) {
   final prochainRendezVous = successState.accueil.prochainRendezVous;
   final prochaineSessionMilo = successState.accueil.prochaineSessionMilo;
 

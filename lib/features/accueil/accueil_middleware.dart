@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/features/campagne/campagne_actions.dart';
 import 'package:pass_emploi_app/features/demarche/create/create_demarche_actions.dart';
 import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions.dart';
 import 'package:pass_emploi_app/features/favori/update/favori_update_actions.dart';
+import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/suggestions_recherche/traiter/traiter_suggestion_recherche_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/pending/user_action_create_pending_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/user_action_create_actions.dart';
@@ -27,7 +28,9 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     // Need to be done before the action is dispatched to the reducer
     final int currentPendingActionsCount = store.state.userActionCreatePendingState.getPendingCreationsCount();
 
+    final hadPlan = action is FonctionnalitesSuccessAction && store.state.hasPlanAction();
     next(action);
+    if (hadPlan && !store.state.hasPlanAction()) store.dispatch(AccueilRequestAction(forceRefresh: true));
 
     final user = store.state.user();
     if (user == null) return;
@@ -36,6 +39,7 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     if (_needFetchingAccueil(currentPendingActionsCount, action)) {
       store.dispatch(AccueilLoadingAction());
       final result = await getAccueil(user);
+      if (!identical(user, store.state.user())) return;
       store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
       store.dispatch(CampagneFetchedAction(result?.campagne));
     }

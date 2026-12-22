@@ -50,6 +50,7 @@ import 'package:pass_emploi_app/features/in_app_feedback/in_app_feedback_middlew
 import 'package:pass_emploi_app/features/in_app_notifications/in_app_notifications_middleware.dart';
 import 'package:pass_emploi_app/features/location/search_location_middleware.dart';
 import 'package:pass_emploi_app/features/login/login_middleware.dart';
+import 'package:pass_emploi_app/features/login/profile_change_middleware.dart';
 import 'package:pass_emploi_app/features/matching_demarche/matching_demarche_middleware.dart';
 import 'package:pass_emploi_app/features/message_important/message_important_middleware.dart';
 import 'package:pass_emploi_app/features/metier/search_metier_middleware.dart';
@@ -188,6 +189,7 @@ import 'package:pass_emploi_app/repositories/criteres_recherche_persist_reposito
 import 'package:pass_emploi_app/repositories/communications_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
+import 'package:pass_emploi_app/repositories/profile_change_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/fonctionnalites_repository.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
@@ -283,6 +285,7 @@ class StoreFactory {
   final OnboardingQuestionnaireRepository onboardingQuestionnaireRepository;
   final ActionPlanRepository actionPlanRepository;
   final ActionPlanHelpRepository actionPlanHelpRepository;
+  final ProfileChangeRepository profileChangeRepository;
   final FonctionnalitesRepository fonctionnalitesRepository;
   final RepriseCompteInviteRepository repriseCompteInviteRepository;
   final StructuresAccompagnementRepository structuresAccompagnementRepository;
@@ -376,6 +379,7 @@ class StoreFactory {
     this.onboardingQuestionnaireRepository,
     this.actionPlanRepository,
     this.actionPlanHelpRepository,
+    this.profileChangeRepository,
     this.fonctionnalitesRepository,
     this.repriseCompteInviteRepository,
     this.structuresAccompagnementRepository,
@@ -390,6 +394,7 @@ class StoreFactory {
         CrashlyticsMiddleware(crashlytics).call,
         BootstrapMiddleware().call,
         LoginMiddleware(authenticator, firebaseAuthWrapper, modeDemoRepository, matomoTracker, crashlytics).call,
+        ProfileChangeMiddleware(profileChangeRepository).call,
         FeatureFlipMiddleware(remoteConfigRepository).call,
         CacheInvalidatorMiddleware(cacheManager).call,
         UserActionDetailsMiddleware(userActionRepository).call,
