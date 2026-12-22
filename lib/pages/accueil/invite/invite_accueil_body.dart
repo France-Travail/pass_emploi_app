@@ -7,16 +7,17 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
-import 'package:pass_emploi_app/pages/orientation/orientation_entry_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_help.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/onboarding_questionnaire_progress_card.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_entry_tile.dart';
 import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -178,7 +179,7 @@ class _Content extends StatelessWidget {
           ],
           if (viewModel.showOrientationTile) ...[
             const OrientationEntryTile(entryPoint: OrientationEntryPoint.accueilPlanAction),
-            const SizedBox(height: Margins.spacing_base),
+            const SizedBox(height: Margins.spacing_s),
           ],
           if (viewModel.showQuestionnaireCard && viewModel.mode == InviteAccueilMode.incomplet) ...[
             OnboardingQuestionnaireProgressCard(

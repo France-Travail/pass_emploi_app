@@ -1,20 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
-import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
-import 'package:pass_emploi_app/ui/app_colors.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
-import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
-
-enum OrientationEntryPoint {
-  accueil(AnalyticsEventNames.orientationEntryPointAccueil),
-  accueilPlanAction(AnalyticsEventNames.orientationEntryPointAccueilPlanAction);
-
-  const OrientationEntryPoint(this.trackingName);
-
-  final String trackingName;
-}
 
 class OrientationEntryTile extends StatelessWidget {
   const OrientationEntryTile({super.key, required this.entryPoint});
@@ -54,7 +43,7 @@ class OrientationEntryTile extends StatelessWidget {
                   padding: const EdgeInsets.all(Margins.spacing_base),
                   child: Row(
                     children: [
-                      const _CompassPastille(),
+                      const _CompassIcon(),
                       const SizedBox(width: Margins.spacing_base),
                       Expanded(
                         child: Column(
@@ -96,21 +85,17 @@ class OrientationEntryTile extends StatelessWidget {
   }
 
   void _onTap(BuildContext context) {
-    PassEmploiMatomoTracker.instance.trackEvent(
-      eventCategory: AnalyticsEventNames.orientationCategory,
-      action: AnalyticsEventNames.orientationEntryTileAction,
-      eventName: entryPoint.trackingName,
-    );
+    OrientationTrackingEvent.tuile(entryPoint).send();
     Navigator.of(context).push(OrientationQuestionsPage.route());
   }
 }
 
 Color _backgroundColor(BuildContext context) {
-  return DsfrColorDecisions.isLightMode(context) ? AppColors.accent3Lighten : DsfrColors.greenMenthe125;
+  return DsfrColorDecisions.isLightMode(context) ? DsfrColors.greenMenthe975 : DsfrColors.greenMenthe125;
 }
 
-class _CompassPastille extends StatelessWidget {
-  const _CompassPastille();
+class _CompassIcon extends StatelessWidget {
+  const _CompassIcon();
 
   @override
   Widget build(BuildContext context) {

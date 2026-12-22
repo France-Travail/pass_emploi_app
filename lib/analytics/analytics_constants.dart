@@ -345,7 +345,7 @@ class AnalyticsEventNames {
   static const softUpdateDismiss = "Plus tard";
 
   static const orientationCategory = "Orientation";
-  static const orientationEntryTileAction = "Clic - tuile d'accueil";
+  static const orientationEntryTileAction = "Clic sur la tuile de l'accueil";
   static const orientationEntryPointAccueil = "Accueil";
   static const orientationEntryPointAccueilPlanAction = "Accueil plan d'action";
 }

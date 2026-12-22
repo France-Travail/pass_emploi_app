@@ -180,7 +180,7 @@ class InviteAccueilViewModel extends Equatable {
       showDiscoveryTile: showDiscoveryTile,
       discoveryProgressPercent: discoveryProgressPercent,
       discoveryCompleted: discoveryCompleted,
-      showOrientationTile: store.state.configurationState.getBrand().isCej,
+      showOrientationTile: store.state.hasOrientation(),
       showQuestionnaireCard: isQuestionnaireResolved && mode != InviteAccueilMode.complet,
       showPlanSection: showPlanSection,
       showPlanEmptyState: showPlanEmptyState,

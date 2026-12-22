@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 
-// TODO: écrans O1-O3 (questions de pastilles), dans la PR suivante de feature/orientation.
+// TODO: remplacer par les écrans O1-O3 (titre de page, Tracker par étape, pastilles) ; feature/orientation ne
+// part pas sur main avec cette page vide.
 class OrientationQuestionsPage extends StatelessWidget {
   const OrientationQuestionsPage({super.key});
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_entry_tile.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
 void main() {

@@ -217,7 +217,7 @@ AccueilItem? _alertesItem(AccueilSuccessState successState) {
 }
 
 AccueilItem? _orientationItem(AppState state) {
-  return state.configurationState.getBrand().isCej ? AccueilOrientationItem() : null;
+  return state.hasOrientation() ? AccueilOrientationItem() : null;
 }
 
 AccueilItem? _suiviDesOffresItem() {
