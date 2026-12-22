@@ -25,6 +25,8 @@ void main() {
   late _CrashlyticsSpy crashlytics;
   final codes = ["27", "14", "17"];
 
+  setUpAll(() => registerFallbackValue(DecisionProposition.aime));
+
   setUp(() {
     repository = MockOrientationExplorationRepository();
     crashlytics = _CrashlyticsSpy();
