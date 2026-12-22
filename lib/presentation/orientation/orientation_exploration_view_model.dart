@@ -9,14 +9,18 @@ import 'package:redux/redux.dart';
 
 class OrientationExplorationViewModel extends Equatable {
   final DisplayState displayState;
-  final List<OrientationMetierViewModel> metiers;
+  final OrientationMetierViewModel? courant;
+  final OrientationMetierViewModel? suivant;
+  final int total;
   final int indexCourant;
   final void Function() retry;
-  final void Function(String idProposition, DecisionProposition decision) decide;
+  final bool Function(String idProposition, DecisionProposition decision) decide;
 
   const OrientationExplorationViewModel({
     required this.displayState,
-    required this.metiers,
+    required this.courant,
+    required this.suivant,
+    required this.total,
     required this.indexCourant,
     required this.retry,
     required this.decide,
@@ -24,34 +28,50 @@ class OrientationExplorationViewModel extends Equatable {
 
   factory OrientationExplorationViewModel.create(Store<AppState> store, List<String> codesCentreInteret) {
     final state = store.state.orientationExplorationState;
+    final success = state is OrientationExplorationSuccessState ? state : null;
     return OrientationExplorationViewModel(
       displayState: switch (state) {
+        OrientationExplorationSuccessState() when state.exploration.propositions.isEmpty => DisplayState.EMPTY,
         OrientationExplorationSuccessState() => DisplayState.CONTENT,
         OrientationExplorationFailureState() => DisplayState.FAILURE,
         OrientationExplorationLoadingState() || OrientationExplorationNotInitializedState() => DisplayState.LOADING,
       },
-      metiers: state is OrientationExplorationSuccessState
-          ? state.exploration.propositions.indexed
-                .map((element) => OrientationMetierViewModel.from(element.$2, numero: element.$1 + 1))
-                .toList()
-          : const [],
-      indexCourant: state is OrientationExplorationSuccessState ? state.indexCourant : 0,
+      courant: _metierAt(success, success?.indexCourant),
+      suivant: _metierAt(success, success == null ? null : success.indexCourant + 1),
+      total: success?.exploration.propositions.length ?? 0,
+      indexCourant: success?.indexCourant ?? 0,
       retry: () => store.dispatch(OrientationExplorationRequestAction(codesCentreInteret)),
-      decide: (idProposition, decision) =>
-          store.dispatch(OrientationExplorationDecisionAction(idProposition, decision)),
+      decide: (idProposition, decision) {
+        final current = store.state.orientationExplorationState;
+        if (current is! OrientationExplorationSuccessState) return false;
+        if (current.propositionCourante?.id != idProposition) return false;
+        store.dispatch(OrientationExplorationDecisionAction(idProposition, decision));
+        return true;
+      },
     );
   }
 
-  OrientationMetierViewModel? get courant => metiers.elementAtOrNull(indexCourant);
+  static OrientationMetierViewModel? _metierAt(OrientationExplorationSuccessState? state, int? index) {
+    if (state == null || index == null) return null;
+    final proposition = state.exploration.propositions.elementAtOrNull(index);
+    return proposition == null ? null : OrientationMetierViewModel.from(proposition, numero: index + 1);
+  }
 
-  OrientationMetierViewModel? get suivant => metiers.elementAtOrNull(indexCourant + 1);
+  bool get isTerminee => displayState == DisplayState.CONTENT && courant == null;
 
-  bool get isTerminee => displayState == DisplayState.CONTENT && indexCourant >= metiers.length;
+  String get compteur => Strings.orientationCompteur(indexCourant + 1, total);
 
-  String get compteur => Strings.orientationCompteur(indexCourant + 1, metiers.length);
+  String announceDecision(OrientationMetierViewModel metier, DecisionProposition decision) {
+    final decided = decision == DecisionProposition.aime
+        ? Strings.orientationJaimeA11y(metier.libelle)
+        : Strings.orientationJePasseA11y(metier.libelle);
+    final next = suivant;
+    if (next == null) return decided;
+    return Strings.orientationCarteSuivanteA11y(decided, Strings.orientationCompteur(next.numero, total), next.libelle);
+  }
 
   @override
-  List<Object?> get props => [displayState, metiers, indexCourant];
+  List<Object?> get props => [displayState, courant, suivant, total, indexCourant];
 }
 
 class OrientationMetierViewModel extends Equatable {
@@ -95,7 +115,7 @@ class OrientationMetierViewModel extends Equatable {
         .map((ligne) => ligne.trim())
         .where((ligne) => ligne.isNotEmpty)
         .toList();
-    final avecAccroche = lignes.length > 1;
+    final avecActivites = lignes.length > 1;
     final accesEmploi = proposition.accesEmploi?.trim();
     return OrientationMetierViewModel(
       idProposition: proposition.id,
@@ -103,8 +123,8 @@ class OrientationMetierViewModel extends Equatable {
       codeRome: proposition.codeRome,
       libelle: proposition.libelle,
       raisons: proposition.raisons.map((raison) => raison.libelle).toList(),
-      accroche: avecAccroche ? lignes.first : null,
-      activites: avecAccroche ? lignes.sublist(1) : lignes,
+      accroche: lignes.firstOrNull,
+      activites: avecActivites ? lignes.sublist(1) : const [],
       contextes: [
         for (final categorie in _categoriesDesChips)
           ...proposition.contextesTravail

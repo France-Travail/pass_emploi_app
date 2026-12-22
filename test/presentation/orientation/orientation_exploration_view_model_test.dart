@@ -18,6 +18,7 @@ void main() {
       (OrientationExplorationLoadingState(), DisplayState.LOADING),
       (OrientationExplorationFailureState(), DisplayState.FAILURE),
       (OrientationExplorationSuccessState(mockOrientationExploration()), DisplayState.CONTENT),
+      (OrientationExplorationSuccessState(mockOrientationExploration(nombrePropositions: 0)), DisplayState.EMPTY),
     ]) {
       test("${state.runtimeType} → $expected", () {
         final store = givenState().loggedInUser().copyWith(orientationExplorationState: state).store();
@@ -64,6 +65,19 @@ void main() {
       expect(viewModel.isTerminee, isTrue);
     });
 
+    test("sans aucune proposition, l'exploration est vide et n'est pas terminée", () {
+      final store = givenState()
+          .loggedInUser()
+          .withOrientationExploration(mockOrientationExploration(nombrePropositions: 0))
+          .store();
+
+      final viewModel = OrientationExplorationViewModel.create(store, codes);
+
+      expect(viewModel.displayState, DisplayState.EMPTY);
+      expect(viewModel.courant, isNull);
+      expect(viewModel.isTerminee, isFalse);
+    });
+
     test("pendant le chargement, l'exploration n'est pas terminée", () {
       final store = givenState()
           .loggedInUser()
@@ -93,11 +107,54 @@ void main() {
         givenState().loggedInUser().withOrientationExploration(mockOrientationExploration()),
       );
 
-      OrientationExplorationViewModel.create(store, codes).decide("proposition-1", DecisionProposition.passe);
+      final decided = OrientationExplorationViewModel.create(
+        store,
+        codes,
+      ).decide("proposition-1", DecisionProposition.passe);
 
+      expect(decided, isTrue);
       final action = store.dispatchedAction as OrientationExplorationDecisionAction;
       expect(action.idProposition, "proposition-1");
       expect(action.decision, DecisionProposition.passe);
+    });
+  });
+
+  test("décider sur une autre carte que la courante ne dispatch rien", () {
+    final store = StoreSpy.withState(
+      givenState().loggedInUser().withOrientationExploration(mockOrientationExploration(), indexCourant: 1),
+    );
+
+    final decided = OrientationExplorationViewModel.create(
+      store,
+      codes,
+    ).decide("proposition-1", DecisionProposition.aime);
+
+    expect(decided, isFalse);
+    expect(store.dispatchedActions.whereType<OrientationExplorationDecisionAction>(), isEmpty);
+  });
+
+  group("annonce d'une décision", () {
+    test("dit la décision, puis le compteur et le nom du métier suivant", () {
+      final store = givenState().loggedInUser().withOrientationExploration(mockOrientationExploration()).store();
+      final viewModel = OrientationExplorationViewModel.create(store, codes);
+
+      expect(
+        viewModel.announceDecision(viewModel.courant!, DecisionProposition.aime),
+        "Boulanger / Boulangère : j'aime. Métier 2 sur 3 : Boulanger / Boulangère",
+      );
+    });
+
+    test("sur la dernière carte, dit seulement la décision", () {
+      final store = givenState()
+          .loggedInUser()
+          .withOrientationExploration(mockOrientationExploration(nombrePropositions: 2), indexCourant: 1)
+          .store();
+      final viewModel = OrientationExplorationViewModel.create(store, codes);
+
+      expect(
+        viewModel.announceDecision(viewModel.courant!, DecisionProposition.passe),
+        "Boulanger / Boulangère : je passe",
+      );
     });
   });
 
@@ -112,11 +169,18 @@ void main() {
       expect(viewModel.activites, ["Activité 1.", "Activité 2."]);
     });
 
-    test("une définition d'une seule ligne n'a pas d'accroche", () {
+    test("une définition d'une seule ligne est gardée comme accroche, sans activité", () {
       final viewModel = metier(mockPropositionMetier(definition: "Une seule phrase."));
 
+      expect(viewModel.accroche, "Une seule phrase.");
+      expect(viewModel.activites, isEmpty);
+    });
+
+    test("une définition vide n'a ni accroche ni activité", () {
+      final viewModel = metier(mockPropositionMetier(definition: ""));
+
       expect(viewModel.accroche, isNull);
-      expect(viewModel.activites, ["Une seule phrase."]);
+      expect(viewModel.activites, isEmpty);
     });
 
     test("la carte montre 3 activités au plus, le détail toutes", () {

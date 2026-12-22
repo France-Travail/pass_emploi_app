@@ -2468,6 +2468,10 @@ class Strings {
   static const String orientationVoirMetierScope = "Voir la fiche sur MétierScope";
   static String orientationSource(String codeRome) => "Source : MétierScope, France Travail (fiche métier $codeRome).";
   static const String orientationExplorationLoadingA11y = "Chargement des métiers";
+  static const String orientationExplorationLoadedA11y = "Métiers chargés";
+  static const String orientationExplorationVide = "Aucun métier à te proposer pour le moment.";
+  static String orientationCarteSuivanteA11y(String decision, String compteur, String metier) =>
+      "$decision. $compteur : $metier";
   static const String orientationExplorationTerminee =
       "Merci ! Tes choix sont enregistrés. La suite du parcours arrive bientôt.";
 }
