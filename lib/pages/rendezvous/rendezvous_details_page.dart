@@ -32,7 +32,7 @@ class RendezvousDetailsPage extends StatefulWidget {
   final RendezvousDetailsViewModel Function(Store<AppState>) _converter;
   static final _platform = PlatformUtils.getPlatform;
 
-  RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter) : super();
+  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter);
 
   static Future<void> show(
     BuildContext context,
