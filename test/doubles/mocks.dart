@@ -416,7 +416,11 @@ class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpReposit
   MockActionPlanHelpRepository() {
     registerFallbackValue(mockUser());
     when(
-      () => initializeGuestHistory(any(), restoredSession: any(named: 'restoredSession'), demoPlanId: any(named: 'demoPlanId')),
+      () => initializeGuestHistory(
+        any(),
+        restoredSession: any(named: 'restoredSession'),
+        demoPlanId: any(named: 'demoPlanId'),
+      ),
     ).thenAnswer((_) async {});
     when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
     when(() => clearFirstCheck(any())).thenAnswer((_) async {});
@@ -428,7 +432,12 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
     registerFallbackValue(DateTime(2026));
     when(
-      () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
+      () => sendDeclaration(
+        any(),
+        any(),
+        date: any(named: 'date'),
+        commentaire: any(named: 'commentaire'),
+      ),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
       () => generate(
