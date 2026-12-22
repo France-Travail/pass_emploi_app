@@ -91,6 +91,7 @@ import 'package:pass_emploi_app/repositories/fonctionnalites_repository.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation_questions_repository.dart';
+import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-IMPORT*/
 import 'package:redux/redux.dart';
 
@@ -192,6 +193,7 @@ class TestStoreFactory {
   RepriseCompteInviteRepository repriseCompteInviteRepository = MockRepriseCompteInviteRepository();
   StructuresAccompagnementRepository structuresAccompagnementRepository = MockStructuresAccompagnementRepository();
   OrientationQuestionsRepository orientationQuestionsRepository = MockOrientationQuestionsRepository();
+  OrientationExplorationRepository orientationExplorationRepository = MockOrientationExplorationRepository();
   /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-PROPERTY*/
 
   Store<AppState> initializeReduxStore({required AppState initialState}) {
@@ -287,6 +289,7 @@ class TestStoreFactory {
       repriseCompteInviteRepository,
       structuresAccompagnementRepository,
       orientationQuestionsRepository,
+      orientationExplorationRepository,
       /*AUTOGENERATE-REDUX-TEST-SETUP-REPOSITORY-CONSTRUCTOR*/
     ).initializeReduxStore(initialState: initialState);
   }
