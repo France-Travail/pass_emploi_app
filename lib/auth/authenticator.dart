@@ -11,6 +11,7 @@ import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/repositories/auth/logout_repository.dart';
 import 'package:pass_emploi_app/repositories/installation_id_repository.dart';
+import 'package:synchronized/synchronized.dart';
 
 const String _idTokenKey = "idToken";
 const String _accessTokenKey = "accessToken";
@@ -19,6 +20,7 @@ const String _appAuthFlowMarkerStorageKey = "loginInProgress";
 
 enum RefreshTokenStatus {
   SUCCESSFUL,
+  SESSION_CHANGED,
   GENERIC_ERROR,
   USER_NOT_LOGGED_IN,
   NETWORK_UNREACHABLE,
@@ -76,6 +78,10 @@ class Authenticator {
   final Crashlytics? _crashlytics;
   final InstallationIdRepository? _installationIdRepository;
 
+  // Le stockage sérialise chaque clé, pas l'ensemble des trois jetons.
+  final Lock _tokenLock = Lock();
+  int _sessionVersion = 0;
+
   Authenticator(
     this._authWrapper,
     this._logoutRepository,
@@ -120,7 +126,10 @@ class Authenticator {
     }
   }
 
-  Future<void> saveTokens(AuthTokenResponse tokens) => _saveToken(tokens);
+  Future<void> saveTokens(AuthTokenResponse tokens) {
+    _sessionVersion++;
+    return _tokenLock.synchronized(() => _saveToken(tokens));
+  }
 
   Future<void> reportInterruptedAppAuthFlowIfPresent() async {
     final String? persistedMarker = await _preferences.read(key: _appAuthFlowMarkerStorageKey);
@@ -153,43 +162,66 @@ class Authenticator {
 
   Future<bool> isLoggedIn() async => await idToken() != null;
 
-  Future<AuthIdToken?> idToken() async {
+  Future<AuthIdToken?> idToken() => _tokenLock.synchronized(_readIdToken);
+
+  Future<AuthIdToken?> _readIdToken() async {
     final String? idToken = await _preferences.read(key: _idTokenKey);
     if (idToken != null) {
       try {
         return AuthIdToken.parse(idToken);
       } catch (e, stack) {
-        _crashlytics?.recordNonNetworkException("Corrupted ID token : $idToken", stack);
+        _crashlytics?.recordNonNetworkException("Corrupted ID token", stack);
         await _preferences.delete(key: _idTokenKey);
       }
     }
     return null;
   }
 
-  Future<String?> accessToken() async => _preferences.read(key: _accessTokenKey);
+  Future<String?> accessToken() => _tokenLock.synchronized(() => _preferences.read(key: _accessTokenKey));
 
   Future<RefreshTokenStatus> refreshStoredSession() async {
-    final String? refreshToken = await _preferences.read(key: _refreshTokenKey);
+    final session = _sessionVersion;
+    final refreshToken = await _tokenLock.synchronized(() => _preferences.read(key: _refreshTokenKey));
+    if (session != _sessionVersion) return RefreshTokenStatus.SESSION_CHANGED;
     if (refreshToken == null) {
       return RefreshTokenStatus.USER_NOT_LOGGED_IN;
     }
 
     try {
       final AuthTokenResponse response = await _exchangeRefreshToken(refreshToken);
-      await _saveToken(response);
-      return RefreshTokenStatus.SUCCESSFUL;
+      return await _applyRefresh(session, refreshToken, response);
     } on AuthWrapperNetworkException {
       return RefreshTokenStatus.NETWORK_UNREACHABLE;
     } on AuthWrapperRefreshTokenExpiredException {
-      if (await _preferences.read(key: _refreshTokenKey) != refreshToken) {
-        return RefreshTokenStatus.SUCCESSFUL;
-      }
-      await _deleteToken();
-      return RefreshTokenStatus.EXPIRED_REFRESH_TOKEN;
+      return _applyRefresh(session, refreshToken, null);
     } on AuthWrapperRefreshTemporarilyRefusedException {
       return RefreshTokenStatus.TEMPORARILY_REFUSED;
     } on AuthWrapperRefreshTokenException {
       return RefreshTokenStatus.GENERIC_ERROR;
+    }
+  }
+
+  Future<RefreshTokenStatus> _applyRefresh(int session, String refreshToken, AuthTokenResponse? response) {
+    return _tokenLock.synchronized(() async {
+      if (session != _sessionVersion) return RefreshTokenStatus.SESSION_CHANGED;
+      if (await _preferences.read(key: _refreshTokenKey) != refreshToken) return RefreshTokenStatus.SUCCESSFUL;
+      if (response == null) {
+        await _deleteToken();
+        return RefreshTokenStatus.EXPIRED_REFRESH_TOKEN;
+      }
+      final current = await _readIdToken();
+      if (!_matchesCurrentAccount(current, response)) return RefreshTokenStatus.GENERIC_ERROR;
+      await _saveToken(response);
+      return RefreshTokenStatus.SUCCESSFUL;
+    });
+  }
+
+  bool _matchesCurrentAccount(AuthIdToken? current, AuthTokenResponse response) {
+    try {
+      final refreshed = AuthIdToken.parse(response.idToken);
+      return refreshed.userId == current?.userId && refreshed.hasKnownProfile;
+    } on Object {
+      return false;
     }
   }
 
@@ -206,11 +238,14 @@ class Authenticator {
   }
 
   Future<bool> logout(String userId, LogoutReason reason) async {
+    final session = ++_sessionVersion;
     final String? refreshToken = await _preferences.read(key: _refreshTokenKey);
     if (refreshToken != null) {
       await _logoutRepository.logout(refreshToken, userId, reason);
     }
-    await _deleteToken();
+    await _tokenLock.synchronized(() async {
+      if (session == _sessionVersion) await _deleteToken();
+    });
     return true;
   }
 

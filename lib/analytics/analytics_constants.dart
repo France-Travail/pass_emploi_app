@@ -18,6 +18,7 @@ class AnalyticsScreenNames {
   static String cejInformationPage(int pageNumber) => "entree2/etape-$pageNumber";
 
   static const accueil = "accueil";
+  static const changementProfil = "accueil/changement-profil";
   static const monSuivi = "mon_suivi/v2";
   static const chat = "chat";
   static const actualiteMissionLocale = "chat/actualites_mission_locale";
@@ -190,7 +191,6 @@ class AnalyticsActionNames {
   static const proposeIdea = "/notation/proposer-idee";
 
   static const contactEmailSent = "/contact/email-sent";
-
 }
 
 class AnalyticsEventNames {

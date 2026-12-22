@@ -1,0 +1,272 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/communications/communications_state.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/login/login_state.dart';
+import 'package:pass_emploi_app/features/login/profile_change_middleware.dart';
+import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_actions.dart';
+import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_state.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
+import 'package:pass_emploi_app/models/communications.dart';
+import 'package:pass_emploi_app/models/fonctionnalite.dart';
+import 'package:pass_emploi_app/models/login_mode.dart';
+import 'package:pass_emploi_app/models/mon_suivi.dart';
+import 'package:pass_emploi_app/models/user.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
+import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
+import 'package:pass_emploi_app/repositories/profile_change_repository.dart';
+import 'package:redux/redux.dart';
+
+import '../../doubles/dio_mock.dart';
+import '../../doubles/fixtures.dart';
+import '../../doubles/mocks.dart';
+import '../../doubles/spies.dart';
+import '../../dsl/app_state_dsl.dart';
+import '../../utils/test_setup.dart';
+
+void main() {
+  final candidat = mockUser(id: 'a', loginMode: LoginMode.POLE_EMPLOI, accompagnement: Accompagnement.ftEspaceCandidat);
+  final demandeur = candidat.copyWith(accompagnement: Accompagnement.ftDemandeurDEmploi);
+  final autreCompte = demandeur.copyWith(id: 'b');
+  late FlutterSecureStorageSpy storage;
+  late ProfileChangeRepository changes;
+
+  setUp(() {
+    storage = FlutterSecureStorageSpy(delay: Duration.zero);
+    changes = ProfileChangeRepository(storage);
+  });
+
+  Store<AppState> session([AppState? initialState]) => Store<AppState>(
+    reducer,
+    initialState: initialState ?? givenState(),
+    middleware: [ProfileChangeMiddleware(changes).call],
+  );
+
+  void change(Store<AppState> store, User user) => store.dispatch(UserProfileChangedAction(store.state.user()!, user));
+
+  test('le bandeau est lié au compte et persiste jusqu’à sa fermeture, une fois par transition', () async {
+    final store = session()..dispatch(LoginSuccessAction(candidat));
+    await Future<void>.delayed(Duration.zero);
+    expect(store.state.showProfileChange, isFalse);
+    change(store, demandeur);
+    expect(store.state.showProfileChange, isTrue);
+    expect(await changes.hasPendingChange(demandeur), isTrue);
+    expect(await changes.hasPendingChange(autreCompte), isFalse);
+
+    final restored = session()..dispatch(LoginSuccessAction(demandeur));
+    await Future<void>.delayed(Duration.zero);
+    expect(restored.state.showProfileChange, isTrue);
+    final login = restored.state.loginState;
+    restored.dispatch(DismissProfileChangeAction(demandeur));
+    expect(restored.state.showProfileChange, isFalse);
+    expect(restored.state.loginState, same(login));
+    expect(await changes.hasPendingChange(demandeur), isFalse);
+
+    final reopened = session()..dispatch(LoginSuccessAction(demandeur));
+    await Future<void>.delayed(Duration.zero);
+    expect(reopened.state.showProfileChange, isFalse);
+    change(reopened, candidat);
+    expect(reopened.state.showProfileChange, isTrue);
+    reopened.dispatch(DismissProfileChangeAction(candidat));
+    change(reopened, demandeur);
+    reopened.dispatch(DismissProfileChangeAction(candidat));
+    expect(reopened.state.showProfileChange, isTrue);
+    expect(await changes.hasPendingChange(demandeur), isTrue);
+  });
+
+  test('un retour tardif ne peut ni afficher ni effacer le bandeau d’un autre compte', () async {
+    await changes.save(demandeur);
+    final store = session()
+      ..dispatch(LoginSuccessAction(demandeur))
+      ..dispatch(LoginSuccessAction(autreCompte))
+      ..dispatch(UserProfileChangedAction(demandeur, candidat));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(store.state.user(), autreCompte);
+    expect(store.state.showProfileChange, isFalse);
+    expect(await changes.hasPendingChange(demandeur), isTrue);
+    expect(await changes.hasPendingChange(autreCompte), isFalse);
+  });
+
+  test('un changement hors des deux transitions FT efface le précédent bandeau', () async {
+    final store = session()..dispatch(LoginSuccessAction(candidat));
+    change(store, demandeur);
+    change(store, demandeur.copyWith(accompagnement: Accompagnement.aij));
+    expect(store.state.accompagnement(), Accompagnement.aij);
+    expect(store.state.showProfileChange, isFalse);
+    expect(await changes.hasPendingChange(demandeur), isFalse);
+  });
+
+  test('une suppression de compte retire le bandeau en attente', () async {
+    final store = session()..dispatch(LoginSuccessAction(candidat));
+    change(store, demandeur);
+    store.dispatch(RequestLogoutAction(LogoutReason.accountSuppression));
+    expect(await changes.hasPendingChange(demandeur), isFalse);
+  });
+
+  test('pass emploi actualise le profil sans bandeau', () async {
+    final store = session(givenState(passEmploiConfiguration()))..dispatch(LoginSuccessAction(candidat));
+    change(store, demandeur);
+    expect(store.state.hasMonSuivi(), isTrue);
+    expect(store.state.showProfileChange, isFalse);
+    expect(await storage.readAll(), isEmpty);
+  });
+
+  group('actualisation des données du profil', () {
+    late TestStoreFactory factory;
+    late MockMonSuiviRepository agenda;
+    late MockFonctionnalitesRepository fonctionnalites;
+    late MockCommunicationsRepository communications;
+    late DioMock client;
+    late ActionPlanRepository plans;
+
+    setUp(() {
+      agenda = MockMonSuiviRepository();
+      fonctionnalites = MockFonctionnalitesRepository();
+      communications = MockCommunicationsRepository();
+      client = DioMock();
+      plans = ActionPlanRepository(client, storage);
+      factory = TestStoreFactory()
+        ..profileChangeRepository = changes
+        ..onboardingQuestionnaireRepository = OnboardingQuestionnaireRepository(storage)
+        ..fonctionnalitesRepository = fonctionnalites
+        ..monSuiviRepository = agenda
+        ..communicationsRepository = communications
+        ..actionPlanRepository = plans;
+      when(() => agenda.getMonSuiviPoleEmploi('a', any())).thenAnswer((_) async => mockMonSuivi());
+      when(() => fonctionnalites.get('a')).thenAnswer((_) async => {Fonctionnalite.planAction});
+    });
+
+    Store<AppState> withPlan(User user) {
+      final state = givenState().withPlanActionFonctionnalite().copyWith(loginState: LoginSuccessState(user));
+      return factory.initializeReduxStore(initialState: state);
+    }
+
+    test('un refresh identique ou un changement d’identifiant ne déclenche aucun rechargement', () async {
+      final store = withPlan(candidat);
+      change(store, candidat.copyWith());
+      change(store, autreCompte);
+      expect(store.state.user(), same(candidat));
+      verifyNever(() => fonctionnalites.get(any()));
+      verifyNever(() => communications.get(any()));
+      expect(await storage.readAll(), isEmpty);
+    });
+
+    test('le changement recharge agenda, bandeaux et plan sans déclarer les étapes déjà cochées', () async {
+      final store = withPlan(candidat);
+      final suivi = mockMonSuivi(demarches: [mockDemarche()], rendezvous: [mockRendezvous()]);
+      when(() => agenda.getMonSuiviPoleEmploi('a', any())).thenAnswer((_) async => suivi);
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: true));
+      change(store, demandeur);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(store.state.user(), demandeur);
+      expect(store.state.hasMonSuivi(), isTrue);
+      expect((store.state.monSuiviState as MonSuiviSuccessState).monSuivi, suivi);
+      final plan = (store.state.actionPlanState as ActionPlanSuccessState).plan;
+      expect(plan.doneActionIds, {'a'});
+      expect(plan.findAction('b')?.declarationRequise, isTrue);
+      expect(await plans.getStoredPlan(), plan);
+      verify(() => communications.get('a')).called(1);
+      verifyNever(() => client.patch<dynamic>(any(), data: any(named: 'data')));
+
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
+      change(store, candidat);
+      expect(store.state.monSuiviState, isA<MonSuiviNotInitializedState>());
+      expect(store.state.actionPlanState, isA<ActionPlanLoadingState>());
+      await Future<void>.delayed(Duration.zero);
+      final next = (store.state.actionPlanState as ActionPlanSuccessState).plan;
+      expect(next.doneActionIds, {'a'});
+      expect(next.findAction('b')?.declarationRequise, isFalse);
+      expect(await plans.getStoredPlan(), next);
+      store.dispatch(ActionPlanDeclareAction('b', DateTime(2026), null));
+      verifyNever(() => client.patch<dynamic>(any(), data: any(named: 'data')));
+    });
+
+    test('un échec du rafraîchissement des fonctionnalités ne bloque pas la synchronisation du plan connu', () async {
+      final store = withPlan(demandeur);
+      when(() => fonctionnalites.get('a')).thenAnswer((_) async => null);
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
+      change(store, candidat);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.hasPlanAction(), isTrue);
+      expect(store.state.actionPlanState, isA<ActionPlanSuccessState>());
+    });
+
+    test('un chargement tardif des fonctionnalités ne masque pas le plan du nouveau profil', () async {
+      final store = withPlan(candidat);
+      final previous = Completer<Set<Fonctionnalite>>();
+      when(() => fonctionnalites.get('a')).thenAnswer((_) => previous.future);
+      change(store, demandeur);
+      when(() => fonctionnalites.get('a')).thenAnswer((_) async => {Fonctionnalite.planAction});
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
+      change(store, candidat);
+      previous.complete({});
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.hasPlanAction(), isTrue);
+      expect(store.state.actionPlanState, isA<ActionPlanSuccessState>());
+    });
+
+    test('une réponse tardive de l’ancien profil ne remplace ni le plan ni les bandeaux ni l’agenda', () async {
+      final store = withPlan(candidat);
+      final suivi = Completer<MonSuivi>();
+      final plan = Completer<Response<dynamic>>();
+      final message = Completer<Communications>();
+      when(() => agenda.getMonSuiviPoleEmploi('a', any())).thenAnswer((_) => suivi.future);
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) => plan.future);
+      when(() => communications.get('a')).thenAnswer((_) => message.future);
+      change(store, demandeur);
+      await Future<void>.delayed(Duration.zero);
+
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
+      when(() => communications.get('a')).thenAnswer((_) async => const Communications());
+      store.dispatch(ActionPlanDeclarationLoadingAction('b'));
+      change(store, candidat);
+      store.dispatch(MonSuiviRequestAction(MonSuiviPeriod.current));
+      await Future<void>.delayed(Duration.zero);
+
+      suivi.complete(mockMonSuivi(demarches: [mockDemarche()]));
+      plan.complete(_plan(declaration: true));
+      message.complete(
+        const Communications(
+          messageInformatif: MessageInformatif(id: 1, titre: 'Ancien', contenu: ''),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(store.state.monSuiviState, isA<MonSuiviNotInitializedState>());
+      expect(store.state.actionPlanDeclarationState, isA<ActionPlanDeclarationNotInitializedState>());
+      expect((store.state.communicationsState as CommunicationsSuccessState).messageInformatif, isNull);
+      final actuel = (store.state.actionPlanState as ActionPlanSuccessState).plan;
+      expect(actuel.findAction('b')?.declarationRequise, isFalse);
+      expect(await plans.getStoredPlan(), actuel);
+      verify(() => agenda.getMonSuiviPoleEmploi('a', any())).called(1);
+    });
+  });
+}
+
+Response<dynamic> _plan({required bool declaration}) => Response<dynamic>(
+  requestOptions: RequestOptions(),
+  data: {
+    'id': 'plan',
+    'objectives': [
+      {
+        'id': 'objectif',
+        'titre': 'Emploi',
+        'actions': [
+          {'id': 'a', 'libelle': 'CV', 'terminee': true},
+          {'id': 'b', 'libelle': 'Entretien', 'declarationRequise': declaration},
+        ],
+      },
+    ],
+  },
+);

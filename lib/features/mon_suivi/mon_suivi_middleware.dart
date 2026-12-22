@@ -29,9 +29,12 @@ class MonSuiviMiddleware extends MiddlewareClass<AppState> {
     final userId = store.state.userId();
     if (userId == null) return;
     if (action is MonSuiviRequestAction) {
+      if (!store.state.hasMonSuivi()) return;
+      final session = store.state.loginState;
       if (action.period.isCurrent && !action.silent) store.dispatch(MonSuiviLoadingAction());
       final interval = _getInterval(store, action);
       final result = await _getMonSuivi(store, userId, interval);
+      if (!identical(session, store.state.loginState)) return;
       if (result != null) {
         store.dispatch(MonSuiviSuccessAction(action.period, interval, result));
       } else if (action.period.isCurrent && !action.silent) {
@@ -69,11 +72,12 @@ class MonSuiviMiddleware extends MiddlewareClass<AppState> {
 
   Interval _getCurrentPeriodInterval(Store<AppState> store) {
     if (store.state.isPeLoginMode()) {
-      final twoWeeksPlusNMonthsBefore = clock //
-          .now()
-          .toMondayOn2PreviousWeeks()
-          .subtract(Duration(days: 30 * _remoteConfigRepository.monSuiviPoleEmploiStartDateInMonths()))
-          .toStartOfDay();
+      final twoWeeksPlusNMonthsBefore =
+          clock //
+              .now()
+              .toMondayOn2PreviousWeeks()
+              .subtract(Duration(days: 30 * _remoteConfigRepository.monSuiviPoleEmploiStartDateInMonths()))
+              .toStartOfDay();
       final threeYearsAfter = clock.now().add(Duration(days: 365 * _maxYearsInFutureForPeUsers)).toEndOfDay();
       return Interval(twoWeeksPlusNMonthsBefore, threeYearsAfter);
     }

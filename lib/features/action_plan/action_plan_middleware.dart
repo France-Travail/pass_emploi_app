@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
@@ -118,6 +119,7 @@ class ActionPlanMiddleware extends MiddlewareClass<AppState> {
 
     final before = _currentPlan(store);
     final userId = _persistedPlanUserId(store);
+    if (store.state.accompagnement() == Accompagnement.ftEspaceCandidat) return;
     if (userId == null || before?.findAction(actionId) == null) {
       store.dispatch(ActionPlanDeclarationFailureAction(actionId, ActionPlanDeclarationFailureReason.autre));
       return;

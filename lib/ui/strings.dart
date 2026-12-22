@@ -214,13 +214,15 @@ class Strings {
   static String onboardingPage(int number, int total) => "Page $number sur $total";
   static const onboardingActionsTitle = "Des pistes\nd’actions";
   static const onboardingActionsHighlight = "pour avancer.";
-  static const onboardingActionsDescription = "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
+  static const onboardingActionsDescription =
+      "Selon ta situation, on te propose des actions concrètes à faire à ton rythme.";
   static const onboardingPermis = "Je me renseigne sur les aides au permis";
   static const onboardingMetier = "Je découvre un métier qui me plaît";
   static const onboardingCv = "Je prépare mon CV pour postuler";
   static const onboardingAidesTitle = "Les aides\nauxquelles";
   static const onboardingAidesHighlight = "tu as droit.";
-  static const onboardingAidesDescription = "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
+  static const onboardingAidesDescription =
+      "Logement, transport, santé : retrouve les aides et les dispositifs faits pour toi.";
   static const onboardingAidesDisponibles = "Aides dispo";
   static const onboardingLogement = "Logement";
   static const onboardingMobilite = "Mobilité";
@@ -228,7 +230,8 @@ class Strings {
   static const onboardingRepas = "Repas";
   static const onboardingOffresTitle = "Des offres\nprès de";
   static const onboardingOffresHighlight = "chez toi.";
-  static const onboardingOffresDescription = "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
+  static const onboardingOffresDescription =
+      "Emplois, alternances, stages, salons… choisis ce qui correspond à ton projet.";
   static const onboardingOffresCarteA11y =
       "Sur cette carte d’exemple, un CDI se trouve à 3 kilomètres de toi, une alternance à 5 kilomètres et un salon à 2 kilomètres.";
   static const onboardingToi = "Toi";
@@ -567,6 +570,32 @@ class Strings {
     if (name == null || name.isEmpty) return "Bonjour 👋";
     return "Bonjour\n$name 👋";
   }
+
+  static const changementProfilTitre = "Ta situation";
+  static const changementProfilDetails = "Ce qui change pour toi";
+  static const changementProfilFermer = "Fermer le message de changement de situation";
+  static const changementProfilInscrit = "Tu es inscrit à France Travail";
+  static const changementProfilInscritDescription =
+      "Tu as maintenant l’onglet Agenda. Tu y trouves tes démarches et tes rendez-vous France Travail.";
+  static const changementProfilNonInscrit = "Tu n’es plus inscrit comme demandeur d’emploi";
+  static const changementProfilNonInscritDescription =
+      "Tes démarches et tes rendez-vous France Travail ne sont plus dans l'application.";
+  static const changementProfilDemandeur = "Demandeur d’emploi";
+  static const changementProfilDemandeurDescription = "Tu es inscrit comme demandeur d’emploi à France Travail.";
+  static const changementProfilDemandeurListe = [
+    "L’onglet Agenda apparaît en bas de l’écran.",
+    "Tu y trouves tes démarches et tes rendez-vous France Travail.",
+    "Quand tu coches une étape de ton plan d’action, elle devient une démarche France Travail.",
+  ];
+  static const changementProfilCandidat = "Espace candidat France Travail";
+  static const changementProfilCandidatDescription =
+      "Tu as un compte France Travail, sans inscription comme demandeur d’emploi.";
+  static const changementProfilCandidatListe = [
+    "L’onglet Agenda disparaît. Tu ne vois plus tes démarches et tes rendez-vous France Travail.",
+    "Tu gardes ton plan d’action et tes offres.",
+    "Les étapes que tu coches restent dans ton plan. Elles ne sont plus envoyées à France Travail.",
+    "Pour retrouver ton agenda, inscris-toi comme demandeur d’emploi sur francetravail.fr.",
+  ];
 
   static const inviteAccueilSuggestionsTitle = "Mes suggestions à explorer";
   static const inviteAccueilSuggestionsSubtitle = "Voici des actions pour avancer sur chacun de tes objectifs.";

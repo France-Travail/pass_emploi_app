@@ -42,6 +42,7 @@ import 'package:pass_emploi_app/features/in_app_notifications/in_app_notificatio
 import 'package:pass_emploi_app/features/location/search_location_reducer.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/login/login_reducer.dart';
+import 'package:pass_emploi_app/features/login/profile_change_reducer.dart';
 import 'package:pass_emploi_app/features/matching_demarche/matching_demarche_reducer.dart';
 import 'package:pass_emploi_app/features/message_important/message_important_reducer.dart';
 import 'package:pass_emploi_app/features/metier/search_metier_reducer.dart';
@@ -101,12 +102,14 @@ import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_in
 import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_invite_reducer.dart';
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_reducer.dart';
 import 'package:pass_emploi_app/features/too_many_requests/too_many_requests_reducer.dart';
+
 /*AUTOGENERATE-REDUX-APP-REDUCER-IMPORT*/
 
 AppState reducer(AppState current, dynamic action) {
   if (action is RequestLogoutAction || action is RepriseCompteInviteSuccessAction) {
     return AppState.initialState(configuration: current.configurationState.configuration);
   }
+  if (action is UserProfileChangedAction && !action.appliesTo(current.user())) return current;
   return AppState(
     configurationState: current.configurationState,
     featureFlipState: featureFlipReducer(current.featureFlipState, action),
@@ -140,6 +143,7 @@ AppState reducer(AppState current, dynamic action) {
     searchLocationState: searchLocationReducer(current.searchLocationState, action),
     searchMetierState: searchMetierReducer(current.searchMetierState, action),
     loginState: loginReducer(current.loginState, action),
+    showProfileChange: profileChangeReducer(current, action),
     rendezvousDetailsState: rendezvousDetailsReducer(current.rendezvousDetailsState, action),
     immersionDetailsState: immersionDetailsReducer(current.immersionDetailsState, action),
     offreEmploiAlerteCreateState: alerteCreateReducer<OffreEmploiAlerte>(

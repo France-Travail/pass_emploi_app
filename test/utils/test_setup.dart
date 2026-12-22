@@ -86,6 +86,7 @@ import 'package:pass_emploi_app/repositories/criteres_recherche_persist_reposito
 import 'package:pass_emploi_app/repositories/communications_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
+import 'package:pass_emploi_app/repositories/profile_change_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/fonctionnalites_repository.dart';
 import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.dart';
@@ -187,6 +188,7 @@ class TestStoreFactory {
   OnboardingQuestionnaireRepository onboardingQuestionnaireRepository = MockOnboardingQuestionnaireRepository();
   ActionPlanRepository actionPlanRepository = MockActionPlanRepository();
   ActionPlanHelpRepository actionPlanHelpRepository = MockActionPlanHelpRepository();
+  ProfileChangeRepository profileChangeRepository = ProfileChangeRepository(MockFlutterSecureStorage());
   FonctionnalitesRepository fonctionnalitesRepository = MockFonctionnalitesRepository();
   RepriseCompteInviteRepository repriseCompteInviteRepository = MockRepriseCompteInviteRepository();
   StructuresAccompagnementRepository structuresAccompagnementRepository = MockStructuresAccompagnementRepository();
@@ -281,6 +283,7 @@ class TestStoreFactory {
       onboardingQuestionnaireRepository,
       actionPlanRepository,
       actionPlanHelpRepository,
+      profileChangeRepository,
       fonctionnalitesRepository,
       repriseCompteInviteRepository,
       structuresAccompagnementRepository,

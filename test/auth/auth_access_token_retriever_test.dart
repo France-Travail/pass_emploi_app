@@ -21,7 +21,7 @@ void main() {
     authenticator = MockAuthenticator();
     remoteConfig = MockRemoteConfigRepository();
     storage = FlutterSecureStorageSpy(delay: Duration.zero);
-    tokenRetriever = AuthAccessTokenRetriever(authenticator, remoteConfig, storage);
+    tokenRetriever = AuthAccessTokenRetriever(authenticator, remoteConfig, storage)..setStore(StoreSpy());
   });
 
   test("Throws an exception when id token is null", () async {
@@ -311,7 +311,8 @@ void main() {
         await tokenRetriever.accessToken();
 
         // When : nouveau refus
-        when(() => authenticator.refreshStoredSession()).thenAnswer((_) async => RefreshTokenStatus.TEMPORARILY_REFUSED);
+        when(() => authenticator.refreshStoredSession())
+            .thenAnswer((_) async => RefreshTokenStatus.TEMPORARILY_REFUSED);
         final secondRefusal = await accessTokenError() as TokenRefreshTemporarilyRefusedException;
 
         // Then : la pause repart de la durée initiale (60 s + au plus 25 %)
@@ -381,21 +382,21 @@ void main() {
 }
 
 AuthIdToken validIdToken() => AuthIdToken(
-      userId: "id",
-      firstName: "F",
-      lastName: "L",
-      email: "email",
-      issuedAt: (DateTime.now().millisecondsSinceEpoch ~/ 1000),
-      expiresAt: (DateTime.now().millisecondsSinceEpoch ~/ 1000) + 1000,
-      structure: 'MILO',
-    );
+  userId: "id",
+  firstName: "F",
+  lastName: "L",
+  email: "email",
+  issuedAt: (DateTime.now().millisecondsSinceEpoch ~/ 1000),
+  expiresAt: (DateTime.now().millisecondsSinceEpoch ~/ 1000) + 1000,
+  structure: 'MILO',
+);
 
 AuthIdToken invalidIdToken() => AuthIdToken(
-      userId: "id",
-      firstName: "F",
-      lastName: "L",
-      email: "email@email.com",
-      issuedAt: 0,
-      expiresAt: 0,
-      structure: 'MILO',
-    );
+  userId: "",
+  firstName: "F",
+  lastName: "L",
+  email: "email@email.com",
+  issuedAt: 0,
+  expiresAt: 0,
+  structure: 'MILO',
+);
