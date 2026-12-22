@@ -51,7 +51,7 @@ void main() {
         MaterialApp(
           theme: ThemeData(brightness: brightness),
           home: Scaffold(
-            body: Padding(
+            body: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: OrientationEntryTile(entryPoint: OrientationEntryPoint.accueil),
             ),
