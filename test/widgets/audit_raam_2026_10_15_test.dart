@@ -52,11 +52,22 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('A11y 7.1 : « Attention » est le titre de la fenêtre', (tester) async {
+    testWidgets('A11y 7.1 : « Attention » est restitué comme un texte simple, pas comme un titre', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester);
 
-      expect(tester.getSemantics(find.text(Strings.warning)).headingLevel, greaterThan(0));
+      final warning = tester.getSemantics(find.text(Strings.warning)).getSemanticsData();
+      expect(warning.label, Strings.warning);
+      expect(warning.headingLevel, 0);
+      semantics.dispose();
+    });
+
+    testWidgets('A11y 5.1 : la consigne lue précise que « supprimer » se tape en minuscules', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      final consigne = tester.getSemantics(find.text(Strings.lastWarningBeforeSuppression)).getSemanticsData();
+      expect(consigne.label, contains('“supprimer” en minuscules'));
       semantics.dispose();
     });
   });

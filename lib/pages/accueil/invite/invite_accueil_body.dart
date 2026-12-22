@@ -4,9 +4,11 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_message_informatif.dart';
 import 'package:pass_emploi_app/pages/accueil/remote_campagne_accueil_card.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_empty_state.dart';
+import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_help.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
@@ -30,6 +32,7 @@ class InviteAccueilBody extends StatefulWidget {
 }
 
 class _InviteAccueilBodyState extends State<InviteAccueilBody> {
+  bool _removingPlanHelp = false;
   bool _notificationsBottomSheetShown = false;
   String? _lastPlanDisplayAction;
 
@@ -42,10 +45,21 @@ class _InviteAccueilBodyState extends State<InviteAccueilBody> {
         onInit: (store) => store.dispatch(ActionPlanRequestAction()),
         converter: InviteAccueilViewModel.create,
         onInitialBuild: _onViewModel,
-        onDidChange: (_, viewModel) => _onViewModel(viewModel),
+        onWillChange: (previous, next) {
+          if (previous?.planHelp != null && next.planHelp == null && next.plan?.doneActionIds.isNotEmpty == true) {
+            _removingPlanHelp = true;
+          }
+        },
+        onDidChange: (_, viewModel) {
+          _removingPlanHelp = false;
+          _onViewModel(viewModel);
+        },
         distinct: true,
         builder: (context, viewModel) {
           return CustomScrollView(
+            physics: StoreProvider.of<AppState>(context).state.configurationState.getBrand().isCej
+                ? _PlanHelpScrollPhysics(() => _removingPlanHelp)
+                : null,
             slivers: [
               PrimarySliverAppbar(
                 title: viewModel.greeting,
@@ -80,6 +94,38 @@ class _InviteAccueilBodyState extends State<InviteAccueilBody> {
       if (!mounted) return;
       NotificationsBottomSheet.show(context);
     });
+  }
+}
+
+// Lors de la première coche, la hauteur perdue se trouve au-dessus des tâches.
+// Compenser pendant la mise en page garde la case dans la zone visible et dans
+// l’arbre d’accessibilité, sans déplacer le focus après coup.
+class _PlanHelpScrollPhysics extends AlwaysScrollableScrollPhysics {
+  const _PlanHelpScrollPhysics(this.removingHelp, {super.parent});
+
+  final bool Function() removingHelp;
+
+  @override
+  _PlanHelpScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _PlanHelpScrollPhysics(removingHelp, parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    if (removingHelp() && newPosition.maxScrollExtent < oldPosition.maxScrollExtent) {
+      final anchor = oldPosition.pixels + newPosition.maxScrollExtent - oldPosition.maxScrollExtent;
+      return anchor.clamp(newPosition.minScrollExtent, newPosition.maxScrollExtent);
+    }
+    return super.adjustPositionForNewDimensions(
+      oldPosition: oldPosition,
+      newPosition: newPosition,
+      isScrolling: isScrolling,
+      velocity: velocity,
+    );
   }
 }
 
@@ -142,18 +188,25 @@ class _Content extends StatelessWidget {
             Semantics(
               headingLevel: 2,
               child: Text(
-                Strings.inviteAccueilPlanTitle,
-                style: DsfrTextStyle.headline3(color: DsfrColorDecisions.textTitleGrey(context)),
+                viewModel.planTitle,
+                style: viewModel.planHelp == InvitePlanHelp.accompagne
+                    ? DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context))
+                    : DsfrTextStyle.headline3(color: DsfrColorDecisions.textTitleGrey(context)),
               ),
             ),
             if (!viewModel.showPlanEmptyState) ...[
-              const SizedBox(height: Margins.spacing_base),
+              SizedBox(height: viewModel.planHelp == null ? Margins.spacing_base : DsfrSpacings.s3v),
               Text(
                 viewModel.planSubtitle,
                 style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textTitleGrey(context)),
               ),
             ],
-            const SizedBox(height: Margins.spacing_base),
+            if (viewModel.planHelp case final help?) ...[
+              const SizedBox(height: DsfrSpacings.s3v),
+              InviteActionPlanHelp(help: help),
+              const SizedBox(height: DsfrSpacings.s3v),
+            ] else
+              const SizedBox(height: Margins.spacing_base),
             if (viewModel.showPlanEmptyState)
               InviteActionPlanEmptyState(
                 kind: viewModel.planEmptyKind!,

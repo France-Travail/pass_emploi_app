@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_middleware.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
+import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
+import 'package:redux/redux.dart';
 
 import '../../doubles/mocks.dart';
 import '../../dsl/app_state_dsl.dart';
@@ -58,6 +64,69 @@ void main() {
 
   bool isFailure(ActionPlanState state) => state is ActionPlanFailureState;
 
+  group('account change during a request', () {
+    final otherUser = givenState().loggedInPoleEmploiUser().user()!;
+    final initial = givenState().loggedInMiloUser().withActionPlanSuccess(planWith(done: false));
+
+    for (final (label, action) in [
+      ('toggle', ActionPlanToggleDoneAction(actionId)),
+      ('delete', ActionPlanDeleteAction(actionId)),
+      ('declaration', ActionPlanDeclareAction(actionId, DateTime(2026), null)),
+    ]) {
+      test('a late $label response must not change the new account’s local plan', () async {
+        final started = Completer<void>();
+        final response = Completer<void>();
+        Future<T> delayedResponse<T>(T result) async {
+          started.complete();
+          await response.future;
+          return result;
+        }
+
+        final userId = initial.userId()!;
+        when(() => repository.sendDone(userId, actionId, done: true)).thenAnswer((_) => delayedResponse(true));
+        when(() => repository.sendDelete(userId, actionId)).thenAnswer((_) => delayedResponse(true));
+        when(
+          () => repository.sendDeclaration(
+            userId,
+            actionId,
+            date: any(named: 'date'),
+            commentaire: any(named: 'commentaire'),
+          ),
+        ).thenAnswer((_) => delayedResponse(ActionPlanDeclarationSuccess()));
+        final store = Store<AppState>(
+          reducer,
+          initialState: initial,
+          middleware: [ActionPlanMiddleware(repository, MockActionPlanHelpRepository()).call],
+        );
+        store.dispatch(action);
+        await started.future;
+        store.dispatch(RequestLogoutAction(LogoutReason.userLogout));
+        store.dispatch(LoginSuccessAction(otherUser));
+        response.complete();
+        await Future<void>.delayed(Duration.zero);
+
+        verifyNever(() => repository.toggleDone(any()));
+        verifyNever(() => repository.deleteAction(any()));
+        expect(store.state.actionPlanDeclarationState, isA<ActionPlanDeclarationNotInitializedState>());
+      });
+    }
+  });
+
+  test('generation without a signed-in user fails without contacting the server', () async {
+    final request = ActionPlanGenerateAction(const OnboardingQuestionnaireAnswers());
+    final state = await dispatchAndWait(givenState(), request, isFailure);
+
+    expect(state.actionPlanState, isA<ActionPlanFailureState>());
+    verifyNever(
+      () => repository.generate(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        keepLocalProgress: any(named: 'keepLocalProgress'),
+      ),
+    );
+  });
+
   group('for a jeune accompagné', () {
     final loggedIn = givenState().loggedInMiloUser();
     final withUncheckedPlan = loggedIn.copyWith(actionPlanState: ActionPlanSuccessState(planWith(done: false)));
@@ -74,7 +143,7 @@ void main() {
 
       expect(store.state.actionPlanState, isA<ActionPlanFailureState>());
       verifyNever(() => repository.getStoredPlan());
-      verifyNever(() => repository.fetch(any()));
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
     });
 
     group('declare', () {
@@ -247,18 +316,45 @@ void main() {
       });
     });
 
+    test('a failed generation leaves the loading state and reports a failure', () async {
+      final request = ActionPlanGenerateAction(const OnboardingQuestionnaireAnswers());
+      final state = await dispatchAndWait(loggedIn, request, isFailure);
+
+      expect(state.actionPlanState, isA<ActionPlanFailureState>());
+      verify(
+        () => repository.generate(
+          loggedIn.userId()!,
+          request.answers,
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: false,
+        ),
+      ).called(1);
+    });
+
     test('generates the plan without keeping local progress', () async {
       const answers = OnboardingQuestionnaireAnswers(
         situation: QuestionnaireSituation.lycee,
         objectifs: {QuestionnaireObjectif.emploi},
       );
       when(
-        () => repository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+        () => repository.generate(
+          any(),
+          any(),
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: any(named: 'keepLocalProgress'),
+        ),
       ).thenAnswer((_) async => planWith(done: false));
 
       await dispatchAndWait(loggedIn, ActionPlanGenerateAction(answers), isSuccess);
 
-      verify(() => repository.generate(loggedIn.userId()!, answers, keepLocalProgress: false)).called(1);
+      verify(
+        () => repository.generate(
+          loggedIn.userId()!,
+          answers,
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: false,
+        ),
+      ).called(1);
     });
   });
 
@@ -266,13 +362,20 @@ void main() {
     final invite = givenState().loggedInUser(loginMode: LoginMode.INVITE);
     final withPlan = invite.copyWith(actionPlanState: ActionPlanSuccessState(planWith(done: false)));
 
+    test('request returns an empty state when no plan is stored', () async {
+      final state = await dispatchAndWait(invite, ActionPlanRequestAction(), (s) => s is ActionPlanEmptyState);
+
+      expect(state.actionPlanState, isA<ActionPlanEmptyState>());
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
+    });
+
     test('request loads the stored plan', () async {
       when(() => repository.getStoredPlan()).thenAnswer((_) async => planWith(done: true));
 
       await dispatchAndWait(invite, ActionPlanRequestAction(), isSuccess);
 
       verify(() => repository.getStoredPlan()).called(1);
-      verifyNever(() => repository.fetch(any()));
+      verifyNever(() => repository.fetch(any(), isCurrent: any(named: 'isCurrent')));
     });
 
     test('toggle stays local', () async {

@@ -28,7 +28,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Launch tests with coverage
-        run: flutter test --coverage
+        run: ./scripts/check.sh --tests-only
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7

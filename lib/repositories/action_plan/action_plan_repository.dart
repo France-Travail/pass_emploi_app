@@ -8,6 +8,7 @@ import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_request_mapper.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
+import 'package:synchronized/synchronized.dart';
 
 class ActionPlanRepository {
   static const _planKey = 'actionPlan';
@@ -19,6 +20,7 @@ class ActionPlanRepository {
   final FlutterSecureStorage _preferences;
   final Crashlytics? _crashlytics;
   final ActionPlanRequestMapper _mapper;
+  final Lock _cacheLock = Lock();
 
   ActionPlanRepository(
     this._httpClient,
@@ -31,6 +33,7 @@ class ActionPlanRepository {
     String userId,
     OnboardingQuestionnaireAnswers answers, {
     bool keepLocalProgress = true,
+    bool Function()? isCurrent,
   }) async {
     if (!answers.canGenerateActionPlan) return null;
     final url = '/jeunes/$userId/plan-action';
@@ -42,20 +45,21 @@ class ActionPlanRepository {
       final data = response.data;
       if (data is! Map<String, dynamic>) return null;
       final plan = ActionPlan.fromApiJson(data);
-      return keepLocalProgress ? await _mergeAndPersist(plan) : await _replaceAndPersist(plan);
+      return await _storeRemotePlan(plan, isCurrent, keepLocalProgress: keepLocalProgress);
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
       return null;
     }
   }
 
-  Future<ActionPlanFetchResult> fetch(String userId) async {
+  Future<ActionPlanFetchResult> fetch(String userId, {bool Function()? isCurrent}) async {
     final url = '/jeunes/$userId/plan-action';
     try {
       final response = await _httpClient.get(url);
       final data = response.data;
       if (data is! Map<String, dynamic>) return ActionPlanFetchFailure();
-      return ActionPlanFetchFound(await _replaceAndPersist(ActionPlan.fromApiJson(data)));
+      final plan = await _storeRemotePlan(ActionPlan.fromApiJson(data), isCurrent, keepLocalProgress: false);
+      return plan == null ? ActionPlanFetchFailure() : ActionPlanFetchFound(plan);
     } catch (e, stack) {
       if (e is DioException && e.response?.statusCode == 404) return ActionPlanFetchNotFound();
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
@@ -82,6 +86,18 @@ class ActionPlanRepository {
     }
   }
 
+  // Le cache est commun aux comptes. La déconnexion doit effacer toutes les écritures déjà commencées.
+  Future<ActionPlan?> _storeRemotePlan(
+    ActionPlan plan,
+    bool Function()? isCurrent, {
+    required bool keepLocalProgress,
+  }) {
+    return _cacheLock.synchronized(() async {
+      if (isCurrent != null && !isCurrent()) return null;
+      return keepLocalProgress ? _mergeAndPersist(plan) : _replaceAndPersist(plan);
+    });
+  }
+
   Future<ActionPlan> _mergeAndPersist(ActionPlan plan) async {
     final previous = await _loadState();
     final doneIds = previous?.doneIds ?? await _readDoneActionIds();
@@ -100,12 +116,12 @@ class ActionPlanRepository {
     return plan.applyFeedback(feedbackThemes).withoutEmptyObjectives();
   }
 
-  Future<ActionPlan?> getStoredPlan() async {
+  Future<ActionPlan?> getStoredPlan() => _cacheLock.synchronized(() async {
     final state = await _loadState();
     if (state == null) return null;
     await _persist(state.plan, state.doneIds);
     return state.plan.withoutEmptyObjectives();
-  }
+  });
 
   Future<String?> getStoredPlanId() async => (await _getRawPlan())?.id;
 
@@ -113,7 +129,7 @@ class ActionPlanRepository {
     await _preferences.write(key: _planKey, value: jsonEncode(plan.toJson()));
   }
 
-  Future<ActionPlan?> toggleDone(String actionId) async {
+  Future<ActionPlan?> toggleDone(String actionId) => _cacheLock.synchronized(() async {
     final state = await _loadState();
     if (state == null) return null;
     if (state.plan.objectiveIdOf(actionId) == null) return null;
@@ -126,18 +142,18 @@ class ActionPlanRepository {
     }
     await _persist(next, doneIds);
     return next.withoutEmptyObjectives();
-  }
+  });
 
-  Future<ActionPlan?> deleteAction(String actionId) async {
+  Future<ActionPlan?> deleteAction(String actionId) => _cacheLock.synchronized(() async {
     final state = await _loadState();
     if (state == null) return null;
     if (state.plan.objectiveIdOf(actionId) == null) return null;
     final next = state.plan.deleteAction(actionId);
     await _persist(next, state.doneIds);
     return next.withoutEmptyObjectives();
-  }
+  });
 
-  Future<ActionPlan?> giveFeedback(String objectiveId) async {
+  Future<ActionPlan?> giveFeedback(String objectiveId) => _cacheLock.synchronized(() async {
     final state = await _loadState();
     if (state == null) return null;
     final objective = state.plan.findObjective(objectiveId);
@@ -145,7 +161,7 @@ class ActionPlanRepository {
     final feedbackThemes = {...state.feedbackThemes, objective.theme};
     await _writeFeedbackThemes(feedbackThemes);
     return state.plan.applyFeedback(feedbackThemes).withoutEmptyObjectives();
-  }
+  });
 
   Future<bool> sendDone(String userId, String actionId, {required bool done}) async {
     final url = '/jeunes/$userId/plan-action/taches/$actionId';
@@ -197,12 +213,17 @@ class ActionPlanRepository {
     return ActionPlanDeclarationFailureReason.autre;
   }
 
-  Future<void> clear() async {
+  Future<bool> hasStoredCompletedTasks({required String excludingPlanId}) async {
+    final state = await _loadState();
+    return state != null && state.plan.id != excludingPlanId && state.doneIds.isNotEmpty;
+  }
+
+  Future<void> clear() => _cacheLock.synchronized(() async {
     await _preferences.delete(key: _planKey);
     await _preferences.delete(key: _progressKey);
     await _preferences.delete(key: _doneKey);
     await _preferences.delete(key: _feedbackKey);
-  }
+  });
 
   Future<_ActionPlanState?> _loadState() async {
     var plan = await _getRawPlan();

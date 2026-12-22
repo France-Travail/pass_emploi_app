@@ -405,6 +405,34 @@ void main() {
         });
       }
     });
+
+    test('CampagneDeepLink > is ignored and reset, as campagne is only loaded by former accueil', () {
+      // Given
+      final store = givenState() //
+          .loggedInMiloUser()
+          .withPlanActionFonctionnalite()
+          .withHandleDeepLink(CampagneDeepLink())
+          .store();
+
+      // When
+      final viewModel = AccueilViewModel.create(store);
+
+      // Then
+      expect(viewModel.deepLink, isNull);
+      expect(viewModel.shouldResetDeeplink, isTrue);
+    });
+  });
+
+  test('CampagneDeepLink > without plan d’action, is exposed so that accueil opens campagne', () {
+    // Given
+    final store = givenState().loggedInMiloUser().withHandleDeepLink(CampagneDeepLink()).store();
+
+    // When
+    final viewModel = AccueilViewModel.create(store);
+
+    // Then
+    expect(viewModel.deepLink, CampagneDeepLink());
+    expect(viewModel.shouldResetDeeplink, isTrue);
   });
 
   test('should retry', () {

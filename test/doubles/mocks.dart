@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/models/offre_dto.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/push/push_notification_manager.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/actualite_mission_locale_repository.dart';
 import 'package:pass_emploi_app/repositories/auto_desinscription_repository.dart';
@@ -411,6 +412,17 @@ class MockOnboardingQuestionnaireRepository extends Mock implements OnboardingQu
   }
 }
 
+class MockActionPlanHelpRepository extends Mock implements ActionPlanHelpRepository {
+  MockActionPlanHelpRepository() {
+    registerFallbackValue(mockUser());
+    when(
+      () => initializeGuestHistory(any(), restoredSession: any(named: 'restoredSession'), demoPlanId: any(named: 'demoPlanId')),
+    ).thenAnswer((_) async {});
+    when(() => shouldShowHelp(any(), checked: any(named: 'checked'))).thenAnswer((_) async => false);
+    when(() => clearFirstCheck(any())).thenAnswer((_) async {});
+  }
+}
+
 class MockActionPlanRepository extends Mock implements ActionPlanRepository {
   MockActionPlanRepository() {
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
@@ -419,9 +431,14 @@ class MockActionPlanRepository extends Mock implements ActionPlanRepository {
       () => sendDeclaration(any(), any(), date: any(named: 'date'), commentaire: any(named: 'commentaire')),
     ).thenAnswer((_) async => ActionPlanDeclarationSuccess());
     when(
-      () => generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+      () => generate(
+        any(),
+        any(),
+        isCurrent: any(named: 'isCurrent'),
+        keepLocalProgress: any(named: 'keepLocalProgress'),
+      ),
     ).thenAnswer((_) async => null);
-    when(() => fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(() => fetch(any(), isCurrent: any(named: 'isCurrent'))).thenAnswer((_) async => ActionPlanFetchNotFound());
     when(() => fetchQuestionnaire(any(), any())).thenAnswer((_) async => null);
     when(() => getStoredPlan()).thenAnswer((_) async => null);
     when(() => getStoredPlanId()).thenAnswer((_) async => null);

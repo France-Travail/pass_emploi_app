@@ -253,7 +253,12 @@ void main() {
       final actionPlanRepository = MockActionPlanRepository();
       final plan = ActionPlan.fromApiJson(await demo.planJson());
       when(
-        () => actionPlanRepository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
+        () => actionPlanRepository.generate(
+          any(),
+          any(),
+          isCurrent: any(named: 'isCurrent'),
+          keepLocalProgress: any(named: 'keepLocalProgress'),
+        ),
       ).thenAnswer((_) async => plan);
       final factory = TestStoreFactory()
         ..onboardingQuestionnaireRepository = MockOnboardingQuestionnaireRepository()
@@ -273,6 +278,7 @@ void main() {
             () => actionPlanRepository.generate(
               any(),
               captureAny(),
+              isCurrent: any(named: 'isCurrent'),
               keepLocalProgress: any(named: 'keepLocalProgress'),
             ),
           ).captured.single

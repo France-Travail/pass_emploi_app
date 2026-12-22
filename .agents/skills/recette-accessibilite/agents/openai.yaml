@@ -1,0 +1,4 @@
+interface:
+  display_name: "Recette Android TalkBack"
+  short_description: "Vérifier le parcours sur Bot et consigner les preuves RAAM"
+  default_prompt: "$recette-accessibilite Vérifie ce parcours sur Bot avec TalkBack en boîte noire."

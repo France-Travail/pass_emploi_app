@@ -6,24 +6,24 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/first_launch_onboarding/first_launch_onboarding_actions.dart';
+import 'package:pass_emploi_app/pages/onboarding_benefit_illustrations.dart';
 import 'package:pass_emploi_app/ui/animation_durations.dart';
-import 'package:pass_emploi_app/ui/dimens.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/media_sizes.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/theme.dart';
 import 'package:pass_emploi_app/utils/context_extensions.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 import 'package:pass_emploi_app/widgets/dsfr/bloc_marque.dart';
-import 'package:pass_emploi_app/widgets/dsfr/emoji_tile.dart';
+import 'package:pass_emploi_app/widgets/onboarding/onboarding_background.dart';
 
 const double _maxContentWidth = 480;
 const double _maxSplitWidth = 920;
 
 class FirstLaunchOnboardingPage extends StatefulWidget {
   @override
-  State<FirstLaunchOnboardingPage> createState() =>
-      _FirstLaunchOnboardingPageState();
+  State<FirstLaunchOnboardingPage> createState() => _FirstLaunchOnboardingPageState();
 }
 
 class _FirstLaunchOnboardingPageState extends State<FirstLaunchOnboardingPage> {
@@ -37,7 +37,16 @@ class _FirstLaunchOnboardingPageState extends State<FirstLaunchOnboardingPage> {
       child: Theme(
         data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
         child: AnimatedSwitcher(
-          duration: AnimationDurations.medium,
+          // TalkBack doit voir le titre de la première page dès la disparition du bouton de bienvenue.
+          duration: MediaQuery.accessibleNavigationOf(context) || MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AnimationDurations.medium,
+          layoutBuilder: (current, previous) => Stack(
+            children: [
+              ...previous.map((child) => ExcludeSemantics(child: child)),
+              ?current,
+            ],
+          ),
           child: _firstScreen
               ? _FirstScreen(
                   onStart: () => setState(() => _firstScreen = false),
@@ -106,9 +115,7 @@ class _FirstScreenStacked extends StatelessWidget {
                   minHeight: constraints.maxHeight,
                 ),
                 child: Column(
-                  mainAxisAlignment: isTablet
-                      ? MainAxisAlignment.center
-                      : MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: isTablet ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const _FirstScreenIntro(),
@@ -220,20 +227,21 @@ class _WelcomeTitle extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            left: -3,
-            top: 70,
-            child: Transform.rotate(
-              angle: -5 * math.pi / 180,
-              child: ExcludeSemantics(
-                child: SvgPicture.asset('assets/splash_zigzag_cej.svg'),
+          if (Theme.of(context).brightness == Brightness.light)
+            Positioned(
+              left: -3,
+              bottom: -16,
+              right: 0,
+              child: Transform.rotate(
+                angle: -5 * math.pi / 180,
+                child: ExcludeSemantics(
+                  child: SvgPicture.asset('assets/splash_zigzag_cej.svg'),
+                ),
               ),
             ),
-          ),
           Text(
             Strings.firstLaunchOnboardingTitle,
-            style: DsfrTextStyle.displaySm(color: DsfrColors.grey50)
-                .copyWith(height: 56 / 48),
+            style: DsfrTextStyle.displaySm(color: DsfrColorDecisions.textTitleGrey(context)).copyWith(height: 56 / 48),
           ),
         ],
       ),
@@ -289,24 +297,48 @@ class _ContinueButton extends StatelessWidget {
   }
 }
 
+enum _Benefit {
+  actions(
+    Strings.onboardingActionsTitle,
+    Strings.onboardingActionsHighlight,
+    Strings.onboardingActionsDescription,
+    OnboardingActions(),
+  ),
+  aides(
+    Strings.onboardingAidesTitle,
+    Strings.onboardingAidesHighlight,
+    Strings.onboardingAidesDescription,
+    OnboardingAides(),
+  ),
+  offres(
+    Strings.onboardingOffresTitle,
+    Strings.onboardingOffresHighlight,
+    Strings.onboardingOffresDescription,
+    OnboardingOffres(),
+  ),
+  conseiller(
+    Strings.onboardingConseillerTitle,
+    Strings.onboardingConseillerHighlight,
+    Strings.onboardingConseillerDescription,
+    OnboardingConseiller(),
+  );
+
+  const _Benefit(this.title, this.highlight, this.description, this.illustration);
+
+  final String title;
+  final String highlight;
+  final String description;
+  final Widget illustration;
+}
+
 class _PageViewScreen extends StatefulWidget {
   @override
   State<_PageViewScreen> createState() => _PageViewScreenState();
 }
 
 class _PageViewScreenState extends State<_PageViewScreen> {
-  static const _pageCount = 3;
-
   final _pageController = PageController();
-  final page2Key = GlobalKey();
-  final page3Key = GlobalKey();
-  int _currentPage = 0;
-  final Map<int, double> _pageHeights = {};
-
-  double get _pageViewHeight {
-    if (_pageHeights.isEmpty) return 0;
-    return _pageHeights.values.reduce((a, b) => a > b ? a : b);
-  }
+  _Benefit _current = _Benefit.actions;
 
   @override
   void dispose() {
@@ -314,266 +346,165 @@ class _PageViewScreenState extends State<_PageViewScreen> {
     super.dispose();
   }
 
-  void _onPageHeightChanged(int index, double height) {
-    if (_pageHeights[index] == height) return;
-    setState(() => _pageHeights[index] = height);
-  }
-
   void _onContinue() {
-    if (_currentPage < _pageCount - 1) {
-      _pageController.next();
-    } else {
+    if (_pageController.position.isScrollingNotifier.value) return;
+    if (_current == _Benefit.values.last) {
       context.dispatch(FirstLaunchOnboardingFinishAction());
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(_current.index + 1);
+    } else {
+      _pageController.nextPage(duration: AnimationDurations.medium, curve: Curves.fastEaseInToSlowEaseOut);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final tablet = MediaQuery.sizeOf(context).width >= 760 && MediaQuery.textScalerOf(context).scale(16) <= 20;
     return Scaffold(
       backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: _maxContentWidth,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          Strings.splashAppName,
-                          textAlign: TextAlign.center,
-                          style: DsfrTextStyle.headline1(
-                            color: DsfrColors.grey50,
-                          ).copyWith(height: 40 / 32),
-                        ),
-                        const SizedBox(height: Margins.spacing_base),
-                        SizedBox(
-                          height: _pageViewHeight,
-                          child: PageView(
-                            controller: _pageController,
-                            onPageChanged: (value) {
-                              setState(() => _currentPage = value);
-                              if (value == 1) {
-                                page2Key.requestFocusDelayed(
-                                  duration: AnimationDurations.verySlow,
-                                );
-                              } else if (value == 2) {
-                                page3Key.requestFocusDelayed(
-                                  duration: AnimationDurations.verySlow,
-                                );
-                              }
-                            },
-                            children: [
-                              _heightAwarePage(
-                                index: 0,
-                                child: _DiscoveryCard(
-                                  emoji: '🎯',
-                                  emojiBackground: DsfrColors.blueCumulus950,
-                                  title:
-                                      Strings.firstLaunchOnboardingCardTitle1,
-                                  autoFocus: true,
-                                  onContinue: _onContinue,
-                                  interactive: _currentPage == 0,
-                                ),
-                              ),
-                              _heightAwarePage(
-                                index: 1,
-                                child: _DiscoveryCard(
-                                  emoji: '💼',
-                                  emojiBackground: DsfrColors.greenEmeraude950,
-                                  title:
-                                      Strings.firstLaunchOnboardingCardTitle2,
-                                  globalKey: page2Key,
-                                  onContinue: _onContinue,
-                                  interactive: _currentPage == 1,
-                                ),
-                              ),
-                              _heightAwarePage(
-                                index: 2,
-                                child: _DiscoveryCard(
-                                  emoji: '💬',
-                                  emojiBackground: DsfrColors.purpleGlycine925,
-                                  title:
-                                      Strings.firstLaunchOnboardingCardTitle3,
-                                  globalKey: page3Key,
-                                  onContinue: _onContinue,
-                                  interactive: _currentPage == 2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: Margins.spacing_base),
-                        Semantics(
-                          label: 'Page ${_currentPage + 1} sur $_pageCount',
-                          excludeSemantics: true,
-                          child: _CarouselStepperIndicator(
-                            currentPage: _currentPage,
-                          ),
-                        ),
-                      ],
-                    ),
+        child: OnboardingBackground(
+          tablet: tablet,
+          inverted: _current.index.isOdd,
+          simplified: _current == _Benefit.offres,
+          low: _current == _Benefit.conseiller,
+          footerClearance: _current == _Benefit.conseiller ? 112 : 180,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(tablet ? 64 : 24, tablet ? 20 : 8, 24, 0),
+                child: Semantics(
+                  headingLevel: 1,
+                  onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
+                  child: Text(
+                    Strings.onboardingService,
+                    semanticsLabel: Strings.splashAppName,
+                    textAlign: tablet ? TextAlign.start : TextAlign.center,
+                    style: DsfrTextStyle.headline2(color: DsfrColorDecisions.textTitleGrey(context))
+                        .copyWith(fontSize: tablet ? 32 : 28, height: 36 / 28),
                   ),
                 ),
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _heightAwarePage({required int index, required Widget child}) {
-    return OverflowBox(
-      alignment: Alignment.topCenter,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      child: _SizeReportingWidget(
-        onSizeChange: (size) => _onPageHeightChanged(index, size.height),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Margins.spacing_xl,
-            vertical: Margins.spacing_s,
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _DiscoveryCard extends StatelessWidget {
-  const _DiscoveryCard({
-    required this.emoji,
-    required this.emojiBackground,
-    required this.title,
-    required this.onContinue,
-    required this.interactive,
-    this.autoFocus = false,
-    this.globalKey,
-  });
-
-  final String emoji;
-  final Color emojiBackground;
-  final String title;
-  final VoidCallback onContinue;
-  final bool interactive;
-  final bool autoFocus;
-  final GlobalKey? globalKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DsfrColorDecisions.backgroundDefaultGrey(context),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(Dimens.radius_base),
-          topRight: Radius.circular(Dimens.radius_s),
-        ),
-        border: Border.all(
-          color: DsfrColorDecisions.borderDefaultGrey(context),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x29000012),
-            offset: Offset(0, 2),
-            blurRadius: 6,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: Margins.spacing_base),
-          Center(
-            child: ExcludeSemantics(
-              child: EmojiTile(
-                emoji: emoji,
-                backgroundColor: emojiBackground,
-                size: 96,
-                emojiSize: 46,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(Margins.spacing_m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Builder(
-                  builder: (context) {
-                    final text = Semantics(
-                      key: globalKey,
-                      container: true,
-                      child: Text(
-                        title,
-                        style: DsfrTextStyle.bodyMdBold(
-                          color: DsfrColorDecisions.textDefaultGrey(context),
-                        ).copyWith(height: 24 / 16),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: _Benefit.values.length,
+                  onPageChanged: (index) => setState(() => _current = _Benefit.values[index]),
+                  itemBuilder: (_, index) {
+                    final benefit = _Benefit.values[index];
+                    final active = benefit == _current;
+                    return ExcludeSemantics(
+                      excluding: !active,
+                      child: ExcludeFocus(
+                        excluding: !active,
+                        child: _BenefitPage(
+                          benefit: benefit,
+                          tablet: tablet,
+                          active: active,
+                          onContinue: _onContinue,
+                        ),
                       ),
                     );
-                    if (autoFocus) return AutoFocusA11y(child: text);
-                    return text;
                   },
                 ),
-                const SizedBox(height: 12),
-                ExcludeSemantics(
-                  excluding: !interactive,
-                  child: IgnorePointer(
-                    ignoring: !interactive,
-                    child: DsfrButton(
-                      label: Strings.continueLabel,
-                      variant: DsfrButtonVariant.primary,
-                      size: DsfrComponentSize.lg,
-                      onPressed: onContinue,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _SizeReportingWidget extends StatefulWidget {
-  const _SizeReportingWidget({required this.child, required this.onSizeChange});
+class _BenefitPage extends StatelessWidget {
+  const _BenefitPage({required this.benefit, required this.tablet, required this.active, required this.onContinue});
 
-  final Widget child;
-  final ValueChanged<Size> onSizeChange;
-
-  @override
-  State<_SizeReportingWidget> createState() => _SizeReportingWidgetState();
-}
-
-class _SizeReportingWidgetState extends State<_SizeReportingWidget> {
-  Size? _oldSize;
+  final _Benefit benefit;
+  final bool tablet;
+  final bool active;
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _notifySize());
-    return widget.child;
+    final descriptionInHero = tablet || benefit == _Benefit.conseiller;
+    final description = Text(
+      benefit.description,
+      style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context))
+          .copyWith(fontSize: tablet ? 18 : 16, height: 1.5),
+    );
+    final intro = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AutoFocusA11y(
+          key: ValueKey(active),
+          enabled: active,
+          duration: AnimationDurations.slow,
+          child: OnboardingTitle(title: benefit.title, highlight: benefit.highlight, tablet: tablet),
+        ),
+        if (descriptionInHero) ...[
+          SizedBox(height: tablet ? 24 : 12),
+          description,
+        ],
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight, maxWidth: tablet ? 940 : _maxContentWidth),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox.shrink(),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(tablet ? 64 : 24, 8, tablet ? 64 : 24, 24),
+                    child: tablet
+                        ? Row(
+                            children: [
+                              Expanded(child: Center(child: intro)),
+                              const SizedBox(width: 32),
+                              Expanded(child: benefit.illustration),
+                            ],
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [intro, const SizedBox(height: 20), benefit.illustration],
+                          ),
+                  ),
+                  ColoredBox(
+                    color: DsfrColorDecisions.backgroundDefaultGrey(context),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(20, 8, 20, tablet ? 40 : 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!descriptionInHero) ...[description, const SizedBox(height: 12)],
+                          _CarouselStepperIndicator(currentPage: benefit.index),
+                          SizedBox(height: tablet ? 20 : 12),
+                          if (tablet) Center(child: SizedBox(width: 320, child: _button())) else _button(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
-  void _notifySize() {
-    if (!mounted) return;
-    final size = context.size;
-    if (size != null && size != _oldSize) {
-      _oldSize = size;
-      widget.onSizeChange(size);
-    }
-  }
+  Widget _button() => DsfrButton(
+    label: Strings.continueLabel,
+    variant: DsfrButtonVariant.primary,
+    size: DsfrComponentSize.lg,
+    onPressed: onContinue,
+  );
 }
 
 class _CarouselStepperIndicator extends StatelessWidget {
@@ -581,34 +512,26 @@ class _CarouselStepperIndicator extends StatelessWidget {
 
   const _CarouselStepperIndicator({required this.currentPage});
 
-  static const _length = 3;
-
   @override
   Widget build(BuildContext context) {
-    final active = DsfrColorDecisions.backgroundActionHighBlueFrance(context);
-    final inactive = active.withValues(alpha: 0.4);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_length, (i) {
-        final isActive = i == currentPage;
-        return AnimatedContainer(
-          duration: AnimationDurations.fast,
-          width: isActive ? 24 : 10,
-          height: 10,
-          margin: const EdgeInsets.symmetric(horizontal: Margins.spacing_xs),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
-            color: isActive ? active : inactive,
-          ),
-        );
-      }),
+    final color = DsfrColorDecisions.backgroundActionHighBlueFrance(context);
+    return Semantics(
+      label: Strings.onboardingPage(currentPage + 1, _Benefit.values.length),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(_Benefit.values.length, (index) {
+          final active = index == currentPage;
+          return Container(
+            width: active ? 24 : 10,
+            height: 10,
+            margin: const EdgeInsets.symmetric(horizontal: Margins.spacing_xs),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: active ? color : color.withValues(alpha: .5),
+            ),
+          );
+        }),
+      ),
     );
   }
-}
-
-extension on PageController {
-  Future<void> next() => nextPage(
-    duration: AnimationDurations.medium,
-    curve: Curves.fastEaseInToSlowEaseOut,
-  );
 }

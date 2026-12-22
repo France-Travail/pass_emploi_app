@@ -49,7 +49,7 @@ class AccueilViewModel extends Equatable {
         displayState: DisplayState.CONTENT,
         items: const [],
         greeting: Strings.inviteAccueilGreeting(store.state.user()?.firstName),
-        deepLink: _isCreationDeepLinkForbidden(store) ? null : store.getDeepLink(),
+        deepLink: _planActionDeepLink(store),
         shouldResetDeeplink: _shouldResetDeeplink(store),
         withNewNotifications: false,
         shouldShowAllowNotifications: false,
@@ -93,6 +93,14 @@ bool _isCreationDeepLinkForbidden(Store<AppState> store) {
   final deepLink = store.getDeepLink();
   final isCreationDeepLink = deepLink is CreationDemarcheDeepLink || deepLink is CreationActionDeepLink;
   return isCreationDeepLink && !store.state.hasMonSuivi();
+}
+
+// La campagne d'évaluation n'est chargée que par l'ancien accueil (AccueilRequestAction) : avec le plan d'action, sa
+// page de questions s'ouvrirait vide. Sa notification laisse donc le jeune sur l'accueil.
+DeepLink? _planActionDeepLink(Store<AppState> store) {
+  if (_isCreationDeepLinkForbidden(store)) return null;
+  final deepLink = store.getDeepLink();
+  return deepLink is CampagneDeepLink ? null : deepLink;
 }
 
 bool _shouldResetDeeplink(Store<AppState> store) {

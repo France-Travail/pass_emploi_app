@@ -28,6 +28,9 @@ class AlerteDeletableCard extends StatelessWidget {
       onDelete: onDelete,
       onTap: onTap,
       trackingSource: trackingSource,
+      // A11y 7.1 (Access42, E12) : chaque alerte est un titre, sous le titre de niveau 2 « N alertes », pour la
+      // repérer en navigation par titres ; type et intitulé restent un seul élément (10.2).
+      headingLevel: 3,
     );
   }
 }

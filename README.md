@@ -2,12 +2,13 @@ L'application iOS et Android Pass Emploi
 
 ## Pratiques de dev et conventions
 
-Celles-ci sont spécifiées dans le fichier [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Consulter [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions, les
+[skills de développement et de recette](CONTRIBUTING.md#développer-un-ticket) et les
+[commandes de vérification](CONTRIBUTING.md#vérifier-ses-changements).
 
 ## Renseigner les variables d'environnement
 
-Créer un fichier dans le répertoire `env` intitulé `env.staging` en vous inspirant du
-fichier `env.template` situé à la racine du projet. Y insérer toutes les bonnes valeurs. Elles se
+Créer `env/.env.staging` sur le modèle de [env/.env.template](env/.env.template). Y insérer toutes les bonnes valeurs. Elles se
 trouvent dans les notes partagées Vaultwarden (`[APP MOBILE] .env.staging` ou `[APP MOBILE] .env.prod`)
 
 ## Lancer l'application

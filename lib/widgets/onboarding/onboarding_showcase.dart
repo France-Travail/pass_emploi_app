@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/ui/text_styles.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
+import 'package:pass_emploi_app/widgets/onboarding/showcase_route_guard.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class ShowcaseWrapper extends StatelessWidget {
@@ -42,7 +43,7 @@ class OnboardingShowcase extends StatefulWidget {
   State<OnboardingShowcase> createState() => _OnboardingShowcaseState();
 }
 
-class _OnboardingShowcaseState extends State<OnboardingShowcase> {
+class _OnboardingShowcaseState extends State<OnboardingShowcase> with ShowcaseRouteGuard {
   final GlobalKey key = GlobalKey();
 
   bool shown = false;
@@ -78,7 +79,7 @@ class _OnboardingShowcaseState extends State<OnboardingShowcase> {
         };
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (show && !shown) {
+          if (show && !shown && canStartShowcase()) {
             shown = true;
             // A11y 5.1 / 10.2 : avec un lecteur d'écran, pas de calque de mise en avant (page accessible derrière lui,
             // cible sans nom ni rôle) : son contenu est annoncé et l'étape est marquée comme vue.

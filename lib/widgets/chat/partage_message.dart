@@ -62,9 +62,20 @@ class _PartageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChatBubbleActionButton(
+    // A11y 10.2 : comme le bouton de téléchargement d'une pièce jointe, la carte apporte au message son rôle et son
+    // action sans créer son propre nœud. Le nœud focusable du bouton DSFR entrait en conflit avec celui du message :
+    // le message devenait un élément à part et « Dernier message : » était énoncé seul, sans contenu.
+    return Semantics(
+      button: true,
+      enabled: true,
       label: item.titrePartage,
-      onPressed: () => _onTap(context),
+      onTap: () => _onTap(context),
+      child: ExcludeSemantics(
+        child: ChatBubbleActionButton(
+          label: item.titrePartage,
+          onPressed: () => _onTap(context),
+        ),
+      ),
     );
   }
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Recette visuelle mobile"
+  short_description: "Comparer le rendu du build aux frames Figma"
+  default_prompt: "$recette-visuelle Compare le build de staging aux maquettes en portrait, en paysage et à 200 %."

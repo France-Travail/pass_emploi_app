@@ -1,0 +1,4 @@
+interface:
+  display_name: "Analyser une maquette mobile"
+  short_description: "Relier les maquettes aux états, profils et composants DSFR"
+  default_prompt: "$analyse-figma Analyse ces frames pour le projet mobile et prépare les critères de recette."

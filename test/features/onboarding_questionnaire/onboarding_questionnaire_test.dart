@@ -25,6 +25,15 @@ void main() {
   late MockActionPlanRepository actionPlanRepository;
   late MockCriteresRecherchePersistRepository criteresRecherchePersistRepository;
 
+  Future<ActionPlanFetchResult> fetchPlan() => actionPlanRepository.fetch(any(), isCurrent: any(named: 'isCurrent'));
+
+  Future<ActionPlan?> generatePlan() => actionPlanRepository.generate(
+    any(),
+    any(),
+    isCurrent: any(named: 'isCurrent'),
+    keepLocalProgress: any(named: 'keepLocalProgress'),
+  );
+
   setUpAll(() {
     registerFallbackValue(const OnboardingQuestionnaireAnswers());
   });
@@ -63,7 +72,7 @@ void main() {
     );
     when(() => repository.isFinished()).thenAnswer((_) async => false);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => false);
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchNotFound());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -79,7 +88,7 @@ void main() {
     final questionnaireState = state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState;
     expect(questionnaireState.finished, isFalse);
     expect(questionnaireState.answers.situation, QuestionnaireSituation.lycee);
-    verify(() => actionPlanRepository.fetch(any())).called(1);
+    verify(fetchPlan).called(1);
     verifyNever(() => repository.setFinished(any()));
   });
 
@@ -90,7 +99,7 @@ void main() {
     when(() => repository.isFinished()).thenAnswer((_) async => finished);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => finished);
     when(() => repository.setFinished(true)).thenAnswer((_) async { finished = true; });
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFound(plan));
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFound(plan));
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -110,7 +119,7 @@ void main() {
 
   test('after PLAN_ACTION is activated for a non invite jeune when plan cannot be fetched, fails action plan without loading questionnaire', () async {
     when(() => repository.hasEverFinished()).thenAnswer((_) async => false);
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFailure());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFailure());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -129,7 +138,7 @@ void main() {
     when(() => repository.getAnswers()).thenAnswer((_) async => const OnboardingQuestionnaireAnswers());
     when(() => repository.isFinished()).thenAnswer((_) async => false);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => false);
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchNotFound());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -145,7 +154,7 @@ void main() {
 
     final state = await success;
     expect((state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState).finished, isFalse);
-    verify(() => actionPlanRepository.fetch(any())).called(1);
+    verify(fetchPlan).called(1);
   });
 
   test('retrying after a failure does not go through a loading state, so the app is not replaced by the splash screen', () async {
@@ -154,7 +163,7 @@ void main() {
     when(() => repository.isFinished()).thenAnswer((_) async => true);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFound(plan));
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFound(plan));
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -178,7 +187,7 @@ void main() {
     when(() => repository.isFinished()).thenAnswer((_) async => true);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFound(plan));
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFound(plan));
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -192,7 +201,7 @@ void main() {
 
     final state = await success;
     expect(state.actionPlanState, ActionPlanSuccessState(plan));
-    verify(() => actionPlanRepository.fetch(any())).called(1);
+    verify(fetchPlan).called(1);
   });
 
   test('when fonctionnalites are refreshed (back to foreground), silently replaces the displayed plan with the server one', () async {
@@ -202,7 +211,7 @@ void main() {
     when(() => repository.isFinished()).thenAnswer((_) async => true);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFound(updated));
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFound(updated));
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -231,7 +240,7 @@ void main() {
     when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
     when(() => repository.setFinished(false)).thenAnswer((_) async { finished = false; });
     when(() => actionPlanRepository.clear()).thenAnswer((_) async {});
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchNotFound());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -262,7 +271,7 @@ void main() {
     when(() => repository.getAnswers()).thenAnswer((_) async => const OnboardingQuestionnaireAnswers(prenom: 'Léa'));
     when(() => repository.isFinished()).thenAnswer((_) async => true);
     when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchNotFound());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -283,7 +292,7 @@ void main() {
   });
 
   test('when refreshing the plan fails after the questionnaire is loaded, fails action plan and keeps the questionnaire finished', () async {
-    when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFailure());
+    when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFailure());
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -321,7 +330,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     verifyNever(() => repository.getAnswers());
-    verifyNever(() => actionPlanRepository.fetch(any()));
+    verifyNever(fetchPlan);
     final questionnaireState = store.state.onboardingQuestionnaireState as OnboardingQuestionnaireSuccessState;
     expect(questionnaireState.answers.prenom, 'Léa');
   });
@@ -385,7 +394,7 @@ void main() {
     verify(() => repository.saveAnswers(any())).called(1);
     await untilCalled(() => repository.setFinished(true));
     verify(() => repository.setFinished(true)).called(1);
-    verifyNever(() => actionPlanRepository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')));
+    verifyNever(generatePlan);
     verifyNever(() => criteresRecherchePersistRepository.save(any()));
   });
 
@@ -445,7 +454,7 @@ void main() {
     final plan = const ActionPlan(id: 'p1', greeting: 'Salut', objectives: []);
     when(() => repository.saveAnswers(any())).thenAnswer((_) async {});
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(() => actionPlanRepository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')))
+    when(generatePlan)
         .thenAnswer((_) async => plan);
 
     final factory = TestStoreFactory()
@@ -467,7 +476,9 @@ void main() {
     verify(() => repository.saveAnswers(answers)).called(1);
     await untilCalled(() => repository.setFinished(true));
     verify(() => repository.setFinished(true)).called(1);
-    verify(() => actionPlanRepository.generate(any(), answers, keepLocalProgress: true)).called(1);
+    verify(
+      () => actionPlanRepository.generate(any(), answers, isCurrent: any(named: 'isCurrent'), keepLocalProgress: true),
+    ).called(1);
   });
 
   test('complete for a non invite jeune generates plan without keeping local progress', () async {
@@ -478,9 +489,7 @@ void main() {
     const plan = ActionPlan(id: 'p1', greeting: 'Salut', objectives: []);
     when(() => repository.saveAnswers(any())).thenAnswer((_) async {});
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(
-      () => actionPlanRepository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
-    ).thenAnswer((_) async => plan);
+    when(generatePlan).thenAnswer((_) async => plan);
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -491,7 +500,9 @@ void main() {
     store.dispatch(OnboardingQuestionnaireCompleteAction(answers));
 
     await generated;
-    verify(() => actionPlanRepository.generate(any(), answers, keepLocalProgress: false)).called(1);
+    verify(
+      () => actionPlanRepository.generate(any(), answers, isCurrent: any(named: 'isCurrent'), keepLocalProgress: false),
+    ).called(1);
   });
 
   test('complete with a situation and a frein but without objectifs generates plan', () async {
@@ -502,9 +513,7 @@ void main() {
     const plan = ActionPlan(id: 'p1', greeting: 'Salut', objectives: []);
     when(() => repository.saveAnswers(any())).thenAnswer((_) async {});
     when(() => repository.setFinished(true)).thenAnswer((_) async {});
-    when(
-      () => actionPlanRepository.generate(any(), any(), keepLocalProgress: any(named: 'keepLocalProgress')),
-    ).thenAnswer((_) async => plan);
+    when(generatePlan).thenAnswer((_) async => plan);
 
     final factory = TestStoreFactory()
       ..onboardingQuestionnaireRepository = repository
@@ -515,7 +524,9 @@ void main() {
     store.dispatch(OnboardingQuestionnaireCompleteAction(answers));
 
     await generated;
-    verify(() => actionPlanRepository.generate(any(), answers, keepLocalProgress: false)).called(1);
+    verify(
+      () => actionPlanRepository.generate(any(), answers, isCurrent: any(named: 'isCurrent'), keepLocalProgress: false),
+    ).called(1);
   });
 
   test('finish action marks questionnaire as finished in state', () async {
@@ -677,7 +688,7 @@ void main() {
       when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
       when(() => repository.setFinished(true)).thenAnswer((_) async {});
       when(() => repository.saveAnswers(any())).thenAnswer((_) async {});
-      when(() => actionPlanRepository.fetch(any())).thenAnswer(
+      when(fetchPlan).thenAnswer(
         (_) async => ActionPlanFetchFound(const ActionPlan(id: 'p1', greeting: '', objectives: [])),
       );
       when(() => actionPlanRepository.fetchQuestionnaire(any(), any())).thenAnswer((_) async => restoredAnswers);
@@ -701,7 +712,7 @@ void main() {
       when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
       when(() => repository.setFinished(true)).thenAnswer((_) async {});
       when(() => repository.saveAnswers(any())).thenAnswer((_) async {});
-      when(() => actionPlanRepository.fetch(any())).thenAnswer(
+      when(fetchPlan).thenAnswer(
         (_) async => ActionPlanFetchFound(const ActionPlan(id: 'p1', greeting: '', objectives: [])),
       );
       when(() => actionPlanRepository.fetchQuestionnaire(any(), any())).thenAnswer((_) async => restoredAnswers);
@@ -723,7 +734,7 @@ void main() {
       when(() => repository.isFinished()).thenAnswer((_) async => true);
       when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
       when(() => repository.setFinished(true)).thenAnswer((_) async {});
-      when(() => actionPlanRepository.fetch(any())).thenAnswer(
+      when(fetchPlan).thenAnswer(
         (_) async => ActionPlanFetchFound(const ActionPlan(id: 'p1', greeting: '', objectives: [])),
       );
 
@@ -746,7 +757,7 @@ void main() {
       when(() => repository.isFinished()).thenAnswer((_) async => true);
       when(() => repository.hasEverFinished()).thenAnswer((_) async => true);
       when(() => repository.setFinished(true)).thenAnswer((_) async {});
-      when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFound(plan));
+      when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFound(plan));
       when(() => actionPlanRepository.fetchQuestionnaire(any(), any())).thenAnswer((_) async => null);
 
       final factory = TestStoreFactory()
@@ -766,7 +777,7 @@ void main() {
       when(() => repository.getAnswers()).thenAnswer((_) async => const OnboardingQuestionnaireAnswers());
       when(() => repository.isFinished()).thenAnswer((_) async => false);
       when(() => repository.hasEverFinished()).thenAnswer((_) async => false);
-      when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchNotFound());
+      when(fetchPlan).thenAnswer((_) async => ActionPlanFetchNotFound());
 
       final factory = TestStoreFactory()
         ..onboardingQuestionnaireRepository = repository
@@ -782,7 +793,7 @@ void main() {
 
     test('when the plan fails to load, the questionnaire is not fetched', () async {
       when(() => repository.getAnswers()).thenAnswer((_) async => const OnboardingQuestionnaireAnswers());
-      when(() => actionPlanRepository.fetch(any())).thenAnswer((_) async => ActionPlanFetchFailure());
+      when(fetchPlan).thenAnswer((_) async => ActionPlanFetchFailure());
 
       final factory = TestStoreFactory()
         ..onboardingQuestionnaireRepository = repository
@@ -803,7 +814,7 @@ void main() {
     }
 
     test('a jeune connecté without prenom gets the first name of the account, there is no prenom step', () async {
-      when(() => actionPlanRepository.fetch(any())).thenAnswer(
+      when(fetchPlan).thenAnswer(
         (_) async => ActionPlanFetchFound(const ActionPlan(id: 'p1', greeting: '', objectives: [])),
       );
 

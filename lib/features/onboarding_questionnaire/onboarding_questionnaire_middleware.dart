@@ -1,18 +1,22 @@
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
+import 'package:pass_emploi_app/features/action_plan/action_plan_publisher.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/bootstrap/bootstrap_action.dart';
 import 'package:pass_emploi_app/features/criteres_recherche_persist/criteres_recherche_persist_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/mode_demo/plan_action/mode_demo_plan_action.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/criteres_recherche_utilisateur.dart';
 import 'package:pass_emploi_app/models/fonctionnalite.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/action_plan/action_plan_help_repository.dart';
 import 'package:pass_emploi_app/repositories/action_plan/action_plan_repository.dart';
 import 'package:pass_emploi_app/repositories/onboarding_questionnaire_repository.dart';
 import 'package:redux/redux.dart';
@@ -20,17 +24,27 @@ import 'package:redux/redux.dart';
 class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   final OnboardingQuestionnaireRepository _repository;
   final ActionPlanRepository _actionPlanRepository;
+  final ActionPlanHelpRepository _helpRepository;
 
-  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository);
+  OnboardingQuestionnaireMiddleware(this._repository, this._actionPlanRepository, this._helpRepository);
 
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
+    final restoredSession = store.state.loginState is LoginNotInitializedState;
     next(action);
 
     if (action is BootstrapAction) {
       // Mode démo : une démo fermée sans déconnexion laisse son plan et ses réponses, que le compte suivant reprendrait.
       if (await _actionPlanRepository.getStoredPlanId() == ModeDemoPlanAction.planId) await _clear();
     } else if (action is LoginSuccessAction && action.user.loginMode.isInvite()) {
+      if (store.state.configurationState.getBrand().isCej) {
+        await _helpRepository.initializeGuestHistory(
+          action.user,
+          restoredSession: restoredSession,
+          demoPlanId: ModeDemoPlanAction.planId,
+        );
+        if (store.state.user() != action.user) return;
+      }
       await _load(store);
     } else if (action is FonctionnalitesSuccessAction && action.actives.contains(Fonctionnalite.planAction)) {
       // Fonctionnalites are fetched at login, at launch when already logged in and back to foreground:
@@ -54,14 +68,15 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
   }
 
   Future<void> _clear() async {
-    await _repository.clear();
-    await _actionPlanRepository.clear();
+    await Future.wait([_repository.clear(), _actionPlanRepository.clear()]);
   }
 
   Future<void> _load(Store<AppState> store) async {
+    final session = store.state.loginState;
     final answers = await _getAnswers(store);
     final finished = await _repository.isFinished();
     final everFinished = await _repository.hasEverFinished();
+    if (!identical(session, store.state.loginState)) return;
     store.dispatch(
       OnboardingQuestionnaireSuccessAction(finished: finished, everFinished: everFinished, answers: answers),
     );
@@ -84,90 +99,102 @@ class OnboardingQuestionnaireMiddleware extends MiddlewareClass<AppState> {
     final userId = store.state.userId();
     if (userId == null || store.state.isInviteLoginMode()) return _load(store);
 
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     // A plan already displayed is refreshed silently, and so is a retry after a failure:
     // a loading state before the questionnaire is loaded would replace the app by the splash screen.
     final actionPlanState = store.state.actionPlanState;
     if (actionPlanState is! ActionPlanSuccessState && actionPlanState is! ActionPlanFailureState) {
       store.dispatch(ActionPlanLoadingAction());
     }
-    switch (await _actionPlanRepository.fetch(userId)) {
+    final result = await _actionPlanRepository.fetch(userId, isCurrent: () => publisher.isCurrent);
+    if (!publisher.isCurrent) return;
+
+    switch (result) {
       case ActionPlanFetchFound(:final plan):
         await _repository.setFinished(true);
-        store.dispatch(ActionPlanSuccessAction(plan));
-        await _restoreAnswers(userId);
-        await _load(store);
+        await publisher.publish(plan);
+        if (!publisher.isCurrent) return;
+        await _restoreAnswers(userId, publisher);
       case ActionPlanFetchNotFound():
-        // Un plan était attendu (les réponses sauvegardées permettent d'en générer un) mais il manque côté
-        // serveur : on rejoue le questionnaire. Sans plan attendu (étapes toutes passées), il reste terminé.
-        if (await _repository.isFinished() && (await _repository.getAnswers()).canGenerateActionPlan) {
-          await _repository.setFinished(false);
-          await _actionPlanRepository.clear();
-        }
-        store.dispatch(ActionPlanEmptyAction());
-        await _load(store);
+        await _handleMissingPlan(store, publisher);
       case ActionPlanFetchFailure():
         store.dispatch(ActionPlanFailureAction());
+        return;
     }
+    if (publisher.isCurrent) await _load(store);
   }
 
-  // Le serveur enregistre le questionnaire avec le plan qu'il a généré : il n'est cherché que si un plan existe.
-  // Les réponses du serveur ne remplacent jamais des réponses locales déjà données (ex. génération échouée plus tôt) :
-  // elles ne servent qu'à un appareil sans réponses (reconnexion, nouveau téléphone, réinstallation).
-  // Le prénom, inconnu du serveur et pris du compte, n'est pas compté. Une erreur ou un 404 (plan généré avant
-  // l'enregistrement du questionnaire) laissent les réponses locales telles quelles et ne bloquent pas l'affichage du plan.
-  Future<void> _restoreAnswers(String userId) async {
+  Future<void> _handleMissingPlan(Store<AppState> store, ActionPlanPublisher publisher) async {
+    // Un questionnaire terminé sans réponses suffisantes n'a pas de plan à restaurer.
+    final expected = await _repository.isFinished() && (await _repository.getAnswers()).canGenerateActionPlan;
+    if (!publisher.isCurrent) return;
+    if (expected) {
+      await Future.wait([_repository.setFinished(false), _actionPlanRepository.clear()]);
+    }
+    if (publisher.isCurrent) store.dispatch(ActionPlanEmptyAction());
+  }
+
+  Future<void> _restoreAnswers(String userId, ActionPlanPublisher publisher) async {
     final local = await _repository.getAnswers();
-    if (local.answeredStepsCount(withPrenom: false) > 0) return;
+    // Le serveur ne connaît pas le prénom. Les autres réponses locales priment sur la sauvegarde distante.
+    if (!publisher.isCurrent || local.answeredStepsCount(withPrenom: false) > 0) return;
     final restored = await _actionPlanRepository.fetchQuestionnaire(userId, local);
-    if (restored != null) await _repository.saveAnswers(restored);
+    if (publisher.isCurrent && restored != null) await _repository.saveAnswers(restored);
   }
 
   Future<void> _complete(Store<AppState> store, OnboardingQuestionnaireAnswers answers) async {
+    final publisher = ActionPlanPublisher(store, _helpRepository);
     final tracker = OnboardingQuestionnaireTracker(isUpdate: await _repository.hasEverFinished());
+    if (!publisher.isCurrent) return;
     await _repository.saveAnswers(answers);
+    if (!publisher.isCurrent) return;
     _persistRechercheCriteres(store, answers);
-    // Mode démo : quelles que soient les réponses, étapes passées comprises, la démo rend son plan.
-    final demo = store.state.demoState;
-    if (answers.canGenerateActionPlan || demo) {
-      final userId = store.state.userId();
-      if (userId == null) {
-        store.dispatch(ActionPlanLoadingAction());
-        store.dispatch(ActionPlanFailureAction());
-        tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.echec);
-      } else {
-        store.dispatch(ActionPlanLoadingAction());
-        final plan = await _actionPlanRepository.generate(
-          userId,
-          demo ? answersForDemoGeneration(answers) : answers,
-          keepLocalProgress: store.state.isInviteLoginMode(),
-        );
-        if (plan != null) {
-          store.dispatch(ActionPlanSuccessAction(plan));
-          tracker.trackGenerationOutcome(
-            plan.objectives.isEmpty
-                ? OnboardingQuestionnaireGenerationOutcome.planVide
-                : OnboardingQuestionnaireGenerationOutcome.planGenere,
-            objectivesCount: plan.objectives.length,
-          );
-        } else {
-          store.dispatch(ActionPlanFailureAction());
-          tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.echec);
-        }
-      }
 
-      await _repository.setFinished(true);
-      // Mode démo : sans situation, ou sans objectif ni frein, le questionnaire saute l'écran de génération, qui
-      // d'habitude le referme.
-      if (!answers.canGenerateActionPlan) {
-        store.dispatch(OnboardingQuestionnaireSuccessAction(finished: true, everFinished: true, answers: answers));
-      }
+    if (answers.canGenerateActionPlan || store.state.demoState) {
+      await _generatePlan(store, answers, publisher, tracker);
+      if (!publisher.isCurrent) return;
     } else {
       tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.impossible);
       store.dispatch(ActionPlanEmptyAction());
-      await _repository.setFinished(true);
-
+    }
+    await _repository.setFinished(true);
+    // Sans réponses suffisantes, le formulaire saute le loader qui ferme normalement le questionnaire.
+    if (publisher.isCurrent && !answers.canGenerateActionPlan) {
       store.dispatch(OnboardingQuestionnaireSuccessAction(finished: true, everFinished: true, answers: answers));
     }
+  }
+
+  Future<void> _generatePlan(
+    Store<AppState> store,
+    OnboardingQuestionnaireAnswers answers,
+    ActionPlanPublisher publisher,
+    OnboardingQuestionnaireTracker tracker,
+  ) async {
+    store.dispatch(ActionPlanLoadingAction());
+    final userId = store.state.userId();
+    final plan = userId == null
+        ? null
+        : await _actionPlanRepository.generate(
+            userId,
+            store.state.demoState ? answersForDemoGeneration(answers) : answers,
+            keepLocalProgress: store.state.isInviteLoginMode(),
+            isCurrent: () => publisher.isCurrent,
+          );
+    if (!publisher.isCurrent) return;
+    if (plan == null) {
+      store.dispatch(ActionPlanFailureAction());
+      tracker.trackGenerationOutcome(OnboardingQuestionnaireGenerationOutcome.echec);
+      return;
+    }
+
+    await publisher.publish(plan);
+    if (!publisher.isCurrent) return;
+    tracker.trackGenerationOutcome(
+      plan.objectives.isEmpty
+          ? OnboardingQuestionnaireGenerationOutcome.planVide
+          : OnboardingQuestionnaireGenerationOutcome.planGenere,
+      objectivesCount: plan.objectives.length,
+    );
   }
 
   void _persistRechercheCriteres(Store<AppState> store, OnboardingQuestionnaireAnswers answers) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/scroll_to_top_on_a11y_focus.dart';
 
 class FiltresBottomSheet extends StatelessWidget {
   const FiltresBottomSheet({
@@ -43,6 +44,9 @@ class FiltresBottomSheet extends StatelessWidget {
                 const SizedBox(height: DsfrSpacings.s1w),
                 Semantics(
                   headingLevel: 1,
+                  // A11y 10.2 : revenu sur le titre (TalkBack reboucle après le dernier élément), les filtres repartent
+                  // du haut.
+                  onDidGainAccessibilityFocus: () => scrollScreenToTopForA11y(context),
                   child: Text(
                     title,
                     style: DsfrTextStyle.headline4(color: DsfrColorDecisions.textTitleGrey(context)),

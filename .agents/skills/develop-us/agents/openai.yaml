@@ -1,0 +1,4 @@
+interface:
+  display_name: "Développer une US mobile"
+  short_description: "Cadrer, développer et vérifier un ticket CEJ ou BRSA"
+  default_prompt: "$develop-us Prends en charge ce ticket et identifie les décisions produit à clarifier."
