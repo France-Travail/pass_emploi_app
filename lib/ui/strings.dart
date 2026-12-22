@@ -2437,6 +2437,9 @@ class Strings {
   static const String orientationEntryTileSubtitle = "Découvre des métiers selon ce que tu aimes.";
   static const String orientationQuestionsContinuer = "Continuer";
   static const String orientationQuestionsVoirLesMetiers = "Voir les métiers";
+  static const String orientationQuestionsEtapeSuivante = "Étape suivante : ";
+  static String orientationQuestionsVoirLesMetiersHint(int minimum) =>
+      "$orientationQuestionsConsignePrefixe${orientationQuestionsConsigneMinimum(minimum)}";
   static const String orientationQuestionsConsignePrefixe = "Choisis ";
   static String orientationQuestionsConsigneMinimum(int minimum) => "au moins $minimum réponses en tout";
   static String orientationQuestionsConsigneSuffixe(int questionsCount) =>

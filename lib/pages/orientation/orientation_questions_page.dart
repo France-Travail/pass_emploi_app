@@ -13,8 +13,10 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/contrast_badge.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/retry.dart';
+import 'package:pass_emploi_app/widgets/selectable_tag.dart';
 
 class OrientationQuestionsPage extends StatelessWidget {
   const OrientationQuestionsPage({super.key});
@@ -35,7 +37,9 @@ class OrientationQuestionsPage extends StatelessWidget {
           distinct: true,
           builder: (context, viewModel) => switch (viewModel.displayState) {
             DisplayState.CONTENT => _Questions(questions: viewModel.questions, onVoirLesMetiers: _onVoirLesMetiers),
-            DisplayState.FAILURE => Retry(Strings.miscellaneousErrorRetry, viewModel.retry),
+            DisplayState.FAILURE => SingleChildScrollView(
+              child: AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, viewModel.retry)),
+            ),
             _ => const Center(child: CircularProgressIndicator()),
           },
         ),
@@ -60,6 +64,9 @@ class _Questions extends StatefulWidget {
 
 class _QuestionsState extends State<_Questions> {
   late OrientationQuestionsForm _form = OrientationQuestionsForm(widget.questions);
+  // TalkBack lit une région live dès que son nom change, y compris à son affichage : elle n'est donc active
+  // qu'après un choix fait dans l'étape courante.
+  bool _choiceMadeInStep = false;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +74,7 @@ class _QuestionsState extends State<_Questions> {
     return PopScope(
       canPop: form.isFirstStep,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _form = form.previous());
+        if (!didPop) _goTo(form.previous());
       },
       child: Tracker(
         key: ValueKey(form.stepIndex),
@@ -84,7 +91,7 @@ class _QuestionsState extends State<_Questions> {
                   children: [
                     _Header(form: form),
                     const SizedBox(height: Margins.spacing_m),
-                    _Compteur(form: form),
+                    _Compteur(form: form, liveRegion: _choiceMadeInStep),
                     const SizedBox(height: Margins.spacing_base),
                     _Consigne(questionsCount: form.stepsCount),
                     const SizedBox(height: Margins.spacing_s),
@@ -93,11 +100,13 @@ class _QuestionsState extends State<_Questions> {
                       runSpacing: Margins.spacing_s,
                       children: [
                         for (final pastille in form.question.pastilles)
-                          DsfrTag(
+                          SelectableTag(
                             label: pastille.libelle,
-                            size: DsfrComponentSize.md,
                             isSelected: form.isSelected(pastille),
-                            onSelectionChanged: (_) => setState(() => _form = form.toggle(pastille)),
+                            onSelectionChanged: (_) => setState(() {
+                              _form = form.toggle(pastille);
+                              _choiceMadeInStep = true;
+                            }),
                           ),
                       ],
                     ),
@@ -107,13 +116,18 @@ class _QuestionsState extends State<_Questions> {
             ),
             Padding(
               padding: const EdgeInsets.all(Margins.spacing_base),
-              child: DsfrButton(
-                // A11y 10.2 : le bouton de l'étape précédente perd son focus lors de son remplacement.
-                key: ValueKey(form.stepIndex),
-                label: form.primaryLabel,
-                variant: DsfrButtonVariant.primary,
-                size: DsfrComponentSize.lg,
-                onPressed: form.isPrimaryEnabled ? () => _onPrimary(form) : null,
+              child: Semantics(
+                hint: form.isPrimaryEnabled
+                    ? null
+                    : Strings.orientationQuestionsVoirLesMetiersHint(orientationMinimumChoix),
+                child: DsfrButton(
+                  // A11y 10.2 : le bouton de l'étape précédente perd son focus lors de son remplacement.
+                  key: ValueKey(form.stepIndex),
+                  label: form.primaryLabel,
+                  variant: DsfrButtonVariant.primary,
+                  size: DsfrComponentSize.lg,
+                  onPressed: form.isPrimaryEnabled ? () => _onPrimary(form) : null,
+                ),
               ),
             ),
           ],
@@ -122,9 +136,16 @@ class _QuestionsState extends State<_Questions> {
     );
   }
 
+  void _goTo(OrientationQuestionsForm form) {
+    setState(() {
+      _form = form;
+      _choiceMadeInStep = false;
+    });
+  }
+
   void _onPrimary(OrientationQuestionsForm form) {
     if (!form.isLastStep) {
-      setState(() => _form = form.next());
+      _goTo(form.next());
       return;
     }
     OrientationTrackingEvent.voirLesMetiers(choixCount: form.selectedCount).send();
@@ -151,22 +172,52 @@ class _Header extends StatelessWidget {
           form.nextStepTitle,
         ),
         excludeSemantics: true,
-        child: DsfrStepper(
-          currentStep: form.stepNumber,
-          stepsCount: form.stepsCount,
-          stepTitle: form.question.titre,
-          nextStepTitle: form.nextStepTitle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: DsfrSpacings.s3v,
+          children: [
+            DsfrStepper(
+              currentStep: form.stepNumber,
+              stepsCount: form.stepsCount,
+              stepTitle: form.question.titre,
+            ),
+            // DsfrStepper affiche cette ligne dans un RichText, qui ne grossit pas avec le texte (A11y 8.2).
+            if (form.nextStepTitle case final nextStepTitle?) _NextStep(title: nextStepTitle),
+          ],
         ),
       ),
     );
   }
 }
 
-/// DsfrBadge ne permet pas le retour à la ligne du libellé à 200 %.
+class _NextStep extends StatelessWidget {
+  const _NextStep({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = DsfrColorDecisions.textMentionGrey(context);
+    return Text.rich(
+      TextSpan(
+        text: Strings.orientationQuestionsEtapeSuivante,
+        style: DsfrTextStyle.bodyXsBold(color: color),
+        children: [
+          TextSpan(
+            text: title,
+            style: DsfrTextStyle.bodyXs(color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Compteur extends StatelessWidget {
-  const _Compteur({required this.form});
+  const _Compteur({required this.form, required this.liveRegion});
 
   final OrientationQuestionsForm form;
+  final bool liveRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -178,32 +229,17 @@ class _Compteur extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Semantics(
         container: true,
-        liveRegion: true,
+        liveRegion: liveRegion,
         label: form.compteurLabel,
         excludeSemantics: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: enough
-                ? DsfrColorDecisions.backgroundContrastSuccess(context)
-                : DsfrColorDecisions.backgroundContrastInfo(context),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Margins.spacing_s),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: Margins.spacing_xs,
-              children: [
-                if (enough) Icon(DsfrIcons.systemCheckboxCircleFill, color: foreground, size: 16),
-                Flexible(
-                  child: Text(
-                    form.compteurLabel.toUpperCase(),
-                    style: DsfrTextStyle.bodySmBold(color: foreground).copyWith(height: 24 / 14),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: ContrastBadge(
+          label: form.compteurLabel,
+          foregroundColor: foreground,
+          backgroundColor: enough
+              ? DsfrColorDecisions.backgroundContrastSuccess(context)
+              : DsfrColorDecisions.backgroundContrastInfo(context),
+          icon: enough ? Icon(DsfrIcons.systemCheckboxCircleFill, color: foreground, size: 16) : null,
+          padding: const EdgeInsets.symmetric(horizontal: Margins.spacing_s),
         ),
       ),
     );
