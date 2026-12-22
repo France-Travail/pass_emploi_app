@@ -5,7 +5,14 @@ PropositionMetier mockPropositionMetier({
   int ordre = 1,
   String definition = "Le Boulanger fabrique le pain.\nPrépare les pâtes.\nSurveille la cuisson.\nFaçonne les pâtons.",
   String? accesEmploi = "Cet emploi est accessible avec un CAP Boulanger.",
-  List<ContexteTravail> contextesTravail = const [],
+  List<ContexteTravail> contextesTravail = const [
+    ContexteTravail(categorie: CategorieContexteTravail.horaireEtDureeTravail, libelle: "Travail de nuit"),
+    ContexteTravail(
+      categorie: CategorieContexteTravail.conditionsTravail,
+      libelle: "Port et manipulation de charges lourdes ou encombrantes",
+    ),
+    ContexteTravail(categorie: CategorieContexteTravail.typeStructureAccueil, libelle: "Commerce de proximité"),
+  ],
   List<RaisonProposition> raisons = const [RaisonProposition(codeCentreInteret: "27", libelle: "Cuisiner")],
 }) {
   return PropositionMetier(

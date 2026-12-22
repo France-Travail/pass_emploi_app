@@ -2,6 +2,8 @@ class AnalyticsScreenNames {
   AnalyticsScreenNames._();
 
   static const onboardingFirstLaunch = "onboarding/first-launch";
+  static const orientationMetiers = "orientation/metiers";
+  static const orientationMetierDetail = "orientation/metiers/detail";
   static const onboardingAccueil = "onboarding/accueil";
   static const onboardingPushNotificationPermission = "onboarding/push-notification-permission";
   static const onboardingNavigation = "onboarding/navigation";
@@ -351,6 +353,15 @@ class AnalyticsEventNames {
   static const orientationEntryPointAccueil = "Accueil";
   static const orientationEntryPointAccueilPlanAction = "Accueil plan d'action";
   static const orientationVoirLesMetiersAction = "Voir les métiers";
+  static const orientationCarteAfficheeAction = "Carte métier affichée";
+  static const orientationDetailAction = "Clic sur voir le métier en détail";
+  static const orientationJaimeAction = "Clic sur j'aime";
+  static const orientationJePasseAction = "Clic sur je passe";
+  static const orientationDecisionGeste = "Geste";
+  static const orientationDecisionBouton = "Bouton";
+  static const orientationDecisionDetail = "Détail";
+  static const orientationMetierScopeAction = "Clic sur la fiche MétierScope";
+  static const orientationAbandonAction = "Abandon de l'exploration";
 }
 
 class AnalyticsCustomDimensions {
