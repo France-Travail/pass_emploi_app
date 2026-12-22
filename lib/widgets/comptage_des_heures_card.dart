@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
+import 'package:pass_emploi_app/widgets/compteur_anneaux.dart';
 
 class ComptageDesHeuresCard extends StatelessWidget {
   const ComptageDesHeuresCard({super.key});
@@ -17,6 +18,32 @@ class ComptageDesHeuresCard extends StatelessWidget {
       converter: (store) => ComptageDesHeuresCardViewModel.create(store),
       distinct: true,
       builder: (context, viewModel) {
+        final profil = viewModel.profilCompteur;
+        if (profil != null) {
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(DsfrSpacings.s1w),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: DsfrColorDecisions.backgroundDefaultGrey(context),
+                borderRadius: BorderRadius.circular(DsfrSpacings.s1w),
+                border: Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context)),
+              ),
+              child: Padding(
+                // Maquette : contenu à 13 px du bord, soit 12 px de marge à l'intérieur de la bordure de 1 px.
+                padding: const EdgeInsets.all(13),
+                child: CompteurAnneaux(
+                  key: ValueKey((profil, viewModel.modeDemo)),
+                  profil: profil,
+                  heuresRealisees: viewModel.nbHeuresDeclarees,
+                  heuresValidees: viewModel.nbHeuresValidees,
+                  mention: viewModel.mention,
+                  heuresEnCoursDeCalcul: viewModel.heuresEnCoursDeCalculCourt,
+                  modeDemo: viewModel.modeDemo,
+                ),
+              ),
+            ),
+          );
+        }
         return DecoratedBox(
           decoration: BoxDecoration(
             color: DsfrColorDecisions.backgroundDefaultGrey(context),
