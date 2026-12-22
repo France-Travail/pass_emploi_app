@@ -212,7 +212,13 @@ void main() {
       expect(plan.findAction('b')?.declarationRequise, isTrue);
       expect(await plans.getStoredPlan(), plan);
       verify(() => communications.get('a')).called(1);
-      verifyNever(() => client.patch<dynamic>(any(), data: any(named: 'data')));
+      verifyNever(
+        () => client.patch<dynamic>(
+          any(),
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+        ),
+      );
 
       when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
       change(store, candidat);
@@ -224,7 +230,13 @@ void main() {
       expect(next.findAction('b')?.declarationRequise, isFalse);
       expect(await plans.getStoredPlan(), next);
       store.dispatch(ActionPlanDeclareAction('b', DateTime(2026), null));
-      verifyNever(() => client.patch<dynamic>(any(), data: any(named: 'data')));
+      verifyNever(
+        () => client.patch<dynamic>(
+          any(),
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+        ),
+      );
     });
 
     test('un échec du rafraîchissement des fonctionnalités ne bloque pas la synchronisation du plan connu', () async {
