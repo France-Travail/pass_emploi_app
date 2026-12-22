@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
 import '../../doubles/orientation_fixtures.dart';
@@ -63,6 +65,68 @@ void main() {
     expect(find.text(Strings.orientationConditions), findsNothing);
     expect(find.text(Strings.orientationOuTuTravailles), findsNothing);
     expect(find.text(Strings.orientationPourYAcceder), findsNothing);
+  });
+
+  testWidgets("ouvrir la fiche MétierScope la trace avec le code ROME et lance son adresse", (tester) async {
+    final events = <OrientationTrackingEvent>[];
+    OrientationTrackingEvent.onSend = events.add;
+    addTearDown(() => OrientationTrackingEvent.onSend = null);
+    final urls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        if (call.method == 'launch') urls.add((call.arguments as Map)['url'] as String);
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      ),
+    );
+    await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: metier())));
+    await _laisserPasserLesDelaisA11y(tester);
+
+    await tester.ensureVisible(find.text(Strings.orientationVoirMetierScope));
+    await tester.tap(find.text(Strings.orientationVoirMetierScope));
+    await tester.pump();
+
+    expect(events, contains(OrientationTrackingEvent.metierScope("D1102")));
+    expect(urls, ["https://candidat.francetravail.fr/metierscope/fiche-metier/D1102"]);
+  });
+
+  testWidgets("sans adresse https, le lien MétierScope est masqué", (tester) async {
+    final sansLien = OrientationMetierViewModel.from(
+      PropositionMetier.fromJson({
+        "id": "proposition-1",
+        "ordre": 1,
+        "codeRome": "D1102",
+        "libelle": "Boulanger / Boulangère",
+        "lienMetierScope": "ftp://exemple.fr",
+      }),
+      numero: 1,
+    );
+    await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: sansLien)));
+    await _laisserPasserLesDelaisA11y(tester);
+
+    expect(find.text(Strings.orientationVoirMetierScope), findsNothing);
+  });
+
+  testWidgets("en paysage à 130 %, pas de débordement et les boutons suivent le contenu", (tester) async {
+    tester.view.physicalSize = const Size(568, 320);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(MaterialApp(home: OrientationMetierDetailPage(metier: metier())));
+    await _laisserPasserLesDelaisA11y(tester);
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text(Strings.orientationJaime));
+    await tester.pump();
+    expect(find.text(Strings.orientationJaime).hitTestable(), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

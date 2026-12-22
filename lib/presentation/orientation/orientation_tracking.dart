@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
@@ -62,7 +63,11 @@ class OrientationTrackingEvent extends Equatable {
   const OrientationTrackingEvent.abandon(String codeRome, int numero)
     : this(AnalyticsEventNames.orientationAbandonAction, name: codeRome, value: numero);
 
+  @visibleForTesting
+  static void Function(OrientationTrackingEvent event)? onSend;
+
   void send() {
+    onSend?.call(this);
     PassEmploiMatomoTracker.instance.trackEvent(
       eventCategory: AnalyticsEventNames.orientationCategory,
       action: action,

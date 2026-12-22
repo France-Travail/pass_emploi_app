@@ -9,7 +9,9 @@ import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.da
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
+import 'package:pass_emploi_app/widgets/a11y/a11y_bullet_list.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 
 /// Détail d'un métier de la pile. La page se ferme sur la décision prise, que la pile applique à sa carte courante.
@@ -24,6 +26,8 @@ class OrientationMetierDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = isOrientationCompactLayout(context);
+    final decisionBar = OrientationDecisionBar(onDecision: (decision) => Navigator.of(context).pop(decision));
     return Tracker(
       tracking: AnalyticsScreenNames.orientationMetierDetail,
       child: Scaffold(
@@ -55,7 +59,7 @@ class OrientationMetierDetailPage extends StatelessWidget {
                   title: Strings.orientationQuotidien,
                   children: [
                     if (metier.accroche case final accroche?) _Paragraph(accroche),
-                    if (metier.activites.isNotEmpty) OrientationBullets(metier.activites),
+                    if (metier.activites.isNotEmpty) A11yBulletList(items: metier.activites),
                   ],
                 ),
               if (metier.contextes.isNotEmpty)
@@ -64,7 +68,10 @@ class OrientationMetierDetailPage extends StatelessWidget {
                   children: [OrientationContextesChips(contextes: metier.contextes)],
                 ),
               if (metier.lieux.isNotEmpty)
-                _Section(title: Strings.orientationOuTuTravailles, children: [OrientationBullets(metier.lieux)]),
+                _Section(
+                  title: Strings.orientationOuTuTravailles,
+                  children: [A11yBulletList(items: metier.lieux)],
+                ),
               if (metier.accesEmploi case final accesEmploi?)
                 _Section(title: Strings.orientationPourYAcceder, children: [_Paragraph(accesEmploi)]),
               const SizedBox(height: Margins.spacing_base),
@@ -76,8 +83,10 @@ class OrientationMetierDetailPage extends StatelessWidget {
               if (metier.lienMetierScope case final lienMetierScope?)
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Semantics(
-                    hint: Strings.a11yOpensExternalSite,
+                  child: ExternalLinkSemantics(
+                    label: Strings.orientationVoirMetierScope,
+                    url: lienMetierScope,
+                    onTap: () => _openMetierScope(lienMetierScope),
                     child: DsfrLink(
                       label: Strings.orientationVoirMetierScope,
                       icon: DsfrIcons.systemExternalLinkLine,
@@ -86,12 +95,11 @@ class OrientationMetierDetailPage extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (isCompact) ...[const SizedBox(height: Margins.spacing_base), decisionBar],
             ],
           ),
         ),
-        bottomNavigationBar: OrientationBottomBar(
-          child: OrientationDecisionBar(onDecision: (decision) => Navigator.of(context).pop(decision)),
-        ),
+        bottomNavigationBar: isCompact ? null : OrientationBottomBar(child: decisionBar),
       ),
     );
   }

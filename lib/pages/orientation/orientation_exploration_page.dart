@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
@@ -40,10 +38,10 @@ class OrientationExplorationPage extends StatefulWidget {
 }
 
 class _OrientationExplorationPageState extends State<OrientationExplorationPage> {
-  static const _hauteurMinimaleDeLaPile = 360.0;
-
   final _stackKey = GlobalKey<OrientationCardStackState>();
-  int? _carteSuivie;
+  int? _trackedCardNumber;
+  DisplayState? _lastDisplayState;
+  bool _focusNextCard = false;
   bool _isFinished = false;
 
   @override
@@ -63,14 +61,28 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
   }
 
   void _onViewModel(OrientationExplorationViewModel viewModel) {
+    _announceDisplayState(viewModel.displayState);
     if (viewModel.isTerminee) {
       _finish();
       return;
     }
     final courant = viewModel.courant;
-    if (courant == null || courant.numero == _carteSuivie) return;
-    _carteSuivie = courant.numero;
+    if (courant == null || courant.numero == _trackedCardNumber) return;
+    _trackedCardNumber = courant.numero;
     OrientationTrackingEvent.carteAffichee(courant.codeRome, courant.numero).send();
+  }
+
+  void _announceDisplayState(DisplayState displayState) {
+    final previous = _lastDisplayState;
+    _lastDisplayState = displayState;
+    if (previous == null || previous == displayState) return;
+    final message = switch (displayState) {
+      DisplayState.FAILURE => Strings.miscellaneousErrorRetry,
+      DisplayState.EMPTY => Strings.orientationExplorationVide,
+      DisplayState.CONTENT => Strings.orientationExplorationLoadedA11y,
+      DisplayState.LOADING => null,
+    };
+    if (message != null) A11yUtils.announce(message);
   }
 
   void _onDispose(Store<AppState> store) {
@@ -82,7 +94,7 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     store.dispatch(OrientationExplorationExitAction());
   }
 
-  // Temporaire, en attendant les écrans de fin de parcours : retour à l'accueil avec un message.
+  // TODO: remplacer par l'écran de fin de parcours (suite de l'orientation) ; ici, retour à l'accueil avec un message.
   void _finish() {
     if (_isFinished) return;
     _isFinished = true;
@@ -97,24 +109,52 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
   Widget _scaffold(BuildContext context, OrientationExplorationViewModel viewModel) {
     final courant = viewModel.courant;
     final isContent = viewModel.displayState == DisplayState.CONTENT && courant != null;
+    final isCompact = isOrientationCompactLayout(context);
+    final decisionBar = isContent
+        ? OrientationDecisionBar(onDecision: (decision) => _onButton(viewModel, courant, decision))
+        : null;
     return Scaffold(
       backgroundColor: DsfrColorDecisions.backgroundAltGrey(context),
       appBar: const BackAppBar(),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Margins.spacing_base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!isOrientationLargeText(context)) ...[_title(context), const SizedBox(height: Margins.spacing_s)],
-            Expanded(child: _body(context, viewModel)),
-          ],
+        child: isCompact
+            ? _scrollable(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _title(context),
+                    const SizedBox(height: Margins.spacing_s),
+                    _content(context, viewModel, isCompact: true),
+                    if (decisionBar != null) ...[
+                      const SizedBox(height: Margins.spacing_base),
+                      decisionBar,
+                      const SizedBox(height: Margins.spacing_base),
+                    ],
+                  ],
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _title(context),
+                  const SizedBox(height: Margins.spacing_s),
+                  Expanded(child: _content(context, viewModel, isCompact: false)),
+                ],
+              ),
+      ),
+      bottomNavigationBar: decisionBar != null && !isCompact ? OrientationBottomBar(child: decisionBar) : null,
+    );
+  }
+
+  Widget _scrollable(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: child,
         ),
       ),
-      bottomNavigationBar: isContent
-          ? OrientationBottomBar(
-              child: OrientationDecisionBar(onDecision: (decision) => _onButton(viewModel, courant, decision)),
-            )
-          : null,
     );
   }
 
@@ -130,59 +170,89 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     );
   }
 
-  Widget _body(BuildContext context, OrientationExplorationViewModel viewModel) {
-    final largeText = isOrientationLargeText(context);
-    final content = switch (viewModel.displayState) {
-      DisplayState.FAILURE => Retry(Strings.miscellaneousErrorRetry, viewModel.retry),
-      DisplayState.CONTENT when viewModel.courant != null => _pile(context, viewModel, viewModel.courant!),
+  Widget _content(BuildContext context, OrientationExplorationViewModel viewModel, {required bool isCompact}) {
+    final courant = viewModel.courant;
+    return switch (viewModel.displayState) {
+      DisplayState.FAILURE => _failure(viewModel, isCompact: isCompact),
+      DisplayState.EMPTY => _empty(context),
+      DisplayState.CONTENT when courant != null =>
+        isCompact ? _singleCard(context, viewModel, courant) : _stack(context, viewModel, courant),
       DisplayState.CONTENT => const SizedBox.shrink(),
       _ => const Center(child: CircularProgressIndicator(semanticsLabel: Strings.orientationExplorationLoadingA11y)),
     };
-    if (!largeText) return content;
-    // Texte agrandi : la page défile, et la pile garde une hauteur fixe pour que la carte reste manipulable.
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _title(context),
-            const SizedBox(height: Margins.spacing_s),
-            SizedBox(height: math.max(constraints.maxHeight, _hauteurMinimaleDeLaPile), child: content),
-          ],
-        ),
+  }
+
+  Widget _failure(OrientationExplorationViewModel viewModel, {required bool isCompact}) {
+    final retry = AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, viewModel.retry));
+    return isCompact ? retry : _scrollable(retry);
+  }
+
+  Widget _empty(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            Strings.orientationExplorationVide,
+            textAlign: TextAlign.center,
+            style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
+          ),
+          const SizedBox(height: Margins.spacing_base),
+          DsfrButton(
+            label: Strings.back,
+            variant: DsfrButtonVariant.secondary,
+            size: DsfrComponentSize.lg,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _pile(BuildContext context, OrientationExplorationViewModel viewModel, OrientationMetierViewModel courant) {
+  Widget _counter(BuildContext context, OrientationExplorationViewModel viewModel) {
+    return Text(
+      viewModel.compteur,
+      textAlign: TextAlign.end,
+      style: DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textMentionGrey(context)),
+    );
+  }
+
+  Widget _card(OrientationMetierViewModel metier, {required bool autoFocus, VoidCallback? onDetail}) {
+    return OrientationMetierCard(
+      key: ValueKey(metier.idProposition),
+      metier: metier,
+      autoFocus: autoFocus,
+      onDetail: onDetail ?? () {},
+    );
+  }
+
+  Widget _singleCard(
+    BuildContext context,
+    OrientationExplorationViewModel viewModel,
+    OrientationMetierViewModel courant,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          viewModel.compteur,
-          textAlign: TextAlign.end,
-          style: DsfrTextStyle.bodySmBold(color: DsfrColorDecisions.textMentionGrey(context)),
-        ),
+        _counter(context, viewModel),
+        const SizedBox(height: Margins.spacing_s),
+        _card(courant, autoFocus: _focusNextCard, onDetail: () => _openDetail(viewModel, courant)),
+      ],
+    );
+  }
+
+  Widget _stack(BuildContext context, OrientationExplorationViewModel viewModel, OrientationMetierViewModel courant) {
+    final suivant = viewModel.suivant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _counter(context, viewModel),
         const SizedBox(height: Margins.spacing_s),
         Expanded(
           child: OrientationCardStack(
             key: _stackKey,
-            current: OrientationMetierCard(
-              key: ValueKey(courant.idProposition),
-              metier: courant,
-              // À l'ouverture, le focus va au titre de la page ; ensuite, au titre de chaque nouvelle carte.
-              autoFocus: viewModel.indexCourant > 0,
-              onDetail: () => _openDetail(viewModel, courant),
-            ),
-            next: switch (viewModel.suivant) {
-              final suivant? => OrientationMetierCard(
-                key: ValueKey(suivant.idProposition),
-                metier: suivant,
-                autoFocus: false,
-                onDetail: () {},
-              ),
-              null => null,
-            },
+            current: _card(courant, autoFocus: _focusNextCard, onDetail: () => _openDetail(viewModel, courant)),
+            next: suivant == null ? null : _card(suivant, autoFocus: false),
             onSwiped: (decision, {required byGesture}) => _decide(
               viewModel,
               courant,
@@ -192,29 +262,38 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
           ),
         ),
         const SizedBox(height: Margins.spacing_s),
-        Text(
-          Strings.orientationSwipeHint,
-          textAlign: TextAlign.center,
-          style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
+        ExcludeSemantics(
+          child: Text(
+            Strings.orientationSwipeHint,
+            textAlign: TextAlign.center,
+            style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textMentionGrey(context)),
+          ),
         ),
         const SizedBox(height: Margins.spacing_s),
       ],
     );
   }
 
-  void _onButton(OrientationExplorationViewModel viewModel, OrientationMetierViewModel metier, DecisionProposition d) {
+  void _onButton(
+    OrientationExplorationViewModel viewModel,
+    OrientationMetierViewModel metier,
+    DecisionProposition decision,
+  ) {
     final stack = _stackKey.currentState;
     if (stack != null) {
-      stack.swipe(d);
+      stack.swipe(decision);
     } else {
-      _decide(viewModel, metier, d, OrientationDecisionSource.bouton);
+      _decide(viewModel, metier, decision, OrientationDecisionSource.bouton);
     }
   }
 
   Future<void> _openDetail(OrientationExplorationViewModel viewModel, OrientationMetierViewModel metier) async {
     OrientationTrackingEvent.detail(metier.codeRome, metier.numero).send();
-    final decision = await Navigator.of(context).push(OrientationMetierDetailPage.route(metier));
-    if (decision == null || !mounted) return;
+    final route = OrientationMetierDetailPage.route(metier);
+    final decision = await Navigator.of(context).push(route);
+    if (decision == null) return;
+    await route.completed;
+    if (!mounted) return;
     _decide(viewModel, metier, decision, OrientationDecisionSource.detail);
   }
 
@@ -224,12 +303,9 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     DecisionProposition decision,
     OrientationDecisionSource source,
   ) {
+    _focusNextCard = source == OrientationDecisionSource.detail;
+    if (!viewModel.decide(metier.idProposition, decision)) return;
     OrientationTrackingEvent.decision(decision, source, metier.codeRome, metier.numero).send();
-    A11yUtils.announce(
-      decision == DecisionProposition.aime
-          ? Strings.orientationJaimeA11y(metier.libelle)
-          : Strings.orientationJePasseA11y(metier.libelle),
-    );
-    viewModel.decide(metier.idProposition, decision);
+    if (!_focusNextCard) A11yUtils.announce(viewModel.announceDecision(metier, decision));
   }
 }

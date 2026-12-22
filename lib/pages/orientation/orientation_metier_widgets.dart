@@ -5,7 +5,9 @@ import 'package:pass_emploi_app/presentation/orientation/orientation_exploration
 import 'package:pass_emploi_app/ui/app_colors.dart';
 import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/a11y_bullet_list.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
+import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
 
 class OrientationMetierCard extends StatelessWidget {
   const OrientationMetierCard({super.key, required this.metier, required this.onDetail, required this.autoFocus});
@@ -17,6 +19,56 @@ class OrientationMetierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(4);
+    final isCompact = isOrientationCompactLayout(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!isCompact) const OrientationMetierIllustration(height: 120),
+        Padding(
+          padding: const EdgeInsets.all(Margins.spacing_base),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (metier.chipsCarte.isNotEmpty) ...[
+                OrientationContextesChips(contextes: metier.chipsCarte),
+                const SizedBox(height: Margins.spacing_s),
+              ],
+              OrientationRaisons(raisons: metier.raisons),
+              const SizedBox(height: Margins.spacing_s),
+              OrientationMetierTitle(libelle: metier.libelle, autoFocus: autoFocus),
+              if (metier.activitesCarte.isNotEmpty) ...[
+                const SizedBox(height: Margins.spacing_base),
+                const OrientationSectionTitle(Strings.orientationQuotidien),
+                const SizedBox(height: Margins.spacing_s),
+                A11yBulletList(items: metier.activitesCarte),
+              ] else if (metier.accroche case final accroche?) ...[
+                const SizedBox(height: Margins.spacing_base),
+                const OrientationSectionTitle(Strings.orientationQuotidien),
+                const SizedBox(height: Margins.spacing_s),
+                Text(
+                  accroche,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context)),
+                ),
+              ],
+              const SizedBox(height: Margins.spacing_base),
+              ExternalLinkSemantics(
+                label: Strings.orientationVoirDetail,
+                destination: LinkDestination.inApp,
+                onTap: onDetail,
+                child: DsfrLink(
+                  label: Strings.orientationVoirDetail,
+                  icon: DsfrIcons.systemArrowRightLine,
+                  iconPosition: DsfrLinkIconPosition.end,
+                  onTap: onDetail,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: DsfrColorDecisions.backgroundDefaultGrey(context),
@@ -25,42 +77,7 @@ class OrientationMetierCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const OrientationMetierIllustration(height: 120),
-              Padding(
-                padding: const EdgeInsets.all(Margins.spacing_base),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (metier.chipsCarte.isNotEmpty) ...[
-                      OrientationContextesChips(contextes: metier.chipsCarte),
-                      const SizedBox(height: Margins.spacing_s),
-                    ],
-                    OrientationRaisons(raisons: metier.raisons),
-                    const SizedBox(height: Margins.spacing_s),
-                    OrientationMetierTitle(libelle: metier.libelle, autoFocus: autoFocus),
-                    if (metier.activitesCarte.isNotEmpty) ...[
-                      const SizedBox(height: Margins.spacing_base),
-                      const OrientationSectionTitle(Strings.orientationQuotidien),
-                      const SizedBox(height: Margins.spacing_s),
-                      OrientationBullets(metier.activitesCarte),
-                    ],
-                    const SizedBox(height: Margins.spacing_base),
-                    DsfrLink(
-                      label: Strings.orientationVoirDetail,
-                      icon: DsfrIcons.systemArrowRightLine,
-                      iconPosition: DsfrLinkIconPosition.end,
-                      onTap: onDetail,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: isCompact ? content : SingleChildScrollView(child: content),
       ),
     );
   }
@@ -175,37 +192,13 @@ class OrientationContextesChips extends StatelessWidget {
   }
 }
 
-class OrientationBullets extends StatelessWidget {
-  const OrientationBullets(this.lignes, {super.key});
+bool isOrientationLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
-  final List<String> lignes;
+// Texte agrandi ou écran peu haut (paysage) : la page défile avec la carte à sa hauteur naturelle, sans pile ni geste,
+// et les boutons suivent la carte au lieu d'être fixés en bas.
+bool isOrientationCompactLayout(BuildContext context) =>
+    isOrientationLargeText(context) || MediaQuery.sizeOf(context).height < 480;
 
-  @override
-  Widget build(BuildContext context) {
-    final style = DsfrTextStyle.bodyMd(color: DsfrColorDecisions.textDefaultGrey(context));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final ligne in lignes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Margins.spacing_xs),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(child: Text("•  ", style: style)),
-                Expanded(child: Text(ligne, style: style)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Texte agrandi au-delà de 130 % : les boutons s'empilent et la pile de cartes passe dans une page qui défile.
-bool isOrientationLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) > 1.3;
-
-/// Barre fixe « Je passe / J'aime », commune à la pile et au détail.
 class OrientationDecisionBar extends StatelessWidget {
   const OrientationDecisionBar({super.key, required this.onDecision});
 
@@ -248,7 +241,6 @@ class OrientationDecisionBar extends StatelessWidget {
   }
 }
 
-/// Barre fixe en bas de page, au-dessus de la zone système.
 class OrientationBottomBar extends StatelessWidget {
   const OrientationBottomBar({super.key, required this.child});
 
