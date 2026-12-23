@@ -28,6 +28,7 @@ void main() {
   late MockOrientationFavorisRepository repository;
   late Store<AppState> store;
   late List<Map<dynamic, dynamic>> accessibilityMessages;
+  late _NavigationSpy navigation;
 
   final boulanger = mockPropositionMetier(
     id: "proposition-1",
@@ -55,6 +56,7 @@ void main() {
   setUp(() {
     repository = MockOrientationFavorisRepository();
     accessibilityMessages = [];
+    navigation = _NavigationSpy();
     when(() => repository.get(any())).thenAnswer((_) async => favoris);
     when(() => repository.retirer(any(), any())).thenAnswer((_) async => true);
   });
@@ -100,6 +102,7 @@ void main() {
         store: store,
         child: MaterialApp(
           theme: ThemeData(brightness: brightness),
+          navigatorObservers: [navigation],
           home: const OrientationFavorisPage(),
         ),
       ),
@@ -189,14 +192,21 @@ void main() {
       expect(find.byType(OrientationMetierTile), findsNWidgets(3));
     });
 
-    testWidgets("sans aucun favori, la page est remplacée par celle des favoris vides", (tester) async {
+    testWidgets("sans aucun favori, la page affiche sur place le contenu des favoris vides", (tester) async {
       when(() => repository.get(any())).thenAnswer((_) async => <PropositionMetier>[]);
 
       await pumpPage(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byType(OrientationFavorisPage), findsNothing);
-      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+      expect(find.byType(OrientationFavorisPage), findsOneWidget);
+      expect(find.byType(OrientationAucunFavoriPage), findsNothing);
+      expect(find.text("Mes métiers favoris"), findsOneWidget);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+      expect(find.text("Revoir mes centres d'intérêt"), findsOneWidget);
+      expect(find.text("En parler avec mon conseiller"), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNothing);
+      expect(find.text("Modifier mes centres d'intérêt"), findsNothing);
+      expect(navigation.events, ["push"]);
     });
   });
 
@@ -326,7 +336,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets("retirer le dernier favori remplace la page par celle des favoris vides", (tester) async {
+    testWidgets("retirer le dernier favori affiche le bandeau, l'annonce et montre les favoris vides sur place", (
+      tester,
+    ) async {
+      listenToAccessibility(tester);
       when(() => repository.get(any())).thenAnswer((_) async => [boulanger]);
       await pumpPage(tester);
 
@@ -334,8 +347,54 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => repository.retirer("id", "D1102")).called(1);
-      expect(find.byType(OrientationFavorisPage), findsNothing);
-      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+      expect(find.byType(OrientationFavorisPage), findsOneWidget);
+      expect(find.text("Mes métiers favoris"), findsOneWidget);
+      expect(find.text("Boulanger est retiré de tes favoris."), findsOneWidget);
+      expect(announcements(), ["Boulanger est retiré de tes favoris."]);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+      expect(find.text("Revoir mes centres d'intérêt"), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNothing);
+      expect(navigation.events, ["push"]);
+    });
+
+    testWidgets("le bandeau reste affiché au-dessus des favoris vides et se ferme par la croix", (tester) async {
+      final semantics = tester.ensureSemantics();
+      when(() => repository.get(any())).thenAnswer((_) async => [boulanger]);
+      await pumpPage(tester);
+      await retirerMetier(tester, "Boulanger / Boulangère");
+
+      expect(
+        tester.getTopLeft(find.text("Boulanger est retiré de tes favoris.")).dy,
+        lessThan(tester.getTopLeft(find.text("Aucun métier en favori pour l'instant")).dy),
+      );
+      await tester.tap(find.bySemanticsLabel("Fermer"));
+      await tester.pump();
+
+      expect(find.text("Boulanger est retiré de tes favoris."), findsNothing);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets("un retrait refusé du dernier favori remet le métier et affiche le message d'erreur", (tester) async {
+      final reponse = Completer<bool>();
+      when(() => repository.retirer(any(), any())).thenAnswer((_) => reponse.future);
+      when(() => repository.get(any())).thenAnswer((_) async => [boulanger]);
+      await pumpPage(tester);
+      await retirerMetier(tester, "Boulanger / Boulangère");
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+
+      reponse.complete(false);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(OrientationMetierTile), findsOneWidget);
+      expect(find.text("Boulanger / Boulangère"), findsOneWidget);
+      expect(find.text("Boulanger est retiré de tes favoris."), findsNothing);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsNothing);
+      expect(find.text(Strings.orientationFavoriRetraitRefuse("Boulanger")), findsOneWidget);
+      expect(navigation.events, ["push"]);
+      await tester.pump(const Duration(seconds: 1));
     });
   });
 
@@ -365,5 +424,35 @@ void main() {
         },
       );
     }
+
+    testWidgets("sans favori, pas de débordement à 200 % sur un écran de 320 dp, tout s'atteint en défilant", (
+      tester,
+    ) async {
+      useScreen(tester, size: const Size(320, 568), textScale: 2);
+      when(() => repository.get(any())).thenAnswer((_) async => <PropositionMetier>[]);
+
+      await pumpPage(tester);
+
+      expect(tester.takeException(), isNull);
+      for (final texte in ["Revoir mes centres d'intérêt", "En parler avec mon conseiller"]) {
+        await tester.ensureVisible(find.text(texte));
+        await tester.pump();
+        expect(find.text(texte).hitTestable(), findsOneWidget, reason: texte);
+      }
+      expect(tester.takeException(), isNull);
+    });
   });
+}
+
+class _NavigationSpy extends NavigatorObserver {
+  final List<String> events = [];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => events.add("push");
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => events.add("replace");
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => events.add("pop");
 }

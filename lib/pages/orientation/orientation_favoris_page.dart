@@ -6,7 +6,7 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_actions.dart';
-import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_content.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
@@ -37,7 +37,6 @@ class OrientationFavorisPage extends StatefulWidget {
 class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
   final Map<String, GlobalKey> _tileKeys = {};
   DisplayState? _lastDisplayState;
-  bool _isReplaced = false;
 
   @override
   Widget build(BuildContext context) {
@@ -56,10 +55,6 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
 
   void _onViewModel(OrientationFavorisViewModel? previous, OrientationFavorisViewModel viewModel) {
     _announceDisplayState(viewModel.displayState);
-    if (viewModel.displayState == DisplayState.EMPTY) {
-      _showAucunFavori();
-      return;
-    }
     if (previous == null) return;
     _onRetrait(previous, viewModel);
     _onRetraitRefuse(previous, viewModel);
@@ -71,15 +66,6 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
     if (previous != null && previous != displayState && displayState == DisplayState.FAILURE) {
       A11yUtils.announce(Strings.miscellaneousErrorRetry);
     }
-  }
-
-  void _showAucunFavori() {
-    if (_isReplaced) return;
-    _isReplaced = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(OrientationAucunFavoriPage.route());
-    });
   }
 
   void _onRetrait(OrientationFavorisViewModel previous, OrientationFavorisViewModel viewModel) {
@@ -126,8 +112,9 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
               const SizedBox(height: Margins.spacing_base),
               switch (viewModel.displayState) {
                 DisplayState.CONTENT => _liste(context, viewModel),
+                DisplayState.EMPTY => _aucunFavori(viewModel),
                 DisplayState.FAILURE => Retry(Strings.miscellaneousErrorRetry, viewModel.retry),
-                DisplayState.LOADING || DisplayState.EMPTY => const Center(
+                DisplayState.LOADING => const Center(
                   child: CircularProgressIndicator(semanticsLabel: Strings.orientationFavorisLoadingA11y),
                 ),
               },
@@ -138,20 +125,32 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
     );
   }
 
-  Widget _liste(BuildContext context, OrientationFavorisViewModel viewModel) {
+  Widget _aucunFavori(OrientationFavorisViewModel viewModel) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [..._bandeau(viewModel), const OrientationAucunFavoriContent()],
+    );
+  }
+
+  List<Widget> _bandeau(OrientationFavorisViewModel viewModel) {
     final retire = viewModel.dernierRetire;
+    if (retire == null) return [];
+    return [
+      DsfrAlert(
+        type: DsfrAlertType.success,
+        title: Strings.orientationFavoriRetire(retire),
+        semanticCloseLabel: Strings.close,
+        onClose: viewModel.fermerBandeau,
+      ),
+      const SizedBox(height: Margins.spacing_base),
+    ];
+  }
+
+  Widget _liste(BuildContext context, OrientationFavorisViewModel viewModel) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (retire != null) ...[
-          DsfrAlert(
-            type: DsfrAlertType.success,
-            title: Strings.orientationFavoriRetire(retire),
-            semanticCloseLabel: Strings.close,
-            onClose: viewModel.fermerBandeau,
-          ),
-          const SizedBox(height: Margins.spacing_base),
-        ],
+        ..._bandeau(viewModel),
         for (final metier in viewModel.metiers) ...[
           OrientationMetierTile(
             key: ValueKey(metier.codeRome),
