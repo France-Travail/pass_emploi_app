@@ -34,14 +34,12 @@ RappelRendezvous? rappelRendezvous(AppState state) {
   final now = clock.now();
   final rdv = accueil.accueil.prochainRendezVous;
   final session = accueil.accueil.prochaineSessionMilo;
-  final hasSession = session != null && !session.dateDeDebut.isBefore(now);
-  if (rdv != null &&
-      !rdv.isAnnule &&
-      !rdv.date.isBefore(now) &&
-      (!hasSession || rdv.date.isBefore(session.dateDeDebut))) {
-    return (rendezvous: rdv, isSession: false);
+  final prochainRdv = rdv != null && !rdv.isAnnule && !rdv.date.isBefore(now) ? rdv : null;
+  final prochaineSession = session != null && !session.dateDeDebut.isBefore(now) ? session : null;
+  if (prochaineSession != null && (prochainRdv == null || !prochaineSession.dateDeDebut.isAfter(prochainRdv.date))) {
+    return (rendezvous: prochaineSession.toRendezVous, isSession: true);
   }
-  return hasSession ? (rendezvous: session.toRendezVous, isSession: true) : null;
+  return prochainRdv == null ? null : (rendezvous: prochainRdv, isSession: false);
 }
 
 enum InviteAccueilMode { incomplet, partiel, complet }

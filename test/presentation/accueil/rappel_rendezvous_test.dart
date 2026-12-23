@@ -42,6 +42,14 @@ void main() {
     );
     expect(rappel(milo, Accueil()), isNull);
   });
+  test('ignore un candidat obsolète sans masquer l’autre', () {
+    final session = mockSessionMilo(dateDeDebut: date);
+    final annule = mockRendezvous(date: DateTime(2099), isAnnule: true);
+    expect(rappel(milo, Accueil(prochainRendezVous: annule, prochaineSessionMilo: session))?.isSession, isTrue);
+    final passee = mockSessionMilo(dateDeDebut: DateTime(2000));
+    expect(rappel(milo, Accueil(prochainRendezVous: rdv, prochaineSessionMilo: passee))?.rendezvous, rdv);
+  });
+
   test('réservé à CEJ avec suivi', () {
     final accueil = Accueil(prochainRendezVous: rdv);
     expect(rappel(milo.loggedInPoleEmploiUser(), accueil), isNotNull);

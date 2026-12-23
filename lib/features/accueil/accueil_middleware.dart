@@ -46,16 +46,15 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     if (user.loginMode.isInvite()) return;
 
     final rappel = canShowRappel(store.state);
-    final inscriptionChanged = action is AutoInscriptionSuccessAction || action is AutoDesinscriptionSuccessAction;
-    if ((rappel && (action is AccueilRappelRequestAction || inscriptionChanged)) ||
-        _needFetchingAccueil(currentPendingActionsCount, action)) {
-      store.dispatch(AccueilLoadingAction());
-      final loading = store.state.accueilState;
-      final result = await getAccueil(user, rappel: rappel);
-      if (!identical(user, store.state.user()) || !identical(store.state.accueilState, loading)) return;
-      store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
-      if (!rappel) store.dispatch(CampagneFetchedAction(result?.campagne));
-    }
+    if (!_needFetchingAccueil(currentPendingActionsCount, action, rappel: rappel)) return;
+
+    store.dispatch(AccueilLoadingAction());
+    final loading = store.state.accueilState;
+    final result = await getAccueil(user, rappel: rappel);
+    // Une désinscription peut relancer la requête avant la réponse de la précédente.
+    if (!identical(user, store.state.user()) || !identical(store.state.accueilState, loading)) return;
+    store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
+    if (!rappel) store.dispatch(CampagneFetchedAction(result?.campagne));
   }
 
   Future<Accueil?> getAccueil(User user, {required bool rappel}) {
@@ -66,7 +65,13 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
   }
 }
 
-bool _needFetchingAccueil(int currentPendingActionsCount, dynamic action) {
+bool _needFetchingAccueil(int currentPendingActionsCount, dynamic action, {required bool rappel}) {
+  if (action is AccueilRappelRequestAction ||
+      action is AutoInscriptionSuccessAction ||
+      action is AutoDesinscriptionSuccessAction) {
+    return rappel;
+  }
+
   return action is AccueilRequestAction ||
       action is UserActionCreateSuccessAction ||
       action is UserActionDeleteSuccessAction ||
