@@ -270,20 +270,10 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Check Codemagic CLI cache
-        uses: actions/cache@v6
-        id: codemagic-cache
-        with:
-          path: /Users/runner/hostedtoolcache/Python/${{ env.PYTHON_VERSION }}/x64
-          key: ${{ runner.os }}-${{ runner.arch }}-codemagic
+          python-version: ${{ inputs.ios_intel_only && '3.13' || env.PYTHON_VERSION }}
 
       - name: Install Codemagic CLI tools
-        if: steps.codemagic-cache.outputs.cache-hit != 'true'
-        shell: bash
-        run: |
-          pip3 install codemagic-cli-tools
+        run: python -m pip install codemagic-cli-tools
 
       - name: Check Firebase App Distribution CLI cache
         uses: actions/cache@v6
