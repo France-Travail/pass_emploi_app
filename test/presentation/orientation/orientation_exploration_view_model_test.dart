@@ -133,6 +133,89 @@ void main() {
     expect(store.dispatchedActions.whereType<OrientationExplorationDecisionAction>(), isEmpty);
   });
 
+  group("fin d'exploration", () {
+    final propositions = mockOrientationExploration(nombrePropositions: 2);
+
+    OrientationExplorationViewModel viewModelOf(OrientationExplorationState state) {
+      final store = givenState().loggedInUser().copyWith(orientationExplorationState: state).store();
+      return OrientationExplorationViewModel.create(store, codes);
+    }
+
+    test("n'existe pas tant que des cartes restent", () {
+      final viewModel = viewModelOf(OrientationExplorationSuccessState(propositions, indexCourant: 1));
+
+      expect(viewModel.finExploration, isNull);
+    });
+
+    test("n'existe pas sans aucune proposition", () {
+      final viewModel = viewModelOf(
+        OrientationExplorationSuccessState(mockOrientationExploration(nombrePropositions: 0)),
+      );
+
+      expect(viewModel.finExploration, isNull);
+    });
+
+    test("n'existe pas pendant le chargement ni en échec de création", () {
+      expect(viewModelOf(OrientationExplorationLoadingState()).finExploration, isNull);
+      expect(viewModelOf(OrientationExplorationFailureState()).finExploration, isNull);
+    });
+
+    test("attend le résultat une fois les cartes décidées", () {
+      final viewModel = viewModelOf(OrientationExplorationSuccessState(propositions, indexCourant: 2));
+
+      expect(viewModel.finExploration, EnAttente());
+    });
+
+    test("est en échec quand le résultat n'a pas pu être obtenu", () {
+      final viewModel = viewModelOf(
+        OrientationExplorationSuccessState(propositions, indexCourant: 2, resultatEnEchec: true),
+      );
+
+      expect(viewModel.finExploration, EnEchec());
+    });
+
+    test("donne les métiers retenus, numérotés dans l'ordre", () {
+      final viewModel = viewModelOf(
+        OrientationExplorationSuccessState(
+          propositions,
+          indexCourant: 2,
+          metiersRetenus: [
+            mockPropositionMetier(id: "proposition-2", ordre: 2),
+            mockPropositionMetier(id: "proposition-1"),
+          ],
+        ),
+      );
+
+      final finExploration = viewModel.finExploration as Retenus;
+      expect(finExploration.metiers.map((metier) => metier.idProposition), ["proposition-2", "proposition-1"]);
+      expect(finExploration.metiers.map((metier) => metier.numero), [1, 2]);
+    });
+
+    test("donne une liste vide quand aucun métier n'est retenu", () {
+      final viewModel = viewModelOf(
+        OrientationExplorationSuccessState(propositions, indexCourant: 2, metiersRetenus: const []),
+      );
+
+      expect(viewModel.finExploration, Retenus(const []));
+    });
+
+    test("renvoyer redemande le résultat", () {
+      final store = StoreSpy.withState(
+        givenState().loggedInUser().copyWith(
+          orientationExplorationState: OrientationExplorationSuccessState(
+            propositions,
+            indexCourant: 2,
+            resultatEnEchec: true,
+          ),
+        ),
+      );
+
+      OrientationExplorationViewModel.create(store, codes).resend();
+
+      expect(store.dispatchedAction, isA<OrientationExplorationResendAction>());
+    });
+  });
+
   group("annonce d'une décision", () {
     test("dit la décision, puis le compteur et le nom du métier suivant", () {
       final store = givenState().loggedInUser().withOrientationExploration(mockOrientationExploration()).store();

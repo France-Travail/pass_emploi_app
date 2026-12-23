@@ -23,4 +23,14 @@ class OrientationExplorationDecisionAction {
   OrientationExplorationDecisionAction(this.idProposition, this.decision);
 }
 
+class OrientationExplorationResultatAction {
+  final List<PropositionMetier> metiers;
+
+  OrientationExplorationResultatAction(this.metiers);
+}
+
+class OrientationExplorationResultatFailureAction {}
+
+class OrientationExplorationResendAction {}
+
 class OrientationExplorationExitAction {}
