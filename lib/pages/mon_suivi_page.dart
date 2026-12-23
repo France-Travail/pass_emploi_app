@@ -58,11 +58,7 @@ class _MonSuiviPageState extends State<MonSuiviPage> {
               }
             },
             converter: (store) => MonSuiviViewModel.create(store),
-            builder: (_, viewModel) => _Scaffold(
-              body: _Body(viewModel),
-              withCreateButton: viewModel.withCreateButton,
-              ctaType: viewModel.ctaType,
-            ),
+            builder: (_, viewModel) => _Scaffold(viewModel),
             distinct: true,
           ),
         ),
@@ -87,30 +83,37 @@ class _StateProvider extends InheritedWidget {
 }
 
 class _Scaffold extends StatelessWidget {
-  final Widget body;
-  final bool withCreateButton;
-  final MonSuiviCtaType ctaType;
+  final MonSuiviViewModel viewModel;
 
-  const _Scaffold({
-    required this.body,
-    required this.withCreateButton,
-    required this.ctaType,
-  });
+  const _Scaffold(this.viewModel);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
-      appBar: _ScrollAwareAppBar(),
-      body: ConnectivityContainer(child: body),
-      floatingActionButton: Visibility(
-        visible: withCreateButton,
-        child: SizedBox(
-          width: MediaQuery.sizeOf(context).width - (DsfrSpacings.s2w * 2),
-          child: CreateDemarcheButton(ctaType: ctaType),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // En paysage avec le texte agrandi, le bouton flottant peut recouvrir toute la zone de lecture.
+        final availableHeight = constraints.maxHeight - PrimaryAppBar.toolBarHeight - MediaQuery.paddingOf(context).top;
+        final inlineCreation = availableHeight < 240 * A11yUtils.textScaleFactor(context);
+        final body = switch (viewModel.displayState) {
+          DisplayState.FAILURE => Retry(Strings.monSuiviError, viewModel.onRetry),
+          DisplayState.CONTENT => _Content(viewModel, inlineCreation: inlineCreation && viewModel.withCreateButton),
+          _ => _MonSuiviLoader(),
+        };
+        return Scaffold(
+          backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
+          appBar: _ScrollAwareAppBar(),
+          body: ConnectivityContainer(
+            child: AnimatedSwitcher(duration: AnimationDurations.fast, child: body),
+          ),
+          floatingActionButton: viewModel.withCreateButton && !inlineCreation
+              ? SizedBox(
+                  width: constraints.maxWidth - DsfrSpacings.s4w,
+                  child: CreateDemarcheButton(ctaType: viewModel.ctaType),
+                )
+              : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        );
+      },
     );
   }
 }
@@ -176,31 +179,12 @@ class _ScrollAwareAppBarState extends State<_ScrollAwareAppBar> {
   }
 }
 
-class _Body extends StatelessWidget {
-  final MonSuiviViewModel viewModel;
-
-  const _Body(this.viewModel);
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: AnimationDurations.fast,
-      child: switch (viewModel.displayState) {
-        DisplayState.FAILURE => Retry(
-          Strings.monSuiviError,
-          () => viewModel.onRetry(),
-        ),
-        DisplayState.CONTENT => _Content(viewModel),
-        _ => _MonSuiviLoader(),
-      },
-    );
-  }
-}
-
 class _Content extends StatelessWidget {
   final MonSuiviViewModel viewModel;
 
-  const _Content(this.viewModel);
+  final bool inlineCreation;
+
+  const _Content(this.viewModel, {required this.inlineCreation});
 
   /// Hauteur minimale, à taille de texte normale, pour garder la carte d'objectif fixée en haut de l'agenda.
   static const double _minHeightToPinComptage = 400;
@@ -258,7 +242,13 @@ class _Content extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(DsfrSpacings.s2w, DsfrSpacings.s1w, DsfrSpacings.s2w, 0),
             child: ComptageDesHeuresCard(),
           ),
-        Expanded(child: _TodayCenteredMonSuiviList(viewModel, withComptageDesHeures: withComptageInList)),
+        Expanded(
+          child: _TodayCenteredMonSuiviList(
+            viewModel,
+            withComptageDesHeures: withComptageInList,
+            inlineCreation: inlineCreation,
+          ),
+        ),
       ],
     );
   }
@@ -343,11 +333,12 @@ class _UserActionsPendingCard extends StatelessWidget {
 
 class _TodayCenteredMonSuiviList extends StatelessWidget {
   final MonSuiviViewModel viewModel;
+  final bool inlineCreation;
   final bool withComptageDesHeures;
   final List<MonSuiviItem> pastItems;
   final List<MonSuiviItem> presentAndFutureItems;
 
-  _TodayCenteredMonSuiviList(this.viewModel, {required this.withComptageDesHeures})
+  _TodayCenteredMonSuiviList(this.viewModel, {required this.withComptageDesHeures, required this.inlineCreation})
     : pastItems = viewModel.items.sublist(0, viewModel.indexOfTodayItem).reversed.toList(),
       presentAndFutureItems = viewModel.items.sublist(
         viewModel.indexOfTodayItem,
@@ -362,7 +353,7 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
       padding: EdgeInsets.only(
         left: DsfrSpacings.s2w,
         right: DsfrSpacings.s2w,
-        bottom: A11yUtils.withScreenReader(context) ? DsfrSpacings.s15w : 0,
+        bottom: !inlineCreation && A11yUtils.withScreenReader(context) ? DsfrSpacings.s15w : 0,
       ),
       child: CustomScrollView(
         // A11y 7.2 : sur Android, TalkBack n'annonce une liste (« Liste, N éléments ») que pour une zone qui défile
@@ -397,20 +388,26 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
                       : _LimitReachedBanner(Strings.monSuiviPePastLimitReached),
                 );
               }
-              return pastItems[index].toWidget();
+              return pastItems[index].toWidget(viewModel.ctaType);
             },
           ),
-          // La carte d'objectif, quand elle n'est pas fixée, ouvre la liste au niveau d'aujourd'hui.
-          if (withComptageDesHeures)
+          if (inlineCreation || withComptageDesHeures)
             SliverToBoxAdapter(
               key: _StateProvider.maybeOf(context)?.centerKey,
-              child: const Padding(
-                padding: EdgeInsets.only(top: DsfrSpacings.s1w),
-                child: ComptageDesHeuresCard(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (inlineCreation) CreateDemarcheButton(ctaType: viewModel.ctaType),
+                  if (withComptageDesHeures)
+                    const Padding(
+                      padding: EdgeInsets.only(top: DsfrSpacings.s1w),
+                      child: ComptageDesHeuresCard(),
+                    ),
+                ],
               ),
             ),
           SliverList.separated(
-            key: withComptageDesHeures ? null : _StateProvider.maybeOf(context)?.centerKey,
+            key: inlineCreation || withComptageDesHeures ? null : _StateProvider.maybeOf(context)?.centerKey,
             separatorBuilder: (context, index) => const SizedBox(height: DsfrSpacings.s3v),
             itemCount: presentAndFutureItems.length + 1,
             itemBuilder: (context, index) {
@@ -446,8 +443,8 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
                 ),
                 child: index == 0
                     // A11y - 10.2: required to focus on today item when app bar button is clicked
-                    ? AutoFocusA11y(child: presentAndFutureItems[0].toWidget())
-                    : presentAndFutureItems[index].toWidget(),
+                    ? AutoFocusA11y(child: presentAndFutureItems[0].toWidget(viewModel.ctaType))
+                    : presentAndFutureItems[index].toWidget(viewModel.ctaType),
               );
             },
           ),
@@ -554,8 +551,9 @@ class _FilledDayItem extends StatelessWidget {
 class _EmptyDayItem extends StatefulWidget {
   final MonSuiviDay day;
   final String text;
+  final MonSuiviCtaType ctaType;
 
-  const _EmptyDayItem(this.day, this.text);
+  const _EmptyDayItem(this.day, this.text, this.ctaType);
 
   @override
   State<_EmptyDayItem> createState() => _EmptyDayItemState();
@@ -575,6 +573,8 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
   @override
   Widget build(BuildContext context) {
     return Focus(
+      canRequestFocus: false,
+      includeSemantics: false,
       onFocusChange: (focused) {
         setState(() {
           _textColor = focused
@@ -587,6 +587,7 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
       },
       child: _AgendaTile(
         dashed: true,
+        onTap: () => widget.ctaType.openForm(context),
         borderColor: _borderColor,
         backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
         child: _DayRow(
@@ -594,6 +595,7 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
           crossAxisAlignment: CrossAxisAlignment.center,
           child: Text(
             widget.text,
+            semanticsLabel: "${widget.text}. ${widget.ctaType.label}",
             style: DsfrTextStyle.bodySm(color: _textColor),
           ),
         ),
@@ -663,7 +665,7 @@ class _AgendaTile extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: borderRadius,
-          child: ColoredBox(
+          child: Material(
             color: resolvedBackground,
             child: interactiveChild,
           ),
@@ -935,13 +937,13 @@ class _MonSuiviItemLoader extends StatelessWidget {
 }
 
 extension on MonSuiviItem {
-  Widget toWidget() {
+  Widget toWidget(MonSuiviCtaType ctaType) {
     return switch (this) {
       final SemaineSectionMonSuiviItem item => _SemaineSectionItem(
         item.interval,
         item.boldTitle,
       ),
-      final EmptyDayMonSuiviItem item => _EmptyDayItem(item.day, item.text),
+      final EmptyDayMonSuiviItem item => _EmptyDayItem(item.day, item.text, ctaType),
       final FilledDayMonSuiviItem item => _FilledDayItem(
         item.day,
         item.entries,
@@ -1057,25 +1059,11 @@ class _CreateDemarcheButtonState extends State<CreateDemarcheButton> with Single
   Widget build(BuildContext context) {
     return Builder(
       builder: (context) {
-        final label = widget.ctaType == MonSuiviCtaType.createAction ? Strings.addAnAction : Strings.addADemarche;
         final button = DsfrButton(
-          label: label,
+          label: widget.ctaType.label,
           variant: DsfrButtonVariant.primary,
           size: DsfrComponentSize.lg,
-          onPressed: () {
-            switch (widget.ctaType) {
-              case MonSuiviCtaType.createDemarche:
-                Navigator.push(context, CreateDemarcheFormPage.route());
-                break;
-              case MonSuiviCtaType.createAction:
-                CreateUserActionFormPage.pushUserActionCreationTunnel(
-                  StoreProvider.of<AppState>(context),
-                  Navigator.of(context),
-                  UserActionStateSource.monSuivi,
-                );
-                break;
-            }
-          },
+          onPressed: () => widget.ctaType.openForm(context),
         );
         return SizedBox(
           width: double.infinity,
@@ -1115,5 +1103,22 @@ class _CreateDemarcheButtonState extends State<CreateDemarcheButton> with Single
         );
       },
     );
+  }
+}
+
+extension on MonSuiviCtaType {
+  String get label => this == MonSuiviCtaType.createAction ? Strings.addAnAction : Strings.addADemarche;
+
+  void openForm(BuildContext context) {
+    switch (this) {
+      case MonSuiviCtaType.createDemarche:
+        Navigator.push(context, CreateDemarcheFormPage.route());
+      case MonSuiviCtaType.createAction:
+        CreateUserActionFormPage.pushUserActionCreationTunnel(
+          StoreProvider.of<AppState>(context),
+          Navigator.of(context),
+          UserActionStateSource.monSuivi,
+        );
+    }
   }
 }
