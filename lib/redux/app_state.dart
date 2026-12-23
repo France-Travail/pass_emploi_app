@@ -102,6 +102,8 @@ import 'package:pass_emploi_app/features/orientation/questions/orientation_quest
 
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_state.dart';
+
 /*AUTOGENERATE-REDUX-APP-STATE-IMPORT*/
 
 class AppState extends Equatable {
@@ -200,6 +202,7 @@ class AppState extends Equatable {
   final TooManyRequestsState tooManyRequestsState;
   final OrientationQuestionsState orientationQuestionsState;
   final OrientationExplorationState orientationExplorationState;
+  final OrientationFavorisState orientationFavorisState;
   /*AUTOGENERATE-REDUX-APP-STATE-PROPERTY*/
 
   AppState({
@@ -298,6 +301,7 @@ class AppState extends Equatable {
     required this.tooManyRequestsState,
     required this.orientationQuestionsState,
     required this.orientationExplorationState,
+    required this.orientationFavorisState,
     /*AUTOGENERATE-REDUX-APP-STATE-CONSTRUCTOR*/
   });
 
@@ -397,6 +401,7 @@ class AppState extends Equatable {
     TooManyRequestsState? tooManyRequestsState,
     OrientationQuestionsState? orientationQuestionsState,
     OrientationExplorationState? orientationExplorationState,
+    OrientationFavorisState? orientationFavorisState,
     /*AUTOGENERATE-REDUX-APP-STATE-COPYPARAM*/
   }) {
     return AppState(
@@ -496,6 +501,7 @@ class AppState extends Equatable {
       tooManyRequestsState: tooManyRequestsState ?? this.tooManyRequestsState,
       orientationQuestionsState: orientationQuestionsState ?? this.orientationQuestionsState,
       orientationExplorationState: orientationExplorationState ?? this.orientationExplorationState,
+      orientationFavorisState: orientationFavorisState ?? this.orientationFavorisState,
       /*AUTOGENERATE-REDUX-APP-STATE-COPYBODY*/
     );
   }
@@ -597,6 +603,7 @@ class AppState extends Equatable {
       tooManyRequestsState: TooManyRequestsState(),
       orientationQuestionsState: OrientationQuestionsNotInitializedState(),
       orientationExplorationState: OrientationExplorationNotInitializedState(),
+      orientationFavorisState: OrientationFavorisNotInitializedState(),
       /*AUTOGENERATE-REDUX-APP-STATE-FACTORY*/
     );
   }
@@ -690,6 +697,7 @@ class AppState extends Equatable {
     tooManyRequestsState,
     orientationQuestionsState,
     orientationExplorationState,
+    orientationFavorisState,
     /*AUTOGENERATE-REDUX-APP-STATE-EQUATABLE*/
   ];
 

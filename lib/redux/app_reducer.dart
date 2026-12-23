@@ -105,6 +105,8 @@ import 'package:pass_emploi_app/features/orientation/questions/orientation_quest
 
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_reducer.dart';
 
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_reducer.dart';
+
 /*AUTOGENERATE-REDUX-APP-REDUCER-IMPORT*/
 
 AppState reducer(AppState current, dynamic action) {
@@ -245,6 +247,7 @@ AppState reducer(AppState current, dynamic action) {
     tooManyRequestsState: tooManyRequestsReducer(current.tooManyRequestsState, action),
     orientationQuestionsState: orientationQuestionsReducer(current.orientationQuestionsState, action),
     orientationExplorationState: orientationExplorationReducer(current.orientationExplorationState, action),
+    orientationFavorisState: orientationFavorisReducer(current.orientationFavorisState, action),
     /*AUTOGENERATE-REDUX-APP-REDUCER-STATE*/
   );
 }

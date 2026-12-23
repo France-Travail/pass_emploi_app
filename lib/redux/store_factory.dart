@@ -103,6 +103,7 @@ import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_in
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_middleware.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_middleware.dart';
 /*AUTOGENERATE-REDUX-STOREFACTORY-IMPORT-MIDDLEWARE*/
 import 'package:pass_emploi_app/models/immersion.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
@@ -516,6 +517,7 @@ class StoreFactory {
         StructuresAccompagnementMiddleware(structuresAccompagnementRepository).call,
         OrientationQuestionsMiddleware(orientationQuestionsRepository).call,
         OrientationExplorationMiddleware(orientationExplorationRepository, crashlytics).call,
+        OrientationFavorisMiddleware(orientationFavorisRepository).call,
         /*AUTOGENERATE-REDUX-STOREFACTORY-ADD-MIDDLEWARE*/
         ..._debugMiddlewares(),
         ..._stagingMiddlewares(initialState.configurationState.getFlavor()),
