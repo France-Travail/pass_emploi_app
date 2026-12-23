@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/user.dart';
 
+enum ProfileChangeState { none, pending, dismissed }
+
 sealed class LoginState extends Equatable {
   @override
   List<Object?> get props => [];

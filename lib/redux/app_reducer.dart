@@ -143,7 +143,7 @@ AppState reducer(AppState current, dynamic action) {
     searchLocationState: searchLocationReducer(current.searchLocationState, action),
     searchMetierState: searchMetierReducer(current.searchMetierState, action),
     loginState: loginReducer(current.loginState, action),
-    showProfileChange: profileChangeReducer(current, action),
+    profileChangeState: profileChangeReducer(current, action),
     rendezvousDetailsState: rendezvousDetailsReducer(current.rendezvousDetailsState, action),
     immersionDetailsState: immersionDetailsReducer(current.immersionDetailsState, action),
     offreEmploiAlerteCreateState: alerteCreateReducer<OffreEmploiAlerte>(

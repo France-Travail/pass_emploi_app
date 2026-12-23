@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
-import 'package:pass_emploi_app/features/login/login_actions.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
-import 'package:pass_emploi_app/models/brand.dart';
-import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/pages/accueil/changement_profil_page.dart';
+import 'package:pass_emploi_app/presentation/accueil/changement_profil_view_model.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
@@ -14,32 +11,14 @@ class AccueilChangementProfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StoreConnector<AppState, User?>(
+    return StoreConnector<AppState, ChangementProfilViewModel?>(
       distinct: true,
-      converter: (store) {
-        final state = store.state;
-        if (!state.showProfileChange || !state.configurationState.getBrand().isCej) return null;
-        return switch (state.accompagnement()) {
-          Accompagnement.ftDemandeurDEmploi || Accompagnement.ftEspaceCandidat => state.user(),
-          _ => null,
-        };
-      },
-      builder: (context, user) {
-        if (user == null) return const SizedBox.shrink();
-        final store = StoreProvider.of<AppState>(context);
-        void dismiss() => store.dispatch(DismissProfileChangeAction(user));
-
+      converter: ChangementProfilViewModel.bandeau,
+      builder: (context, viewModel) {
+        if (viewModel == null) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.fromLTRB(DsfrSpacings.s2w, DsfrSpacings.s3v, DsfrSpacings.s2w, 0),
-          child: _Bandeau(
-            isDemandeur: user.accompagnement == Accompagnement.ftDemandeurDEmploi,
-            onClose: dismiss,
-            onDetails: () {
-              if (!identical(store.state.user(), user) || !store.state.showProfileChange) return;
-              dismiss();
-              Navigator.of(context).push(ChangementProfilPage.route(user));
-            },
-          ),
+          child: _Bandeau(viewModel),
         );
       },
     );
@@ -47,11 +26,9 @@ class AccueilChangementProfil extends StatelessWidget {
 }
 
 class _Bandeau extends StatelessWidget {
-  const _Bandeau({required this.isDemandeur, required this.onClose, required this.onDetails});
+  const _Bandeau(this.viewModel);
 
-  final bool isDemandeur;
-  final VoidCallback onClose;
-  final VoidCallback onDetails;
+  final ChangementProfilViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -84,16 +61,14 @@ class _Bandeau extends StatelessWidget {
                               ExcludeSemantics(child: Icon(DsfrIcons.systemFrInfoFill, color: color, size: 24)),
                               Expanded(
                                 child: Text(
-                                  isDemandeur ? Strings.changementProfilInscrit : Strings.changementProfilNonInscrit,
+                                  viewModel.titreBandeau,
                                   style: style.copyWith(fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
                           ),
                           Text(
-                            isDemandeur
-                                ? Strings.changementProfilInscritDescription
-                                : Strings.changementProfilNonInscritDescription,
+                            viewModel.descriptionBandeau,
                             style: style,
                           ),
                         ],
@@ -102,7 +77,10 @@ class _Bandeau extends StatelessWidget {
                     Semantics(
                       link: true,
                       child: InkWell(
-                        onTap: onDetails,
+                        onTap: () {
+                          viewModel.fermerBandeau();
+                          Navigator.of(context).push(ChangementProfilPage.route());
+                        },
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
                           child: Align(
@@ -128,7 +106,7 @@ class _Bandeau extends StatelessWidget {
                   size: 16,
                   semanticLabel: Strings.changementProfilFermer,
                 ),
-                onPressed: onClose,
+                onPressed: viewModel.fermerBandeau,
               ),
             ),
           ],

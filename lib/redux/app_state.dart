@@ -104,7 +104,7 @@ class AppState extends Equatable {
   final ConfigurationState configurationState;
   final FeatureFlipState featureFlipState;
   final LoginState loginState;
-  final bool showProfileChange;
+  final ProfileChangeState profileChangeState;
   final DeepLinkState deepLinkState;
   final UserActionDetailsState userActionDetailsState;
   final UserActionCreateState userActionCreateState;
@@ -201,7 +201,7 @@ class AppState extends Equatable {
     required this.configurationState,
     required this.featureFlipState,
     required this.loginState,
-    this.showProfileChange = false,
+    this.profileChangeState = ProfileChangeState.none,
     required this.deepLinkState,
     required this.userActionDetailsState,
     required this.userActionCreateState,
@@ -298,7 +298,7 @@ class AppState extends Equatable {
   AppState copyWith({
     FeatureFlipState? featureFlipState,
     LoginState? loginState,
-    bool? showProfileChange,
+    ProfileChangeState? profileChangeState,
     UserActionDetailsState? userActionDetailsState,
     UserActionCreateState? userActionCreateState,
     UserActionCreatePendingState? userActionCreatePendingState,
@@ -395,7 +395,7 @@ class AppState extends Equatable {
     return AppState(
       featureFlipState: featureFlipState ?? this.featureFlipState,
       loginState: loginState ?? this.loginState,
-      showProfileChange: showProfileChange ?? this.showProfileChange,
+      profileChangeState: profileChangeState ?? this.profileChangeState,
       deepLinkState: deepLinkState ?? this.deepLinkState,
       userActionDetailsState: userActionDetailsState ?? this.userActionDetailsState,
       userActionCreateState: userActionCreateState ?? this.userActionCreateState,
@@ -612,7 +612,7 @@ class AppState extends Equatable {
     searchLocationState,
     searchMetierState,
     loginState,
-    showProfileChange,
+    profileChangeState,
     rendezvousDetailsState,
     immersionDetailsState,
     offreEmploiAlerteCreateState,
@@ -687,6 +687,8 @@ class AppState extends Equatable {
 }
 
 extension AppStateUser on AppState {
+  bool get showProfileChange => profileChangeState == ProfileChangeState.pending;
+
   User? user() {
     final loginState = this.loginState;
     if (loginState is LoginSuccessState) {

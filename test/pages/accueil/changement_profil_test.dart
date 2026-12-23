@@ -139,6 +139,16 @@ void main() {
     expect(find.text(Strings.changementProfilNonInscrit), findsOneWidget);
   });
 
+  testWidgets('une nouvelle connexion avec la même situation ferme le détail précédent', (tester) async {
+    final store = await accueil(tester);
+    await transition(tester, store, demandeur);
+    await ouvrirDetails(tester);
+    store.dispatch(LoginSuccessAction(store.state.user()!.copyWith(id: 'autre')));
+    await tester.pumpAndSettle();
+    expect(find.text(Strings.changementProfilTitre), findsNothing);
+    expect(find.text(Strings.changementProfilDetails), findsNothing);
+  });
+
   testWidgets('pass emploi ne présente pas le bandeau', (tester) async {
     final store = await accueil(tester, passEmploi: true);
     await transition(tester, store, demandeur);
