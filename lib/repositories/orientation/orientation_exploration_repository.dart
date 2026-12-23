@@ -41,23 +41,29 @@ class OrientationExplorationRepository {
     required DecisionProposition decision,
   }) async {
     final url = "/jeunes/$userId/orientation/explorations/$idExploration/propositions/$idProposition";
+    final Response<dynamic> response;
     try {
-      final response = await _httpClient.put(url, data: {"decision": decision.value});
-      return DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: _metiersRetenus(response.data));
+      response = await _httpClient.put(url, data: {"decision": decision.value});
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
       final status = e is DioException ? e.response?.statusCode : null;
       final delivery = _isRefusedByApi(status) ? DecisionDelivery.rejected : DecisionDelivery.toRetry;
       return DecisionResponse(delivery: delivery);
     }
+    return DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: _metiersRetenus(response.data, url));
   }
 
-  static List<PropositionMetier>? _metiersRetenus(dynamic data) {
-    final resultat = data is Map<String, dynamic> ? data["resultat"] : null;
-    if (resultat is! Map<String, dynamic>) return null;
-    return (resultat["metiers"] as List<dynamic>? ?? [])
-        .map((metier) => PropositionMetier.fromJson(metier as Map<String, dynamic>))
-        .toList();
+  List<PropositionMetier>? _metiersRetenus(dynamic data, String url) {
+    try {
+      final resultat = data is Map<String, dynamic> ? data["resultat"] : null;
+      if (resultat is! Map<String, dynamic>) return null;
+      return (resultat["metiers"] as List<dynamic>? ?? [])
+          .map((metier) => PropositionMetier.fromJson(metier as Map<String, dynamic>))
+          .toList();
+    } catch (e, stack) {
+      _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
+      return null;
+    }
   }
 
   static bool _isRefusedByApi(int? status) {

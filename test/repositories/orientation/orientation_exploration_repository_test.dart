@@ -214,6 +214,28 @@ void main() {
         });
       });
 
+      group('quand le résultat est illisible', () {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(),
+            statusCode: 200,
+            data: {
+              "resultat": {
+                "metiers": [
+                  {"libelle": "sans id"},
+                ],
+              },
+            },
+          ),
+        );
+
+        test('la décision reste envoyée, sans métier retenu : la rejouer ne changerait rien', () async {
+          await sut.expectResult<DecisionResponse>(
+            (result) => expect(result, DecisionResponse(delivery: DecisionDelivery.sent)),
+          );
+        });
+      });
+
       group('quand la réponse est un 204 sans corps', () {
         sut.givenResponseCode(204);
 
