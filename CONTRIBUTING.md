@@ -27,6 +27,7 @@ Ce document liste les différentes pratiques de dev mises en place sur le projet
     * [Utiliser des objets pour les cas plus complexe](#utiliser-des-objets-pour-les-cas-plus-complexe)
     * [Ne pas propager les erreurs](#ne-pas-propager-les-erreurs)
 * [L'usage de Redux](#lusage-de-redux)
+    * [Répartition des responsabilités](#répartition-des-responsabilités)
     * [L'organisation des fichiers Redux dans le projet](#lorganisation-des-fichiers-redux-dans-le-projet)
     * [Un seul et unique `reducer` pour chaque sous état](#un-seul-et-unique-reducer-pour-chaque-sous-état)
     * [Au sein des `Widget` qui fonctionnent avec Redux](#au-sein-des-widget-qui-fonctionnent-avec-redux)
@@ -228,6 +229,25 @@ de ce `reducer`. Par exemple, dans le cas d'une liste dans laquelle on peut cré
 actions liées à la création d'élément sont à la fois gérés par le `reducer` lié au cas d'usage de la
 création d'élément, et par le `reducer` lié au cas d'usage de la liste pour y ajouter l'élément crée.
  
+## Répartition des responsabilités
+
+* Le modèle porte les règles propres au domaine. Le repository accède aux données, le middleware
+  coordonne les effets de bord et le reducer calcule le nouvel état à partir de l’état courant et de l’action.
+* Le ViewModel transforme ces données en contenu et actions disponibles pour l’écran. Il choisit
+  les valeurs de repli, les priorités entre champs, les formats et les libellés accessibles qui
+  dépendent des données. Réutiliser les règles et formateurs existants.
+* Le widget assure le rendu, la mise en page adaptative, les animations, la sémantique Flutter,
+  les interactions et la navigation. Les décisions liées à la largeur ou au thème lui appartiennent.
+
+Un widget enfant peut recevoir les valeurs et callbacks du ViewModel parent. Quand plusieurs règles
+forment un ensemble autonome, le parent peut construire un ViewModel dédié sans ajouter de
+`StoreConnector`. Un composant purement graphique se suffit à lui-même.
+
+Par exemple, quand la catégorie manque, [le ViewModel de la carte action](lib/presentation/user_action/user_action_card_view_model.dart)
+choisit le libellé et l’icône. [Son test unitaire](test/presentation/user_action/user_action_card_view_model_test.dart)
+vérifie ce choix sans construire [la carte](lib/widgets/cards/user_action_card.dart).
+Les tests widget vérifient le rendu, les interactions et la sémantique exposée.
+
 ## Au sein des `Widget` qui fonctionnent avec Redux
 * Afin de n'affecter l'état global de l'application que lors de l'affichage d'un écran, par convention le
 `StoreConnector<AppState, ViewModel>` utilisé par le `Widget` doit être paramétré comme suit :

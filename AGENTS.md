@@ -5,6 +5,9 @@ Pour le suivi des écrans, consulte l’[ADR sur le tracking](docs/decisions/ADR
 
 ## Conception et revue
 
+- Avant de coder, compare le changement à un parcours voisin et à ses tests. Respecte la
+  [répartition des responsabilités](CONTRIBUTING.md#répartition-des-responsabilités), même pour
+  une petite évolution graphique. Justifie tout écart par une contrainte du ticket.
 - Relis la classe concernée dans son ensemble. Avant d’ajouter une condition à une méthode déjà complexe,
   identifie la règle qui change et donne-lui un nom. Si elle peut évoluer indépendamment du reste de la
   classe, cherche où l’isoler. Une méthode privée suffit souvent.

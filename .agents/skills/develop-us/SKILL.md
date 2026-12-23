@@ -16,6 +16,14 @@ première visite et reprise, durée de vie des données, règles métier et pré
 Regroupe les questions restantes, propose un choix par défaut et respecte une demande de cadrage préalable.
 Pour un détail réversible, explicite ton hypothèse et avance.
 
+## Concevoir avant de coder
+
+Suis un cas comparable du dépôt jusqu’à ses tests. Pour chaque règle nouvelle ou modifiée,
+identifie la [couche responsable](../../../CONTRIBUTING.md#répartition-des-responsabilités),
+les éléments réutilisables et le test qui détecterait une inversion de la règle.
+Même pour une retouche graphique, distingue le choix du contenu de sa mise en page.
+En cas de délégation, transmets la référence et les responsabilités aux agents de développement.
+
 ## Organiser le travail
 
 - Sur une petite correction, garde un seul intervenant. Pour un parcours transversal, répartis les
@@ -42,6 +50,10 @@ de non-régression sur l’autre variante.
 Pour une recette externe, transmets uniquement les entrées utiles, sans sources ni hypothèses de correction.
 Recoupe les constats et ajoute un test discriminant quand c’est possible. Rejoue sur le nouveau build
 les scénarios touchés, en indiquant ceux vérifiés uniquement sur une version antérieure.
+
+Avant livraison, l’orchestrateur relit lui-même le diff consolidé, y compris après les corrections.
+Compare la répartition des responsabilités au parcours de référence, recherche les doublons entre
+lots et les abstractions superflues. Résous ou signale les écarts qui subsistent.
 
 Respecte la livraison convenue. Si une PR est demandée, prépare-la en brouillon sauf indication contraire.
 Résume les comportements, choix, commandes et résultats, preuves partageables et limites.
