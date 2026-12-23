@@ -3,11 +3,14 @@ import 'dart:math';
 import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_actions.dart';
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_state.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 import 'package:redux/redux.dart';
+
+const objectifHeures = 15;
 
 class ComptageDesHeuresCardViewModel extends Equatable {
   final DisplayState displayState;
@@ -20,6 +23,17 @@ class ComptageDesHeuresCardViewModel extends Equatable {
   final String? heuresEnCoursDeCalcul;
   final void Function() retry;
 
+  final String? profilCompteur;
+  final double nbHeuresDeclarees;
+  final double nbHeuresValidees;
+
+  /// « Objectif 15h · Actualisé il y a 5 min ».
+  final String mention;
+
+  /// « 2 activités en cours de calcul », sans la phrase sur la prochaine actualisation.
+  final String? heuresEnCoursDeCalculCourt;
+  final bool modeDemo;
+
   ComptageDesHeuresCardViewModel._({
     required this.displayState,
     required this.title,
@@ -30,9 +44,15 @@ class ComptageDesHeuresCardViewModel extends Equatable {
     required this.dateDerniereMiseAJour,
     required this.heuresEnCoursDeCalcul,
     required this.retry,
+    this.nbHeuresDeclarees = 0,
+    this.nbHeuresValidees = 0,
+    this.mention = "",
+    this.heuresEnCoursDeCalculCourt,
+    this.modeDemo = false,
+    this.profilCompteur,
   });
 
-  factory ComptageDesHeuresCardViewModel.empty(DisplayState displayState) {
+  factory ComptageDesHeuresCardViewModel.empty(DisplayState displayState, void Function() retry) {
     return ComptageDesHeuresCardViewModel._(
       displayState: displayState,
       title: "",
@@ -42,7 +62,7 @@ class ComptageDesHeuresCardViewModel extends Equatable {
       heuresValidees: "",
       dateDerniereMiseAJour: "",
       heuresEnCoursDeCalcul: null,
-      retry: () {},
+      retry: retry,
     );
   }
 
@@ -50,35 +70,55 @@ class ComptageDesHeuresCardViewModel extends Equatable {
     final state = store.state.comptageDesHeuresState;
     final displayState = _displayState(state);
 
+    void retry() => store.dispatch(ComptageDesHeuresRequestAction());
     if (state is! ComptageDesHeuresSuccessState) {
-      return ComptageDesHeuresCardViewModel.empty(displayState);
+      return ComptageDesHeuresCardViewModel.empty(displayState, retry);
     }
 
-    const nombreDheuresParSemaine = 15;
-
+    final heures = state.comptageDesHeures;
+    final actualisation = Strings.updatedAgo(heures.dateDerniereMiseAJour.timeAgo());
     return ComptageDesHeuresCardViewModel._(
       displayState: displayState,
-      title: _title(state.comptageDesHeures.nbHeuresDeclarees),
-      pourcentageHeuresValidees: min(state.comptageDesHeures.nbHeuresValidees / nombreDheuresParSemaine, 1),
-      pourcentageHeuresDeclarees: min(state.comptageDesHeures.nbHeuresDeclarees / nombreDheuresParSemaine, 1),
-      heuresDeclarees: state.comptageDesHeures.nbHeuresDeclarees.toInt().toString(),
-      heuresValidees: state.comptageDesHeures.nbHeuresValidees.toInt().toString(),
-      dateDerniereMiseAJour: Strings.updatedAgo(state.comptageDesHeures.dateDerniereMiseAJour.timeAgo()),
+      title: _title(heures.nbHeuresDeclarees),
+      pourcentageHeuresValidees: min(heures.nbHeuresValidees / objectifHeures, 1),
+      pourcentageHeuresDeclarees: min(heures.nbHeuresDeclarees / objectifHeures, 1),
+      heuresDeclarees: heures.nbHeuresDeclarees.toInt().toString(),
+      heuresValidees: heures.nbHeuresValidees.toInt().toString(),
+      dateDerniereMiseAJour: actualisation,
       heuresEnCoursDeCalcul: _heuresEnCoursDeCalcul(state),
-      retry: () => store.dispatch(ComptageDesHeuresRequestAction()),
+      retry: retry,
+      nbHeuresDeclarees: heures.nbHeuresDeclarees,
+      nbHeuresValidees: heures.nbHeuresValidees,
+      mention: "Objectif ${objectifHeures}h · $actualisation",
+      heuresEnCoursDeCalculCourt: switch (state.heuresEnCoursDeCalcul) {
+        0 => null,
+        1 => "1 activité en cours de calcul",
+        final nombre => "$nombre activités en cours de calcul",
+      },
+      modeDemo: store.state.demoState,
+      profilCompteur: store.state.isMiloLoginMode() && store.state.accompagnement() == Accompagnement.cej
+          ? store.state.userId()
+          : null,
     );
   }
 
   @override
   List<Object?> get props => [
-        title,
-        pourcentageHeuresValidees,
-        pourcentageHeuresDeclarees,
-        heuresDeclarees,
-        heuresValidees,
-        dateDerniereMiseAJour,
-        heuresEnCoursDeCalcul,
-      ];
+    displayState,
+    profilCompteur,
+    title,
+    pourcentageHeuresValidees,
+    pourcentageHeuresDeclarees,
+    heuresDeclarees,
+    heuresValidees,
+    dateDerniereMiseAJour,
+    heuresEnCoursDeCalcul,
+    nbHeuresDeclarees,
+    nbHeuresValidees,
+    mention,
+    heuresEnCoursDeCalculCourt,
+    modeDemo,
+  ];
 }
 
 DisplayState _displayState(ComptageDesHeuresState comptageDesHeuresState) {
@@ -98,11 +138,11 @@ String _title(double heuresDeclarees) {
     return Strings.comptageDesHeures5To10;
   }
 
-  if (heuresDeclarees < 15) {
+  if (heuresDeclarees < objectifHeures) {
     return Strings.comptageDesHeures10To15;
   }
 
-  if (heuresDeclarees == 15) {
+  if (heuresDeclarees == objectifHeures) {
     return Strings.comptageDesHeures15;
   }
 

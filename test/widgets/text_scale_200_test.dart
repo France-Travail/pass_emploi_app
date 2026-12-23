@@ -34,8 +34,9 @@ void main() {
     return tester.renderObject<RenderParagraph>(find.text(text));
   }
 
-  testWidgets('A11y 8.2 : à 200 %, les libellés de la barre de navigation gardent leur taille et restent entiers',
-      (tester) async {
+  testWidgets('A11y 8.2 : à 200 %, les libellés de la barre de navigation gardent leur taille et restent entiers', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final labels = [
       Strings.menuAccueil,
@@ -68,7 +69,11 @@ void main() {
       // Il garde sa taille et passe à la ligne ; rien n'est tronqué ni ne déborde de la tuile.
       final paragraph = paragraphOf(tester, label);
       expect(paragraph.didExceedMaxLines, isFalse, reason: label);
-      expect(find.ancestor(of: find.text(label), matching: find.byType(FittedBox)), findsNothing, reason: label);
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(FittedBox)),
+        findsNothing,
+        reason: label,
+      );
       expect(tester.getSize(find.text(label)).width, lessThanOrEqualTo(360 / labels.length), reason: label);
       // L'état sélectionné et le libellé restent restitués par un seul nœud.
       expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(label)}, ')), findsOneWidget, reason: label);
@@ -110,12 +115,13 @@ void main() {
     expect(paragraphOf(tester, title).size.height, greaterThan(paragraphOf(tester, subtitle).size.height));
   });
 
-  testWidgets('A11y 8.2 : à 200 %, « réalisée » et « validée » ne sont pas coupés et sont lus en un seul nœud',
-      (tester) async {
+  testWidgets('A11y 8.2 : à 200 %, « réalisée » et « validée » ne sont pas coupés et sont lus en un seul nœud', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final state = givenState().loggedInMiloUser().withComptageDesHeuresSuccess(
-          comptageDesHeures: mockComptageDesHeures(nbHeuresValidees: 0, nbHeuresDeclarees: 20),
-        );
+      comptageDesHeures: mockComptageDesHeures(nbHeuresValidees: 0, nbHeuresDeclarees: 20),
+    );
     final store = Store<AppState>((state, _) => state, initialState: state);
     await pumpAt200Percent(
       tester,
@@ -126,15 +132,15 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    for (final label in [Strings.declaredHours, Strings.realizedHours]) {
-      // Aucun mot coupé : le mot tient sur une seule ligne.
+
+    for (final label in ['réalisées', 'validées']) {
       final paragraph = paragraphOf(tester, label);
+      expect(find.ancestor(of: find.text(label), matching: find.byType(FittedBox)), findsNothing);
       expect(paragraph.size.height, paragraph.getMinIntrinsicHeight(double.infinity), reason: label);
-      final fitted = find.ancestor(of: find.text(label), matching: find.byType(FittedBox));
-      expect(tester.getSize(fitted).width, lessThanOrEqualTo(tester.getSize(find.byType(ComptageDesHeuresCard)).width / 2));
     }
     expect(find.bySemanticsLabel('20 heures réalisées'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 heure validée'), findsOneWidget);
+    expect(find.bySemanticsLabel('0 heures validées'), findsOneWidget);
+    expect(find.bySemanticsLabel('Commence tes actions'), findsOneWidget);
     semantics.dispose();
   });
 

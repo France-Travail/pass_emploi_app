@@ -13,11 +13,13 @@ class ComptageDesHeuresMiddleware extends MiddlewareClass<AppState> {
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
     next(action);
+    final session = store.state.loginState;
     final userId = store.state.userId();
     if (userId == null) return;
     if (!store.state.isMiloLoginMode()) return;
     if (action is ComptageDesHeuresRequestAction || _shouldLoadWithMonSuivi(store, action)) {
       final result = await _repository.get(userId: userId);
+      if (!identical(store.state.loginState, session)) return;
       if (result != null) {
         store.dispatch(ComptageDesHeuresSuccessAction(result));
       } else {

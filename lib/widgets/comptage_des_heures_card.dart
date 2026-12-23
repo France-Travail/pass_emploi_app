@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
+import 'package:pass_emploi_app/widgets/compteur_anneaux.dart';
 
 class ComptageDesHeuresCard extends StatelessWidget {
   const ComptageDesHeuresCard({super.key});
@@ -17,6 +18,7 @@ class ComptageDesHeuresCard extends StatelessWidget {
       converter: (store) => ComptageDesHeuresCardViewModel.create(store),
       distinct: true,
       builder: (context, viewModel) {
+        final profil = viewModel.profilCompteur;
         return DecoratedBox(
           decoration: BoxDecoration(
             color: DsfrColorDecisions.backgroundDefaultGrey(context),
@@ -24,8 +26,17 @@ class ComptageDesHeuresCard extends StatelessWidget {
             border: Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(DsfrSpacings.s2w),
+            padding: EdgeInsets.all(profil == null ? DsfrSpacings.s2w : DsfrSpacings.s3v + 1),
             child: switch (viewModel.displayState) {
+              DisplayState.CONTENT when profil != null => CompteurAnneaux(
+                key: ValueKey((profil, viewModel.modeDemo)),
+                profil: profil,
+                heuresRealisees: viewModel.nbHeuresDeclarees,
+                heuresValidees: viewModel.nbHeuresValidees,
+                mention: viewModel.mention,
+                heuresEnCoursDeCalcul: viewModel.heuresEnCoursDeCalculCourt,
+                modeDemo: viewModel.modeDemo,
+              ),
               DisplayState.CONTENT => _Content(viewModel: viewModel),
               DisplayState.LOADING => const Center(child: CircularProgressIndicator()),
               DisplayState.FAILURE => Column(
