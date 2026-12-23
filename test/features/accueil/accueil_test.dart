@@ -13,6 +13,7 @@ import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions
 import 'package:pass_emploi_app/features/favori/update/favori_update_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/push_notification/register/register_push_notification_token_actions.dart';
 import 'package:pass_emploi_app/features/suggestions_recherche/traiter/traiter_suggestion_recherche_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/pending/user_action_create_pending_actions.dart';
 import 'package:pass_emploi_app/features/user_action/create/user_action_create_actions.dart';
@@ -34,6 +35,75 @@ import '../../dsl/matchers.dart';
 import '../../dsl/sut_redux.dart';
 
 void main() {
+  test(
+    'silently refreshes a reminder on resume even when rights have not changed',
+    () async {
+      final initial = givenState().loggedInMiloUser().withPlanActionFonctionnalite().withAccueilMiloSuccess(
+        Accueil(
+          prochainRendezVous: mockRendezvous(id: 'A', date: DateTime(2100)),
+        ),
+      );
+      final repository = _PendingAccueilRepository();
+      final store = Store<AppState>(
+        reducer,
+        initialState: initial,
+        middleware: [AccueilMiddleware(repository).call],
+      );
+      store.dispatch(ConfigureApplicationOnForegroundAction());
+      store.dispatch(FonctionnalitesSuccessAction({Fonctionnalite.planAction}));
+      expect(store.state.accueilState, same(initial.accueilState));
+      final updated = Accueil(
+        prochainRendezVous: mockRendezvous(id: 'B', date: DateTime(2100)),
+      );
+      repository.requests.single.complete(updated);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        (store.state.accueilState as AccueilSuccessState).accueil,
+        updated,
+      );
+      expect(store.state.campagneState, same(initial.campagneState));
+    },
+  );
+
+  test(
+    'a failed refresh keeps the previous reminder and ignores older responses',
+    () async {
+      final initial = givenState().loggedInMiloUser().withPlanActionFonctionnalite().withAccueilMiloSuccess(
+        Accueil(
+          prochainRendezVous: mockRendezvous(id: 'A', date: DateTime(2100)),
+        ),
+      );
+      final repository = _PendingAccueilRepository();
+      final store = Store<AppState>(
+        reducer,
+        initialState: initial,
+        middleware: [AccueilMiddleware(repository).call],
+      );
+      store.dispatch(ConfigureApplicationOnForegroundAction());
+      store.dispatch(ConfigureApplicationOnForegroundAction());
+      repository.requests.last.complete(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.accueilState, same(initial.accueilState));
+      repository.requests.first.complete(mockAccueilMilo());
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.accueilState, same(initial.accueilState));
+    },
+  );
+
+  test('resume does not refresh the standard home without a plan', () {
+    final repository = _PendingAccueilRepository();
+    final initial = givenState().loggedInMiloUser().withAccueilMiloSuccess(
+      mockAccueilMilo(),
+    );
+    final store = Store<AppState>(
+      reducer,
+      initialState: initial,
+      middleware: [AccueilMiddleware(repository).call],
+    );
+    store.dispatch(ConfigureApplicationOnForegroundAction());
+    expect(repository.requests, isEmpty);
+  });
+
   test('refreshes the reminder when the plan becomes available on an existing home', () async {
     final repository = AccueilRepositorySuccessStub();
     final store = Store<AppState>(
