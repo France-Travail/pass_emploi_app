@@ -72,12 +72,11 @@ extension RendezvousStoreExtension on Store<AppState> {
     return session.toRendezVous;
   }
 
-  Rendezvous _getRendezvousFromAccueilProchainRendezvousState(String rdvId) {
+  Rendezvous? _getRendezvousFromAccueilProchainRendezvousState(String rdvId) {
     final state = this.state.accueilState;
-    if (state is! AccueilSuccessState) throw Exception('Invalid state.');
+    if (state is! AccueilSuccessState) return null;
     final rendezvous = state.accueil.prochainRendezVous;
-    if (rendezvous == null) throw Exception('No prochain rendezvous');
-    return rendezvous;
+    return rendezvous?.id == rdvId ? rendezvous : null;
   }
 
   Rendezvous _getRendezvousFromAccueilProchaineSessionState(String rdvId) {

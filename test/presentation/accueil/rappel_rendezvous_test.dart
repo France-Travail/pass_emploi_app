@@ -28,21 +28,16 @@ void main() {
     final vm = rappel(milo, accueil)!;
     expect(vm.id, 'entretien');
     expect(vm.source, RendezvousStateSource.accueilProchainRendezvous);
-    final state = milo.withPlanActionFonctionnalite().withAccueilMiloSuccess(accueil);
-    expect(vm.isAvailable(state), isTrue);
-    expect(vm.isAvailable(state.withAccueilMiloSuccess(Accueil())), isFalse);
   });
 
   test(
-    'à égalité la session est prioritaire et son détail reste disponible indépendamment du contenu de l’accueil',
+    'à égalité la session est prioritaire',
     () {
       final session = mockSessionMilo(id: 'atelier', dateDeDebut: date);
       final vm = rappel(milo, Accueil(prochainRendezVous: rdv, prochaineSessionMilo: session))!;
       expect(vm.source, RendezvousStateSource.sessionMiloDetails);
       expect(vm.id, 'atelier');
       expect(vm.title, 'nomOffre - nomSession');
-      expect(vm.isAvailable(milo.withPlanActionFonctionnalite()), isTrue);
-      expect(vm.isAvailable(milo), isFalse);
     },
   );
 

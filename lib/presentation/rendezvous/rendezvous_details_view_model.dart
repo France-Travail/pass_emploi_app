@@ -169,11 +169,20 @@ class RendezvousDetailsViewModel extends Equatable {
     RendezvousStateSource source,
     String rdvId,
   ) {
-    final isFailure = source.isFromEvenementMiloDetails
-        ? store.state.sessionMiloDetailsState is SessionMiloDetailsFailureState
-        : store.state.rendezvousDetailsState is RendezvousDetailsFailureState;
+    final displayState = switch (source) {
+      RendezvousStateSource.accueilProchainRendezvous => DisplayState.EMPTY,
+      RendezvousStateSource.sessionMiloDetails => switch (store.state.sessionMiloDetailsState) {
+        SessionMiloDetailsNotInitializedState() => DisplayState.EMPTY,
+        SessionMiloDetailsFailureState() => DisplayState.FAILURE,
+        _ => DisplayState.LOADING,
+      },
+      _ =>
+        store.state.rendezvousDetailsState is RendezvousDetailsFailureState
+            ? DisplayState.FAILURE
+            : DisplayState.LOADING,
+    };
     return RendezvousDetailsViewModel(
-      displayState: isFailure ? DisplayState.FAILURE : DisplayState.LOADING,
+      displayState: displayState,
       navbarTitle: Strings.eventTitle,
       id: '',
       tag: '',

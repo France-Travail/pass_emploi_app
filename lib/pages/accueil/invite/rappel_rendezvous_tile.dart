@@ -15,7 +15,7 @@ class RappelRendezvousTile extends StatelessWidget {
   Widget build(BuildContext context) {
     void openDetails() {
       context.trackEvenementEngagement(EvenementEngagement.RDV_DETAIL);
-      RendezvousDetailsPage.show(context, rappel.source, rappel.id, isAvailable: rappel.isAvailable);
+      RendezvousDetailsPage.show(context, rappel.source, rappel.id);
     }
 
     const radius = BorderRadius.all(Radius.circular(DsfrSpacings.s1v));

@@ -17,6 +17,7 @@ import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_actions.dart';
 import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_state.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/accueil/accueil.dart';
 import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
@@ -63,6 +64,13 @@ void main() {
   );
 
   void change(Store<AppState> store, User user) => store.dispatch(UserProfileChangedAction(store.state.user()!, user));
+
+  test('le changement de profil invalide la session MiLo même sans écran ouvert', () {
+    final store = session(givenState().withSuccessSessionMiloDetails())..dispatch(LoginSuccessAction(candidat));
+    expect(store.state.sessionMiloDetailsState, isA<SessionMiloDetailsSuccessState>());
+    change(store, demandeur);
+    expect(store.state.sessionMiloDetailsState, isA<SessionMiloDetailsNotInitializedState>());
+  });
 
   test('le bandeau est lié au compte et persiste jusqu’à sa fermeture, une fois par transition', () async {
     final store = session()..dispatch(LoginSuccessAction(candidat));

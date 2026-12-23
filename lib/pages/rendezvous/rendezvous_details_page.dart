@@ -5,7 +5,6 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actions.dart';
 import 'package:pass_emploi_app/features/rendezvous/details/rendezvous_details_actions.dart';
 import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_actions.dart';
-import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/pages/auto_desinscription_page.dart';
 import 'package:pass_emploi_app/pages/auto_inscription_page.dart';
 import 'package:pass_emploi_app/pages/chat/chat_partage_bottom_sheet.dart';
@@ -21,7 +20,6 @@ import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/utils/platform.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
-import 'package:pass_emploi_app/widgets/close_on_profile_change.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
 import 'package:pass_emploi_app/widgets/retry.dart';
@@ -31,38 +29,13 @@ import 'package:redux/redux.dart';
 class RendezvousDetailsPage extends StatefulWidget {
   final String _rendezvousId;
   final RendezvousStateSource _source;
-  final RendezvousDetailsViewModel Function(Store<AppState>) _converter;
-  static final _platform = PlatformUtils.getPlatform;
+  const RendezvousDetailsPage._(this._rendezvousId, this._source);
 
-  final User? _owner;
-  final bool Function(AppState)? _isAvailable;
-
-  const RendezvousDetailsPage._(this._rendezvousId, this._source, this._converter, this._owner, this._isAvailable);
-
-  static Future<void> show(
-    BuildContext context,
-    RendezvousStateSource source,
-    String rendezvousId, {
-    bool Function(AppState)? isAvailable,
-  }) {
-    final owner = isAvailable != null ? StoreProvider.of<AppState>(context, listen: false).state.user() : null;
-    final page = RendezvousDetailsPage._(
-      rendezvousId,
-      source,
-      (store) => RendezvousDetailsViewModel.create(
-        store: store,
-        source: source,
-        rdvId: rendezvousId,
-        platform: _platform,
-      ),
-      owner,
-      isAvailable,
-    );
+  static Future<void> show(BuildContext context, RendezvousStateSource source, String rendezvousId) {
     return showDsfrBottomSheet(
       context: context,
       name: AnalyticsScreenNames.rendezvousDetails,
-      builder: (context) =>
-          owner == null ? page : CloseOnProfileChange(owner: owner, isAvailable: isAvailable, child: page),
+      builder: (_) => RendezvousDetailsPage._(rendezvousId, source),
     );
   }
 
@@ -78,9 +51,14 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, RendezvousDetailsViewModel>(
       onInit: _onInit,
-      ignoreChange: (state) =>
-          widget._owner != null && (!identical(widget._owner, state.user()) || !widget._isAvailable!(state)),
-      converter: widget._converter,
+      converter: (store) => RendezvousDetailsViewModel.create(
+        store: store,
+        source: widget._source,
+        rdvId: widget._rendezvousId,
+        platform: PlatformUtils.getPlatform,
+      ),
+      onInitialBuild: _closeIfEmpty,
+      onDidChange: (_, viewModel) => _closeIfEmpty(viewModel),
       builder: _sheet,
       onDispose: (store) {
         widget._source == RendezvousStateSource.noSource ? store.dispatch(RendezvousDetailsResetAction()) : {};
@@ -91,6 +69,12 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
       },
       distinct: true,
     );
+  }
+
+  void _closeIfEmpty(RendezvousDetailsViewModel viewModel) {
+    if (!viewModel.displayState.isEmpty()) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isActive) route.navigator?.removeRoute(route);
   }
 
   dynamic _onInit(Store<AppState> store) {
@@ -106,6 +90,7 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   }
 
   Widget _sheet(BuildContext context, RendezvousDetailsViewModel viewModel) {
+    if (viewModel.displayState.isEmpty()) return const SizedBox.shrink();
     _trackPageOnRendezvousRetrievalFromState(viewModel);
     return DsfrBottomSheet(
       actions: _actions(context, viewModel),

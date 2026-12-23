@@ -4,10 +4,9 @@ import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 
 class CloseOnProfileChange extends StatelessWidget {
-  const CloseOnProfileChange({super.key, required this.owner, required this.child, this.isAvailable});
+  const CloseOnProfileChange({super.key, required this.owner, required this.child});
 
   final User owner;
-  final bool Function(AppState)? isAvailable;
   final Widget child;
 
   @override
@@ -19,7 +18,7 @@ class CloseOnProfileChange extends StatelessWidget {
     }
 
     return StoreConnector<AppState, bool>(
-      converter: (store) => identical(store.state.user(), owner) && (isAvailable?.call(store.state) ?? true),
+      converter: (store) => identical(store.state.user(), owner),
       distinct: true,
       onInitialBuild: closeIfObsolete,
       onDidChange: (_, isCurrent) => closeIfObsolete(isCurrent),

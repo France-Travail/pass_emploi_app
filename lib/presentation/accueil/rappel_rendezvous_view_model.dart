@@ -63,10 +63,6 @@ class RappelRendezvousViewModel extends Equatable {
     ].join('. ');
   }
 
-  bool isAvailable(AppState state) {
-    return source == RendezvousStateSource.sessionMiloDetails ? canShowRappel(state) : create(state) == this;
-  }
-
   @override
   List<Object?> get props => [_rdv, source];
 }
