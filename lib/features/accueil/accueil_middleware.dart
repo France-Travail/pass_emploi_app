@@ -1,6 +1,9 @@
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
 import 'package:pass_emploi_app/features/alerte/create/alerte_create_actions.dart';
 import 'package:pass_emploi_app/features/alerte/delete/alerte_delete_actions.dart';
+import 'package:pass_emploi_app/features/auto_desinscription/auto_desinscription_actions.dart';
+import 'package:pass_emploi_app/features/auto_inscription/auto_inscription_actions.dart';
 import 'package:pass_emploi_app/features/campagne/campagne_actions.dart';
 import 'package:pass_emploi_app/features/demarche/create/create_demarche_actions.dart';
 import 'package:pass_emploi_app/features/demarche/update/update_demarche_actions.dart';
@@ -28,32 +31,47 @@ class AccueilMiddleware extends MiddlewareClass<AppState> {
     // Need to be done before the action is dispatched to the reducer
     final int currentPendingActionsCount = store.state.userActionCreatePendingState.getPendingCreationsCount();
 
-    final hadPlan = action is FonctionnalitesSuccessAction && store.state.hasPlanAction();
+    final before = store.state;
     next(action);
-    if (hadPlan && !store.state.hasPlanAction()) store.dispatch(AccueilRequestAction(forceRefresh: true));
+    if (action is FonctionnalitesSuccessAction && before.isFonctionnalitesResolved()) {
+      if (before.hasPlanAction() && !store.state.hasPlanAction()) {
+        store.dispatch(AccueilRequestAction(forceRefresh: true));
+      } else if (!before.hasPlanAction() && canShowRappel(store.state)) {
+        store.dispatch(AccueilRappelRequestAction());
+      }
+    }
 
     final user = store.state.user();
     if (user == null) return;
     if (user.loginMode.isInvite()) return;
 
-    if (_needFetchingAccueil(currentPendingActionsCount, action)) {
-      store.dispatch(AccueilLoadingAction());
-      final result = await getAccueil(user);
-      if (!identical(user, store.state.user())) return;
-      store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
-      store.dispatch(CampagneFetchedAction(result?.campagne));
-    }
+    final rappel = canShowRappel(store.state);
+    if (!_needFetchingAccueil(currentPendingActionsCount, action, rappel: rappel)) return;
+
+    store.dispatch(AccueilLoadingAction());
+    final loading = store.state.accueilState;
+    final result = await getAccueil(user, rappel: rappel);
+    // Une désinscription peut relancer la requête avant la réponse de la précédente.
+    if (!identical(user, store.state.user()) || !identical(store.state.accueilState, loading)) return;
+    store.dispatch(result != null ? AccueilSuccessAction(result) : AccueilFailureAction());
+    if (!rappel) store.dispatch(CampagneFetchedAction(result?.campagne));
   }
 
-  Future<Accueil?> getAccueil(User user) {
+  Future<Accueil?> getAccueil(User user, {required bool rappel}) {
     if (user.loginMode.isPe()) {
-      return _repository.getAccueilPoleEmploi(user.id, DateTime.now());
+      return _repository.getAccueilPoleEmploi(user.id, DateTime.now(), bypassCache: rappel);
     }
-    return _repository.getAccueilMissionLocale(user.id, DateTime.now());
+    return _repository.getAccueilMissionLocale(user.id, DateTime.now(), bypassCache: rappel);
   }
 }
 
-bool _needFetchingAccueil(int currentPendingActionsCount, dynamic action) {
+bool _needFetchingAccueil(int currentPendingActionsCount, dynamic action, {required bool rappel}) {
+  if (action is AccueilRappelRequestAction ||
+      action is AutoInscriptionSuccessAction ||
+      action is AutoDesinscriptionSuccessAction) {
+    return rappel;
+  }
+
   return action is AccueilRequestAction ||
       action is UserActionCreateSuccessAction ||
       action is UserActionDeleteSuccessAction ||

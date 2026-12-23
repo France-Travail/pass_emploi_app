@@ -2,6 +2,8 @@ import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_tracking.dart';
@@ -14,6 +16,7 @@ import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/models/rendezvous.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_item.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
@@ -22,6 +25,22 @@ import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:redux/redux.dart';
+
+typedef RappelRendezvous = ({Rendezvous rendezvous, bool isSession});
+
+RappelRendezvous? rappelRendezvous(AppState state) {
+  final accueil = state.accueilState;
+  if (!canShowRappel(state) || accueil is! AccueilSuccessState) return null;
+  final now = clock.now();
+  final rdv = accueil.accueil.prochainRendezVous;
+  final session = accueil.accueil.prochaineSessionMilo;
+  final prochainRdv = rdv != null && !rdv.isAnnule && !rdv.date.isBefore(now) ? rdv : null;
+  final prochaineSession = session != null && !session.dateDeDebut.isBefore(now) ? session : null;
+  if (prochaineSession != null && (prochainRdv == null || !prochaineSession.dateDeDebut.isAfter(prochainRdv.date))) {
+    return (rendezvous: prochaineSession.toRendezVous, isSession: true);
+  }
+  return prochainRdv == null ? null : (rendezvous: prochainRdv, isSession: false);
+}
 
 enum InviteAccueilMode { incomplet, partiel, complet }
 
@@ -32,6 +51,7 @@ enum InvitePlanEmptyKind { failure, loadingFailure, empty }
 class InviteAccueilViewModel extends Equatable {
   final DisplayState displayState;
   final InviteAccueilMode mode;
+  final RappelRendezvous? rappel;
   final String greeting;
   final int questionnaireAnsweredSteps;
   final int questionnaireStepsCount;
@@ -69,6 +89,7 @@ class InviteAccueilViewModel extends Equatable {
   const InviteAccueilViewModel({
     required this.displayState,
     required this.mode,
+    required this.rappel,
     required this.greeting,
     required this.questionnaireAnsweredSteps,
     required this.questionnaireStepsCount,
@@ -163,6 +184,7 @@ class InviteAccueilViewModel extends Equatable {
     return InviteAccueilViewModel(
       displayState: displayState,
       mode: mode,
+      rappel: rappelRendezvous(store.state),
       greeting: Strings.inviteAccueilGreeting(prenom),
       questionnaireAnsweredSteps: answers.answeredStepsCount(withPrenom: withPrenom),
       questionnaireStepsCount: OnboardingQuestionnaireAnswers.totalStepsCount(withPrenom: withPrenom),
@@ -226,6 +248,7 @@ class InviteAccueilViewModel extends Equatable {
   List<Object?> get props => [
     displayState,
     mode,
+    rappel,
     greeting,
     questionnaireAnsweredSteps,
     questionnaireStepsCount,

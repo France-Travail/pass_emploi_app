@@ -1,4 +1,5 @@
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/communications/communications_actions.dart';
@@ -49,6 +50,11 @@ class ProfileChangeMiddleware extends MiddlewareClass<AppState> {
     store.dispatch(ActionPlanDeclarationResetAction());
     if (store.state.hasPlanAction()) {
       _invalidatePlan(store);
+      if (canShowRappel(store.state)) {
+        store.dispatch(AccueilRappelRequestAction());
+      } else {
+        store.dispatch(AccueilResetAction());
+      }
       store.dispatch(CommunicationsRequestAction());
     } else {
       store.dispatch(AccueilRequestAction(forceRefresh: true));

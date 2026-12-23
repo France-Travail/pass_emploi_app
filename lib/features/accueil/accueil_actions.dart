@@ -6,6 +6,8 @@ class AccueilRequestAction {
   AccueilRequestAction({this.forceRefresh = false});
 }
 
+class AccueilRappelRequestAction {}
+
 class AccueilLoadingAction {}
 
 class AccueilSuccessAction {

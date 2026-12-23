@@ -4,6 +4,7 @@ import 'package:flutter_redux/flutter_redux.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
+import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/communications/communications_actions.dart';
 import 'package:pass_emploi_app/features/date_consultation_notification/date_consultation_notification_actions.dart';
@@ -62,6 +63,7 @@ class _AccueilPageState extends State<AccueilPage> {
           if (store.state.hasPlanAction()) {
             store.dispatch(ActionPlanRequestAction());
             store.dispatch(CommunicationsRequestAction());
+            if (canShowRappel(store.state)) store.dispatch(AccueilRappelRequestAction());
             store.dispatch(InAppNotificationsRequestAction());
             store.dispatch(DateConsultationNotificationRequestAction());
             return;

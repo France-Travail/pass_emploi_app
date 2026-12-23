@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/pages/accueil/invite/invite_action_plan_section.
 import 'package:pass_emploi_app/pages/accueil/invite/invite_conseiller_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/invite_discovery_tile.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/onboarding_questionnaire_progress_card.dart';
+import 'package:pass_emploi_app/pages/accueil/invite/rappel_rendezvous_tile.dart';
 import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding_questionnaire_tracker.dart';
@@ -176,6 +177,10 @@ class _Content extends StatelessWidget {
               onHide: viewModel.hideDiscovery,
             ),
             const SizedBox(height: Margins.spacing_s),
+          ],
+          if (viewModel.rappel case final rappel?) ...[
+            RappelRendezvousTile(rappel),
+            const SizedBox(height: DsfrSpacings.s2w),
           ],
           if (viewModel.showQuestionnaireCard && viewModel.mode == InviteAccueilMode.incomplet) ...[
             OnboardingQuestionnaireProgressCard(

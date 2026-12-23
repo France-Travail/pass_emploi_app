@@ -18,6 +18,7 @@ import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_state.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/accueil/accueil.dart';
 import 'package:pass_emploi_app/models/accueil/message_informatif.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/communications.dart';
@@ -263,10 +264,36 @@ void main() {
       expect(store.state.actionPlanState, isA<ActionPlanSuccessState>());
     });
 
+    test('le rappel suit les droits de suivi du nouveau profil et rejette une réponse tardive', () async {
+      final accueil = _MockAccueilRepository();
+      factory.accueilRepository = accueil;
+      final pending = Completer<Accueil?>();
+      when(() => accueil.getAccueilPoleEmploi('a', any(), bypassCache: true)).thenAnswer((_) => pending.future);
+      when(() => client.get<dynamic>('/jeunes/a/plan-action')).thenAnswer((_) async => _plan(declaration: false));
+      final store = withPlan(candidat);
+      change(store, demandeur);
+      expect(store.state.accueilState, isA<AccueilLoadingState>());
+      change(store, candidat);
+      pending.complete(mockAccueilPoleEmploi());
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.accueilState, isA<AccueilNotInitializedState>());
+      verify(() => accueil.getAccueilPoleEmploi('a', any(), bypassCache: true)).called(1);
+      when(() => accueil.getAccueilPoleEmploi('a', any(), bypassCache: true))
+          .thenAnswer((_) async => mockAccueilPoleEmploi());
+      change(store, demandeur);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.state.accueilState, isA<AccueilSuccessState>());
+      change(store, candidat);
+      expect(store.state.accueilState, isA<AccueilNotInitializedState>());
+      await Future<void>.delayed(Duration.zero);
+    });
+
     test('le retrait du plan réactive l’accueil avec les données du nouveau profil', () async {
       final accueil = _MockAccueilRepository();
       factory.accueilRepository = accueil;
-      when(() => accueil.getAccueilPoleEmploi('a', any())).thenAnswer((_) async => mockAccueilPoleEmploi());
+      when(() => accueil.getAccueilPoleEmploi('a', any(), bypassCache: true)).thenAnswer((_) async => null);
+      when(() => accueil.getAccueilPoleEmploi('a', any(), bypassCache: false))
+          .thenAnswer((_) async => mockAccueilPoleEmploi());
       when(() => fonctionnalites.get('a')).thenAnswer((_) async => {});
       final store = withPlan(candidat);
       change(store, demandeur);
