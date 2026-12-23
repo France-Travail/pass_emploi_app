@@ -270,29 +270,32 @@ void main() {
     });
   });
 
-  for (final succes in [true, false]) {
-    testWidgets("La réponse tardive de A ne modifie ni Redux ni les heures de B (succès $succes)", (tester) async {
-      final reponse = Completer<ComptageDesHeures?>();
-      final repository = MockComptageDesHeuresRepository();
-      when(() => repository.get(userId: 'A')).thenAnswer((_) => reponse.future);
-      final store = Store<AppState>(
-        reducer,
-        initialState: givenState(),
-        middleware: [ComptageDesHeuresMiddleware(repository).call],
-      );
-      store.dispatch(LoginSuccessAction(mockUser(id: 'A')));
-      store.dispatch(ComptageDesHeuresRequestAction());
-      store.dispatch(LoginSuccessAction(mockUser(id: 'B')));
-      final heuresB = mockComptageDesHeures(nbHeuresDeclarees: 3, nbHeuresValidees: 2);
-      store.dispatch(ComptageDesHeuresSuccessAction(heuresB));
-      await _pump(tester, StoreProvider<AppState>(store: store, child: const ComptageDesHeuresCard()));
-      await tester.pumpAndSettle();
-      reponse.complete(succes ? mockComptageDesHeures(nbHeuresDeclarees: 12, nbHeuresValidees: 10) : null);
-      await tester.pumpAndSettle();
-      expect(store.state.comptageDesHeuresState, ComptageDesHeuresSuccessState(comptageDesHeures: heuresB));
-      expect(await const CompteurMemoire('B').lire(semaineCompteur(DateTime.now())), (3.0, 2.0));
-      expect(find.text('2h'), findsOneWidget);
-    });
+  for (final (profil, succes) in [('B', true), ('B', false), ('A', true), ('A', false)]) {
+    testWidgets(
+      "La réponse tardive de A ne modifie ni Redux ni les heures de la nouvelle session de $profil (succès $succes)",
+      (tester) async {
+        final reponse = Completer<ComptageDesHeures?>();
+        final repository = MockComptageDesHeuresRepository();
+        when(() => repository.get(userId: 'A')).thenAnswer((_) => reponse.future);
+        final store = Store<AppState>(
+          reducer,
+          initialState: givenState(),
+          middleware: [ComptageDesHeuresMiddleware(repository).call],
+        );
+        store.dispatch(LoginSuccessAction(mockUser(id: 'A')));
+        store.dispatch(ComptageDesHeuresRequestAction());
+        store.dispatch(LoginSuccessAction(mockUser(id: profil)));
+        final heuresSession = mockComptageDesHeures(nbHeuresDeclarees: 3, nbHeuresValidees: 2);
+        store.dispatch(ComptageDesHeuresSuccessAction(heuresSession));
+        await _pump(tester, StoreProvider<AppState>(store: store, child: const ComptageDesHeuresCard()));
+        await tester.pumpAndSettle();
+        reponse.complete(succes ? mockComptageDesHeures(nbHeuresDeclarees: 12, nbHeuresValidees: 10) : null);
+        await tester.pumpAndSettle();
+        expect(store.state.comptageDesHeuresState, ComptageDesHeuresSuccessState(comptageDesHeures: heuresSession));
+        expect(await CompteurMemoire(profil).lire(semaineCompteur(DateTime.now())), (3.0, 2.0));
+        expect(find.text('2h'), findsOneWidget);
+      },
+    );
   }
 
   group("mémoire du téléphone", () {

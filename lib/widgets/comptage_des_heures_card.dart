@@ -19,31 +19,6 @@ class ComptageDesHeuresCard extends StatelessWidget {
       distinct: true,
       builder: (context, viewModel) {
         final profil = viewModel.profilCompteur;
-        if (profil != null) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(DsfrSpacings.s1w),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: DsfrColorDecisions.backgroundDefaultGrey(context),
-                borderRadius: BorderRadius.circular(DsfrSpacings.s1w),
-                border: Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context)),
-              ),
-              child: Padding(
-                // Maquette : contenu à 13 px du bord, soit 12 px de marge à l'intérieur de la bordure de 1 px.
-                padding: const EdgeInsets.all(13),
-                child: CompteurAnneaux(
-                  key: ValueKey((profil, viewModel.modeDemo)),
-                  profil: profil,
-                  heuresRealisees: viewModel.nbHeuresDeclarees,
-                  heuresValidees: viewModel.nbHeuresValidees,
-                  mention: viewModel.mention,
-                  heuresEnCoursDeCalcul: viewModel.heuresEnCoursDeCalculCourt,
-                  modeDemo: viewModel.modeDemo,
-                ),
-              ),
-            ),
-          );
-        }
         return DecoratedBox(
           decoration: BoxDecoration(
             color: DsfrColorDecisions.backgroundDefaultGrey(context),
@@ -51,8 +26,17 @@ class ComptageDesHeuresCard extends StatelessWidget {
             border: Border.all(color: DsfrColorDecisions.borderActionHighBlueFrance(context)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(DsfrSpacings.s2w),
+            padding: EdgeInsets.all(profil == null ? DsfrSpacings.s2w : DsfrSpacings.s3v + 1),
             child: switch (viewModel.displayState) {
+              DisplayState.CONTENT when profil != null => CompteurAnneaux(
+                key: ValueKey((profil, viewModel.modeDemo)),
+                profil: profil,
+                heuresRealisees: viewModel.nbHeuresDeclarees,
+                heuresValidees: viewModel.nbHeuresValidees,
+                mention: viewModel.mention,
+                heuresEnCoursDeCalcul: viewModel.heuresEnCoursDeCalculCourt,
+                modeDemo: viewModel.modeDemo,
+              ),
               DisplayState.CONTENT => _Content(viewModel: viewModel),
               DisplayState.LOADING => const Center(child: CircularProgressIndicator()),
               DisplayState.FAILURE => Column(

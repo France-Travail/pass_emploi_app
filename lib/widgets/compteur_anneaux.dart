@@ -6,13 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model.dart' show objectifHeures;
 import 'package:pass_emploi_app/presentation/compteur_memoire.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 
-const objectifHeures = 15;
+part 'compteur_animations.dart';
+part 'compteur_peintre.dart';
 
-abstract final class CompteurCouleurs {
+abstract final class _CompteurCouleurs {
   // DSFR Chart, couleurs catégorielles de la maquette : 6 (réalisées) et 4 thème sombre (validées).
   static const realisees = Color(0xFFB478F1);
   static const validees = Color(0xFF00828A);
@@ -56,7 +58,7 @@ enum PalierHeures {
 }
 
 /// Démo : un appui sur la carte fait défiler ces heures (réalisées, validées), après celles du fichier de démo.
-const heuresDeDemo = [(12.0, 10.0), (15.0, 15.0), (27.0, 25.0), (0.0, 0.0)];
+const _heuresDeDemo = [(12.0, 10.0), (15.0, 15.0), (27.0, 25.0), (0.0, 0.0)];
 
 /// Lundi de la semaine de [date] (« 2026-11-30 ») : le compteur repart à zéro chaque lundi.
 String semaineCompteur(DateTime date) {
@@ -79,43 +81,6 @@ TextStyle _styleEmoji(double taille) => TextStyle(
   height: 1,
   fontFamily: defaultTargetPlatform == TargetPlatform.iOS ? 'Apple Color Emoji' : null,
 );
-
-// Chorégraphie, en ms : anneau des heures réalisées de 0 à 900, des heures validées de 150 à 1 050 (les chiffres
-// défilent avec), message de 600 à 950 ; puis la réaction sur 1 000 (emoji, étincelles, onde, confettis à 180).
-const _remplissageMs = 1050;
-const _finRealisees = 900 / _remplissageMs;
-const _debutValidees = 150 / _remplissageMs;
-const _apparitionMessage = Interval(600 / _remplissageMs, 950 / _remplissageMs, curve: Curves.easeOutCubic);
-const _changement = Duration(milliseconds: 360);
-const _sortie = Duration(milliseconds: 180);
-final _echelleEmoji = Tween<double>(begin: 0.85, end: 1);
-
-// Changement de palier : le nouvel emoji grandit un peu en apparaissant.
-Widget _transitionEmoji(Widget child, Animation<double> animation) {
-  return FadeTransition(
-    opacity: animation,
-    child: ScaleTransition(scale: _echelleEmoji.animate(animation), child: child),
-  );
-}
-
-// Changement de palier : le nouveau message monte en apparaissant, l'ancien continue de monter en s'effaçant.
-Widget _transitionMessage(Widget child, Animation<double> animation) {
-  return FadeTransition(
-    opacity: animation,
-    child: AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final sens = animation.status == AnimationStatus.reverse ? -1 : 1;
-        return FractionalTranslation(translation: Offset(0, 0.2 * sens * (1 - animation.value)), child: child);
-      },
-      child: child,
-    ),
-  );
-}
-
-Widget _empilerMessages(Widget? actuel, List<Widget> precedents) {
-  return Stack(alignment: Alignment.topLeft, children: [...precedents, ?actuel]);
-}
 
 class CompteurAnneaux extends StatefulWidget {
   const CompteurAnneaux({
@@ -165,7 +130,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
   Timer? _finDeFete;
   bool _feteAVenir = false;
 
-  // Démo : -1 = heures du fichier de démo, puis les cas de [heuresDeDemo].
+  // Démo : -1 = heures du fichier de démo, puis les cas de [_heuresDeDemo].
   int _casDeDemo = -1;
 
   // Faux tant qu'on ne sait pas s'il faut animer (lecture du stockage) : la carte reste vide une image ou deux.
@@ -176,9 +141,9 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
   // Change à chaque lecture : une réaction ou une fête d'avant ne part plus.
   int _lecture = 0;
 
-  double get _realisees => _casDeDemo < 0 ? widget.heuresRealisees : heuresDeDemo[_casDeDemo].$1;
+  double get _realisees => _casDeDemo < 0 ? widget.heuresRealisees : _heuresDeDemo[_casDeDemo].$1;
 
-  double get _validees => _casDeDemo < 0 ? widget.heuresValidees : heuresDeDemo[_casDeDemo].$2;
+  double get _validees => _casDeDemo < 0 ? widget.heuresValidees : _heuresDeDemo[_casDeDemo].$2;
 
   PalierHeures get _palier => PalierHeures.pour(_validees);
 
@@ -233,11 +198,10 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   void _decider(String semaine, (double, double)? dejaVu) {
     final heures = (_realisees, _validees);
+    if (dejaVu == heures) return _afficherSansAnimation();
     _memoire.retenir(semaine, heures);
     if (dejaVu == null) {
       _jouer(depuis: (0, 0), revelerMessage: true);
-    } else if (dejaVu == heures) {
-      _afficherSansAnimation();
     } else {
       _jouer(depuis: dejaVu, revelerMessage: false);
     }
@@ -313,7 +277,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   void _casSuivant() {
     final depuis = _affichees;
-    setState(() => _casDeDemo = _casDeDemo + 1 >= heuresDeDemo.length ? -1 : _casDeDemo + 1);
+    setState(() => _casDeDemo = _casDeDemo + 1 >= _heuresDeDemo.length ? -1 : _casDeDemo + 1);
     _jouer(depuis: depuis, revelerMessage: false);
   }
 
@@ -411,7 +375,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _LigneHeures(
-              pastille: CompteurCouleurs.realisees,
+              pastille: _CompteurCouleurs.realisees,
               heures: realisees,
               singulier: 'réalisée',
               a11y: _a11yHeures(_realisees, 'réalisée'),
@@ -419,7 +383,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
             ),
             const SizedBox(height: 2),
             _LigneHeures(
-              pastille: CompteurCouleurs.validees,
+              pastille: _CompteurCouleurs.validees,
               heures: validees,
               singulier: 'validée',
               a11y: _a11yHeures(_validees, 'validée'),
@@ -477,8 +441,8 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
             minimumSize: const Size(8, 5),
             maximumSize: const Size(14, 8),
             colors: const [
-              CompteurCouleurs.realisees,
-              CompteurCouleurs.validees,
+              _CompteurCouleurs.realisees,
+              _CompteurCouleurs.validees,
               DsfrColors.greenBourgeon925,
               DsfrColors.purpleGlycine850,
               DsfrColors.blueFranceSun113,
@@ -602,175 +566,36 @@ class _LigneHeures extends StatelessWidget {
       container: true,
       label: a11y,
       excludeSemantics: true,
-      child: Row(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: pastille, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            _heures(heures),
-            style: DsfrTextStyle.bodyMdBold(color: couleurTexte).copyWith(
-              height: 24 / 16,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(width: 6),
-          // Le mot rapetisse si besoin plutôt que d'être coupé.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                _libelle(heures, singulier),
-                style: DsfrTextStyle.bodyMd(color: couleurTexte).copyWith(height: 24 / 16),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: pastille, shape: BoxShape.circle),
               ),
-            ),
+              const SizedBox(width: 6),
+              Text(
+                _heures(heures),
+                style: DsfrTextStyle.bodyMdBold(color: couleurTexte).copyWith(
+                  height: 24 / 16,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          Text(
+            _libelle(heures, singulier),
+            style: DsfrTextStyle.bodyMd(color: couleurTexte).copyWith(height: 24 / 16),
           ),
         ],
       ),
     );
   }
-}
-
-class _Geste extends StatelessWidget {
-  const _Geste({super.key, required this.reaction, required this.pose, required this.child});
-
-  final Animation<double> reaction;
-  final _Pose Function(double t) pose;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: reaction,
-      builder: (context, child) => pose(reaction.value).appliquer(child!),
-      child: child,
-    );
-  }
-}
-
-class _Pose {
-  const _Pose({this.dx = 0, this.dy = 0, this.degres = 0, this.echelleX = 1, this.echelleY = 1, this.opacite = 1});
-
-  const _Pose.echelle(double echelle, {double degres = 0}) : this(echelleX: echelle, echelleY: echelle, degres: degres);
-
-  final double dx;
-  final double dy;
-  final double degres;
-  final double echelleX;
-  final double echelleY;
-  final double opacite;
-
-  Widget appliquer(Widget child) {
-    return Opacity(
-      opacity: opacite.clamp(0.0, 1.0),
-      child: Transform.translate(
-        offset: Offset(dx, dy),
-        child: Transform.rotate(
-          angle: degres * math.pi / 180,
-          child: Transform.scale(scaleX: echelleX, scaleY: echelleY, child: child),
-        ),
-      ),
-    );
-  }
-}
-
-/// Réaction de l'emoji du centre, selon le palier ([t] de 0 à 1 sur 1 s).
-_Pose _poseEmoji(PalierHeures palier, double t) {
-  if (t <= 0 || t >= 1) return const _Pose();
-  switch (palier) {
-    case PalierHeures.aucune:
-      // 😶 hésite, puis se penche vers le jeune.
-      return _Pose(
-        dx: _etapes(t, const [(0, 0), (.15, -2), (.35, 2), (.5, -1), (.75, 0)]),
-        degres: _etapes(t, const [(0, 0), (.15, -8), (.35, 8), (.5, -4), (.75, 0)]),
-        echelleX: _etapes(t, const [(0, 1), (.5, 1), (.75, 1.15), (1, 1)]),
-        echelleY: _etapes(t, const [(0, 1), (.5, 1), (.75, 1.15), (1, 1)]),
-      );
-    case PalierHeures.debut:
-      // 🙂 hoche la tête.
-      final u = t / .7;
-      if (u >= 1) return const _Pose();
-      return _Pose(dy: _etapes(u, const [(0, 0), (.25, 3), (.5, 0), (.75, 2), (1, 0)]));
-    case PalierHeures.effort:
-      // 😊 sautille.
-      final u = t / .7;
-      if (u >= 1) return const _Pose();
-      return _Pose(
-        dy: _etapes(u, const [(0, 0), (.35, -8), (.62, 0), (.82, -2), (1, 0)]),
-        echelleX: _etapes(u, const [(0, 1), (.35, .94), (.62, 1.12), (.82, 1), (1, 1)]),
-        echelleY: _etapes(u, const [(0, 1), (.35, 1.08), (.62, .88), (.82, 1), (1, 1)]),
-      );
-    case PalierHeures.objectif:
-    case PalierHeures.depasse:
-      // 😃 et 🤩 bondissent.
-      final u = t / .8;
-      if (u >= 1) return const _Pose();
-      return _Pose.echelle(
-        _etapes(u, const [(0, 1), (.3, 1.55), (.6, .9), (.8, 1.06), (1, 1)]),
-        degres: _etapes(u, const [(0, 0), (.3, -8), (.6, 4), (.8, 0), (1, 0)]),
-      );
-  }
-}
-
-/// Réaction de l'emoji du message ([t] de 0 à 1 sur 1 s).
-_Pose _poseEmojiDuMessage(PalierHeures palier, double t) {
-  if (t <= 0 || t >= 1) return const _Pose();
-  switch (palier) {
-    case PalierHeures.aucune:
-      // 🚀 décolle, puis revient par en bas.
-      return _Pose(
-        dx: _etapes(t, const [(0, 0), (.2, -1), (.5, 8), (.501, -8), (1, 0)]),
-        dy: _etapes(t, const [(0, 0), (.2, 1), (.5, -9), (.501, 9), (1, 0)]),
-        opacite: _etapes(t, const [(0, 1), (.2, 1), (.5, 0), (.501, 0), (1, 1)]),
-      );
-    case PalierHeures.debut:
-      // 💪 se contracte deux fois.
-      final u = t / .8;
-      if (u >= 1) return const _Pose();
-      return _Pose.echelle(
-        _etapes(u, const [(0, 1), (.3, 1.25), (.55, 1), (.75, 1.15), (1, 1)]),
-        degres: _etapes(u, const [(0, 0), (.3, -18), (.55, 0), (.75, -12), (1, 0)]),
-      );
-    case PalierHeures.effort:
-      // 🌟 scintille.
-      final u = t / .9;
-      if (u >= 1) return const _Pose();
-      return _Pose.echelle(
-        _etapes(u, const [(0, 1), (.5, 1.4), (1, 1)]),
-        degres: _etapes(u, const [(0, 0), (.5, 25), (1, 0)]),
-      );
-    case PalierHeures.objectif:
-      // 🎉 éclate.
-      final u = t / .8;
-      if (u >= 1) return const _Pose();
-      return _Pose.echelle(
-        _etapes(u, const [(0, 1), (.35, 1.5), (.7, .95), (1, 1)]),
-        degres: _etapes(u, const [(0, 0), (.35, -15), (.7, 8), (1, 0)]),
-      );
-    case PalierHeures.depasse:
-      // 👏 applaudit deux fois.
-      final u = t / .8;
-      if (u >= 1) return const _Pose();
-      return _Pose.echelle(_etapes(u, const [(0, 1), (.2, 1.3), (.4, 1), (.6, 1.3), (.8, 1), (1, 1)]));
-  }
-}
-
-/// Valeur à l'instant [t] d'une animation par étapes (moment de 0 à 1, valeur), adoucie entre deux étapes.
-double _etapes(double t, List<(double, double)> etapes) {
-  if (t <= etapes.first.$1) return etapes.first.$2;
-  for (var i = 1; i < etapes.length; i++) {
-    final (fin, arrivee) = etapes[i];
-    if (t <= fin) {
-      final (debut, depart) = etapes[i - 1];
-      final avancee = fin == debut ? 1.0 : (t - debut) / (fin - debut);
-      return depart + (arrivee - depart) * Curves.easeInOut.transform(avancee);
-    }
-  }
-  return etapes.last.$2;
 }
 
 double _entre(double depart, double arrivee, double avancee) => depart + (arrivee - depart) * avancee;
@@ -781,164 +606,3 @@ bool _bouge(double depart, double arrivee) {
 }
 
 double? _phase(double reaction, double part) => reaction < part ? reaction / part : null;
-
-/// Deux anneaux de 9 px (maquette : rayons 31,5 et 20,5 dans 72 px, bouts droits), départ en haut, sens horaire.
-/// [lueurRealisees], [lueurValidees] (0 → 1) : point blanc au bout de l'anneau pendant qu'il avance.
-/// [etincelles], [orbite], [onde] (0 → 1, ou null) : 3 étoiles au bout de l'anneau extérieur, 6 étoiles qui tournent
-/// autour de l'emoji, onde autour des anneaux qui « respirent ».
-class _Anneaux extends CustomPainter {
-  const _Anneaux({
-    required this.realisees,
-    required this.validees,
-    this.lueurRealisees = 0,
-    this.lueurValidees = 0,
-    this.etincelles,
-    this.orbite,
-    this.onde,
-  });
-
-  final double realisees;
-  final double validees;
-  final double lueurRealisees;
-  final double lueurValidees;
-  final double? etincelles;
-  final double? orbite;
-  final double? onde;
-
-  static const _epaisseur = 9.0;
-  static const _rayonRealisees = 31.5;
-  static const _rayonValidees = 20.5;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centre = size.center(Offset.zero);
-    final echelle = size.shortestSide / 72;
-    final onde = this.onde;
-    final etincelles = this.etincelles;
-    final orbite = this.orbite;
-    if (onde != null) _onde(canvas, centre, echelle, onde);
-    canvas.save();
-    if (onde != null) {
-      final pulsation = _etapes(math.min(onde * 1.5, 1), const [(0, 1), (.4, 1.1), (.7, .97), (1, 1)]);
-      canvas
-        ..translate(centre.dx, centre.dy)
-        ..scale(pulsation)
-        ..translate(-centre.dx, -centre.dy);
-    }
-    _anneau(
-      canvas,
-      centre,
-      _rayonRealisees * echelle,
-      realisees,
-      CompteurCouleurs.realisees,
-      echelle,
-      lueurRealisees,
-    );
-    _anneau(canvas, centre, _rayonValidees * echelle, validees, CompteurCouleurs.validees, echelle, lueurValidees);
-    canvas.restore();
-    if (etincelles != null && realisees > 0) {
-      _etincelles(canvas, centre, _rayonRealisees * echelle, echelle, etincelles);
-    }
-    if (orbite != null) _orbite(canvas, centre, echelle, orbite);
-  }
-
-  void _anneau(Canvas canvas, Offset centre, double rayon, double part, Color couleur, double echelle, double lueur) {
-    final pinceau = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _epaisseur * echelle;
-    canvas.drawCircle(centre, rayon, pinceau..color = CompteurCouleurs.piste);
-    if (part <= 0) return;
-    final angle = 2 * math.pi * part;
-    canvas.drawArc(
-      Rect.fromCircle(center: centre, radius: rayon),
-      -math.pi / 2,
-      angle,
-      false,
-      pinceau..color = couleur,
-    );
-    if (lueur <= 0) return;
-    final bout = centre + Offset(math.cos(angle - math.pi / 2), math.sin(angle - math.pi / 2)) * rayon;
-    canvas.drawCircle(bout, 2.4 * echelle, Paint()..color = Colors.white.withValues(alpha: 0.9 * lueur));
-  }
-
-  void _etincelles(Canvas canvas, Offset centre, double rayon, double echelle, double t) {
-    final angle = -math.pi / 2 + 2 * math.pi * realisees;
-    final bout = centre + Offset(math.cos(angle), math.sin(angle)) * rayon;
-    final opacite = (1 - t).clamp(0.0, 1.0);
-    final pinceau = Paint()..color = DsfrColors.greenBourgeon925.withValues(alpha: opacite);
-    final contour = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1 * echelle
-      ..color = CompteurCouleurs.realisees.withValues(alpha: opacite);
-    for (var i = 0; i < 3; i++) {
-      final direction = angle + (i - 1) * 0.9;
-      final position = bout + Offset(math.cos(direction), math.sin(direction)) * (6 + 14 * t) * echelle;
-      final etoile = _etoile(position, (2.5 + 2.5 * math.sin(t * math.pi)) * echelle);
-      canvas
-        ..drawPath(etoile, pinceau)
-        ..drawPath(etoile, contour);
-    }
-  }
-
-  void _orbite(Canvas canvas, Offset centre, double echelle, double t) {
-    final opacite = (1 - t * t).clamp(0.0, 1.0);
-    final distance = (14 + 26 * Curves.easeOutCubic.transform(t)) * echelle;
-    for (var i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3 + t * 2.2;
-      final etoile = _etoile(
-        centre + Offset(math.cos(angle), math.sin(angle)) * distance,
-        (2 + 3 * math.sin(t * math.pi)) * echelle,
-      );
-      final jaune = i.isOdd;
-      canvas
-        ..drawPath(
-          etoile,
-          Paint()
-            ..color = (jaune ? DsfrColors.yellowTournesol850 : DsfrColors.greenBourgeon925).withValues(alpha: opacite),
-        )
-        ..drawPath(
-          etoile,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1 * echelle
-            ..color = (jaune ? DsfrColors.yellowTournesol850Hover : CompteurCouleurs.validees).withValues(
-              alpha: opacite,
-            ),
-        );
-    }
-  }
-
-  void _onde(Canvas canvas, Offset centre, double echelle, double t) {
-    canvas.drawCircle(
-      centre,
-      // 36 + 12 : l'onde s'arrête juste avant le bord de la carte (13 px autour des anneaux).
-      (36 + 12 * Curves.easeOutCubic.transform(t)) * echelle,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4 * (1 - t) * echelle
-        ..color = CompteurCouleurs.validees.withValues(alpha: 0.6 * (1 - t)),
-    );
-  }
-
-  Path _etoile(Offset centre, double rayon) {
-    final chemin = Path();
-    for (var i = 0; i < 8; i++) {
-      final r = i.isEven ? rayon : rayon * 0.35;
-      final a = -math.pi / 2 + i * math.pi / 4;
-      final point = centre + Offset(math.cos(a), math.sin(a)) * r;
-      i == 0 ? chemin.moveTo(point.dx, point.dy) : chemin.lineTo(point.dx, point.dy);
-    }
-    return chemin..close();
-  }
-
-  @override
-  bool shouldRepaint(covariant _Anneaux oldDelegate) {
-    return oldDelegate.realisees != realisees ||
-        oldDelegate.validees != validees ||
-        oldDelegate.lueurRealisees != lueurRealisees ||
-        oldDelegate.lueurValidees != lueurValidees ||
-        oldDelegate.etincelles != etincelles ||
-        oldDelegate.orbite != orbite ||
-        oldDelegate.onde != onde;
-  }
-}

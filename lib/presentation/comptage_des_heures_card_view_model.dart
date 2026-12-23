@@ -10,6 +10,8 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 import 'package:redux/redux.dart';
 
+const objectifHeures = 15;
+
 class ComptageDesHeuresCardViewModel extends Equatable {
   final DisplayState displayState;
   final String title;
@@ -73,22 +75,21 @@ class ComptageDesHeuresCardViewModel extends Equatable {
       return ComptageDesHeuresCardViewModel.empty(displayState, retry);
     }
 
-    const nombreDheuresParSemaine = 15;
-
+    final heures = state.comptageDesHeures;
+    final actualisation = Strings.updatedAgo(heures.dateDerniereMiseAJour.timeAgo());
     return ComptageDesHeuresCardViewModel._(
       displayState: displayState,
-      title: _title(state.comptageDesHeures.nbHeuresDeclarees),
-      pourcentageHeuresValidees: min(state.comptageDesHeures.nbHeuresValidees / nombreDheuresParSemaine, 1),
-      pourcentageHeuresDeclarees: min(state.comptageDesHeures.nbHeuresDeclarees / nombreDheuresParSemaine, 1),
-      heuresDeclarees: state.comptageDesHeures.nbHeuresDeclarees.toInt().toString(),
-      heuresValidees: state.comptageDesHeures.nbHeuresValidees.toInt().toString(),
-      dateDerniereMiseAJour: Strings.updatedAgo(state.comptageDesHeures.dateDerniereMiseAJour.timeAgo()),
+      title: _title(heures.nbHeuresDeclarees),
+      pourcentageHeuresValidees: min(heures.nbHeuresValidees / objectifHeures, 1),
+      pourcentageHeuresDeclarees: min(heures.nbHeuresDeclarees / objectifHeures, 1),
+      heuresDeclarees: heures.nbHeuresDeclarees.toInt().toString(),
+      heuresValidees: heures.nbHeuresValidees.toInt().toString(),
+      dateDerniereMiseAJour: actualisation,
       heuresEnCoursDeCalcul: _heuresEnCoursDeCalcul(state),
       retry: retry,
-      nbHeuresDeclarees: state.comptageDesHeures.nbHeuresDeclarees,
-      nbHeuresValidees: state.comptageDesHeures.nbHeuresValidees,
-      mention:
-          "Objectif ${nombreDheuresParSemaine}h · ${Strings.updatedAgo(state.comptageDesHeures.dateDerniereMiseAJour.timeAgo())}",
+      nbHeuresDeclarees: heures.nbHeuresDeclarees,
+      nbHeuresValidees: heures.nbHeuresValidees,
+      mention: "Objectif ${objectifHeures}h · $actualisation",
       heuresEnCoursDeCalculCourt: switch (state.heuresEnCoursDeCalcul) {
         0 => null,
         1 => "1 activité en cours de calcul",
@@ -137,11 +138,11 @@ String _title(double heuresDeclarees) {
     return Strings.comptageDesHeures5To10;
   }
 
-  if (heuresDeclarees < 15) {
+  if (heuresDeclarees < objectifHeures) {
     return Strings.comptageDesHeures10To15;
   }
 
-  if (heuresDeclarees == 15) {
+  if (heuresDeclarees == objectifHeures) {
     return Strings.comptageDesHeures15;
   }
 

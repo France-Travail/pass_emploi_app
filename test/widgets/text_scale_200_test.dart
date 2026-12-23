@@ -132,10 +132,10 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    // POC compteur en anneaux : « 20h réalisées » et « 0h validées » (pluriel à 0 de la maquette), chacun sur une
-    // ligne, sans mot coupé.
+
     for (final label in ['réalisées', 'validées']) {
       final paragraph = paragraphOf(tester, label);
+      expect(find.ancestor(of: find.text(label), matching: find.byType(FittedBox)), findsNothing);
       expect(paragraph.size.height, paragraph.getMinIntrinsicHeight(double.infinity), reason: label);
     }
     expect(find.bySemanticsLabel('20 heures réalisées'), findsOneWidget);
