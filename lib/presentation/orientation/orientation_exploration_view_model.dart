@@ -67,12 +67,12 @@ class OrientationExplorationViewModel extends Equatable {
     if (state == null || state.exploration.propositions.isEmpty || !state.isTerminee) return null;
     final metiersRetenus = state.metiersRetenus;
     if (metiersRetenus != null) {
-      return Retenus([
+      return FinExplorationRetenus([
         for (final (index, metier) in metiersRetenus.indexed)
           OrientationMetierViewModel.from(metier, numero: index + 1),
       ]);
     }
-    return state.resultatEnEchec ? EnEchec() : EnAttente();
+    return state.resultatEnEchec ? FinExplorationEnEchec() : FinExplorationEnAttente();
   }
 
   bool get isTerminee => displayState == DisplayState.CONTENT && courant == null;
@@ -97,14 +97,14 @@ sealed class FinExploration extends Equatable {
   List<Object?> get props => [];
 }
 
-class EnAttente extends FinExploration {}
+class FinExplorationEnAttente extends FinExploration {}
 
-class EnEchec extends FinExploration {}
+class FinExplorationEnEchec extends FinExploration {}
 
-class Retenus extends FinExploration {
+class FinExplorationRetenus extends FinExploration {
   final List<OrientationMetierViewModel> metiers;
 
-  Retenus(this.metiers);
+  FinExplorationRetenus(this.metiers);
 
   @override
   List<Object?> get props => [metiers];

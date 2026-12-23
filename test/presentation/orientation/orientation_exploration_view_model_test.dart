@@ -163,7 +163,7 @@ void main() {
     test("attend le résultat une fois les cartes décidées", () {
       final viewModel = viewModelOf(OrientationExplorationSuccessState(propositions, indexCourant: 2));
 
-      expect(viewModel.finExploration, EnAttente());
+      expect(viewModel.finExploration, FinExplorationEnAttente());
     });
 
     test("est en échec quand le résultat n'a pas pu être obtenu", () {
@@ -171,7 +171,7 @@ void main() {
         OrientationExplorationSuccessState(propositions, indexCourant: 2, resultatEnEchec: true),
       );
 
-      expect(viewModel.finExploration, EnEchec());
+      expect(viewModel.finExploration, FinExplorationEnEchec());
     });
 
     test("donne les métiers retenus, numérotés dans l'ordre", () {
@@ -186,7 +186,7 @@ void main() {
         ),
       );
 
-      final finExploration = viewModel.finExploration as Retenus;
+      final finExploration = viewModel.finExploration as FinExplorationRetenus;
       expect(finExploration.metiers.map((metier) => metier.idProposition), ["proposition-2", "proposition-1"]);
       expect(finExploration.metiers.map((metier) => metier.numero), [1, 2]);
     });
@@ -196,7 +196,7 @@ void main() {
         OrientationExplorationSuccessState(propositions, indexCourant: 2, metiersRetenus: const []),
       );
 
-      expect(viewModel.finExploration, Retenus(const []));
+      expect(viewModel.finExploration, FinExplorationRetenus(const []));
     });
 
     test("renvoyer redemande le résultat", () {
