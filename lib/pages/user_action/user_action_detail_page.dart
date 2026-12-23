@@ -157,26 +157,26 @@ class _Sheet extends StatelessWidget {
     return Stack(
       children: [
         DsfrBottomSheet(
-          leading: viewModel.displayState == DisplayState.CONTENT && !isSuccess
-              ? DsfrBottomSheetMoreActionsButton(
-                  onPressed: () => UserActionDetailsBottomSheet.show(
-                    context,
-                    source,
-                    viewModel.id,
-                  ),
-                )
-              : null,
           actions: _actions(context, isSuccess),
-          child: _Body(
-            viewModel: viewModel,
-            doneViewModel: doneViewModel,
-            isSuccess: isSuccess,
-          ),
+          child: _body(context, isSuccess),
         ),
         if (_isLoading(viewModel) || doneViewModel.displayState == DisplayState.LOADING)
           Positioned.fill(child: LoadingOverlay()),
       ],
     );
+  }
+
+  Widget _body(BuildContext context, bool isSuccess) {
+    if (isSuccess) return const _SuccessContent();
+    return switch (viewModel.displayState) {
+      DisplayState.CONTENT => _Content(
+        viewModel,
+        doneViewModel,
+        () => UserActionDetailsBottomSheet.show(context, source, viewModel.id),
+      ),
+      DisplayState.LOADING => const Center(child: CircularProgressIndicator()),
+      _ => Retry(Strings.userActionDetailsError, () => viewModel.onRetry()),
+    };
   }
 
   Widget? _actions(BuildContext context, bool isSuccess) {
@@ -204,28 +204,6 @@ class _Sheet extends StatelessWidget {
   bool _isLoading(UserActionDetailsViewModel viewModel) {
     return viewModel.updateDisplayState == UpdateDisplayState.SHOW_LOADING ||
         viewModel.deleteDisplayState == DeleteDisplayState.SHOW_LOADING;
-  }
-}
-
-class _Body extends StatelessWidget {
-  final UserActionDetailsViewModel viewModel;
-  final UserActionDoneBottomSheetViewModel doneViewModel;
-  final bool isSuccess;
-
-  const _Body({
-    required this.viewModel,
-    required this.doneViewModel,
-    required this.isSuccess,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (isSuccess) return const _SuccessContent();
-    return switch (viewModel.displayState) {
-      DisplayState.CONTENT => _Content(viewModel, doneViewModel),
-      DisplayState.LOADING => const Center(child: CircularProgressIndicator()),
-      _ => Retry(Strings.userActionDetailsError, () => viewModel.onRetry()),
-    };
   }
 }
 
@@ -271,7 +249,9 @@ class _Content extends StatelessWidget {
   final UserActionDetailsViewModel viewModel;
   final UserActionDoneBottomSheetViewModel doneViewModel;
 
-  const _Content(this.viewModel, this.doneViewModel);
+  final VoidCallback onManage;
+
+  const _Content(this.viewModel, this.doneViewModel, this.onManage);
 
   @override
   Widget build(BuildContext context) {
@@ -323,12 +303,22 @@ class _Content extends StatelessWidget {
             color: DsfrColorDecisions.textMentionGrey(context),
           ),
         ),
+        const SizedBox(height: DsfrSpacings.s3w),
+        SizedBox(
+          width: double.infinity,
+          child: DsfrButton(
+            label: Strings.manageUserAction,
+            variant: DsfrButtonVariant.tertiary,
+            size: DsfrComponentSize.lg,
+            onPressed: onManage,
+          ),
+        ),
         if (viewModel.withFinishedButton) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: DsfrSpacings.s2w),
             child: Divider(
               height: 1,
-              color: DsfrColorDecisions.borderDefaultGrey(context),
+              color: DsfrColorDecisions.borderActionHighBlueFrance(context),
             ),
           ),
           _FinishActionSection(doneViewModel: doneViewModel),

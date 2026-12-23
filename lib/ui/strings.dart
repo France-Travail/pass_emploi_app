@@ -1201,7 +1201,8 @@ class Strings {
   static String userActionDetailsError = "Erreur lors de la récupération de l'action";
 
   // User action bottom sheet
-  static String userActionBottomSheetTitle = "Éditer l’action";
+  static String manageUserAction = "Gérer mon action";
+  static String userActionBottomSheetTitle = "Gérer cette action";
   static String userActionBottomSheetDelete = "Supprimer";
   static String userActionBottomSheetEdit = "Modifier";
   static String moreActions = "Plus d’actions";
