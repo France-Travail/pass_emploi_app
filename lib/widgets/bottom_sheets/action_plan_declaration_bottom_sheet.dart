@@ -12,9 +12,9 @@ import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/drawables.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
+import 'package:pass_emploi_app/utils/context_extensions.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
-import 'package:pass_emploi_app/widgets/close_on_profile_change.dart';
 import 'package:pass_emploi_app/widgets/date_pickers/past_date_choice.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_card_semantics.dart';
@@ -26,16 +26,11 @@ class ActionPlanDeclarationBottomSheet extends StatefulWidget {
 
   static Future<void> show(BuildContext context, String actionId) async {
     final store = StoreProvider.of<AppState>(context);
-    final user = store.state.user();
-    if (user == null) return;
     store.dispatch(ActionPlanDeclarationResetAction());
     await showDsfrBottomSheet<void>(
       context: context,
       name: AnalyticsScreenNames.actionPlanDeclaration,
-      builder: (context) => CloseOnProfileChange(
-        owner: user,
-        child: ActionPlanDeclarationBottomSheet(actionId: actionId),
-      ),
+      builder: (_) => ActionPlanDeclarationBottomSheet(actionId: actionId),
     );
   }
 
@@ -59,8 +54,10 @@ class _ActionPlanDeclarationBottomSheetState extends State<ActionPlanDeclaration
     return !viewModel.commentaireRequis || _commentaire.text.trim().isNotEmpty;
   }
 
-  void _annoncer(ActionPlanDeclarationViewModel? ancien, ActionPlanDeclarationViewModel nouveau) {
-    if (ancien?.displayState == nouveau.displayState) return;
+  void _onChange(ActionPlanDeclarationViewModel? ancien, ActionPlanDeclarationViewModel nouveau) {
+    if (!nouveau.disponible) return context.removeOwnRoute();
+    if (ancien == null) return;
+    if (ancien.displayState == nouveau.displayState) return;
     if (nouveau.displayState == DisplayState.FAILURE && nouveau.messageErreur != null) {
       A11yUtils.announce(nouveau.messageErreur!);
     } else if (nouveau.displayState == DisplayState.CONTENT) {
@@ -77,8 +74,10 @@ class _ActionPlanDeclarationBottomSheetState extends State<ActionPlanDeclaration
     return StoreConnector<AppState, ActionPlanDeclarationViewModel>(
       converter: (store) => ActionPlanDeclarationViewModel.create(store, widget.actionId),
       distinct: true,
-      onDidChange: _annoncer,
+      onInitialBuild: (viewModel) => _onChange(null, viewModel),
+      onDidChange: _onChange,
       builder: (context, viewModel) {
+        if (!viewModel.disponible) return const SizedBox.shrink();
         final enChargement = viewModel.displayState == DisplayState.LOADING;
         final succes = viewModel.displayState == DisplayState.CONTENT;
         return PopScope(

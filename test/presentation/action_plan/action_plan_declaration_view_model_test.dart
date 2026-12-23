@@ -5,6 +5,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
 import 'package:pass_emploi_app/models/action_plan/action_plan.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
+import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/presentation/action_plan/action_plan_declaration_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -17,30 +18,43 @@ void main() {
   const actionId = 'tache-1';
 
   ActionPlan plan() => const ActionPlan(
-        id: 'plan',
-        greeting: '',
-        objectives: [
-          ActionPlanObjective(
-            id: 'objective',
-            title: 'Trouver un emploi',
-            theme: 'EMPLOI',
-            actions: [
-              ActionPlanAction(
-                id: actionId,
-                label: 'Je crée mon CV',
-                kind: ActionPlanActionKind.advice,
-                declarationRequise: true,
-                categorie: 'Emploi',
-              ),
-            ],
+    id: 'plan',
+    greeting: '',
+    objectives: [
+      ActionPlanObjective(
+        id: 'objective',
+        title: 'Trouver un emploi',
+        theme: 'EMPLOI',
+        actions: [
+          ActionPlanAction(
+            id: actionId,
+            label: 'Je crée mon CV',
+            kind: ActionPlanActionKind.advice,
+            declarationRequise: true,
+            categorie: 'Emploi',
           ),
         ],
-      );
+      ),
+    ],
+  );
 
   AppState milo([ActionPlanDeclarationState? declaration]) => givenState().loggedInMiloUser().copyWith(
-        actionPlanState: ActionPlanSuccessState(plan()),
-        actionPlanDeclarationState: declaration ?? ActionPlanDeclarationNotInitializedState(),
-      );
+    actionPlanState: ActionPlanSuccessState(plan()),
+    actionPlanDeclarationState: declaration ?? ActionPlanDeclarationNotInitializedState(),
+  );
+
+  test('seule une tâche du plan à déclarer permet d’ouvrir le formulaire', () {
+    final store = milo().spyStore();
+    expect(ActionPlanDeclarationViewModel.create(store, actionId).disponible, isTrue);
+    expect(ActionPlanDeclarationViewModel.create(store, 'absente').disponible, isFalse);
+  });
+
+  test('un invité ou un utilisateur déconnecté ne peut pas déclarer une tâche', () {
+    for (final state in [givenState(), givenState().loggedInUser(loginMode: LoginMode.INVITE)]) {
+      final store = state.withActionPlanSuccess(plan()).spyStore();
+      expect(ActionPlanDeclarationViewModel.create(store, actionId).disponible, isFalse);
+    }
+  });
 
   test('expose le libellé, la catégorie et demande un commentaire en Mission Locale', () {
     final viewModel = ActionPlanDeclarationViewModel.create(milo().spyStore(), actionId);
@@ -78,13 +92,17 @@ void main() {
 
   test('passe en chargement puis en succès', () {
     expect(
-      ActionPlanDeclarationViewModel.create(milo(ActionPlanDeclarationLoadingState(actionId)).spyStore(), actionId)
-          .displayState,
+      ActionPlanDeclarationViewModel.create(
+        milo(ActionPlanDeclarationLoadingState(actionId)).spyStore(),
+        actionId,
+      ).displayState,
       DisplayState.LOADING,
     );
     expect(
-      ActionPlanDeclarationViewModel.create(milo(ActionPlanDeclarationSuccessState(actionId)).spyStore(), actionId)
-          .displayState,
+      ActionPlanDeclarationViewModel.create(
+        milo(ActionPlanDeclarationSuccessState(actionId)).spyStore(),
+        actionId,
+      ).displayState,
       DisplayState.CONTENT,
     );
   });

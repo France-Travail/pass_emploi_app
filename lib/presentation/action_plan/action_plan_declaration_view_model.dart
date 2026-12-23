@@ -4,6 +4,7 @@ import 'package:pass_emploi_app/features/action_plan/action_plan_actions.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_declaration_state.dart';
 import 'package:pass_emploi_app/features/action_plan/action_plan_state.dart';
 import 'package:pass_emploi_app/features/deep_link/deep_link_actions.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -12,6 +13,7 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:redux/redux.dart';
 
 class ActionPlanDeclarationViewModel extends Equatable {
+  final bool disponible;
   final String titre;
   final String? categorie;
   final bool commentaireRequis;
@@ -22,6 +24,7 @@ class ActionPlanDeclarationViewModel extends Equatable {
   final VoidCallback onVoirAgenda;
 
   const ActionPlanDeclarationViewModel({
+    required this.disponible,
     required this.titre,
     required this.categorie,
     required this.commentaireRequis,
@@ -37,7 +40,15 @@ class ActionPlanDeclarationViewModel extends Equatable {
     final action = planState is ActionPlanSuccessState ? planState.plan.findAction(actionId) : null;
     final commentaireRequis = store.state.isMiloLoginMode();
     final declaration = _declarationDeLaTache(store.state.actionPlanDeclarationState, actionId);
+    final envoiEnCoursOuConfirme =
+        declaration is ActionPlanDeclarationLoadingState || declaration is ActionPlanDeclarationSuccessState;
+    final peutDeclarer =
+        store.state.user() != null &&
+        !store.state.isInviteLoginMode() &&
+        store.state.accompagnement() != Accompagnement.ftEspaceCandidat;
     return ActionPlanDeclarationViewModel(
+      disponible:
+          peutDeclarer && (envoiEnCoursOuConfirme || (action != null && !action.done && action.declarationRequise)),
       titre: action?.label ?? '',
       categorie: action?.categorie,
       commentaireRequis: commentaireRequis,
@@ -67,11 +78,11 @@ class ActionPlanDeclarationViewModel extends Equatable {
   }
 
   static String _message(ActionPlanDeclarationFailureReason reason) => switch (reason) {
-        ActionPlanDeclarationFailureReason.solutionRetiree => Strings.actionPlanDeclarationSolutionRetiree,
-        ActionPlanDeclarationFailureReason.indisponible => Strings.actionPlanDeclarationIndisponible,
-        ActionPlanDeclarationFailureReason.autre => Strings.miscellaneousErrorRetry,
-      };
+    ActionPlanDeclarationFailureReason.solutionRetiree => Strings.actionPlanDeclarationSolutionRetiree,
+    ActionPlanDeclarationFailureReason.indisponible => Strings.actionPlanDeclarationIndisponible,
+    ActionPlanDeclarationFailureReason.autre => Strings.miscellaneousErrorRetry,
+  };
 
   @override
-  List<Object?> get props => [titre, categorie, commentaireRequis, displayState, messageErreur, prenom];
+  List<Object?> get props => [disponible, titre, categorie, commentaireRequis, displayState, messageErreur, prenom];
 }

@@ -15,6 +15,7 @@ import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_details_view_
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_state_source.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/utils/context_extensions.dart';
 import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/utils/pass_emploi_matomo_tracker.dart';
 import 'package:pass_emploi_app/utils/platform.dart';
@@ -72,9 +73,7 @@ class _RendezvousDetailsPageState extends State<RendezvousDetailsPage> {
   }
 
   void _closeIfEmpty(RendezvousDetailsViewModel viewModel) {
-    if (!viewModel.displayState.isEmpty()) return;
-    final route = ModalRoute.of(context);
-    if (route != null && route.isActive) route.navigator?.removeRoute(route);
+    if (viewModel.displayState.isEmpty()) context.removeOwnRoute();
   }
 
   dynamic _onInit(Store<AppState> store) {

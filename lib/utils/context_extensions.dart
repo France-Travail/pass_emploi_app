@@ -25,3 +25,10 @@ extension StoreExtension on BuildContext {
 extension NavigatorExtension on NavigatorState {
   void popAll() => popUntil((route) => route.settings.name == Navigator.defaultRouteName);
 }
+
+extension RouteExtension on BuildContext {
+  void removeOwnRoute() {
+    final route = ModalRoute.of(this);
+    if (route != null && route.isActive) route.navigator?.removeRoute(route);
+  }
+}

@@ -23,7 +23,7 @@ import '../dsl/app_state_dsl.dart';
 void main() {
   const actionId = 'tache-1';
 
-  ActionPlan plan() => ActionPlan(
+  ActionPlan plan({bool done = false}) => ActionPlan(
     id: 'plan',
     greeting: '',
     objectives: [
@@ -37,6 +37,7 @@ void main() {
             label: 'Je crée mon CV',
             kind: ActionPlanActionKind.advice,
             declarationRequise: true,
+            done: done,
             categorie: 'Emploi',
           ),
         ],
@@ -195,7 +196,7 @@ void main() {
     expect(find.byType(ActionPlanDeclarationBottomSheet), findsOneWidget);
   });
 
-  testWidgets('la déclaration ouverte se ferme si le jeune passe en espace candidat', (tester) async {
+  Future<Store<AppState>> ouvrirDeclaration(WidgetTester tester) async {
     final initial = givenState()
         .loggedInUser(loginMode: LoginMode.POLE_EMPLOI, accompagnement: Accompagnement.ftDemandeurDEmploi)
         .withActionPlanSuccess(plan());
@@ -210,6 +211,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(Strings.markActionAsDone), findsOneWidget);
 
+    return store;
+  }
+
+  testWidgets('la suppression de la tâche ferme la déclaration sans changement de profil', (tester) async {
+    final store = await ouvrirDeclaration(tester);
+    store.dispatch(ActionPlanEmptyAction());
+    await tester.pumpAndSettle();
+    expect(find.byType(ActionPlanDeclarationBottomSheet), findsNothing);
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets('une tâche terminée ailleurs ferme le formulaire de saisie', (tester) async {
+    final store = await ouvrirDeclaration(tester);
+    store.dispatch(ActionPlanSuccessAction(plan(done: true)));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActionPlanDeclarationBottomSheet), findsNothing);
+  });
+
+  testWidgets('la confirmation reste ouverte quand le plan passe à terminé pendant l’envoi', (tester) async {
+    final store = await ouvrirDeclaration(tester);
+    store.dispatch(ActionPlanDeclarationLoadingAction(actionId));
+    store.dispatch(ActionPlanSuccessAction(plan(done: true)));
+    await tester.pump();
+    store.dispatch(ActionPlanDeclarationSuccessAction(actionId));
+    await tester.pumpAndSettle();
+    expect(find.text(Strings.actionPlanDeclarationSuccesEnregistree), findsOneWidget);
+  });
+
+  testWidgets('un autre compte ne reprend ni le plan ni la déclaration en cours', (tester) async {
+    final store = await ouvrirDeclaration(tester);
+    store.dispatch(ActionPlanDeclarationLoadingAction(actionId));
+    await tester.pump();
+    store.dispatch(LoginSuccessAction(store.state.user()!.copyWith(id: 'autre')));
+    await tester.pumpAndSettle();
+    expect(store.state.actionPlanState, isA<ActionPlanNotInitializedState>());
+    expect(store.state.actionPlanDeclarationState, isA<ActionPlanDeclarationNotInitializedState>());
+    expect(find.byType(ActionPlanDeclarationBottomSheet), findsNothing);
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets('la déclaration ouverte se ferme si le jeune passe en espace candidat', (tester) async {
+    final store = await ouvrirDeclaration(tester);
     final user = store.state.user()!;
     store.dispatch(UserProfileChangedAction(user, user.copyWith(accompagnement: Accompagnement.ftEspaceCandidat)));
     await tester.pumpAndSettle();
