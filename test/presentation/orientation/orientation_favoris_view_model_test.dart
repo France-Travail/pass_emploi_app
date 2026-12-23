@@ -61,7 +61,7 @@ void main() {
   });
 
   group("bandeau et erreur de retrait", () {
-    test("le libellé du dernier métier retiré et celui du retrait refusé sont exposés", () {
+    test("le nom au masculin du dernier métier retiré et celui du retrait refusé sont exposés", () {
       final store = givenState()
           .loggedInUser()
           .withOrientationFavoris(
@@ -73,8 +73,14 @@ void main() {
 
       final viewModel = OrientationFavorisViewModel.create(store);
 
-      expect(viewModel.dernierRetire, "Cuisinier / Cuisinière");
-      expect(viewModel.dernierRetraitRefuse, "Jardinier / Jardinière");
+      expect(viewModel.dernierRetire, "Cuisinier");
+      expect(viewModel.dernierRetraitRefuse, "Jardinier");
+    });
+
+    test("un libellé sans forme féminine est exposé tel quel", () {
+      final store = givenState().loggedInUser().withOrientationFavoris([boulanger], dernierRetire: "Maçon").store();
+
+      expect(OrientationFavorisViewModel.create(store).dernierRetire, "Maçon");
     });
 
     test("sans retrait, ni bandeau ni erreur", () {

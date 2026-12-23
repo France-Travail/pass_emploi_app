@@ -6,11 +6,18 @@ import 'package:pass_emploi_app/ui/margins.dart';
 import 'package:pass_emploi_app/widgets/emoji_avatar.dart';
 
 class OrientationMetierTile extends StatefulWidget {
-  const OrientationMetierTile({super.key, required this.metier, required this.onTap, this.trailing});
+  const OrientationMetierTile({
+    super.key,
+    required this.metier,
+    required this.onTap,
+    this.trailing,
+    this.semanticsKey,
+  });
 
   final OrientationMetierViewModel metier;
   final VoidCallback onTap;
   final Widget? trailing;
+  final GlobalKey? semanticsKey;
 
   @override
   State<OrientationMetierTile> createState() => _OrientationMetierTileState();
@@ -33,6 +40,7 @@ class _OrientationMetierTileState extends State<OrientationMetierTile> with Mate
         children: [
           Expanded(
             child: Semantics(
+              key: widget.semanticsKey,
               container: true,
               button: true,
               label: [metier.libelle, ?raison].join(', '),

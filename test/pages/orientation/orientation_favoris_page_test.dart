@@ -1,0 +1,369 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:flutter_redux/flutter_redux.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_middleware.dart';
+import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_favoris_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dart';
+import 'package:pass_emploi_app/redux/app_reducer.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/buttons/tertiary_icon_button.dart';
+import 'package:redux/redux.dart';
+
+import '../../doubles/mocks.dart';
+import '../../doubles/orientation_fixtures.dart';
+import '../../dsl/app_state_dsl.dart';
+
+void main() {
+  late MockOrientationFavorisRepository repository;
+  late Store<AppState> store;
+  late List<Map<dynamic, dynamic>> accessibilityMessages;
+
+  final boulanger = mockPropositionMetier(
+    id: "proposition-1",
+    ordre: 1,
+    codeRome: "D1102",
+    libelle: "Boulanger / Boulangère",
+    raisons: const [RaisonProposition(codeCentreInteret: "27", libelle: "Tu aimes cuisiner")],
+  );
+  final soigneur = mockPropositionMetier(
+    id: "proposition-2",
+    ordre: 2,
+    codeRome: "A1501",
+    libelle: "Soigneur animalier / Soigneuse animalière",
+    raisons: const [RaisonProposition(codeCentreInteret: "17", libelle: "Tu aimes t'occuper d'animaux")],
+  );
+  final jardinier = mockPropositionMetier(
+    id: "proposition-3",
+    ordre: 3,
+    codeRome: "A1203",
+    libelle: "Jardinier paysagiste / Jardinière paysagiste",
+    raisons: const [RaisonProposition(codeCentreInteret: "9", libelle: "Tu aimes être dans la nature")],
+  );
+  final favoris = [boulanger, soigneur, jardinier];
+
+  setUp(() {
+    repository = MockOrientationFavorisRepository();
+    accessibilityMessages = [];
+    when(() => repository.get(any())).thenAnswer((_) async => favoris);
+    when(() => repository.retirer(any(), any())).thenAnswer((_) async => true);
+  });
+
+  void listenToAccessibility(WidgetTester tester) {
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, (
+      message,
+    ) async {
+      if (message is Map) accessibilityMessages.add(message);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler(SystemChannels.accessibility, null),
+    );
+  }
+
+  List<String> announcements() => [
+    for (final message in accessibilityMessages)
+      if (message["type"] == "announce") (message["data"] as Map)["message"] as String,
+  ];
+
+  List<dynamic> focusedNodes() => [
+    for (final message in accessibilityMessages)
+      if (message["type"] == "focus") message["nodeId"],
+  ];
+
+  void useScreen(WidgetTester tester, {required Size size, double textScale = 1}) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  Future<void> pumpPage(WidgetTester tester, {Brightness brightness = Brightness.light}) async {
+    store = Store<AppState>(
+      reducer,
+      initialState: givenState().loggedInMiloUser(),
+      middleware: [OrientationFavorisMiddleware(repository).call],
+    );
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          home: const OrientationFavorisPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  Finder retirer(String libelle) => find.descendant(
+    of: find.ancestor(of: find.text(libelle), matching: find.byType(OrientationMetierTile)),
+    matching: find.byType(TertiaryIconButton),
+  );
+
+  int nodeIdOf(WidgetTester tester, String label) => tester.getSemantics(find.bySemanticsLabel(label)).id;
+
+  Future<void> retirerMetier(WidgetTester tester, String libelle) async {
+    await tester.ensureVisible(retirer(libelle));
+    await tester.tap(retirer(libelle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  group("ouverture", () {
+    testWidgets("charge les favoris et les affiche dans l'ordre, avec leur raison", (tester) async {
+      await pumpPage(tester);
+
+      verify(() => repository.get("id")).called(1);
+      expect(find.text("Mes métiers favoris"), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNWidgets(3));
+      expect(
+        tester.getTopLeft(find.text("Boulanger / Boulangère")).dy,
+        lessThan(tester.getTopLeft(find.text("Soigneur animalier / Soigneuse animalière")).dy),
+      );
+      expect(find.text("Tu aimes cuisiner"), findsOneWidget);
+      expect(find.text("Tu aimes t'occuper d'animaux"), findsOneWidget);
+      expect(find.text("Tu aimes être dans la nature"), findsOneWidget);
+      expect(find.text("🍳"), findsOneWidget);
+      expect(find.text("🐶"), findsOneWidget);
+      expect(find.text("🌳"), findsOneWidget);
+    });
+
+    testWidgets("chaque ligne a un cœur plein et pas de chevron", (tester) async {
+      await pumpPage(tester);
+
+      expect(find.byIcon(DsfrIcons.healthHeartFill), findsNWidgets(3));
+      expect(find.byIcon(DsfrIcons.systemArrowRightSLine), findsNothing);
+    });
+
+    testWidgets("le titre est un titre de niveau 1 qui reçoit le focus", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+
+      await pumpPage(tester);
+
+      expect(tester.getSemantics(find.text("Mes métiers favoris")).headingLevel, 1);
+      expect(focusedNodes(), hasLength(1));
+      semantics.dispose();
+    });
+
+    testWidgets("pendant le chargement, un indicateur annoncé le dit", (tester) async {
+      final semantics = tester.ensureSemantics();
+      final attente = Completer<List<PropositionMetier>?>();
+      when(() => repository.get(any())).thenAnswer((_) => attente.future);
+
+      await pumpPage(tester);
+
+      expect(find.bySemanticsLabel(Strings.orientationFavorisLoadingA11y), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNothing);
+      attente.complete(favoris);
+      await tester.pump();
+      semantics.dispose();
+    });
+
+    testWidgets("si le chargement échoue, « Réessayer » recharge les favoris", (tester) async {
+      when(() => repository.get(any())).thenAnswer((_) async => null);
+      await pumpPage(tester);
+
+      expect(find.text(Strings.retry), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNothing);
+
+      when(() => repository.get(any())).thenAnswer((_) async => favoris);
+      await tester.tap(find.text(Strings.retry));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(OrientationMetierTile), findsNWidgets(3));
+    });
+
+    testWidgets("sans aucun favori, la page est remplacée par celle des favoris vides", (tester) async {
+      when(() => repository.get(any())).thenAnswer((_) async => <PropositionMetier>[]);
+
+      await pumpPage(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrientationFavorisPage), findsNothing);
+      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+    });
+  });
+
+  group("lignes", () {
+    testWidgets("chaque ligne est un bouton nommé « métier, raison » et le cœur un bouton à part", (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPage(tester);
+
+      final ligne = tester
+          .getSemantics(find.bySemanticsLabel("Boulanger / Boulangère, Tu aimes cuisiner"))
+          .getSemanticsData();
+      final coeur = tester
+          .getSemantics(find.bySemanticsLabel("Retirer Boulanger / Boulangère de mes favoris"))
+          .getSemanticsData();
+
+      expect(ligne.flagsCollection.isButton, isTrue);
+      expect(ligne.hasAction(SemanticsAction.tap), isTrue);
+      expect(coeur.flagsCollection.isButton, isTrue);
+      expect(coeur.hasAction(SemanticsAction.tap), isTrue);
+      expect(find.bySemanticsLabel(RegExp("🍳|🐶|🌳")), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets("toucher une ligne ouvre la fiche du métier sans J'aime ni Je passe", (tester) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text("Soigneur animalier / Soigneuse animalière"));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrientationMetierDetailPage), findsOneWidget);
+      expect(find.text(Strings.orientationJaime), findsNothing);
+      expect(find.text(Strings.orientationJePasse), findsNothing);
+    });
+
+    testWidgets("« Modifier mes centres d'intérêt » ouvre les questions", (tester) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text("Modifier mes centres d'intérêt"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(OrientationQuestionsPage), findsOneWidget);
+    });
+  });
+
+  group("retrait d'un favori", () {
+    testWidgets("le cœur retire le métier de la liste, demande le retrait à l'API et affiche le bandeau", (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+
+      verify(() => repository.retirer("id", "A1203")).called(1);
+      expect(find.byType(OrientationMetierTile), findsNWidgets(2));
+      expect(find.text("Jardinier paysagiste / Jardinière paysagiste"), findsNothing);
+      expect(find.text("Jardinier paysagiste est retiré de tes favoris."), findsOneWidget);
+      expect(find.text("Modifier mes centres d'intérêt"), findsOneWidget);
+    });
+
+    testWidgets("le bandeau est annoncé et placé entre le titre et la liste", (tester) async {
+      listenToAccessibility(tester);
+      await pumpPage(tester);
+
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+
+      expect(announcements(), ["Jardinier paysagiste est retiré de tes favoris."]);
+      final bandeau = tester.getTopLeft(find.text("Jardinier paysagiste est retiré de tes favoris.")).dy;
+      expect(bandeau, greaterThan(tester.getTopLeft(find.text("Mes métiers favoris")).dy));
+      expect(bandeau, lessThan(tester.getTopLeft(find.text("Boulanger / Boulangère")).dy));
+    });
+
+    testWidgets("la croix « Fermer » du bandeau le ferme", (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPage(tester);
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+
+      await tester.tap(find.bySemanticsLabel("Fermer"));
+      await tester.pump();
+
+      expect(find.text("Jardinier paysagiste est retiré de tes favoris."), findsNothing);
+      expect(find.byType(OrientationMetierTile), findsNWidgets(2));
+      semantics.dispose();
+    });
+
+    testWidgets("le focus passe à la ligne suivante", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      await pumpPage(tester);
+      accessibilityMessages.clear();
+
+      await retirerMetier(tester, "Boulanger / Boulangère");
+
+      expect(focusedNodes(), [
+        nodeIdOf(tester, "Soigneur animalier / Soigneuse animalière, Tu aimes t'occuper d'animaux"),
+      ]);
+      semantics.dispose();
+    });
+
+    testWidgets("quand la ligne retirée était la dernière, le focus passe à la précédente", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      await pumpPage(tester);
+      accessibilityMessages.clear();
+
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+
+      expect(focusedNodes(), [
+        nodeIdOf(tester, "Soigneur animalier / Soigneuse animalière, Tu aimes t'occuper d'animaux"),
+      ]);
+      semantics.dispose();
+    });
+
+    testWidgets("un retrait refusé remet le métier à sa place, sans bandeau, avec un message d'erreur", (tester) async {
+      when(() => repository.retirer(any(), any())).thenAnswer((_) async => false);
+      await pumpPage(tester);
+
+      await retirerMetier(tester, "Soigneur animalier / Soigneuse animalière");
+
+      expect(find.byType(OrientationMetierTile), findsNWidgets(3));
+      expect(
+        tester.getTopLeft(find.text("Soigneur animalier / Soigneuse animalière")).dy,
+        greaterThan(tester.getTopLeft(find.text("Boulanger / Boulangère")).dy),
+      );
+      expect(find.text("Soigneur animalier est retiré de tes favoris."), findsNothing);
+      expect(find.text(Strings.orientationFavoriRetraitRefuse("Soigneur animalier")), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets("retirer le dernier favori remplace la page par celle des favoris vides", (tester) async {
+      when(() => repository.get(any())).thenAnswer((_) async => [boulanger]);
+      await pumpPage(tester);
+
+      await retirerMetier(tester, "Boulanger / Boulangère");
+      await tester.pumpAndSettle();
+
+      verify(() => repository.retirer("id", "D1102")).called(1);
+      expect(find.byType(OrientationFavorisPage), findsNothing);
+      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+    });
+  });
+
+  group("texte agrandi et petit écran", () {
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        "pas de débordement à 200 % sur un écran de 320 dp, tout s'atteint en défilant, thème ${brightness.name}",
+        (
+          tester,
+        ) async {
+          useScreen(tester, size: const Size(320, 568), textScale: 2);
+
+          await pumpPage(tester, brightness: brightness);
+          await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+
+          expect(tester.takeException(), isNull);
+          for (final texte in [
+            "Jardinier paysagiste est retiré de tes favoris.",
+            "Soigneur animalier / Soigneuse animalière",
+            "Modifier mes centres d'intérêt",
+          ]) {
+            await tester.ensureVisible(find.text(texte));
+            await tester.pump();
+            expect(find.text(texte).hitTestable(), findsOneWidget, reason: texte);
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
+}

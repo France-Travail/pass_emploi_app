@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_card_stack.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_exploration_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
@@ -227,7 +228,7 @@ void main() {
       expect(find.byType(OrientationMetierTile), findsNWidgets(2));
     });
 
-    testWidgets("avec aucun métier retenu, retour à l'accueil avec un message", (tester) async {
+    testWidgets("avec aucun métier retenu, la page des favoris vides remplace l'exploration", (tester) async {
       await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
       await decideLastCard(tester);
 
@@ -238,8 +239,13 @@ void main() {
 
       expect(find.byType(OrientationExplorationPage), findsNothing);
       expect(find.byType(OrientationResultatPage), findsNothing);
+      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+
+      await tester.tap(find.text(Strings.back));
+      await tester.pumpAndSettle();
+
       expect(find.text("accueil"), findsOneWidget);
-      expect(find.text(Strings.orientationExplorationTerminee), findsOneWidget);
     });
 
     testWidgets("si le résultat n'arrive pas, l'échec est annoncé et réessayer renvoie la dernière décision", (
@@ -283,12 +289,11 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets("sans aucun métier, un message le dit au lieu de remercier, et un retour est proposé", (tester) async {
+    testWidgets("sans aucun métier, un message le dit et un retour est proposé", (tester) async {
       await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 0));
 
       expect(find.byType(OrientationExplorationPage), findsOneWidget);
       expect(find.text(Strings.orientationExplorationVide), findsOneWidget);
-      expect(find.text(Strings.orientationExplorationTerminee), findsNothing);
 
       await tester.tap(find.byWidgetPredicate((widget) => widget is DsfrButton && widget.label == Strings.back));
       await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/analytics/tracker.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_card_stack.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';
@@ -20,7 +21,6 @@ import 'package:pass_emploi_app/utils/accessibility_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 import 'package:pass_emploi_app/widgets/retry.dart';
-import 'package:pass_emploi_app/widgets/snack_bar/show_snack_bar.dart';
 import 'package:redux/redux.dart';
 
 class OrientationExplorationPage extends StatefulWidget {
@@ -114,18 +114,9 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     _isFinished = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (metiers.isEmpty) {
-        _showAucunMetier();
-      } else {
-        Navigator.of(context).pushReplacement(OrientationResultatPage.route(metiers));
-      }
+      final route = metiers.isEmpty ? OrientationAucunFavoriPage.route() : OrientationResultatPage.route(metiers);
+      Navigator.of(context).pushReplacement(route);
     });
-  }
-
-  void _showAucunMetier() {
-    final navigator = Navigator.of(context);
-    navigator.popUntil((route) => route.isFirst);
-    showSnackBarWithInformation(navigator.context, Strings.orientationExplorationTerminee);
   }
 
   Widget _scaffold(BuildContext context, OrientationExplorationViewModel viewModel) {

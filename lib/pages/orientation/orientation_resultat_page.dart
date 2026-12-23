@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/analytics/tracker.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_favoris_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
@@ -73,8 +74,7 @@ class OrientationResultatPage extends StatelessWidget {
                   label: Strings.orientationResultatTousLesFavoris,
                   variant: DsfrButtonVariant.secondary,
                   size: DsfrComponentSize.lg,
-                  // TODO: ouvrir la liste des métiers favoris (M1c)
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(OrientationFavorisPage.route()),
                 ),
               ],
             ),

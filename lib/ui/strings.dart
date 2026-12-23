@@ -2472,8 +2472,6 @@ class Strings {
   static const String orientationExplorationVide = "Aucun métier à te proposer pour le moment.";
   static String orientationCarteSuivanteA11y(String decision, String compteur, String metier) =>
       "$decision. $compteur : $metier";
-  static const String orientationExplorationTerminee =
-      "Merci ! Tes choix sont enregistrés. La suite du parcours arrive bientôt.";
   static const String orientationResultatLoadingA11y = "Sélection de tes métiers en cours";
   static String orientationResultatTitre(int count) => count == 1 ? "Ton métier" : "Tes $count métiers";
   static String orientationResultatBandeau(int count) => count == 1
@@ -2482,4 +2480,21 @@ class Strings {
   static const String orientationResultatQuestion = "Par lequel tu commences ?";
   static const String orientationResultatAutresMetiers = "Voir d'autres métiers";
   static const String orientationResultatTousLesFavoris = "Voir tous mes métiers favoris";
+  static const String orientationFavorisTitre = "Mes métiers favoris";
+  static const String orientationFavorisLoadingA11y = "Chargement de tes métiers favoris";
+  static const String orientationFavorisModifierCentresInteret = "Modifier mes centres d'intérêt";
+  static String orientationFavoriRetire(String metier) => "$metier est retiré de tes favoris.";
+  static String orientationFavoriRetirerA11y(String metier) => "Retirer $metier de mes favoris";
+  static String orientationFavoriRetraitRefuse(String metier) =>
+      "Impossible de retirer $metier de tes favoris. Réessaie.";
+  static const String orientationAucunFavoriTitre = "Les métiers pour toi";
+  static const String orientationAucunFavoriMessage = "Aucun métier en favori pour l'instant";
+  static const String orientationAucunFavoriExplication =
+      "Ça arrive. Choisis d'autres centres d'intérêt pour découvrir d'autres métiers.";
+  static const String orientationAucunFavoriConseiller = "Ton conseiller peut aussi t'aider à y voir plus clair.";
+  static const String orientationAucunFavoriRevoirCentresInteret = "Revoir mes centres d'intérêt";
+  static const String orientationAucunFavoriEnParler = "En parler avec mon conseiller";
+  static const String orientationMessageConseillerAucunFavori =
+      "Bonjour, j'ai exploré des métiers dans l'appli mais aucun ne m'a plu pour l'instant. "
+      "J'aimerais en parler avec vous.";
 }

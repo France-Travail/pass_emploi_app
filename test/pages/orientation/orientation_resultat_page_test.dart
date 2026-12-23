@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_actions.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_favoris_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_resultat_page.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
+import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
 import '../../doubles/orientation_fixtures.dart';
+import '../../doubles/spies.dart';
+import '../../dsl/app_state_dsl.dart';
 
 void main() {
   late List<Map<dynamic, dynamic>> accessibilityMessages;
@@ -176,6 +182,27 @@ void main() {
 
       expect(find.text("Il ressort de tes réponses et du métier que tu as aimé."), findsOneWidget);
       expect(find.text("Par lequel tu commences ?"), findsNothing);
+    });
+  });
+
+  group("favoris", () {
+    testWidgets("« Voir tous mes métiers favoris » ouvre la liste des favoris", (tester) async {
+      final store = StoreSpy.withState(givenState().loggedInUser());
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp(home: OrientationResultatPage(metiers: troisMetiers())),
+        ),
+      );
+      await _laisserPasserLesDelaisA11y(tester);
+
+      await tester.ensureVisible(find.text("Voir tous mes métiers favoris"));
+      await tester.tap(find.text("Voir tous mes métiers favoris"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(OrientationFavorisPage), findsOneWidget);
+      expect(store.dispatchedActions.whereType<OrientationFavorisRequestAction>(), hasLength(1));
     });
   });
 

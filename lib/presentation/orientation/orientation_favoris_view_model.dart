@@ -39,8 +39,8 @@ class OrientationFavorisViewModel extends Equatable {
         for (final (index, metier) in (success?.metiers ?? []).indexed)
           OrientationMetierViewModel.from(metier, numero: index + 1),
       ],
-      dernierRetire: success?.dernierRetire,
-      dernierRetraitRefuse: success?.dernierRetraitRefuse,
+      dernierRetire: _nomAuMasculin(success?.dernierRetire),
+      dernierRetraitRefuse: _nomAuMasculin(success?.dernierRetraitRefuse),
       retry: () => store.dispatch(OrientationFavorisRequestAction()),
       retirer: (codeRome) => store.dispatch(OrientationFavoriRetirerAction(codeRome)),
       fermerBandeau: () => store.dispatch(OrientationFavoriBandeauFermeAction()),
@@ -50,3 +50,5 @@ class OrientationFavorisViewModel extends Equatable {
   @override
   List<Object?> get props => [displayState, metiers, dernierRetire, dernierRetraitRefuse];
 }
+
+String? _nomAuMasculin(String? libelle) => libelle?.split(" / ").first;

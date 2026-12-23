@@ -5,6 +5,8 @@ class AnalyticsScreenNames {
   static const orientationMetiers = "orientation/metiers";
   static const orientationMetierDetail = "orientation/metiers/detail";
   static const orientationResultat = "orientation/resultat";
+  static const orientationFavoris = "orientation/favoris";
+  static const orientationAucunFavori = "orientation/aucun-favori";
   static const onboardingAccueil = "onboarding/accueil";
   static const onboardingPushNotificationPermission = "onboarding/push-notification-permission";
   static const onboardingNavigation = "onboarding/navigation";
