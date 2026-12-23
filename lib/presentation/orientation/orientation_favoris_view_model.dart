@@ -3,6 +3,7 @@ import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris
 import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_state.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_nom_au_masculin.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:redux/redux.dart';
 
@@ -39,8 +40,8 @@ class OrientationFavorisViewModel extends Equatable {
         for (final (index, metier) in (success?.metiers ?? []).indexed)
           OrientationMetierViewModel.from(metier, numero: index + 1),
       ],
-      dernierRetire: _nomAuMasculin(success?.dernierRetire),
-      dernierRetraitRefuse: _nomAuMasculin(success?.dernierRetraitRefuse),
+      dernierRetire: nomAuMasculin(success?.dernierRetire),
+      dernierRetraitRefuse: nomAuMasculin(success?.dernierRetraitRefuse),
       retry: () => store.dispatch(OrientationFavorisRequestAction()),
       retirer: (codeRome) => store.dispatch(OrientationFavoriRetirerAction(codeRome)),
       fermerBandeau: () => store.dispatch(OrientationFavoriBandeauFermeAction()),
@@ -50,5 +51,3 @@ class OrientationFavorisViewModel extends Equatable {
   @override
   List<Object?> get props => [displayState, metiers, dernierRetire, dernierRetraitRefuse];
 }
-
-String? _nomAuMasculin(String? libelle) => libelle?.split(" / ").first;
