@@ -12,11 +12,13 @@ import 'package:pass_emploi_app/features/details_jeune/details_jeune_actions.dar
 import 'package:pass_emploi_app/features/developer_option/activation/developer_options_action.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_actions.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/pages/cv/cv_list_page.dart';
 import 'package:pass_emploi_app/pages/login_page.dart';
 import 'package:pass_emploi_app/pages/notification_preferences_page.dart';
 import 'package:pass_emploi_app/pages/onboarding_questionnaire/onboarding_questionnaire_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_favoris_page.dart';
 import 'package:pass_emploi_app/pages/partage_activite_page.dart';
 import 'package:pass_emploi_app/pages/profil/confidentialite_page.dart';
 import 'package:pass_emploi_app/pages/profil/matomo_logging_page.dart';
@@ -42,7 +44,10 @@ class ProfilPage extends StatelessWidget {
     return Tracker(
       tracking: AnalyticsScreenNames.profil,
       child: StoreConnector<AppState, ProfilPageViewModel>(
-        onInit: (store) => store.dispatch(DetailsJeuneRequestAction()),
+        onInit: (store) {
+          store.dispatch(DetailsJeuneRequestAction());
+          if (store.state.hasOrientation()) store.dispatch(OrientationFavorisRequestAction());
+        },
         converter: (store) => ProfilPageViewModel.create(store),
         builder: (_, vm) => _Scaffold(vm),
         distinct: true,
@@ -72,6 +77,18 @@ class _Scaffold extends StatelessWidget {
                 _SectionTitle(Strings.menuProfil, headingLevel: 1),
                 const SizedBox(height: DsfrSpacings.s2w),
                 _IdentityHighlight(viewModel: viewModel),
+                if (viewModel.withOrientationFavoris) ...[
+                  const SizedBox(height: DsfrSpacings.s4w),
+                  const _SectionTitle(Strings.orientationProfilSectionTitre),
+                  const SizedBox(height: DsfrSpacings.s1w),
+                  DsfrProfilTile(
+                    icon: DsfrIcons.healthHeartLine,
+                    iconBackgroundColor: DsfrColors.greenArchipel950,
+                    title: Strings.orientationFavorisTitre,
+                    description: viewModel.orientationFavorisSubtitle,
+                    onTap: () => Navigator.push(context, OrientationFavorisPage.route()),
+                  ),
+                ],
                 if (viewModel.displayMonCompte) ...[
                   const SizedBox(height: DsfrSpacings.s4w),
                   _SectionTitle(Strings.myAccountLabel),

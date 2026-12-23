@@ -1,8 +1,19 @@
 import 'package:dio/dio.dart';
+import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/crashlytics/crashlytics.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
 
 enum DecisionDelivery { sent, toRetry, rejected }
+
+class DecisionResponse extends Equatable {
+  final DecisionDelivery delivery;
+  final List<PropositionMetier>? metiersRetenus;
+
+  const DecisionResponse({required this.delivery, this.metiersRetenus});
+
+  @override
+  List<Object?> get props => [delivery, metiersRetenus];
+}
 
 class OrientationExplorationRepository {
   final Dio _httpClient;
@@ -23,20 +34,35 @@ class OrientationExplorationRepository {
     }
   }
 
-  Future<DecisionDelivery> decide(
+  Future<DecisionResponse> decide(
     String userId, {
     required String idExploration,
     required String idProposition,
     required DecisionProposition decision,
   }) async {
     final url = "/jeunes/$userId/orientation/explorations/$idExploration/propositions/$idProposition";
+    final Response<dynamic> response;
     try {
-      await _httpClient.put(url, data: {"decision": decision.value});
-      return DecisionDelivery.sent;
+      response = await _httpClient.put(url, data: {"decision": decision.value});
     } catch (e, stack) {
       _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
       final status = e is DioException ? e.response?.statusCode : null;
-      return _isRefusedByApi(status) ? DecisionDelivery.rejected : DecisionDelivery.toRetry;
+      final delivery = _isRefusedByApi(status) ? DecisionDelivery.rejected : DecisionDelivery.toRetry;
+      return DecisionResponse(delivery: delivery);
+    }
+    return DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: _metiersRetenus(response.data, url));
+  }
+
+  List<PropositionMetier>? _metiersRetenus(dynamic data, String url) {
+    try {
+      final resultat = data is Map<String, dynamic> ? data["resultat"] : null;
+      if (resultat is! Map<String, dynamic>) return null;
+      return (resultat["metiers"] as List<dynamic>? ?? [])
+          .map((metier) => PropositionMetier.fromJson(metier as Map<String, dynamic>))
+          .toList();
+    } catch (e, stack) {
+      _crashlytics?.recordNonNetworkExceptionUrl(e, stack, url);
+      return null;
     }
   }
 

@@ -103,6 +103,7 @@ import 'package:pass_emploi_app/features/reprise_compte_invite/reprise_compte_in
 import 'package:pass_emploi_app/features/structures_accompagnement/structures_accompagnement_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/questions/orientation_questions_middleware.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_middleware.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_middleware.dart';
 /*AUTOGENERATE-REDUX-STOREFACTORY-IMPORT-MIDDLEWARE*/
 import 'package:pass_emploi_app/models/immersion.dart';
 import 'package:pass_emploi_app/models/offre_emploi.dart';
@@ -196,6 +197,7 @@ import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.da
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation_questions_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
+import 'package:pass_emploi_app/repositories/orientation/orientation_favoris_repository.dart';
 /*AUTOGENERATE-REDUX-STOREFACTORY-IMPORT-REPOSITORY*/
 import 'package:redux/redux.dart' as redux;
 
@@ -292,6 +294,7 @@ class StoreFactory {
   final StructuresAccompagnementRepository structuresAccompagnementRepository;
   final OrientationQuestionsRepository orientationQuestionsRepository;
   final OrientationExplorationRepository orientationExplorationRepository;
+  final OrientationFavorisRepository orientationFavorisRepository;
   /*AUTOGENERATE-REDUX-STOREFACTORY-PROPERTY-REPOSITORY*/
 
   StoreFactory(
@@ -387,6 +390,7 @@ class StoreFactory {
     this.structuresAccompagnementRepository,
     this.orientationQuestionsRepository,
     this.orientationExplorationRepository,
+    this.orientationFavorisRepository,
     /*AUTOGENERATE-REDUX-STOREFACTORY-CONSTRUCTOR-REPOSITORY*/
   );
 
@@ -513,6 +517,7 @@ class StoreFactory {
         StructuresAccompagnementMiddleware(structuresAccompagnementRepository).call,
         OrientationQuestionsMiddleware(orientationQuestionsRepository).call,
         OrientationExplorationMiddleware(orientationExplorationRepository, crashlytics).call,
+        OrientationFavorisMiddleware(orientationFavorisRepository).call,
         /*AUTOGENERATE-REDUX-STOREFACTORY-ADD-MIDDLEWARE*/
         ..._debugMiddlewares(),
         ..._stagingMiddlewares(initialState.configurationState.getFlavor()),

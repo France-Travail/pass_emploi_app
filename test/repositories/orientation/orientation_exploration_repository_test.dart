@@ -163,7 +163,9 @@ void main() {
       );
 
       group('quand la réponse est valide', () {
-        sut.givenResponseCode(204);
+        sut.givenResponse(
+          () => Response(requestOptions: RequestOptions(), statusCode: 200, data: {"resultat": null}),
+        );
 
         test('la requête envoie la décision', () async {
           await sut.expectRequestBody(
@@ -173,8 +175,74 @@ void main() {
           );
         });
 
-        test('la décision est envoyée', () async {
-          await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.sent));
+        test('la décision est envoyée sans métier retenu', () async {
+          await sut.expectResult<DecisionResponse>((result) {
+            expect(result, DecisionResponse(delivery: DecisionDelivery.sent));
+            expect(result.metiersRetenus, isNull);
+          });
+        });
+      });
+
+      group('quand la réponse porte les métiers retenus', () {
+        sut.givenJsonResponse(fromJson: "orientation_decision_resultat.json");
+
+        test('les métiers sont lus dans l’ordre de la réponse', () async {
+          await sut.expectResult<DecisionResponse>((result) {
+            expect(result.delivery, DecisionDelivery.sent);
+            expect(result.metiersRetenus?.map((metier) => metier.id), ["proposition-5", "proposition-2"]);
+            final boulanger = result.metiersRetenus!.last;
+            expect(boulanger.codeRome, "D1102");
+            expect(boulanger.libelle, "Boulanger / Boulangère");
+            expect(boulanger.raisons.first, RaisonProposition(codeCentreInteret: "27", libelle: "Cuisiner"));
+          });
+        });
+      });
+
+      group('quand la réponse porte un résultat sans métier', () {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(),
+            statusCode: 200,
+            data: {
+              "resultat": {"metiers": []},
+            },
+          ),
+        );
+
+        test('la liste des métiers retenus est vide, pas nulle', () async {
+          await sut.expectResult<DecisionResponse>((result) => expect(result.metiersRetenus, isEmpty));
+        });
+      });
+
+      group('quand le résultat est illisible', () {
+        sut.givenResponse(
+          () => Response(
+            requestOptions: RequestOptions(),
+            statusCode: 200,
+            data: {
+              "resultat": {
+                "metiers": [
+                  {"libelle": "sans id"},
+                ],
+              },
+            },
+          ),
+        );
+
+        test('la décision reste envoyée, sans métier retenu : la rejouer ne changerait rien', () async {
+          await sut.expectResult<DecisionResponse>(
+            (result) => expect(result, DecisionResponse(delivery: DecisionDelivery.sent)),
+          );
+        });
+      });
+
+      group('quand la réponse est un 204 sans corps', () {
+        sut.givenResponseCode(204);
+
+        test('la décision est envoyée sans métier retenu', () async {
+          await sut.expectResult<DecisionResponse>(
+            (result) => expect(result, DecisionResponse(delivery: DecisionDelivery.sent)),
+          );
         });
       });
 
@@ -183,7 +251,9 @@ void main() {
           sut.givenResponseCode(code);
 
           test('la décision est à rejouer', () async {
-            await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.toRetry));
+            await sut.expectResult<DecisionResponse>((result) {
+              expect(result, DecisionResponse(delivery: DecisionDelivery.toRetry));
+            });
           });
         });
       }
@@ -193,7 +263,9 @@ void main() {
           sut.givenResponseCode(code);
 
           test('la décision est refusée : la rejouer échouerait toujours', () async {
-            await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.rejected));
+            await sut.expectResult<DecisionResponse>((result) {
+              expect(result, DecisionResponse(delivery: DecisionDelivery.rejected));
+            });
           });
         });
       }
@@ -202,7 +274,9 @@ void main() {
         sut.givenThrowingExceptionResponse();
 
         test('la décision est à rejouer', () async {
-          await sut.expectResult<DecisionDelivery>((result) => expect(result, DecisionDelivery.toRetry));
+          await sut.expectResult<DecisionResponse>((result) {
+            expect(result, DecisionResponse(delivery: DecisionDelivery.toRetry));
+          });
         });
       });
     });

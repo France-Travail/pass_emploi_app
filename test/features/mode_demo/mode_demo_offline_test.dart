@@ -80,6 +80,30 @@ void main() {
       expect(reseau.appels, isEmpty);
     });
 
+    test("une décision d'orientation reçoit le résultat de la démo", () async {
+      final dio = client(demo: true);
+
+      final decision = await dio.put(
+        "/jeunes/SEVP/orientation/explorations/demo-exploration/propositions/demo-proposition-1",
+        data: {"decision": "AIME"},
+      );
+
+      final metiers = (decision.data as Map<String, dynamic>)["resultat"]["metiers"] as List<dynamic>;
+      expect(metiers.map((metier) => metier["codeRome"]), ["D1102", "G1602", "D1104"]);
+      expect(reseau.appels, isEmpty);
+    });
+
+    test("les métiers favoris viennent de la démo, pas des favoris d'offres, et leur retrait réussit", () async {
+      final dio = client(demo: true);
+
+      final favoris = await dio.get("/jeunes/SEVP/orientation/favoris");
+      final retrait = await dio.delete("/jeunes/SEVP/orientation/favoris/D1102");
+
+      expect((favoris.data as Map<String, dynamic>)["metiers"], hasLength(3));
+      expect(retrait.statusCode, 201);
+      expect(reseau.appels, isEmpty);
+    });
+
     test("une lecture que la démo ne simule pas échoue", () async {
       await expectLater(client(demo: true).get("/actions/1"), throwsA(isA<DioException>()));
       expect(reseau.appels, isEmpty);

@@ -40,6 +40,7 @@ class ChatPage extends StatefulWidget {
 class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
   TextEditingController? _controller;
+  String _loadedBrouillon = '';
   bool _animateMessage = false;
   bool _isLoadingMorePast = false;
 
@@ -87,7 +88,7 @@ class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
         onDispose: _onDispose,
         converter: (store) => ChatPageViewModel.create(store),
         builder: _builder,
-        onDidChange: (_, newVm) {
+        onDidChange: (_, _) {
           StoreProvider.of<AppState>(context).dispatch(LastMessageSeenAction());
           _animateMessage = true;
           _isLoadingMorePast = false;
@@ -98,7 +99,10 @@ class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
   }
 
   Widget _builder(BuildContext context, ChatPageViewModel viewModel) {
-    _controller = (_controller != null) ? _controller : TextEditingController(text: viewModel.brouillon);
+    if (_controller == null) {
+      _loadedBrouillon = viewModel.brouillon ?? '';
+      _controller = TextEditingController(text: _loadedBrouillon);
+    }
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Theme(
       data: isDarkMode ? PassEmploiTheme.darkData : PassEmploiTheme.data,
@@ -145,7 +149,8 @@ class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
 
   void _onDispose(Store<AppState> store) {
     store.dispatch(UnsubscribeFromChatAction());
-    if (_controller != null) store.dispatch(SaveChatBrouillonAction(_controller!.value.text));
+    final text = _controller?.value.text;
+    if (text != null && text != _loadedBrouillon) store.dispatch(SaveChatBrouillonAction(text));
   }
 }
 

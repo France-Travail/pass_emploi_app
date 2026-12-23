@@ -7,9 +7,12 @@ import 'package:pass_emploi_app/analytics/analytics_constants.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_actions.dart';
 import 'package:pass_emploi_app/features/orientation/exploration/orientation_exploration_state.dart';
 import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_aucun_favori_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_card_stack.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_exploration_page.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_metier_tile.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_resultat_page.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
@@ -183,25 +186,114 @@ void main() {
   });
 
   group("fin de l'exploration", () {
-    testWidgets("après la dernière carte, retour à l'accueil avec un message", (tester) async {
-      await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
-
+    Future<void> decideLastCard(WidgetTester tester) async {
       await tester.tap(find.text(Strings.orientationJaime));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets("après la dernière carte, le chargement est annoncé tant que le résultat n'est pas là", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
+      accessibilityMessages.clear();
+
+      await decideLastCard(tester);
+
+      expect(find.byType(OrientationExplorationPage), findsOneWidget);
+      expect(find.byType(OrientationResultatPage), findsNothing);
+      expect(find.bySemanticsLabel(Strings.orientationResultatLoadingA11y), findsOneWidget);
+      expect(announcements(), contains(Strings.orientationResultatLoadingA11y));
+      semantics.dispose();
+    });
+
+    testWidgets("avec 2 métiers retenus, la page des métiers retenus remplace l'exploration", (tester) async {
+      await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
+      await decideLastCard(tester);
+
+      store.dispatch(
+        OrientationExplorationResultatAction([
+          mockPropositionMetier(id: "proposition-1", ordre: 1),
+          mockPropositionMetier(id: "proposition-2", ordre: 2, libelle: "Jardinier paysagiste / Jardinière paysagiste"),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrientationExplorationPage), findsNothing);
+      expect(find.byType(OrientationResultatPage), findsOneWidget);
+      expect(find.text("Tes 2 métiers"), findsOneWidget);
+      expect(find.byType(OrientationMetierTile), findsNWidgets(2));
+    });
+
+    testWidgets("avec aucun métier retenu, la page des favoris vides remplace l'exploration", (tester) async {
+      await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 1));
+      await decideLastCard(tester);
+
+      store.dispatch(OrientationExplorationResultatAction([]));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
       expect(find.byType(OrientationExplorationPage), findsNothing);
+      expect(find.byType(OrientationResultatPage), findsNothing);
+      expect(find.byType(OrientationAucunFavoriPage), findsOneWidget);
+      expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
+
+      await tester.tap(find.text(Strings.back));
+      await tester.pumpAndSettle();
+
       expect(find.text("accueil"), findsOneWidget);
-      expect(find.text(Strings.orientationExplorationTerminee), findsOneWidget);
     });
 
-    testWidgets("sans aucun métier, un message le dit au lieu de remercier, et un retour est proposé", (tester) async {
+    testWidgets("si le résultat n'arrive pas, l'échec est annoncé et réessayer renvoie la dernière décision", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      final actions = <dynamic>[];
+      final state = givenState().loggedInUser().withOrientationExploration(
+        mockOrientationExploration(nombrePropositions: 1),
+        indexCourant: 1,
+      );
+      store = Store<AppState>(
+        reducer,
+        initialState: state,
+        middleware: [
+          (store, action, next) {
+            actions.add(action);
+            next(action);
+          },
+        ],
+      );
+      await tester.pumpWidget(app(OrientationExplorationPage(codesCentreInteret: ["27"])));
+      await _laisserPasserLesDelaisA11y(tester);
+      accessibilityMessages.clear();
+
+      store.dispatch(OrientationExplorationResultatFailureAction());
+      await tester.pump();
+      await _laisserPasserLesDelaisA11y(tester);
+
+      expect(announcements(), [Strings.miscellaneousErrorRetry]);
+
+      await tester.tap(find.text(Strings.retry));
+      await tester.pump();
+
+      await _laisserPasserLesDelaisA11y(tester);
+
+      expect(actions.whereType<OrientationExplorationResendAction>(), hasLength(1));
+      expect(find.text(Strings.retry), findsNothing);
+      expect(find.bySemanticsLabel(Strings.orientationResultatLoadingA11y), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets("sans aucun métier, un message le dit et un retour est proposé", (tester) async {
       await pumpPageOpenedFromHome(tester, exploration: mockOrientationExploration(nombrePropositions: 0));
 
       expect(find.byType(OrientationExplorationPage), findsOneWidget);
       expect(find.text(Strings.orientationExplorationVide), findsOneWidget);
-      expect(find.text(Strings.orientationExplorationTerminee), findsNothing);
 
       await tester.tap(find.byWidgetPredicate((widget) => widget is DsfrButton && widget.label == Strings.back));
       await tester.pumpAndSettle();

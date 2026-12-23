@@ -23,6 +23,7 @@ import 'package:pass_emploi_app/utils/launcher_utils.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/a11y/expandable_header_semantics.dart';
 import 'package:pass_emploi_app/widgets/a11y/external_link_semantics.dart';
+import 'package:pass_emploi_app/widgets/emoji_avatar.dart';
 import 'package:pass_emploi_app/widgets/onboarding/onboarding_showcase.dart';
 
 class InviteActionPlanSection extends StatelessWidget {
@@ -139,7 +140,7 @@ class _ObjectiveAccordionState extends State<_ObjectiveAccordion> with MaterialS
               ),
               child: Row(
                 children: [
-                  _EmojiAvatar(
+                  EmojiAvatar(
                     emoji: _emojiForTheme(objective.theme),
                     color: _colorForTheme(objective.theme),
                   ),
@@ -709,37 +710,6 @@ class InviteObjectiveFeedback extends StatelessWidget {
                 ),
               ],
             ),
-    );
-  }
-}
-
-class _EmojiAvatar extends StatelessWidget {
-  const _EmojiAvatar({required this.emoji, required this.color});
-
-  final String emoji;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(15),
-      ),
-      // A11y : emoji décoratif.
-      child: ExcludeSemantics(
-        child: Text(
-          emoji,
-          style: TextStyle(
-            fontSize: 24,
-            // Force color emoji on iOS for dingbats like ✈️ (U+2708).
-            fontFamily: defaultTargetPlatform == TargetPlatform.iOS ? 'Apple Color Emoji' : null,
-          ),
-        ),
-      ),
     );
   }
 }

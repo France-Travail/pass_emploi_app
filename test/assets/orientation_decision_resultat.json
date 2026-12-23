@@ -1,0 +1,47 @@
+{
+  "resultat": {
+    "metiers": [
+      {
+        "id": "proposition-5",
+        "ordre": 5,
+        "codeRome": "G1602",
+        "libelle": "Cuisinier / Cuisinière",
+        "definition": "Le Cuisinier prépare des plats selon les recettes et les règles d'hygiène.",
+        "accesEmploi": "Cet emploi est accessible avec un CAP ou un Bac professionnel en cuisine.",
+        "contextesTravail": [
+          {
+            "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+            "libelle": "Horaires décalés"
+          }
+        ],
+        "raisons": [
+          {
+            "codeCentreInteret": "27",
+            "libelle": "Cuisiner"
+          }
+        ],
+        "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1602"
+      },
+      {
+        "id": "proposition-2",
+        "ordre": 2,
+        "codeRome": "D1102",
+        "libelle": "Boulanger / Boulangère",
+        "definition": "Le Boulanger fabrique le pain et les viennoiseries.",
+        "accesEmploi": null,
+        "contextesTravail": [],
+        "raisons": [
+          {
+            "codeCentreInteret": "27",
+            "libelle": "Cuisiner"
+          },
+          {
+            "codeCentreInteret": "14",
+            "libelle": "Travailler de mes mains"
+          }
+        ],
+        "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1102"
+      }
+    ]
+  }
+}

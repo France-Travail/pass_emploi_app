@@ -69,6 +69,7 @@ import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.da
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation_questions_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
+import 'package:pass_emploi_app/repositories/orientation/orientation_favoris_repository.dart';
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-IMPORT*/
 
 import 'dio_mock.dart';
@@ -475,4 +476,6 @@ class MockStructuresAccompagnementRepository extends Mock implements StructuresA
 class MockOrientationQuestionsRepository extends Mock implements OrientationQuestionsRepository {}
 
 class MockOrientationExplorationRepository extends Mock implements OrientationExplorationRepository {}
+
+class MockOrientationFavorisRepository extends Mock implements OrientationFavorisRepository {}
 /*AUTOGENERATE-REDUX-TEST-MOCKS-REPOSITORY-DECLARATION*/

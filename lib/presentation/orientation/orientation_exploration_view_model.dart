@@ -13,7 +13,9 @@ class OrientationExplorationViewModel extends Equatable {
   final OrientationMetierViewModel? suivant;
   final int total;
   final int indexCourant;
+  final FinExploration? finExploration;
   final void Function() retry;
+  final void Function() resend;
   final bool Function(String idProposition, DecisionProposition decision) decide;
 
   const OrientationExplorationViewModel({
@@ -22,7 +24,9 @@ class OrientationExplorationViewModel extends Equatable {
     required this.suivant,
     required this.total,
     required this.indexCourant,
+    required this.finExploration,
     required this.retry,
+    required this.resend,
     required this.decide,
   });
 
@@ -40,7 +44,9 @@ class OrientationExplorationViewModel extends Equatable {
       suivant: _metierAt(success, success == null ? null : success.indexCourant + 1),
       total: success?.exploration.propositions.length ?? 0,
       indexCourant: success?.indexCourant ?? 0,
+      finExploration: _finExploration(success),
       retry: () => store.dispatch(OrientationExplorationRequestAction(codesCentreInteret)),
+      resend: () => store.dispatch(OrientationExplorationResendAction()),
       decide: (idProposition, decision) {
         final current = store.state.orientationExplorationState;
         if (current is! OrientationExplorationSuccessState) return false;
@@ -57,6 +63,18 @@ class OrientationExplorationViewModel extends Equatable {
     return proposition == null ? null : OrientationMetierViewModel.from(proposition, numero: index + 1);
   }
 
+  static FinExploration? _finExploration(OrientationExplorationSuccessState? state) {
+    if (state == null || state.exploration.propositions.isEmpty || !state.isTerminee) return null;
+    final metiersRetenus = state.metiersRetenus;
+    if (metiersRetenus != null) {
+      return FinExplorationRetenus([
+        for (final (index, metier) in metiersRetenus.indexed)
+          OrientationMetierViewModel.from(metier, numero: index + 1),
+      ]);
+    }
+    return state.resultatEnEchec ? FinExplorationEnEchec() : FinExplorationEnAttente();
+  }
+
   bool get isTerminee => displayState == DisplayState.CONTENT && courant == null;
 
   String get compteur => Strings.orientationCompteur(indexCourant + 1, total);
@@ -71,7 +89,25 @@ class OrientationExplorationViewModel extends Equatable {
   }
 
   @override
-  List<Object?> get props => [displayState, courant, suivant, total, indexCourant];
+  List<Object?> get props => [displayState, courant, suivant, total, indexCourant, finExploration];
+}
+
+sealed class FinExploration extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
+
+class FinExplorationEnAttente extends FinExploration {}
+
+class FinExplorationEnEchec extends FinExploration {}
+
+class FinExplorationRetenus extends FinExploration {
+  final List<OrientationMetierViewModel> metiers;
+
+  FinExplorationRetenus(this.metiers);
+
+  @override
+  List<Object?> get props => [metiers];
 }
 
 class OrientationMetierViewModel extends Equatable {
@@ -87,6 +123,7 @@ class OrientationMetierViewModel extends Equatable {
   final String codeRome;
   final String libelle;
   final List<String> raisons;
+  final String? codeCentreInteretPrincipal;
   final String? accroche;
   final List<String> activites;
   final List<String> contextes;
@@ -100,6 +137,7 @@ class OrientationMetierViewModel extends Equatable {
     required this.codeRome,
     required this.libelle,
     required this.raisons,
+    required this.codeCentreInteretPrincipal,
     required this.accroche,
     required this.activites,
     required this.contextes,
@@ -123,6 +161,7 @@ class OrientationMetierViewModel extends Equatable {
       codeRome: proposition.codeRome,
       libelle: proposition.libelle,
       raisons: proposition.raisons.map((raison) => raison.libelle).toList(),
+      codeCentreInteretPrincipal: proposition.raisons.firstOrNull?.codeCentreInteret,
       accroche: lignes.firstOrNull,
       activites: avecActivites ? lignes.sublist(1) : const [],
       contextes: [
@@ -151,6 +190,7 @@ class OrientationMetierViewModel extends Equatable {
     codeRome,
     libelle,
     raisons,
+    codeCentreInteretPrincipal,
     accroche,
     activites,
     contextes,

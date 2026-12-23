@@ -26,9 +26,9 @@ void main() {
       MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async =>
-                decision = await Navigator.of(context)
-                    .push<DecisionProposition?>(OrientationMetierDetailPage.route(metier())),
+            onPressed: () async => decision = await Navigator.of(
+              context,
+            ).push<DecisionProposition?>(OrientationMetierDetailPage.route(metier())),
             child: const Text("ouvrir"),
           ),
         ),
@@ -42,6 +42,56 @@ void main() {
 
     expect(find.byType(OrientationMetierDetailPage), findsNothing);
     expect(decision, DecisionProposition.aime);
+  });
+
+  group("consultation", () {
+    Future<void> pumpConsultation(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(OrientationMetierDetailPage.consultationRoute(metier())),
+              child: const Text("ouvrir"),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text("ouvrir"));
+      await tester.pumpAndSettle();
+      await _laisserPasserLesDelaisA11y(tester);
+    }
+
+    testWidgets("la fiche est complète mais sans J'aime ni Je passe", (tester) async {
+      await pumpConsultation(tester);
+
+      expect(find.text("Boulanger / Boulangère"), findsOneWidget);
+      expect(find.text(Strings.orientationQuotidien), findsOneWidget);
+      expect(find.text(Strings.orientationJaime), findsNothing);
+      expect(find.text(Strings.orientationJePasse), findsNothing);
+    });
+
+    testWidgets("à 200 % sur un écran de 320 dp, toujours sans J'aime ni Je passe et sans débordement", (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpConsultation(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(Strings.orientationJaime), findsNothing);
+      expect(find.text(Strings.orientationJePasse), findsNothing);
+    });
+
+    testWidgets("le retour ferme la fiche", (tester) async {
+      await pumpConsultation(tester);
+
+      await tester.tap(find.text(Strings.back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrientationMetierDetailPage), findsNothing);
+    });
   });
 
   testWidgets("affiche toutes les sections quand la fiche a les données", (tester) async {

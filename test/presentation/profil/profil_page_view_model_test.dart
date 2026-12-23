@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/configuration/configuration_state.dart';
 import 'package:pass_emploi_app/features/details_jeune/details_jeune_state.dart';
 import 'package:pass_emploi_app/features/developer_option/activation/developer_options_action.dart';
 import 'package:pass_emploi_app/features/developer_option/activation/developer_options_state.dart';
 import 'package:pass_emploi_app/features/login/login_state.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_state.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
 import 'package:pass_emploi_app/models/user.dart';
@@ -11,6 +14,7 @@ import 'package:pass_emploi_app/presentation/profil/profil_page_view_model.dart'
 import 'package:pass_emploi_app/ui/strings.dart';
 
 import '../../doubles/fixtures.dart';
+import '../../doubles/orientation_fixtures.dart';
 import '../../doubles/spies.dart';
 import '../../dsl/app_state_dsl.dart';
 
@@ -67,10 +71,11 @@ void main() {
 
   test("create when developer options are not activated MUST NOT display them", () {
     // Given
-    final store = givenState() //
-        .loggedIn()
-        .copyWith(developerOptionsState: DeveloperOptionsNotInitializedState())
-        .store();
+    final store =
+        givenState() //
+            .loggedIn()
+            .copyWith(developerOptionsState: DeveloperOptionsNotInitializedState())
+            .store();
 
     // When
     final viewModel = ProfilPageViewModel.create(store);
@@ -81,10 +86,11 @@ void main() {
 
   test("create when developer options are activated should display them", () {
     // Given
-    final store = givenState() //
-        .loggedIn()
-        .copyWith(developerOptionsState: DeveloperOptionsActivatedState())
-        .store();
+    final store =
+        givenState() //
+            .loggedIn()
+            .copyWith(developerOptionsState: DeveloperOptionsActivatedState())
+            .store();
 
     // When
     final viewModel = ProfilPageViewModel.create(store);
@@ -95,9 +101,10 @@ void main() {
 
   test("create when user is from PE should display download CV card", () {
     // Given
-    final store = givenState() //
-        .loggedInPoleEmploiUser()
-        .store();
+    final store =
+        givenState() //
+            .loggedInPoleEmploiUser()
+            .store();
 
     // When
     final viewModel = ProfilPageViewModel.create(store);
@@ -184,9 +191,10 @@ void main() {
 
   test("create when user is from Milo should not display download CV card", () {
     // Given
-    final store = givenState() //
-        .loggedInMiloUser()
-        .store();
+    final store =
+        givenState() //
+            .loggedInMiloUser()
+            .store();
 
     // When
     final viewModel = ProfilPageViewModel.create(store);
@@ -268,5 +276,71 @@ void main() {
     expect(viewModel.domaineLabel, "Commerce");
     expect(viewModel.zoneLabel, "Lille · 30 km");
     expect(viewModel.objectifsCount, 2);
+  });
+
+  group("métiers favoris", () {
+    final boulanger = mockPropositionMetier(libelle: "Boulanger / Boulangère");
+    final soigneur = mockPropositionMetier(
+      id: "proposition-2",
+      ordre: 2,
+      codeRome: "A1501",
+      libelle: "Soigneur animalier / Soigneuse animalière",
+    );
+    final jardinier = mockPropositionMetier(
+      id: "proposition-3",
+      ordre: 3,
+      codeRome: "A1203",
+      libelle: "Jardinier paysagiste / Jardinière paysagiste",
+    );
+
+    test("la tuile est proposée à un jeune 1j1s comme à un invité", () {
+      for (final loginMode in [LoginMode.MILO, LoginMode.INVITE]) {
+        final store = givenState().loggedInUser(loginMode: loginMode).store();
+
+        expect(ProfilPageViewModel.create(store).withOrientationFavoris, isTrue, reason: loginMode.name);
+      }
+    });
+
+    test("la tuile n'est pas proposée en pass emploi", () {
+      final store = givenState()
+          .loggedInUser()
+          .copyWith(configurationState: ConfigurationState(configuration(brand: Brand.passEmploi)))
+          .store();
+
+      expect(ProfilPageViewModel.create(store).withOrientationFavoris, isFalse);
+    });
+
+    test("sous-titre d'un favori : son nom au masculin avec une majuscule", () {
+      final store = givenState().loggedInUser().withOrientationFavoris([boulanger]).store();
+
+      expect(ProfilPageViewModel.create(store).orientationFavorisSubtitle, "Boulanger");
+    });
+
+    test("sous-titre de trois favoris : noms au masculin, seul le premier avec une majuscule", () {
+      final store = givenState().loggedInUser().withOrientationFavoris([boulanger, soigneur, jardinier]).store();
+
+      expect(
+        ProfilPageViewModel.create(store).orientationFavorisSubtitle,
+        "Boulanger, soigneur animalier, jardinier paysagiste",
+      );
+    });
+
+    test("sans favori, pas de sous-titre", () {
+      final store = givenState().loggedInUser().withOrientationFavoris([]).store();
+
+      expect(ProfilPageViewModel.create(store).orientationFavorisSubtitle, isNull);
+    });
+
+    for (final state in [
+      OrientationFavorisNotInitializedState(),
+      OrientationFavorisLoadingState(),
+      OrientationFavorisFailureState(),
+    ]) {
+      test("avec ${state.runtimeType}, pas de sous-titre", () {
+        final store = givenState().loggedInUser().copyWith(orientationFavorisState: state).store();
+
+        expect(ProfilPageViewModel.create(store).orientationFavorisSubtitle, isNull);
+      });
+    }
   });
 }
