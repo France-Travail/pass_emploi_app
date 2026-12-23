@@ -3,7 +3,7 @@ import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model
 import 'package:pass_emploi_app/repositories/compteur_repository.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 
-/// Les 5 états de la maquette, selon les heures validées. 🙂 dès 1 h.
+/// Les 5 états de la maquette, selon les heures validées.
 enum PalierHeures {
   aucune(emoji: '😶', texte: Strings.compteurAucune, emojiDuMessage: '🚀'),
   debut(emoji: '🙂', texte: Strings.compteurDebut, emojiDuMessage: '💪'),
@@ -26,8 +26,8 @@ enum PalierHeures {
   /// Sur les heures affichées : 15,5 h validées s'affichent « 15h », le message est donc « Bravo 15h validées ! ».
   static PalierHeures pour(double heuresValidees) {
     final heures = heuresValidees.floor();
-    if (heures < 1) return aucune;
-    if (heures < 10) return debut;
+    if (heures < 5) return aucune;
+    if (heures < 12) return debut;
     if (heures < objectifHeures) return effort;
     if (heures == objectifHeures) return objectif;
     return depasse;
@@ -39,7 +39,7 @@ enum PalierHeures {
 }
 
 /// Démo : un appui sur la carte fait défiler ces heures (réalisées, validées), après celles du fichier de démo.
-const _heuresDeDemo = [(12.0, 10.0), (15.0, 15.0), (27.0, 25.0), (0.0, 0.0)];
+const _heuresDeDemo = [(14.0, 12.0), (15.0, 15.0), (27.0, 25.0), (0.0, 0.0)];
 
 class CompteurAnneauxViewModel {
   CompteurAnneauxViewModel({required String profil, required this.modeDemo, required (double, double) heures})

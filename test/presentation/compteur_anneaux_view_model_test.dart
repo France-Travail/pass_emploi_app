@@ -3,12 +3,13 @@ import 'package:pass_emploi_app/presentation/compteur_anneaux_view_model.dart';
 
 void main() {
   group("paliers de la maquette, selon les heures validées", () {
-    test("😶 à 0h, 🙂 de 1 à 9h, 😊 de 10 à 14h, 😃 à 15h, 🤩 au-delà", () {
+    test("😶 de 0 à 4h, 🙂 de 5 à 11h, 😊 de 12 à 14h, 😃 à 15h, 🤩 au-delà", () {
       expect(PalierHeures.pour(0), PalierHeures.aucune);
       expect(PalierHeures.pour(0.5), PalierHeures.aucune);
-      expect(PalierHeures.pour(1), PalierHeures.debut);
-      expect(PalierHeures.pour(9.5), PalierHeures.debut);
-      expect(PalierHeures.pour(10), PalierHeures.effort);
+      expect(PalierHeures.pour(4.99), PalierHeures.aucune);
+      expect(PalierHeures.pour(5), PalierHeures.debut);
+      expect(PalierHeures.pour(11.99), PalierHeures.debut);
+      expect(PalierHeures.pour(12), PalierHeures.effort);
       expect(PalierHeures.pour(14.9), PalierHeures.effort);
       expect(PalierHeures.pour(15), PalierHeures.objectif);
       expect(PalierHeures.pour(15.5), PalierHeures.objectif);
@@ -49,10 +50,10 @@ void main() {
     );
     vm.suivant();
     expect(vm.actualiser((11, 9)), isFalse);
-    expect(vm.heures, (12, 10));
+    expect(vm.heures, (14, 12));
     expect(
       vm.annonceDemo('Objectif 15h', '1 activité en cours de calcul'),
-      'Encore un petit effort, 12 heures réalisées, 10 heures validées, Objectif 15h, 1 activité en cours de calcul',
+      'Encore un petit effort, 14 heures réalisées, 12 heures validées, Objectif 15h, 1 activité en cours de calcul',
     );
     for (final attendu in [(15, 15), (27, 25), (0, 0), (11, 9)]) {
       vm.suivant();

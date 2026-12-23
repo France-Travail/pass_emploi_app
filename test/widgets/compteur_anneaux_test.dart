@@ -57,15 +57,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text("🙂"), findsOneWidget);
-      expect(find.text("💪"), findsOneWidget);
+      expect(find.text("😶"), findsOneWidget);
+      expect(find.text("🚀"), findsOneWidget);
       expect(find.text("10h"), findsOneWidget);
       expect(find.text("réalisées"), findsOneWidget);
       expect(find.text("1h"), findsOneWidget);
       expect(find.text("validée"), findsOneWidget);
       expect(find.text(_mention), findsOneWidget);
       // A11y 1.1 : les emojis ne sont pas lus.
-      expect(find.bySemanticsLabel("Bon début, continue"), findsOneWidget);
+      expect(find.bySemanticsLabel("Commence tes actions"), findsOneWidget);
       expect(find.bySemanticsLabel("10 heures réalisées"), findsOneWidget);
       expect(find.bySemanticsLabel("1 heure validée"), findsOneWidget);
     });
@@ -182,12 +182,12 @@ void main() {
       }
 
       await appuyer();
+      expect(find.text("14h"), findsOneWidget);
       expect(find.text("12h"), findsOneWidget);
-      expect(find.text("10h"), findsOneWidget);
       expect(find.text("😊"), findsOneWidget);
       expect(find.text("🌟"), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp("Encore un petit effort, 12 heures réalisées, 10 heures validées")),
+        find.bySemanticsLabel(RegExp("Encore un petit effort, 14 heures réalisées, 12 heures validées")),
         findsOneWidget,
       );
 
