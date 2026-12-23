@@ -7,6 +7,7 @@ import 'package:pass_emploi_app/pages/user_action/update/update_user_action_page
 import 'package:pass_emploi_app/presentation/user_action/user_action_bottom_sheet_view_model.dart';
 import 'package:pass_emploi_app/presentation/user_action/user_action_state_source.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/ui/app_icons.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/dsfr/dsfr_bottom_sheet.dart';
@@ -54,7 +55,7 @@ class UserActionDetailsBottomSheet extends StatelessWidget {
               const SizedBox(height: DsfrSpacings.s4w),
               DsfrButton(
                 label: Strings.duplicate,
-                icon: DsfrIcons.documentFileAddLine,
+                icon: AppIcons.content_copy_rounded,
                 variant: DsfrButtonVariant.primary,
                 size: DsfrComponentSize.md,
                 onPressed: () {
@@ -72,7 +73,7 @@ class UserActionDetailsBottomSheet extends StatelessWidget {
                 const SizedBox(height: DsfrSpacings.s2w),
                 DsfrButton(
                   label: Strings.userActionBottomSheetEdit,
-                  icon: DsfrIcons.designPencilLine,
+                  icon: DsfrIcons.designEditLine,
                   variant: DsfrButtonVariant.primary,
                   size: DsfrComponentSize.md,
                   onPressed: () {

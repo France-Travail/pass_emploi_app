@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pass_emploi_app/models/user_action.dart';
@@ -64,6 +65,8 @@ void main() {
 
         expect(tester.getSemantics(find.text('Gérer cette action')).headingLevel, 1);
         expect(find.text(Strings.duplicate), findsOneWidget);
+        expect(find.byIcon(Icons.content_copy_rounded), findsOneWidget);
+        expect(find.byIcon(DsfrIcons.designEditLine), qualified ? findsNothing : findsOneWidget);
         expect(
           find.text(Strings.userActionBottomSheetEdit),
           qualified ? findsNothing : findsOneWidget,
