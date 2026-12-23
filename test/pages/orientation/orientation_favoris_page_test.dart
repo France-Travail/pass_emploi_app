@@ -387,6 +387,21 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets("quand le dernier favori est retiré, le focus passe au titre de la page", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      when(() => repository.get(any())).thenAnswer((_) async => [boulanger]);
+      await pumpPage(tester);
+      final titre = focusedNodes().single;
+      accessibilityMessages.clear();
+
+      await retirerMetier(tester, "Boulanger / Boulangère");
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(focusedNodes(), [titre]);
+      semantics.dispose();
+    });
+
     testWidgets("un retrait refusé remet le métier à sa place, sans bandeau, avec un message d'erreur", (tester) async {
       when(() => repository.retirer(any(), any())).thenAnswer((_) async => false);
       await pumpPage(tester);

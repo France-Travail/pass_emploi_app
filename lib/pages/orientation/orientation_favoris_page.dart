@@ -82,7 +82,11 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
 
   void _focusNeighbour(List<OrientationMetierViewModel> before, List<OrientationMetierViewModel> after) {
     final removedIndex = before.indexWhere((metier) => after.every((other) => other.codeRome != metier.codeRome));
-    if (removedIndex == -1 || after.isEmpty) return;
+    if (removedIndex == -1) return;
+    if (after.isEmpty) {
+      _titleKey.requestFocusDelayed();
+      return;
+    }
     final neighbour = after[min(removedIndex, after.length - 1)];
     _tileKey(neighbour).requestFocusDelayed();
   }
