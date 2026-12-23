@@ -35,14 +35,20 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
         _requeueLastDecision(store);
         await _send(store);
       case OrientationExplorationExitAction():
+        final idExploration = before is OrientationExplorationSuccessState ? before.exploration.id : null;
         await _sendInProgress;
         await _send(store);
-        if (_pendingDecisions.isNotEmpty) {
-          _crashlytics.recordNonNetworkException(UnsentOrientationDecisionsException(_pendingDecisions.length));
-          _pendingDecisions.clear();
-        }
-        _lastDecision = null;
+        _abandonDecisionsOf(idExploration);
+        await _send(store);
     }
+  }
+
+  void _abandonDecisionsOf(String? idExploration) {
+    final countBefore = _pendingDecisions.length;
+    _pendingDecisions.removeWhere((decision) => decision.idExploration == idExploration);
+    final unsentCount = countBefore - _pendingDecisions.length;
+    if (unsentCount > 0) _crashlytics.recordNonNetworkException(UnsentOrientationDecisionsException(unsentCount));
+    if (_lastDecision?.idExploration == idExploration) _lastDecision = null;
   }
 
   Future<void> _create(Store<AppState> store, List<String> codesCentreInteret) async {

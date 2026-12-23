@@ -81,9 +81,13 @@ PropositionMetier mockPropositionMetierDetaillee({String id = "proposition-1", i
   );
 }
 
-OrientationExploration mockOrientationExploration({int nombrePropositions = 3, bool detaillee = false}) {
+OrientationExploration mockOrientationExploration({
+  String id = "exploration-1",
+  int nombrePropositions = 3,
+  bool detaillee = false,
+}) {
   return OrientationExploration(
-    id: "exploration-1",
+    id: id,
     propositions: [
       for (var ordre = 1; ordre <= nombrePropositions; ordre++)
         detaillee

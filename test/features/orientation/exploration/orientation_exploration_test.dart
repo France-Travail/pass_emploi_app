@@ -593,6 +593,72 @@ void main() {
       expect(crashlytics.recorded, isEmpty);
     });
 
+    group("quand une autre exploration est lancée pendant l'envoi de la sortie", () {
+      final retenus = [mockPropositionMetier(id: "proposition-1", ordre: 1)];
+
+      void givenSecondExplorationDecision(Future<DecisionResponse> Function() answer) {
+        when(
+          () => repository.decide(
+            any(),
+            idExploration: "exploration-2",
+            idProposition: "proposition-1",
+            decision: DecisionProposition.aime,
+          ),
+        ).thenAnswer((_) => answer());
+      }
+
+      Future<Store<AppState>> exitWhileDecisionIsStuck(Completer<DecisionDelivery> stuckDecision) async {
+        givenDecision("proposition-1", DecisionProposition.aime, () => stuckDecision.future);
+        final store = storeFrom(initial);
+        store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+        await flush();
+        store.dispatch(OrientationExplorationExitAction());
+        await flush();
+        store.dispatch(
+          OrientationExplorationSuccessAction(mockOrientationExploration(id: "exploration-2", nombrePropositions: 1)),
+        );
+        store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+        return store;
+      }
+
+      test("ses décisions sont envoyées et son résultat arrive", () async {
+        final stuckDecision = Completer<DecisionDelivery>();
+        givenSecondExplorationDecision(
+          () async => DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: retenus),
+        );
+        final store = await exitWhileDecisionIsStuck(stuckDecision);
+
+        stuckDecision.complete(DecisionDelivery.toRetry);
+        await flush();
+
+        expect(explorationOf(store).exploration.id, "exploration-2");
+        expect(explorationOf(store).metiersRetenus, retenus);
+        expect(explorationOf(store).resultatEnEchec, isFalse);
+        expect(crashlytics.recorded.single, isA<UnsentOrientationDecisionsException>());
+      });
+
+      test("sa dernière décision peut être renvoyée après un échec", () async {
+        final stuckDecision = Completer<DecisionDelivery>();
+        var attempts = 0;
+        givenSecondExplorationDecision(() async {
+          attempts++;
+          return attempts == 1
+              ? const DecisionResponse(delivery: DecisionDelivery.toRetry)
+              : DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: retenus);
+        });
+        final store = await exitWhileDecisionIsStuck(stuckDecision);
+        stuckDecision.complete(DecisionDelivery.toRetry);
+        await flush();
+        expect(explorationOf(store).resultatEnEchec, isTrue);
+
+        store.dispatch(OrientationExplorationResendAction());
+        await flush();
+
+        expect(explorationOf(store).metiersRetenus, retenus);
+        expect(explorationOf(store).resultatEnEchec, isFalse);
+      });
+    });
+
     test("après une reprise de compte invité, les décisions en attente ne sont plus envoyées", () async {
       givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
       final store = storeFrom(initial);
