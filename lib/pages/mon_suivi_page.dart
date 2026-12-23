@@ -549,11 +549,10 @@ class _FilledDayItem extends StatelessWidget {
 }
 
 class _EmptyDayItem extends StatefulWidget {
-  final MonSuiviDay day;
-  final String text;
+  final EmptyDayMonSuiviItem item;
   final MonSuiviCtaType ctaType;
 
-  const _EmptyDayItem(this.day, this.text, this.ctaType);
+  const _EmptyDayItem(this.item, this.ctaType);
 
   @override
   State<_EmptyDayItem> createState() => _EmptyDayItemState();
@@ -591,11 +590,11 @@ class _EmptyDayItemState extends State<_EmptyDayItem> {
         borderColor: _borderColor,
         backgroundColor: DsfrColorDecisions.backgroundContrastGrey(context),
         child: _DayRow(
-          day: widget.day,
+          day: widget.item.day,
           crossAxisAlignment: CrossAxisAlignment.center,
           child: Text(
-            widget.text,
-            semanticsLabel: "${widget.text}. ${widget.ctaType.label}",
+            widget.item.text,
+            semanticsLabel: widget.item.semanticsLabel(widget.ctaType),
             style: DsfrTextStyle.bodySm(color: _textColor),
           ),
         ),
@@ -943,7 +942,7 @@ extension on MonSuiviItem {
         item.interval,
         item.boldTitle,
       ),
-      final EmptyDayMonSuiviItem item => _EmptyDayItem(item.day, item.text, ctaType),
+      final EmptyDayMonSuiviItem item => _EmptyDayItem(item, ctaType),
       final FilledDayMonSuiviItem item => _FilledDayItem(
         item.day,
         item.entries,
@@ -1107,8 +1106,6 @@ class _CreateDemarcheButtonState extends State<CreateDemarcheButton> with Single
 }
 
 extension on MonSuiviCtaType {
-  String get label => this == MonSuiviCtaType.createAction ? Strings.addAnAction : Strings.addADemarche;
-
   void openForm(BuildContext context) {
     switch (this) {
       case MonSuiviCtaType.createDemarche:

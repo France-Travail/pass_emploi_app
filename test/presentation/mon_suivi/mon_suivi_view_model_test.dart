@@ -6,6 +6,7 @@ import 'package:pass_emploi_app/features/user_action/create/pending/user_action_
 import 'package:pass_emploi_app/models/date/interval.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/mon_suivi/mon_suivi_view_model.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
 
 import '../../doubles/fixtures.dart';
 import '../../doubles/spies.dart';
@@ -68,10 +69,11 @@ void main() {
       test('without data on period', () {
         withClock(Clock.fixed(dimanche14Janvier), () {
           // Given
-          final store = givenState() //
-              .loggedInMiloUser()
-              .monSuivi(interval: Interval(lundi1Janvier, dimanche7Janvier))
-              .store();
+          final store =
+              givenState() //
+                  .loggedInMiloUser()
+                  .monSuivi(interval: Interval(lundi1Janvier, dimanche7Janvier))
+                  .store();
 
           // When
           final viewModel = MonSuiviViewModel.create(store);
@@ -93,17 +95,18 @@ void main() {
       test('with data on period', () {
         withClock(Clock.fixed(DateTime(2022)), () {
           // Given
-          final store = givenState() //
-              .loggedInMiloUser()
-              .monSuivi(
-                interval: Interval(lundi1Janvier, dimanche7Janvier),
-                monSuivi: mockMonSuivi(
-                  actions: [mockUserAction(id: 'actionId', dateEcheance: lundi1Janvier)],
-                  rendezvous: [mockRendezvous(id: 'rendezvousId', date: dimanche7Janvier)],
-                  sessionsMilo: [mockSessionMilo(id: 'sessionMiloId', dateDeDebut: dimanche7Janvier)],
-                ),
-              )
-              .store();
+          final store =
+              givenState() //
+                  .loggedInMiloUser()
+                  .monSuivi(
+                    interval: Interval(lundi1Janvier, dimanche7Janvier),
+                    monSuivi: mockMonSuivi(
+                      actions: [mockUserAction(id: 'actionId', dateEcheance: lundi1Janvier)],
+                      rendezvous: [mockRendezvous(id: 'rendezvousId', date: dimanche7Janvier)],
+                      sessionsMilo: [mockSessionMilo(id: 'sessionMiloId', dateDeDebut: dimanche7Janvier)],
+                    ),
+                  )
+                  .store();
 
           // When
           final viewModel = MonSuiviViewModel.create(store);
@@ -129,10 +132,11 @@ void main() {
 
       test('when error on session milo occurred on period should display warning', () {
         // Given
-        final store = givenState() //
-            .loggedInMiloUser()
-            .monSuivi(monSuivi: mockMonSuivi(errorOnSessionMiloRetrieval: true))
-            .store();
+        final store =
+            givenState() //
+                .loggedInMiloUser()
+                .monSuivi(monSuivi: mockMonSuivi(errorOnSessionMiloRetrieval: true))
+                .store();
 
         // When
         final viewModel = MonSuiviViewModel.create(store);
@@ -146,10 +150,11 @@ void main() {
       test('without data on period', () {
         withClock(Clock.fixed(dimanche14Janvier), () {
           // Given
-          final store = givenState() //
-              .loggedInPoleEmploiUser()
-              .monSuivi(interval: Interval(lundi1Janvier, dimanche7Janvier))
-              .store();
+          final store =
+              givenState() //
+                  .loggedInPoleEmploiUser()
+                  .monSuivi(interval: Interval(lundi1Janvier, dimanche7Janvier))
+                  .store();
 
           // When
           final viewModel = MonSuiviViewModel.create(store);
@@ -171,19 +176,20 @@ void main() {
       test('with data on period', () {
         withClock(Clock.fixed(DateTime(2022)), () {
           // Given
-          final store = givenState() //
-              .loggedInPoleEmploiUser()
-              .monSuivi(
-                interval: Interval(lundi1Janvier, dimanche7Janvier),
-                monSuivi: mockMonSuivi(
-                  demarches: [
-                    mockDemarche(id: 'demarcheId', endDate: lundi1Janvier),
-                    mockDemarche(id: 'demarche without end date > should be filtered'),
-                  ],
-                  rendezvous: [mockRendezvous(id: 'rendezvousId', date: dimanche7Janvier)],
-                ),
-              )
-              .store();
+          final store =
+              givenState() //
+                  .loggedInPoleEmploiUser()
+                  .monSuivi(
+                    interval: Interval(lundi1Janvier, dimanche7Janvier),
+                    monSuivi: mockMonSuivi(
+                      demarches: [
+                        mockDemarche(id: 'demarcheId', endDate: lundi1Janvier),
+                        mockDemarche(id: 'demarche without end date > should be filtered'),
+                      ],
+                      rendezvous: [mockRendezvous(id: 'rendezvousId', date: dimanche7Janvier)],
+                    ),
+                  )
+                  .store();
 
           // When
           final viewModel = MonSuiviViewModel.create(store);
@@ -208,10 +214,11 @@ void main() {
 
       test('when error on Pôle emploi data occurred on period should display warning', () {
         // Given
-        final store = givenState() //
-            .loggedInPoleEmploiUser()
-            .monSuivi(monSuivi: mockMonSuivi(dateDerniereMiseAJourPoleEmploi: DateTime.now()))
-            .store();
+        final store =
+            givenState() //
+                .loggedInPoleEmploiUser()
+                .monSuivi(monSuivi: mockMonSuivi(dateDerniereMiseAJourPoleEmploi: DateTime.now()))
+                .store();
 
         // When
         final viewModel = MonSuiviViewModel.create(store);
@@ -250,7 +257,9 @@ void main() {
         final store = givenState()
             .monSuivi(
               interval: Interval(before, after),
-              monSuivi: mockMonSuivi(actions: [mockUserAction(id: 'actionId', dateEcheance: after)]),
+              monSuivi: mockMonSuivi(
+                actions: [mockUserAction(id: 'actionId', dateEcheance: after)],
+              ),
             )
             .store();
 
@@ -301,27 +310,38 @@ void main() {
   });
 
   group('ctaType', () {
-    test('for Milo users', () {
-      // Given
-      final store = givenState().loggedInMiloUser().monSuivi().store();
+    for (final (profile, state, type, label, pastText) in [
+      (
+        'Milo',
+        givenState().loggedInMiloUser(),
+        MonSuiviCtaType.createAction,
+        Strings.addAnAction,
+        'Aucun événement ni action',
+      ),
+      (
+        'France Travail',
+        givenState().loggedInPoleEmploiUser(),
+        MonSuiviCtaType.createDemarche,
+        Strings.addADemarche,
+        'Aucun rendez-vous ni démarche',
+      ),
+    ]) {
+      test('$profile - le bouton et les jours vides annoncent la même création', () {
+        withClock(Clock.fixed(DateTime(2024, 1, 2, 18)), () {
+          final interval = Interval(DateTime(2024, 1, 1), DateTime(2024, 1, 3));
+          final viewModel = MonSuiviViewModel.create(state.monSuivi(interval: interval).store());
 
-      // When
-      final viewModel = MonSuiviViewModel.create(store);
-
-      // Then
-      expect(viewModel.ctaType, MonSuiviCtaType.createAction);
-    });
-
-    test('for Pôle emploi users', () {
-      // Given
-      final store = givenState().loggedInPoleEmploiUser().monSuivi().store();
-
-      // When
-      final viewModel = MonSuiviViewModel.create(store);
-
-      // Then
-      expect(viewModel.ctaType, MonSuiviCtaType.createDemarche);
-    });
+          expect(viewModel.ctaType, type);
+          expect(viewModel.ctaType.label, label);
+          final days = viewModel.items.whereType<EmptyDayMonSuiviItem>();
+          expect(days.map((day) => day.semanticsLabel(viewModel.ctaType)), [
+            '$pastText. $label',
+            'Rien de prévu. $label',
+            'Rien de prévu. $label',
+          ]);
+        });
+      });
+    }
   });
 
   test('pendingActionCreations', () {

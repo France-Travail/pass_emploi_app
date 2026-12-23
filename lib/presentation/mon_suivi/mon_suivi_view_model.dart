@@ -10,7 +10,15 @@ import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/date_extensions.dart';
 import 'package:redux/redux.dart';
 
-enum MonSuiviCtaType { createAction, createDemarche }
+enum MonSuiviCtaType {
+  createAction,
+  createDemarche;
+
+  String get label => switch (this) {
+    createAction => Strings.addAnAction,
+    createDemarche => Strings.addADemarche,
+  };
+}
 
 class MonSuiviViewModel extends Equatable {
   final DisplayState displayState;
@@ -72,17 +80,17 @@ class MonSuiviViewModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        displayState,
-        items,
-        indexOfTodayItem,
-        withCreateButton,
-        ctaType,
-        withWarningOnWrongSessionMiloRetrieval,
-        withWarningOnWrongPoleEmploiDataRetrieval,
-        pendingActionCreations,
-        withPagination,
-        withComptageDesHeures,
-      ];
+    displayState,
+    items,
+    indexOfTodayItem,
+    withCreateButton,
+    ctaType,
+    withWarningOnWrongSessionMiloRetrieval,
+    withWarningOnWrongPoleEmploiDataRetrieval,
+    pendingActionCreations,
+    withPagination,
+    withComptageDesHeures,
+  ];
 }
 
 DisplayState _displayState(MonSuiviState state) {
@@ -227,6 +235,8 @@ class EmptyDayMonSuiviItem extends DayMonSuiviItem {
 
   EmptyDayMonSuiviItem(super.day, this.text, [super.isToday = false]);
 
+  String semanticsLabel(MonSuiviCtaType ctaType) => "$text. ${ctaType.label}";
+
   @override
   List<Object?> get props => [day, text, isToday];
 }
@@ -239,10 +249,10 @@ class MonSuiviDay extends Equatable {
   MonSuiviDay(this.name, this.number, this.month);
 
   factory MonSuiviDay.fromDateTime(DateTime dateTime) => MonSuiviDay(
-        dateTime.toDayName(),
-        dateTime.day.toString(),
-        dateTime.toAbbreviatedMonth(),
-      );
+    dateTime.toDayName(),
+    dateTime.day.toString(),
+    dateTime.toAbbreviatedMonth(),
+  );
 
   @override
   List<Object?> get props => [name, number];
