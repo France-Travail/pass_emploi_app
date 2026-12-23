@@ -55,6 +55,11 @@ String? getDemoPostFileName(String url) {
   return null;
 }
 
+String? getDemoPutFileName(String url) {
+  if (RegExp(r'/orientation/explorations/[^/]+/propositions/[^/]+$').hasMatch(url)) return 'orientation_resultat';
+  return null;
+}
+
 bool _queryIntervalContainsNow(String query) {
   try {
     final interval = Interval(

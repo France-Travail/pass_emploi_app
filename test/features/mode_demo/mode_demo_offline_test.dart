@@ -80,6 +80,19 @@ void main() {
       expect(reseau.appels, isEmpty);
     });
 
+    test("une décision d'orientation reçoit le résultat de la démo", () async {
+      final dio = client(demo: true);
+
+      final decision = await dio.put(
+        "/jeunes/SEVP/orientation/explorations/demo-exploration/propositions/demo-proposition-1",
+        data: {"decision": "AIME"},
+      );
+
+      final metiers = (decision.data as Map<String, dynamic>)["resultat"]["metiers"] as List<dynamic>;
+      expect(metiers.map((metier) => metier["codeRome"]), ["D1102", "G1602", "D1104"]);
+      expect(reseau.appels, isEmpty);
+    });
+
     test("les métiers favoris viennent de la démo, pas des favoris d'offres, et leur retrait réussit", () async {
       final dio = client(demo: true);
 

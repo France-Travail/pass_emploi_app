@@ -318,6 +318,21 @@ void main() {
       expect(explorationOf(store).resultatEnEchec, isFalse);
     });
 
+    test("un résultat renvoyé à une décision intermédiaire (démo) n'est pas affiché avant la fin", () async {
+      givenDecisionResponse(
+        "proposition-1",
+        DecisionProposition.aime,
+        () async => DecisionResponse(delivery: DecisionDelivery.sent, metiersRetenus: retenus),
+      );
+      final store = storeFrom(initialOfThree());
+
+      store.dispatch(OrientationExplorationDecisionAction("proposition-1", DecisionProposition.aime));
+      await flush();
+
+      expect(explorationOf(store).metiersRetenus, isNull);
+      expect(dispatched.whereType<OrientationExplorationResultatAction>(), isEmpty);
+    });
+
     test("une décision intermédiaire en échec n'affiche aucun échec", () async {
       givenDecision("proposition-1", DecisionProposition.aime, () async => DecisionDelivery.toRetry);
       final store = storeFrom(initialOfThree());
