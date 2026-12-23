@@ -108,7 +108,7 @@ class RendezvousDetailsViewModel extends Equatable {
     required String rdvId,
     required Platform platform,
   }) {
-    final rdv = _getRendezvous(store, source, rdvId);
+    final rdv = store.getRendezvousIfLoaded(source, rdvId);
     final dateDerniereMiseAJour = _getDateDerniereMiseAJour(store, source);
     if (rdv == null) {
       return RendezvousDetailsViewModel._createBlankRendezvous(
@@ -118,9 +118,7 @@ class RendezvousDetailsViewModel extends Equatable {
       );
     }
     final address = _address(rdv);
-    final comment = (rdv.comment != null && rdv.comment!.trim().isNotEmpty)
-        ? rdv.comment
-        : null;
+    final comment = (rdv.comment != null && rdv.comment!.trim().isNotEmpty) ? rdv.comment : null;
     final isConseillerPresent = rdv.withConseiller ?? false;
     final isInscrit = rdv.estInscrit ?? false;
     return RendezvousDetailsViewModel(
@@ -134,9 +132,7 @@ class RendezvousDetailsViewModel extends Equatable {
       modality: _modality(rdv),
       conseiller: _conseiller(rdv),
       createur: _createur(source, rdv),
-      conseillerPresenceLabel: isConseillerPresent
-          ? Strings.conseillerIsPresent
-          : Strings.conseillerIsNotPresent,
+      conseillerPresenceLabel: isConseillerPresent ? Strings.conseillerIsPresent : Strings.conseillerIsNotPresent,
       isConseillerPresent: isConseillerPresent,
       isInscrit: isInscrit,
       isComplet: _isComplet(rdv, isInscrit),
@@ -160,9 +156,7 @@ class RendezvousDetailsViewModel extends Equatable {
       organism: _shouldHidePresentielInformation(rdv) ? null : rdv.organism,
       address: address,
       phone: rdv.phone != null ? Strings.phone(rdv.phone!) : null,
-      addressRedirectUri: address != null
-          ? UriHandler().mapsUri(address, platform)
-          : null,
+      addressRedirectUri: address != null ? UriHandler().mapsUri(address, platform) : null,
       theme: rdv.theme,
       description: _descriptionFromSource(source, rdv),
       nombreDePlacesRestantes: _nombreDePlacesRestantes(rdv),
@@ -251,11 +245,8 @@ DateTime? _getDateDerniereMiseAJour(
   Store<AppState> store,
   RendezvousStateSource source,
 ) {
-  if (source == RendezvousStateSource.monSuivi &&
-      store.state.monSuiviState is MonSuiviSuccessState) {
-    return (store.state.monSuiviState as MonSuiviSuccessState)
-        .monSuivi
-        .dateDerniereMiseAJourPoleEmploi;
+  if (source == RendezvousStateSource.monSuivi && store.state.monSuiviState is MonSuiviSuccessState) {
+    return (store.state.monSuiviState as MonSuiviSuccessState).monSuivi.dateDerniereMiseAJourPoleEmploi;
   }
   return null;
 }
@@ -268,16 +259,6 @@ String? _withDateDerniereMiseAJour(DateTime? dateDerniereMiseAJour) {
 }
 
 enum VisioButtonState { ACTIVE, INACTIVE, HIDDEN }
-
-Rendezvous? _getRendezvous(
-  Store<AppState> store,
-  RendezvousStateSource source,
-  String rdvId,
-) {
-  return _shouldGetRendezvous(source, store)
-      ? store.getRendezvous(source, rdvId)
-      : null;
-}
 
 String? _nombreDePlacesRestantes(Rendezvous rdv) {
   if (rdv.nombreDePlacesRestantes == null || rdv.nombreDePlacesRestantes == 0) {
@@ -293,28 +274,15 @@ String? _dateLimiteAnnulation(Rendezvous rdv) {
   return "${Strings.dateLimiteAnnulation} : ${rdv.dateMaxDesinscription!.toDayWithFullMonth()}";
 }
 
-bool _shouldGetRendezvous(RendezvousStateSource source, Store<AppState> store) {
-  return switch (source) {
-    RendezvousStateSource.noSource =>
-      store.state.rendezvousDetailsState is RendezvousDetailsSuccessState,
-    RendezvousStateSource.sessionMiloDetails =>
-      store.state.sessionMiloDetailsState is SessionMiloDetailsSuccessState,
-    _ => true,
-  };
-}
-
 String _navbarTitle(RendezvousStateSource source, Rendezvous rendezvous) {
   if (!source.isFromEvenements && !source.isFromEvenementMiloDetails) {
     return Strings.myRendezVous;
   }
-  return rendezvous.estInscrit == true
-      ? Strings.myRendezVous
-      : Strings.eventTitle;
+  return rendezvous.estInscrit == true ? Strings.myRendezVous : Strings.eventTitle;
 }
 
 bool _shouldHidePresentielInformation(Rendezvous rdv) {
-  return rdv.isInVisio ||
-      rdv.modalityType() == RendezvousModalityType.TELEPHONE;
+  return rdv.isInVisio || rdv.modalityType() == RendezvousModalityType.TELEPHONE;
 }
 
 bool _shouldDisplayConseillerPresence(Rendezvous rdv) {
@@ -329,9 +297,7 @@ String? _address(Rendezvous rdv) {
 }
 
 String _takeTypeLabelOrPrecision(Rendezvous rdv) {
-  return (rdv.type.code == RendezvousTypeCode.AUTRE && rdv.precision != null)
-      ? rdv.precision!
-      : rdv.type.label;
+  return (rdv.type.code == RendezvousTypeCode.AUTRE && rdv.precision != null) ? rdv.precision! : rdv.type.label;
 }
 
 String _hours(Rendezvous rdv) {
@@ -385,9 +351,7 @@ String? _createur(RendezvousStateSource source, Rendezvous rdv) {
   if (source.isFromEvenements) return null;
   if (rdv.source.isMilo) return null;
   final createur = rdv.createur;
-  return createur != null
-      ? Strings.rendezvousCreateur('${createur.firstName} ${createur.lastName}')
-      : null;
+  return createur != null ? Strings.rendezvousCreateur('${createur.firstName} ${createur.lastName}') : null;
 }
 
 bool _isComplet(Rendezvous rdv, bool isInscrit) {
@@ -395,11 +359,7 @@ bool _isComplet(Rendezvous rdv, bool isInscrit) {
 }
 
 bool _withModalityPart(Rendezvous rdv) {
-  return rdv.modality != null ||
-      rdv.address != null ||
-      rdv.organism != null ||
-      rdv.phone != null ||
-      rdv.isInVisio;
+  return rdv.modality != null || rdv.address != null || rdv.organism != null || rdv.phone != null || rdv.isInVisio;
 }
 
 VisioButtonState _visioButtonState(Rendezvous rdv) {
@@ -455,8 +415,7 @@ bool _estCeQueMaPresenceEstRequise(
   Rendezvous rdv,
 ) {
   if (rdv.dateMaxDesinscription != null) return false;
-  return (!source.isFromEvenements && !source.isFromEvenementMiloDetails) ||
-      rdv.estInscrit == true;
+  return (!source.isFromEvenements && !source.isFromEvenementMiloDetails) || rdv.estInscrit == true;
 }
 
 RendezvousCtaVm? _shareToConseillerButton(
@@ -529,8 +488,7 @@ sealed class RendezvousCtaVm extends Equatable {
 }
 
 class RendezVousAutoInscription extends RendezvousCtaVm {
-  RendezVousAutoInscription({required super.onPressed})
-    : super(label: Strings.autoInscriptionCta);
+  RendezVousAutoInscription({required super.onPressed}) : super(label: Strings.autoInscriptionCta);
 }
 
 class RendezVousShareToConseillerDemandeInscription extends RendezvousCtaVm {
@@ -546,6 +504,5 @@ class RendezVousShareToConseiller extends RendezvousCtaVm {
 }
 
 class RendezVousAnnulerInscription extends RendezvousCtaVm {
-  RendezVousAnnulerInscription({required super.onPressed})
-    : super(label: Strings.annulerInscription);
+  RendezVousAnnulerInscription({required super.onPressed}) : super(label: Strings.annulerInscription);
 }

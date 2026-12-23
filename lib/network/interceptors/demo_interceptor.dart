@@ -58,7 +58,9 @@ class DemoInterceptor extends PassEmploiBaseInterceptor {
     Log.i("Intercepting demo request for ${options.uri.path}.");
     final demoFileName = getDemoFileName(options.uri.path, options.uri.query);
     if (options.method == "GET") {
-      handler.resolve(Response(requestOptions: options, data: await _readFile(demoFileName!), statusCode: 200));
+      final data = await _readFile(demoFileName!);
+      if (demoFileName == 'session_milo_details') data['id'] = options.uri.pathSegments.last;
+      handler.resolve(Response(requestOptions: options, data: data, statusCode: 200));
     } else {
       handler.resolve(Response(requestOptions: options, statusCode: 201));
     }

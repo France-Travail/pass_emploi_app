@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pass_emploi_app/features/auto_desinscription/auto_desinscription_actions.dart';
 import 'package:pass_emploi_app/features/auto_desinscription/auto_desinscription_state.dart';
-import 'package:pass_emploi_app/features/rendezvous/details/rendezvous_details_state.dart';
-import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_state.dart';
 import 'package:pass_emploi_app/models/rendezvous.dart';
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_state_source.dart';
 import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_store_extension.dart';
@@ -29,7 +27,7 @@ class AutoDesinscriptionViewModel extends Equatable {
     required RendezvousStateSource source,
     required String rdvId,
   }) {
-    final rdv = _getRendezvous(store, source, rdvId);
+    final rdv = store.getRendezvousIfLoaded(source, rdvId);
     if (rdv == null) return AutoDesinscriptionViewModel.empty();
 
     return AutoDesinscriptionViewModel(
@@ -74,18 +72,6 @@ AutoDesinscriptionDisplayState _displayState(Store<AppState> store) {
     AutoDesinscriptionLoadingState() => AutoDesinscriptionDisplayState.loading,
     AutoDesinscriptionFailureState() => AutoDesinscriptionDisplayState.failure,
     AutoDesinscriptionSuccessState() => AutoDesinscriptionDisplayState.success,
-  };
-}
-
-Rendezvous? _getRendezvous(Store<AppState> store, RendezvousStateSource source, String rdvId) {
-  return _shouldGetRendezvous(source, store) ? store.getRendezvous(source, rdvId) : null;
-}
-
-bool _shouldGetRendezvous(RendezvousStateSource source, Store<AppState> store) {
-  return switch (source) {
-    RendezvousStateSource.noSource => store.state.rendezvousDetailsState is RendezvousDetailsSuccessState,
-    RendezvousStateSource.sessionMiloDetails => store.state.sessionMiloDetailsState is SessionMiloDetailsSuccessState,
-    _ => true,
   };
 }
 

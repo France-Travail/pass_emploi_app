@@ -683,6 +683,17 @@ void main() {
         expect(viewModel.withModalityPart, isFalse);
       });
 
+      test('waits for the requested session instead of displaying the previously loaded one', () {
+        final store = givenState().loggedIn().withSuccessSessionMiloDetails().store();
+        final viewModel = RendezvousDetailsViewModel.create(
+          store: store,
+          source: RendezvousStateSource.sessionMiloDetails,
+          rdvId: 'other',
+          platform: Platform.IOS,
+        );
+        expect(viewModel.displayState, DisplayState.LOADING);
+      });
+
       test('display session leader when source is session milo details', () {
         // Given
         final store = givenState().loggedIn().withSuccessSessionMiloDetails().store();

@@ -12,6 +12,10 @@ import 'package:redux/redux.dart';
 
 extension RendezvousStoreExtension on Store<AppState> {
   Rendezvous getRendezvous(RendezvousStateSource source, String rdvId) {
+    return getRendezvousIfLoaded(source, rdvId) ?? (throw Exception('No rendezvous matching id $rdvId'));
+  }
+
+  Rendezvous? getRendezvousIfLoaded(RendezvousStateSource source, String rdvId) {
     return switch (source) {
       RendezvousStateSource.accueilProchainRendezvous => _getRendezvousFromAccueilProchainRendezvousState(rdvId),
       RendezvousStateSource.accueilProchaineSession => _getRendezvousFromAccueilProchaineSessionState(rdvId),
@@ -22,14 +26,16 @@ extension RendezvousStoreExtension on Store<AppState> {
       RendezvousStateSource.eventListAnimationsCollectives => _getRendezvousFromEventListState(rdvId),
       RendezvousStateSource.noSource => _getRendezvousFromDetailsState(),
       RendezvousStateSource.eventListSessionsMilo => _getRendezvousFromSessionMiloListState(rdvId),
-      RendezvousStateSource.sessionMiloDetails => _getRendezvousFromSessionMiloDetailsState(rdvId),
+      RendezvousStateSource.sessionMiloDetails => _sessionMiloDetailsFor(rdvId),
     };
   }
 
   Rendezvous _getRendezvousFromEventListState(String eventId) {
     final state = this.state.eventListState;
     if (state is! EventListSuccessState) throw Exception('Invalid state.');
-    final Rendezvous? rendezvous = state.animationsCollectives.firstWhereOrNull((e) => e.id == eventId);
+    final Rendezvous? rendezvous = state.animationsCollectives.firstWhereOrNull(
+      (e) => e.id == eventId,
+    );
     if (rendezvous == null) throw Exception('No Rendezvous matching id $eventId');
     return rendezvous;
   }
@@ -37,16 +43,17 @@ extension RendezvousStoreExtension on Store<AppState> {
   Rendezvous _getRendezvousFromSessionMiloListState(String sessionId) {
     final state = this.state.eventListState;
     if (state is! EventListSuccessState) throw Exception('Invalid state.');
-    final SessionMilo? sessionMilo = state.sessionsMilos.firstWhereOrNull((e) => e.id == sessionId);
+    final SessionMilo? sessionMilo = state.sessionsMilos.firstWhereOrNull(
+      (e) => e.id == sessionId,
+    );
     if (sessionMilo == null) throw Exception('No session matching id $sessionId');
     return sessionMilo.toRendezVous;
   }
 
-  Rendezvous _getRendezvousFromSessionMiloDetailsState(String sessionId) {
+  Rendezvous? _sessionMiloDetailsFor(String sessionId) {
     final state = this.state.sessionMiloDetailsState;
-    if (state is! SessionMiloDetailsSuccessState) throw Exception('Invalid state.');
-    final sessionMilo = state.details;
-    return sessionMilo.toRendezVous;
+    if (state is! SessionMiloDetailsSuccessState || state.details.id != sessionId) return null;
+    return state.details.toRendezVous;
   }
 
   Rendezvous _getRendezvousFromMonSuiviState(String rdvId) {
@@ -89,7 +96,9 @@ extension RendezvousStoreExtension on Store<AppState> {
     return rendezvous;
   }
 
-  Rendezvous _getRendezvousFromAccueilSessionsMiloAVenirState(String sessionId) {
+  Rendezvous _getRendezvousFromAccueilSessionsMiloAVenirState(
+    String sessionId,
+  ) {
     final state = this.state.accueilState;
     if (state is! AccueilSuccessState) throw Exception('Invalid state.');
     final session = state.accueil.sessionsMiloAVenir?.where((e) => e.id == sessionId).firstOrNull;
@@ -97,9 +106,9 @@ extension RendezvousStoreExtension on Store<AppState> {
     return session.toRendezVous;
   }
 
-  Rendezvous _getRendezvousFromDetailsState() {
+  Rendezvous? _getRendezvousFromDetailsState() {
     final state = this.state.rendezvousDetailsState;
-    if (state is! RendezvousDetailsSuccessState) throw Exception('Invalid state.');
+    if (state is! RendezvousDetailsSuccessState) return null;
     return state.rendezvous;
   }
 }

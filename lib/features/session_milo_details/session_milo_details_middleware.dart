@@ -11,16 +11,23 @@ class SessionMiloDetailsMiddleware extends MiddlewareClass<AppState> {
   @override
   void call(Store<AppState> store, action, NextDispatcher next) async {
     next(action);
+    if (action is! SessionMiloDetailsRequestAction) return;
     final userId = store.state.userId();
     if (userId == null) return;
-    if (action is SessionMiloDetailsRequestAction) {
-      store.dispatch(SessionMiloDetailsLoadingAction());
-      final result = await _repository.getDetails(userId: userId, sessionId: action.sessionId);
-      if (result != null) {
-        store.dispatch(SessionMiloDetailsSuccessAction(result));
-      } else {
-        store.dispatch(SessionMiloDetailsFailureAction());
-      }
+
+    final session = store.state.loginState;
+    store.dispatch(SessionMiloDetailsLoadingAction());
+    final loading = store.state.sessionMiloDetailsState;
+    final result = await _repository.getDetails(
+      userId: userId,
+      sessionId: action.sessionId,
+    );
+    if (!identical(session, store.state.loginState) || !identical(loading, store.state.sessionMiloDetailsState)) return;
+
+    if (result != null && result.id == action.sessionId) {
+      store.dispatch(SessionMiloDetailsSuccessAction(result));
+    } else {
+      store.dispatch(SessionMiloDetailsFailureAction());
     }
   }
 }

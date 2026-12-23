@@ -14,6 +14,7 @@ import 'package:pass_emploi_app/presentation/onboarding_questionnaire/onboarding
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/widgets/text_form_fields/metier_autocomplete.dart';
+import 'package:pass_emploi_app/repositories/session_milo_repository.dart';
 import 'package:redux/redux.dart';
 
 void main() {
@@ -30,6 +31,15 @@ void main() {
   }
 
   group("en mode démo, rien ne part sur le réseau", () {
+    test("la fiche MiLo conserve l’identifiant de la session choisie dans l’agenda", () async {
+      final repository = SessionMiloRepository(client(demo: true));
+      for (final id in ['id-cv-2023', 'autre-session']) {
+        final details = await repository.getDetails(userId: 'demo', sessionId: id);
+        expect(details?.id, id);
+      }
+      expect(reseau.appels, isEmpty);
+    });
+
     test("toute recherche de ville ne propose que la ville de la démo", () async {
       final reponse = await client(demo: true).get("/referentiels/communes-et-departements?recherche=Marseille");
 
