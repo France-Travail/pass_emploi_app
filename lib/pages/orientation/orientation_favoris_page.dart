@@ -36,6 +36,7 @@ class OrientationFavorisPage extends StatefulWidget {
 
 class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
   final Map<String, GlobalKey> _tileKeys = {};
+  final GlobalKey _titleKey = GlobalKey();
   DisplayState? _lastDisplayState;
 
   @override
@@ -63,9 +64,13 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
   void _announceDisplayState(DisplayState displayState) {
     final previous = _lastDisplayState;
     _lastDisplayState = displayState;
-    if (previous != null && previous != displayState && displayState == DisplayState.FAILURE) {
-      A11yUtils.announce(Strings.miscellaneousErrorRetry);
-    }
+    if (previous == null || previous == displayState) return;
+    final message = switch (displayState) {
+      DisplayState.FAILURE => Strings.miscellaneousErrorRetry,
+      DisplayState.LOADING => Strings.orientationFavorisLoadingA11y,
+      DisplayState.CONTENT || DisplayState.EMPTY => null,
+    };
+    if (message != null) A11yUtils.announce(message);
   }
 
   void _onRetrait(OrientationFavorisViewModel previous, OrientationFavorisViewModel viewModel) {
@@ -101,6 +106,7 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AutoFocusA11y(
+                key: _titleKey,
                 child: Semantics(
                   headingLevel: 1,
                   child: Text(
@@ -113,7 +119,7 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
               switch (viewModel.displayState) {
                 DisplayState.CONTENT => _liste(context, viewModel),
                 DisplayState.EMPTY => _aucunFavori(viewModel),
-                DisplayState.FAILURE => Retry(Strings.miscellaneousErrorRetry, viewModel.retry),
+                DisplayState.FAILURE => AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, viewModel.retry)),
                 DisplayState.LOADING => const Center(
                   child: CircularProgressIndicator(semanticsLabel: Strings.orientationFavorisLoadingA11y),
                 ),
@@ -140,7 +146,10 @@ class _OrientationFavorisPageState extends State<OrientationFavorisPage> {
         type: DsfrAlertType.success,
         title: Strings.orientationFavoriRetire(retire),
         semanticCloseLabel: Strings.close,
-        onClose: viewModel.fermerBandeau,
+        onClose: () {
+          viewModel.fermerBandeau();
+          _titleKey.requestFocusDelayed();
+        },
       ),
       const SizedBox(height: Margins.spacing_base),
     ];

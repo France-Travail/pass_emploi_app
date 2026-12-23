@@ -17,6 +17,7 @@ import 'package:pass_emploi_app/pages/orientation/orientation_questions_page.dar
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/widgets/a11y/auto_focus.dart';
 import 'package:pass_emploi_app/widgets/buttons/tertiary_icon_button.dart';
 import 'package:redux/redux.dart';
 
@@ -192,6 +193,39 @@ void main() {
       expect(find.byType(OrientationMetierTile), findsNWidgets(3));
     });
 
+    testWidgets("quand le chargement échoue, « Réessayer » reçoit le focus du lecteur d'écran", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      when(() => repository.get(any())).thenAnswer((_) async => null);
+
+      await pumpPage(tester);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.ancestor(of: find.text(Strings.retry), matching: find.byType(AutoFocusA11y)), findsOneWidget);
+      expect(focusedNodes(), hasLength(2));
+      semantics.dispose();
+    });
+
+    testWidgets("« Réessayer » annonce le chargement qui reprend", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      when(() => repository.get(any())).thenAnswer((_) async => null);
+      await pumpPage(tester);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(announcements(), [Strings.miscellaneousErrorRetry]);
+      final attente = Completer<List<PropositionMetier>?>();
+      when(() => repository.get(any())).thenAnswer((_) => attente.future);
+
+      await tester.tap(find.text(Strings.retry));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(announcements(), [Strings.miscellaneousErrorRetry, Strings.orientationFavorisLoadingA11y]);
+      attente.complete(favoris);
+      await tester.pump();
+      semantics.dispose();
+    });
+
     testWidgets("sans aucun favori, la page affiche sur place le contenu des favoris vides", (tester) async {
       when(() => repository.get(any())).thenAnswer((_) async => <PropositionMetier>[]);
 
@@ -286,9 +320,42 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel("Fermer"));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text("Jardinier paysagiste est retiré de tes favoris."), findsNothing);
       expect(find.byType(OrientationMetierTile), findsNWidgets(2));
+      semantics.dispose();
+    });
+
+    testWidgets("la croix du bandeau remet le focus sur le titre de la page", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      await pumpPage(tester);
+      final titre = focusedNodes().single;
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+      accessibilityMessages.clear();
+
+      await tester.tap(find.bySemanticsLabel("Fermer"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(focusedNodes(), [titre]);
+      semantics.dispose();
+    });
+
+    testWidgets("un retrait refusé ne déplace pas le focus sur le titre", (tester) async {
+      final semantics = tester.ensureSemantics();
+      listenToAccessibility(tester);
+      when(() => repository.retirer(any(), any())).thenAnswer((_) async => false);
+      await pumpPage(tester);
+      final titre = focusedNodes().single;
+      accessibilityMessages.clear();
+
+      await retirerMetier(tester, "Jardinier paysagiste / Jardinière paysagiste");
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(focusedNodes(), isNot(contains(titre)));
+      await tester.pump(const Duration(seconds: 1));
       semantics.dispose();
     });
 
@@ -369,6 +436,7 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel("Fermer"));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text("Boulanger est retiré de tes favoris."), findsNothing);
       expect(find.text("Aucun métier en favori pour l'instant"), findsOneWidget);
