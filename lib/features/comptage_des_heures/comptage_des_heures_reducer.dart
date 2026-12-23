@@ -4,6 +4,7 @@ import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures
 import 'package:pass_emploi_app/features/user_action/create/user_action_create_actions.dart';
 
 ComptageDesHeuresState comptageDesHeuresReducer(ComptageDesHeuresState current, dynamic action) {
+  if (action is ComptageDesHeuresLoadingAction) return ComptageDesHeuresNotInitializedState();
   if (action is ComptageDesHeuresFailureAction) return ComptageDesHeuresFailureState();
   if (action is ComptageDesHeuresSuccessAction) {
     return _comptageDesHeuresSuccess(current, action);
@@ -28,8 +29,10 @@ ComptageDesHeuresState _comptageDesHeuresSuccess(
   ComptageDesHeuresState current,
   ComptageDesHeuresSuccessAction action,
 ) {
-  if (current is ComptageDesHeuresSuccessState && current.comptageDesHeures == action.comptageDesHeures) {
+  if (current is ComptageDesHeuresSuccessState &&
+      current.semaine == action.semaine &&
+      current.comptageDesHeures == action.comptageDesHeures) {
     return current;
   }
-  return ComptageDesHeuresSuccessState(comptageDesHeures: action.comptageDesHeures);
+  return ComptageDesHeuresSuccessState(comptageDesHeures: action.comptageDesHeures, semaine: action.semaine);
 }

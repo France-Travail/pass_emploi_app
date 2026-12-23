@@ -14,10 +14,10 @@ class ComptageDesHeures extends Equatable {
 
   @override
   List<Object?> get props => [
-        nbHeuresDeclarees,
-        nbHeuresValidees,
-        dateDerniereMiseAJour,
-      ];
+    nbHeuresDeclarees,
+    nbHeuresValidees,
+    dateDerniereMiseAJour,
+  ];
 
   factory ComptageDesHeures.fromJson(dynamic json) {
     final nbHeuresDeclarees = json['nbHeuresDeclarees'] as num;
@@ -29,4 +29,10 @@ class ComptageDesHeures extends Equatable {
       dateDerniereMiseAJour: dateDerniereMiseAJour,
     );
   }
+}
+
+/// Lundi de la semaine de [date] (« 2026-11-30 ») : le compteur repart à zéro chaque lundi.
+String semaineCompteur(DateTime date) {
+  final lundi = DateTime(date.year, date.month, date.day - (date.weekday - 1));
+  return '${lundi.year}-${lundi.month.toString().padLeft(2, '0')}-${lundi.day.toString().padLeft(2, '0')}';
 }
