@@ -12,6 +12,8 @@ import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/brand.dart';
 import 'package:pass_emploi_app/models/deep_link.dart';
 import 'package:pass_emploi_app/models/onboarding.dart';
+import 'package:pass_emploi_app/models/rendezvous.dart';
+import 'package:pass_emploi_app/models/session_milo.dart';
 import 'package:pass_emploi_app/models/user.dart';
 import 'package:pass_emploi_app/presentation/accueil/accueil_item.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
@@ -173,21 +175,14 @@ AccueilItem? _cetteSemaineItem(User user, AccueilSuccessState successState) {
 }
 
 AccueilItem? _prochainRendezvousItem(AccueilSuccessState successState) {
-  final prochainRendezVous = successState.accueil.prochainRendezVous;
-  final prochaineSessionMilo = successState.accueil.prochaineSessionMilo;
+  final rdv = successState.accueil.prochainRendezVous;
+  final session = successState.accueil.prochaineSessionMilo;
+  if (session != null && session.hasPriorityOver(rdv)) return AccueilProchaineSessionMiloItem(session.id);
+  return rdv == null ? null : AccueilProchainRendezvousItem(rdv.id);
+}
 
-  return switch ((
-    prochainRendezVous?.date,
-    prochaineSessionMilo?.dateDeDebut,
-  )) {
-    (null, null) => null,
-    (null, _) => AccueilProchaineSessionMiloItem(prochaineSessionMilo!.id),
-    (_, null) => AccueilProchainRendezvousItem(prochainRendezVous!.id),
-    (_, _) =>
-      prochainRendezVous!.date.isBefore(prochaineSessionMilo!.dateDeDebut)
-          ? AccueilProchainRendezvousItem(prochainRendezVous.id)
-          : AccueilProchaineSessionMiloItem(prochaineSessionMilo.id),
-  };
+extension AccueilSessionPriority on SessionMilo {
+  bool hasPriorityOver(Rendezvous? rdv) => rdv == null || !dateDeDebut.isAfter(rdv.date);
 }
 
 AccueilItem? _evenementsItem(AccueilSuccessState successState) {

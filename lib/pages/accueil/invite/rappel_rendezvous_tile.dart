@@ -1,50 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
-import 'package:intl/intl.dart';
-import 'package:pass_emploi_app/features/accueil/accueil_rappel.dart';
 import 'package:pass_emploi_app/network/post_evenement_engagement.dart';
 import 'package:pass_emploi_app/pages/rendezvous/rendezvous_details_page.dart';
-import 'package:pass_emploi_app/presentation/accueil/invite_accueil_view_model.dart';
-import 'package:pass_emploi_app/presentation/rendezvous/rendezvous_state_source.dart';
+import 'package:pass_emploi_app/presentation/accueil/rappel_rendezvous_view_model.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/context_extensions.dart';
-import 'package:pass_emploi_app/utils/date_extensions.dart';
-import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 
 class RappelRendezvousTile extends StatelessWidget {
   const RappelRendezvousTile(this.rappel, {super.key});
 
-  final RappelRendezvous rappel;
+  final RappelRendezvousViewModel rappel;
 
   @override
   Widget build(BuildContext context) {
-    final rdv = rappel.rendezvous;
-    final title = rdv.title?.trim().isNotEmpty == true ? rdv.title!.trim() : rdv.type.label;
-    final hour = rdv.date.toHourWithHSeparator();
-    final place = [
-      rdv.organism,
-      rdv.modality,
-      rdv.address,
-    ].whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull;
-    final label = [
-      Strings.accueilRendezvousSection,
-      title,
-      rdv.date.toDayOfWeekWithFullMonth(),
-      hour.toTimeAndDurationForScreenReaders(),
-      ?place,
-    ].join('. ');
     void openDetails() {
       context.trackEvenementEngagement(EvenementEngagement.RDV_DETAIL);
-      RendezvousDetailsPage.show(
-        context,
-        rappel.isSession ? RendezvousStateSource.sessionMiloDetails : RendezvousStateSource.accueilProchainRendezvous,
-        rdv.id,
-        isAvailable: rappel.isSession ? canShowRappel : (state) => rappelRendezvous(state) == rappel,
-      );
+      RendezvousDetailsPage.show(context, rappel.source, rappel.id, isAvailable: rappel.isAvailable);
     }
 
     const radius = BorderRadius.all(Radius.circular(DsfrSpacings.s1v));
-    final date = _DateDuRendezVous(rdv.date);
+    final date = _DateDuRendezVous(rappel);
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -57,13 +32,13 @@ class RappelRendezvousTile extends StatelessWidget {
           ),
         ),
         Text(
-          title,
+          rappel.title,
           style: DsfrTextStyle.bodyMdBold(
             color: DsfrColorDecisions.textTitleGrey(context),
           ),
         ),
         Text(
-          [hour, ?place].join(' · '),
+          rappel.subtitle,
           style: DsfrTextStyle.bodySm(
             color: DsfrColorDecisions.textDefaultGrey(context),
           ),
@@ -77,7 +52,7 @@ class RappelRendezvousTile extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: label,
+      label: rappel.semanticsLabel,
       onTap: openDetails,
       excludeSemantics: true,
       child: Material(
@@ -132,9 +107,9 @@ class RappelRendezvousTile extends StatelessWidget {
 }
 
 class _DateDuRendezVous extends StatelessWidget {
-  const _DateDuRendezVous(this.date);
+  const _DateDuRendezVous(this.rappel);
 
-  final DateTime date;
+  final RappelRendezvousViewModel rappel;
 
   @override
   Widget build(BuildContext context) {
@@ -153,12 +128,12 @@ class _DateDuRendezVous extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(DateFormat('E', locale).format(date), style: petit),
+              Text(rappel.weekday, style: petit),
               Text(
-                '${date.day}',
+                rappel.day,
                 style: DsfrTextStyle.bodyXlBold(color: couleur).copyWith(height: 24 / 20),
               ),
-              Text(date.toAbbreviatedMonth(), style: petit),
+              Text(rappel.month, style: petit),
             ],
           ),
         ),

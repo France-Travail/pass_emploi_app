@@ -5,11 +5,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:pass_emploi_app/features/accueil/accueil_actions.dart';
 import 'package:pass_emploi_app/features/fonctionnalites/fonctionnalites_actions.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
+import 'package:pass_emploi_app/features/session_milo_details/session_milo_details_actions.dart';
 import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/models/accueil/accueil.dart';
 import 'package:pass_emploi_app/pages/accueil/accueil_page.dart';
 import 'package:pass_emploi_app/pages/accueil/invite/rappel_rendezvous_tile.dart';
 import 'package:pass_emploi_app/pages/rendezvous/rendezvous_details_page.dart';
+import 'package:pass_emploi_app/presentation/accueil/rappel_rendezvous_view_model.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
@@ -54,6 +56,38 @@ void main() {
     });
   }
 
+  testWidgets('ouvre la session Milo et charge son détail avec son identifiant', (tester) async {
+    final session = mockSessionMilo(id: 'atelier-cv', dateDeDebut: DateTime(2100));
+    final state = givenState(configuration())
+        .loggedInMiloUser()
+        .withPlanActionFonctionnalite()
+        .withAccueilMiloSuccess(Accueil(prochaineSessionMilo: session));
+    final requests = <String>[];
+    final store = Store<AppState>(
+      reducer,
+      initialState: state,
+      middleware: [
+        (store, action, next) {
+          if (action is SessionMiloDetailsRequestAction) requests.add(action.sessionId);
+          next(action);
+        },
+      ],
+    );
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(home: AccueilPage()),
+      ),
+    );
+    expect(requests, isEmpty);
+    await tester.tap(find.byType(RappelRendezvousTile));
+    await tester.pump();
+    expect(find.byType(RendezvousDetailsPage), findsOneWidget);
+    expect(requests, ['atelier-cv']);
+    store.dispatch(SessionMiloDetailsSuccessAction(mockSessionMiloDetails(id: session.id)));
+    await tester.pumpAndSettle();
+  });
+
   for (final cause in ['changement de profil', 'retrait du plan', 'rechargement']) {
     testWidgets('le détail du rappel se ferme lors du $cause', (tester) async {
       final rdv = mockRendezvous(id: 'a', date: DateTime(2100), title: 'Rendez-vous');
@@ -93,6 +127,11 @@ void main() {
 
   testWidgets('annonce le rappel dans un seul bouton à 200 % sur petit écran', (tester) async {
     final rdv = mockRendezvous(date: DateTime(2030, 9, 25, 14, 30), title: 'Point mensuel', organism: 'Mission Locale');
+    final state = givenState(configuration())
+        .loggedInMiloUser()
+        .withPlanActionFonctionnalite()
+        .withAccueilMiloSuccess(Accueil(prochainRendezVous: rdv));
+    final rappel = RappelRendezvousViewModel.create(state)!;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -100,7 +139,7 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: SizedBox(
               width: 288,
-              child: SingleChildScrollView(child: RappelRendezvousTile((rendezvous: rdv, isSession: false))),
+              child: SingleChildScrollView(child: RappelRendezvousTile(rappel)),
             ),
           ),
         ),
