@@ -29,7 +29,7 @@ class ComptageDesHeuresCard extends StatelessWidget {
             padding: EdgeInsets.all(profil == null ? DsfrSpacings.s2w : DsfrSpacings.s3v + 1),
             child: switch (viewModel.displayState) {
               DisplayState.CONTENT when profil != null => CompteurAnneaux(
-                key: ValueKey((profil, viewModel.modeDemo)),
+                key: ValueKey((profil, viewModel.modeDemo, viewModel.semaine)),
                 profil: profil,
                 heuresRealisees: viewModel.nbHeuresDeclarees,
                 heuresValidees: viewModel.nbHeuresValidees,

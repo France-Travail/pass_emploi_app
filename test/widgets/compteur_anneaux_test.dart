@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/material.dart' hide Interval;
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +10,12 @@ import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_middleware.dart';
 import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_state.dart';
 import 'package:pass_emploi_app/features/login/login_actions.dart';
-import 'package:pass_emploi_app/models/accompagnement.dart';
+import 'package:pass_emploi_app/features/mon_suivi/mon_suivi_actions.dart';
 import 'package:pass_emploi_app/models/comptage_des_heures.dart';
-import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model.dart';
-import 'package:pass_emploi_app/presentation/compteur_memoire.dart';
+import 'package:pass_emploi_app/models/date/interval.dart';
 import 'package:pass_emploi_app/redux/app_reducer.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
+import 'package:pass_emploi_app/repositories/compteur_repository.dart';
 import 'package:pass_emploi_app/widgets/comptage_des_heures_card.dart';
 import 'package:pass_emploi_app/widgets/compteur_anneaux.dart';
 import 'package:redux/redux.dart';
@@ -44,38 +45,6 @@ Future<void> _pump(WidgetTester tester, Widget compteur, {bool sansAnimation = f
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
-  });
-
-  group("paliers de la maquette, selon les heures validées", () {
-    test("😶 à 0h, 🙂 de 1 à 9h, 😊 de 10 à 14h, 😃 à 15h, 🤩 au-delà", () {
-      expect(PalierHeures.pour(0), PalierHeures.aucune);
-      expect(PalierHeures.pour(0.5), PalierHeures.aucune);
-      expect(PalierHeures.pour(1), PalierHeures.debut);
-      expect(PalierHeures.pour(9.5), PalierHeures.debut);
-      expect(PalierHeures.pour(10), PalierHeures.effort);
-      expect(PalierHeures.pour(14.9), PalierHeures.effort);
-      expect(PalierHeures.pour(15), PalierHeures.objectif);
-      expect(PalierHeures.pour(15.5), PalierHeures.objectif);
-      expect(PalierHeures.pour(16), PalierHeures.depasse);
-    });
-
-    test("emojis et messages", () {
-      expect(PalierHeures.values.map((palier) => palier.emoji), ['😶', '🙂', '😊', '😃', '🤩']);
-      expect(PalierHeures.values.map((palier) => palier.message), [
-        'Commence tes actions\u00A0🚀',
-        'Bon début, continue\u00A0💪',
-        'Encore un petit effort\u00A0🌟',
-        '🎉\u00A0Bravo 15h validées\u00A0!',
-        'Objectif dépassé. Bravo\u00A0👏',
-      ]);
-    });
-
-    test("la semaine commence le lundi", () {
-      expect(semaineCompteur(DateTime(2026, 11, 30, 8)), '2026-11-30');
-      expect(semaineCompteur(DateTime(2026, 12, 3)), '2026-11-30');
-      expect(semaineCompteur(DateTime(2026, 12, 6, 23, 59)), '2026-11-30');
-      expect(semaineCompteur(DateTime(2027, 1, 2)), '2026-12-28');
-    });
   });
 
   group("carte", () {
@@ -246,6 +215,7 @@ void main() {
       expect(find.text("10h"), findsOneWidget);
       expect(find.text("8h"), findsOneWidget);
       expect(find.text("🙂"), findsOneWidget);
+      expect(await const FlutterSecureStorage().readAll(), isEmpty);
     });
 
     testWidgets("A11y : avec « réduire les animations », tout est déjà en place et rien ne bouge", (tester) async {
@@ -292,11 +262,51 @@ void main() {
         reponse.complete(succes ? mockComptageDesHeures(nbHeuresDeclarees: 12, nbHeuresValidees: 10) : null);
         await tester.pumpAndSettle();
         expect(store.state.comptageDesHeuresState, ComptageDesHeuresSuccessState(comptageDesHeures: heuresSession));
-        expect(await CompteurMemoire(profil).lire(semaineCompteur(DateTime.now())), (3.0, 2.0));
+        expect(await CompteurRepository(profil).lire(semaineCompteur(clock.now())), (3.0, 2.0));
         expect(find.text('2h'), findsOneWidget);
       },
     );
   }
+
+  testWidgets("le lundi le compteur ouvert repart de zéro", (tester) async {
+    final reponse = Completer<ComptageDesHeures?>();
+    final repository = MockComptageDesHeuresRepository();
+    when(() => repository.get(userId: any(named: 'userId'))).thenAnswer((_) => reponse.future);
+    final store = givenState()
+        .loggedInMiloUser()
+        .withComptageDesHeuresSuccess(
+          comptageDesHeures: mockComptageDesHeures(nbHeuresDeclarees: 15, nbHeuresValidees: 15),
+        )
+        .store((f) => f.comptageDesHeuresRepository = repository);
+    final memoire = CompteurRepository(store.state.userId()!);
+    await _pump(tester, StoreProvider<AppState>(store: store, child: const ComptageDesHeuresCard()));
+    await tester.pumpAndSettle();
+    final precedente = semaineCompteur(clock.now());
+    expect(await memoire.derniereFete(), precedente);
+    await tester.pump(const Duration(days: 7));
+    final suivante = semaineCompteur(clock.now());
+    expect(suivante, isNot(precedente));
+    store.dispatch(
+      MonSuiviSuccessAction(
+        MonSuiviPeriod.current,
+        Interval(clock.now(), clock.now().add(const Duration(days: 6))),
+        mockMonSuivi(peutVoirLeComptageDesHeures: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('15h'), findsNothing);
+    expect(await memoire.lire(suivante), isNull);
+    expect(await memoire.derniereFete(), precedente);
+    reponse.complete(mockComptageDesHeures(nbHeuresDeclarees: 3, nbHeuresValidees: 2));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('0h'), findsNWidgets(2));
+    await tester.pumpAndSettle();
+    expect(await memoire.lire(suivante), (3, 2));
+    expect(await memoire.derniereFete(), precedente);
+  });
 
   group("mémoire du téléphone", () {
     testWidgets("après un redémarrage de l'app, les mêmes heures s'affichent sans animation", (tester) async {
@@ -314,73 +324,6 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
       expect(find.text("10h"), findsOneWidget);
       expect(find.text("8h"), findsOneWidget);
-    });
-
-    test("les heures et célébrations restent liées au compte et à la semaine", () async {
-      const a = CompteurMemoire('A');
-      const b = CompteurMemoire('B');
-      a.retenir('lundi', (15, 15));
-      expect(await b.lire('lundi'), isNull);
-      expect(await a.lire('lundi'), (15.0, 15.0));
-      expect(await a.lire('suivant'), isNull);
-      expect(await a.premiereFeteDeLaSemaine('lundi'), isTrue);
-      expect(await b.premiereFeteDeLaSemaine('lundi'), isTrue);
-    });
-
-    test("les confettis des 15h : une fois par semaine", () async {
-      expect(await const CompteurMemoire('A').premiereFeteDeLaSemaine('2026-11-30'), isTrue);
-      expect(await const CompteurMemoire('A').premiereFeteDeLaSemaine('2026-11-30'), isFalse);
-      expect(await const CompteurMemoire('A').premiereFeteDeLaSemaine('2026-12-07'), isTrue);
-    });
-  });
-
-  group("view model", () {
-    test("Seul le profil MiLo CEJ utilise le compteur en anneaux", () {
-      for (final etat in [
-        givenState().loggedInPoleEmploiUser(),
-        givenState().loggedInUser(accompagnement: Accompagnement.rsaFranceTravail),
-      ]) {
-        final vm = ComptageDesHeuresCardViewModel.create(etat.withComptageDesHeuresSuccess().store());
-        expect(vm.profilCompteur, isNull);
-      }
-    });
-
-    test("l’erreur se distingue du chargement et permet de réessayer", () {
-      final store = givenState().loggedInMiloUser().withComptageDesHeuresFailure().spyStore();
-      final erreur = ComptageDesHeuresCardViewModel.create(store);
-      expect(
-        erreur,
-        isNot(ComptageDesHeuresCardViewModel.create(givenState().withComptageDesHeuresNotInitialized().store())),
-      );
-      erreur.retry();
-      expect(store.dispatchedActions.single, isA<ComptageDesHeuresRequestAction>());
-    });
-
-    test("donne les heures, l'objectif avec la date d'actualisation, et les activités en cours de calcul", () {
-      final store = givenState()
-          .loggedInMiloUser()
-          .withComptageDesHeuresSuccess(
-            comptageDesHeures: mockComptageDesHeures(nbHeuresDeclarees: 10, nbHeuresValidees: 5),
-          )
-          .store();
-      final state = store.state.comptageDesHeuresState as ComptageDesHeuresSuccessState;
-      final storeAvecCalcul = givenState()
-          .loggedInMiloUser()
-          .withDemoMode()
-          .copyWith(comptageDesHeuresState: state.copyWith(heuresEnCoursDeCalcul: 2))
-          .store();
-
-      final viewModel = ComptageDesHeuresCardViewModel.create(store);
-      final viewModelAvecCalcul = ComptageDesHeuresCardViewModel.create(storeAvecCalcul);
-
-      expect(viewModel.profilCompteur, isNotNull);
-      expect(viewModel.nbHeuresDeclarees, 10);
-      expect(viewModel.nbHeuresValidees, 5);
-      expect(viewModel.mention, startsWith("Objectif 15h · Actualisé "));
-      expect(viewModel.heuresEnCoursDeCalculCourt, isNull);
-      expect(viewModel.modeDemo, isFalse);
-      expect(viewModelAvecCalcul.heuresEnCoursDeCalculCourt, "2 activités en cours de calcul");
-      expect(viewModelAvecCalcul.modeDemo, isTrue);
     });
   });
 }

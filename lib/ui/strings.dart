@@ -815,6 +815,21 @@ class Strings {
   static String accueilOffresEnregistreesSection = "Mon suivi des offres";
 
   // Comptage des heures
+  static const compteurAucune = 'Commence tes actions';
+  static const compteurDebut = 'Bon début, continue';
+  static const compteurEffort = 'Encore un petit effort';
+  static const compteurObjectif = 'Bravo 15h validées\u00A0!';
+  static const compteurDepasse = 'Objectif dépassé. Bravo';
+  static const compteurDemo = 'Démo : changer les heures';
+  static String compteurMention(int objectif, String actualisation) => 'Objectif ${objectif}h · $actualisation';
+  static String compteurCalcul(int nombre) {
+    return nombre == 1 ? '1 activité en cours de calcul' : '$nombre activités en cours de calcul';
+  }
+
+  static String compteurHeures(int nombre) => '${nombre}h';
+  static String compteurAnnonce(int nombre, String libelle) =>
+      nombre == 1 ? '1 heure $libelle' : '$nombre heures $libelle';
+
   static String comptageDesHeures0To5 = "Bon début, continue comme ça\u{00A0}!\u{00A0}💪";
   static String comptageDesHeures5To10 = "Bon début, continue comme ça\u{00A0}!\u{00A0}💪";
   static String comptageDesHeures10To15 =

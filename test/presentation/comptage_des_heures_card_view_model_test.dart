@@ -1,4 +1,8 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_actions.dart';
+import 'package:pass_emploi_app/features/comptage_des_heures/comptage_des_heures_state.dart';
+import 'package:pass_emploi_app/models/accompagnement.dart';
 import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 
@@ -27,6 +31,19 @@ void main() {
 
       // Then
       expect(viewModel.displayState, DisplayState.FAILURE);
+    });
+
+    test('permet de réessayer si les heures du dimanche sont encore présentes le lundi', () {
+      final store = withClock(Clock.fixed(DateTime(2026, 12, 6)), () {
+        return givenState().loggedInMiloUser().withComptageDesHeuresSuccess().spyStore();
+      });
+      withClock(Clock.fixed(DateTime(2026, 12, 7)), () {
+        final vm = ComptageDesHeuresCardViewModel.create(store);
+        expect(vm.displayState, DisplayState.FAILURE);
+        expect(vm.profilCompteur, isNull);
+        vm.retry();
+        expect(store.dispatchedActions.single, isA<ComptageDesHeuresRequestAction>());
+      });
     });
 
     test('should be content when comptage des heures is success', () {
@@ -167,29 +184,86 @@ void main() {
     expect(viewModel.heuresEnCoursDeCalcul, null);
   });
 
-  test('heures en cours de calcul should be 1 when comptage des heures is success and heures en cours de calcul is 1',
-      () {
-    // Given
-    final store = givenState().loggedInMiloUser().withComptageDesHeuresSuccess(heuresEnCoursDeCalcul: 1).store();
+  test(
+    'heures en cours de calcul should be 1 when comptage des heures is success and heures en cours de calcul is 1',
+    () {
+      // Given
+      final store = givenState().loggedInMiloUser().withComptageDesHeuresSuccess(heuresEnCoursDeCalcul: 1).store();
 
-    // When
-    final viewModel = ComptageDesHeuresCardViewModel.create(store);
+      // When
+      final viewModel = ComptageDesHeuresCardViewModel.create(store);
 
-    // Then
-    expect(viewModel.heuresEnCoursDeCalcul,
-        "1 activité en cours de calcul.\nProchaine actualisation dans moins d’une heure");
-  });
+      // Then
+      expect(
+        viewModel.heuresEnCoursDeCalcul,
+        "1 activité en cours de calcul.\nProchaine actualisation dans moins d’une heure",
+      );
+    },
+  );
 
-  test('heures en cours de calcul should be 2 when comptage des heures is success and heures en cours de calcul is 2',
-      () {
-    // Given
-    final store = givenState().loggedInMiloUser().withComptageDesHeuresSuccess(heuresEnCoursDeCalcul: 2).store();
+  test(
+    'heures en cours de calcul should be 2 when comptage des heures is success and heures en cours de calcul is 2',
+    () {
+      // Given
+      final store = givenState().loggedInMiloUser().withComptageDesHeuresSuccess(heuresEnCoursDeCalcul: 2).store();
 
-    // When
-    final viewModel = ComptageDesHeuresCardViewModel.create(store);
+      // When
+      final viewModel = ComptageDesHeuresCardViewModel.create(store);
 
-    // Then
-    expect(viewModel.heuresEnCoursDeCalcul,
-        "2 activités en cours de calcul.\nProchaine actualisation dans moins d’une heure");
+      // Then
+      expect(
+        viewModel.heuresEnCoursDeCalcul,
+        "2 activités en cours de calcul.\nProchaine actualisation dans moins d’une heure",
+      );
+    },
+  );
+  group("view model", () {
+    test("Seul le profil MiLo CEJ utilise le compteur en anneaux", () {
+      for (final etat in [
+        givenState().loggedInPoleEmploiUser(),
+        givenState().loggedInUser(accompagnement: Accompagnement.rsaFranceTravail),
+      ]) {
+        final vm = ComptageDesHeuresCardViewModel.create(etat.withComptageDesHeuresSuccess().store());
+        expect(vm.profilCompteur, isNull);
+      }
+    });
+
+    test("l’erreur se distingue du chargement et permet de réessayer", () {
+      final store = givenState().loggedInMiloUser().withComptageDesHeuresFailure().spyStore();
+      final erreur = ComptageDesHeuresCardViewModel.create(store);
+      expect(
+        erreur,
+        isNot(ComptageDesHeuresCardViewModel.create(givenState().withComptageDesHeuresNotInitialized().store())),
+      );
+      erreur.retry();
+      expect(store.dispatchedActions.single, isA<ComptageDesHeuresRequestAction>());
+    });
+
+    test("donne les heures, l'objectif avec la date d'actualisation, et les activités en cours de calcul", () {
+      final store = givenState()
+          .loggedInMiloUser()
+          .withComptageDesHeuresSuccess(
+            comptageDesHeures: mockComptageDesHeures(nbHeuresDeclarees: 10, nbHeuresValidees: 5),
+          )
+          .store();
+      final state = store.state.comptageDesHeuresState as ComptageDesHeuresSuccessState;
+      final storeAvecCalcul = givenState()
+          .loggedInMiloUser()
+          .withDemoMode()
+          .copyWith(comptageDesHeuresState: state.copyWith(heuresEnCoursDeCalcul: 2))
+          .store();
+
+      final viewModel = ComptageDesHeuresCardViewModel.create(store);
+      final viewModelAvecCalcul = ComptageDesHeuresCardViewModel.create(storeAvecCalcul);
+
+      expect(viewModel.profilCompteur, isNotNull);
+      expect(viewModel.nbHeuresDeclarees, 10);
+      expect(viewModel.nbHeuresValidees, 5);
+      expect(viewModel.mention, startsWith("Objectif 15h · Actualisé "));
+      expect(viewModel.heuresEnCoursDeCalculCourt, isNull);
+      expect(viewModel.modeDemo, isFalse);
+      expect(viewModelAvecCalcul.heuresEnCoursDeCalculCourt, "2 activités en cours de calcul");
+      expect(viewModelAvecCalcul.modeDemo, isTrue);
+    });
   });
 }

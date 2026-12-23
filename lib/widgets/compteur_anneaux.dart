@@ -7,9 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dsfr/flutter_dsfr.dart';
 import 'package:pass_emploi_app/presentation/comptage_des_heures_card_view_model.dart' show objectifHeures;
-import 'package:pass_emploi_app/presentation/compteur_memoire.dart';
+import 'package:pass_emploi_app/presentation/compteur_anneaux_view_model.dart';
+import 'package:pass_emploi_app/ui/strings.dart';
 import 'package:pass_emploi_app/utils/accessibility_utils.dart';
-import 'package:pass_emploi_app/widgets/a11y/string_a11y_extensions.dart';
 
 part 'compteur_animations.dart';
 part 'compteur_peintre.dart';
@@ -20,60 +20,6 @@ abstract final class _CompteurCouleurs {
   static const validees = Color(0xFF00828A);
   // DSFR $grey-925 : partie non remplie des anneaux.
   static const piste = Color(0xFFE5E5E5);
-}
-
-/// Les 5 états de la maquette, selon les heures validées. 🙂 dès 1 h.
-enum PalierHeures {
-  aucune(emoji: '😶', texte: 'Commence tes actions', emojiDuMessage: '🚀'),
-  debut(emoji: '🙂', texte: 'Bon début, continue', emojiDuMessage: '💪'),
-  effort(emoji: '😊', texte: 'Encore un petit effort', emojiDuMessage: '🌟'),
-  objectif(emoji: '😃', texte: 'Bravo 15h validées\u00A0!', emojiDuMessage: '🎉', emojiAvant: true),
-  depasse(emoji: '🤩', texte: 'Objectif dépassé. Bravo', emojiDuMessage: '👏');
-
-  const PalierHeures({
-    required this.emoji,
-    required this.texte,
-    required this.emojiDuMessage,
-    this.emojiAvant = false,
-  });
-
-  final String emoji;
-  final String texte;
-  final String emojiDuMessage;
-  final bool emojiAvant;
-
-  /// Sur les heures affichées : 15,5 h validées s'affichent « 15h », le message est donc « Bravo 15h validées ! ».
-  static PalierHeures pour(double heuresValidees) {
-    final heures = heuresValidees.floor();
-    if (heures < 1) return aucune;
-    if (heures < 10) return debut;
-    if (heures < objectifHeures) return effort;
-    if (heures == objectifHeures) return objectif;
-    return depasse;
-  }
-
-  String get message => emojiAvant ? '$emojiDuMessage\u00A0$texte' : '$texte\u00A0$emojiDuMessage';
-
-  bool get objectifAtteint => this == objectif || this == depasse;
-}
-
-/// Démo : un appui sur la carte fait défiler ces heures (réalisées, validées), après celles du fichier de démo.
-const _heuresDeDemo = [(12.0, 10.0), (15.0, 15.0), (27.0, 25.0), (0.0, 0.0)];
-
-/// Lundi de la semaine de [date] (« 2026-11-30 ») : le compteur repart à zéro chaque lundi.
-String semaineCompteur(DateTime date) {
-  final lundi = DateTime(date.year, date.month, date.day - (date.weekday - 1));
-  return '${lundi.year}-${lundi.month.toString().padLeft(2, '0')}-${lundi.day.toString().padLeft(2, '0')}';
-}
-
-String _heures(double heures) => '${heures.floor()}h';
-
-// Maquette : « 0h réalisées », le singulier seulement pour 1 h.
-String _libelle(double heures, String singulier) => heures.floor() == 1 ? singulier : '${singulier}s';
-
-String _a11yHeures(double heures, String adjectif) {
-  final nombre = heures.floor();
-  return nombre == 1 ? '1 heure $adjectif' : '$nombre heures ${adjectif}s';
 }
 
 TextStyle _styleEmoji(double taille) => TextStyle(
@@ -130,8 +76,11 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
   Timer? _finDeFete;
   bool _feteAVenir = false;
 
-  // Démo : -1 = heures du fichier de démo, puis les cas de [_heuresDeDemo].
-  int _casDeDemo = -1;
+  late final CompteurAnneauxViewModel _vm = CompteurAnneauxViewModel(
+    profil: widget.profil,
+    modeDemo: widget.modeDemo,
+    heures: (widget.heuresRealisees, widget.heuresValidees),
+  );
 
   // Faux tant qu'on ne sait pas s'il faut animer (lecture du stockage) : la carte reste vide une image ou deux.
   bool _pret = false;
@@ -141,14 +90,8 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
   // Change à chaque lecture : une réaction ou une fête d'avant ne part plus.
   int _lecture = 0;
 
-  double get _realisees => _casDeDemo < 0 ? widget.heuresRealisees : _heuresDeDemo[_casDeDemo].$1;
-
-  double get _validees => _casDeDemo < 0 ? widget.heuresValidees : _heuresDeDemo[_casDeDemo].$2;
-
-  PalierHeures get _palier => PalierHeures.pour(_validees);
-
   (double, double) get _affichees => !_pret
-      ? (_realisees, _validees)
+      ? _vm.heures
       : (
           _entre(_depart.$1, _arrivee.$1, _avanceeRealisees.value),
           _entre(_depart.$2, _arrivee.$2, _avanceeValidees.value),
@@ -167,15 +110,13 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
   @override
   void didUpdateWidget(covariant CompteurAnneaux oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final changement =
-        oldWidget.heuresRealisees != widget.heuresRealisees || oldWidget.heuresValidees != widget.heuresValidees;
-    if (!changement || !_pret || _casDeDemo >= 0) return;
-    if (!widget.modeDemo) _memoire.retenir(semaineCompteur(DateTime.now()), (_realisees, _validees));
+    if (!_vm.actualiser((widget.heuresRealisees, widget.heuresValidees)) || !_pret) return;
     _jouer(depuis: _affichees, revelerMessage: false);
   }
 
   @override
   void dispose() {
+    _vm.session.fermer();
     _finDeFete?.cancel();
     _avanceeRealisees.dispose();
     _avanceeValidees.dispose();
@@ -185,26 +126,12 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
     super.dispose();
   }
 
-  CompteurMemoire get _memoire => CompteurMemoire(widget.profil);
-
-  void _demarrer() {
+  Future<void> _demarrer() async {
     if (!mounted) return;
-    if (widget.modeDemo) return _jouer(depuis: (0, 0), revelerMessage: true);
-    final semaine = semaineCompteur(DateTime.now());
-    _memoire.lire(semaine).then((lu) {
-      if (mounted) _decider(semaine, lu);
-    });
-  }
-
-  void _decider(String semaine, (double, double)? dejaVu) {
-    final heures = (_realisees, _validees);
-    if (dejaVu == heures) return _afficherSansAnimation();
-    _memoire.retenir(semaine, heures);
-    if (dejaVu == null) {
-      _jouer(depuis: (0, 0), revelerMessage: true);
-    } else {
-      _jouer(depuis: dejaVu, revelerMessage: false);
-    }
+    final dejaVu = await _vm.session.ouvrir(_vm.heures);
+    if (!mounted) return;
+    if (dejaVu == _vm.heures) return _afficherSansAnimation();
+    _jouer(depuis: dejaVu ?? (0, 0), revelerMessage: dejaVu == null);
   }
 
   void _jouer({required (double, double) depuis, required bool revelerMessage}) {
@@ -214,7 +141,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
     setState(() {
       _pret = true;
       _depart = depuis;
-      _arrivee = (_realisees, _validees);
+      _arrivee = _vm.heures;
       _revelerMessage = revelerMessage;
     });
     _reaction.value = 0;
@@ -228,7 +155,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
     _arreterLaFete();
     setState(() {
       _pret = true;
-      _arrivee = (_realisees, _validees);
+      _arrivee = _vm.heures;
       _depart = _arrivee;
       _revelerMessage = false;
     });
@@ -238,7 +165,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   void _reagir() {
     if (_sansAnimation) return;
-    final atteint = _palier.objectifAtteint;
+    final atteint = _vm.palier.objectifAtteint;
     _feteAVenir = atteint;
     if (atteint) unawaited(HapticFeedback.mediumImpact().catchError((Object _) {}));
     _reaction.forward(from: 0);
@@ -253,8 +180,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   Future<void> _feter() async {
     final lecture = _lecture;
-    final semaine = semaineCompteur(DateTime.now());
-    if (!widget.modeDemo && !await _memoire.premiereFeteDeLaSemaine(semaine)) return;
+    if (!await _vm.session.premiereFeteDeLaSemaine()) return;
     if (!mounted || lecture != _lecture || _sansAnimation) return;
     final couche = Overlay.maybeOf(context)?.context.findRenderObject();
     final carte = context.findRenderObject();
@@ -277,7 +203,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   void _casSuivant() {
     final depuis = _affichees;
-    setState(() => _casDeDemo = _casDeDemo + 1 >= _heuresDeDemo.length ? -1 : _casDeDemo + 1);
+    _vm.suivant();
     _jouer(depuis: depuis, revelerMessage: false);
   }
 
@@ -306,7 +232,7 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final palier = _palier;
+    final palier = _vm.palier;
     final sansAnimation = _sansAnimation;
     final couleurTexte = DsfrColorDecisions.textLabelGrey(context);
     final mentionStyle = DsfrTextStyle.bodyXs(
@@ -377,16 +303,14 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
             _LigneHeures(
               pastille: _CompteurCouleurs.realisees,
               heures: realisees,
-              singulier: 'réalisée',
-              a11y: _a11yHeures(_realisees, 'réalisée'),
+              ligne: _vm.realisees,
               couleurTexte: couleurTexte,
             ),
             const SizedBox(height: 2),
             _LigneHeures(
               pastille: _CompteurCouleurs.validees,
               heures: validees,
-              singulier: 'validée',
-              a11y: _a11yHeures(_validees, 'validée'),
+              ligne: _vm.validees,
               couleurTexte: couleurTexte,
             ),
           ],
@@ -404,7 +328,6 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
         if (widget.heuresEnCoursDeCalcul != null)
           Text(
             widget.heuresEnCoursDeCalcul!,
-            semanticsLabel: widget.heuresEnCoursDeCalcul!.removeEmojisForScreenReaders(),
             style: mentionStyle,
           ),
       ],
@@ -458,15 +381,9 @@ class _CompteurAnneauxState extends State<CompteurAnneaux> with TickerProviderSt
       liveRegion: true,
       excludeSemantics: true,
       onTap: _casSuivant,
-      label: [
-        palier.texte,
-        _a11yHeures(_realisees, 'réalisée'),
-        _a11yHeures(_validees, 'validée'),
-        widget.mention,
-        ?widget.heuresEnCoursDeCalcul,
-      ].join(', '),
+      label: _vm.annonceDemo(widget.mention, widget.heuresEnCoursDeCalcul),
       button: true,
-      hint: 'Démo : changer les heures',
+      hint: Strings.compteurDemo,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _casSuivant,
@@ -530,7 +447,7 @@ class _Message extends StatelessWidget {
     // A11y 1.1 : l'emoji est décoratif.
     return Semantics(
       container: true,
-      label: palier.message.removeEmojisForScreenReaders(),
+      label: palier.texte,
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(
@@ -548,15 +465,13 @@ class _LigneHeures extends StatelessWidget {
   const _LigneHeures({
     required this.pastille,
     required this.heures,
-    required this.singulier,
-    required this.a11y,
+    required this.ligne,
     required this.couleurTexte,
   });
 
   final Color pastille;
   final double heures;
-  final String singulier;
-  final String a11y;
+  final LigneHeuresViewModel ligne;
   final Color couleurTexte;
 
   @override
@@ -564,7 +479,7 @@ class _LigneHeures extends StatelessWidget {
     // A11y : une seule annonce par ligne, avec les heures finales (ex. « 10 heures réalisées »).
     return Semantics(
       container: true,
-      label: a11y,
+      label: ligne.annonce,
       excludeSemantics: true,
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -580,7 +495,7 @@ class _LigneHeures extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                _heures(heures),
+                ligne.chiffre(heures),
                 style: DsfrTextStyle.bodyMdBold(color: couleurTexte).copyWith(
                   height: 24 / 16,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -589,7 +504,7 @@ class _LigneHeures extends StatelessWidget {
             ],
           ),
           Text(
-            _libelle(heures, singulier),
+            ligne.libelle(heures),
             style: DsfrTextStyle.bodyMd(color: couleurTexte).copyWith(height: 24 / 16),
           ),
         ],

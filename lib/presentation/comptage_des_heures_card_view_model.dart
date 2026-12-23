@@ -24,6 +24,7 @@ class ComptageDesHeuresCardViewModel extends Equatable {
   final void Function() retry;
 
   final String? profilCompteur;
+  final String? semaine;
   final double nbHeuresDeclarees;
   final double nbHeuresValidees;
 
@@ -50,6 +51,7 @@ class ComptageDesHeuresCardViewModel extends Equatable {
     this.heuresEnCoursDeCalculCourt,
     this.modeDemo = false,
     this.profilCompteur,
+    this.semaine,
   });
 
   factory ComptageDesHeuresCardViewModel.empty(DisplayState displayState, void Function() retry) {
@@ -75,6 +77,7 @@ class ComptageDesHeuresCardViewModel extends Equatable {
       return ComptageDesHeuresCardViewModel.empty(displayState, retry);
     }
 
+    if (!state.isCurrentWeek) return ComptageDesHeuresCardViewModel.empty(DisplayState.FAILURE, retry);
     final heures = state.comptageDesHeures;
     final actualisation = Strings.updatedAgo(heures.dateDerniereMiseAJour.timeAgo());
     return ComptageDesHeuresCardViewModel._(
@@ -89,13 +92,13 @@ class ComptageDesHeuresCardViewModel extends Equatable {
       retry: retry,
       nbHeuresDeclarees: heures.nbHeuresDeclarees,
       nbHeuresValidees: heures.nbHeuresValidees,
-      mention: "Objectif ${objectifHeures}h · $actualisation",
+      mention: Strings.compteurMention(objectifHeures, actualisation),
       heuresEnCoursDeCalculCourt: switch (state.heuresEnCoursDeCalcul) {
         0 => null,
-        1 => "1 activité en cours de calcul",
-        final nombre => "$nombre activités en cours de calcul",
+        final nombre => Strings.compteurCalcul(nombre),
       },
       modeDemo: store.state.demoState,
+      semaine: state.semaine,
       profilCompteur: store.state.isMiloLoginMode() && store.state.accompagnement() == Accompagnement.cej
           ? store.state.userId()
           : null,
@@ -106,6 +109,7 @@ class ComptageDesHeuresCardViewModel extends Equatable {
   List<Object?> get props => [
     displayState,
     profilCompteur,
+    semaine,
     title,
     pourcentageHeuresValidees,
     pourcentageHeuresDeclarees,
