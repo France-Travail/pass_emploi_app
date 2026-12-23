@@ -81,13 +81,13 @@ class OrientationExplorationMiddleware extends MiddlewareClass<AppState> {
   Future<void> _sendInOrder() async {
     while (_pendingDecisions.isNotEmpty) {
       final decision = _pendingDecisions.first;
-      final delivery = await _repository.decide(
+      final response = await _repository.decide(
         decision.userId,
         idExploration: decision.idExploration,
         idProposition: decision.idProposition,
         decision: decision.decision,
       );
-      if (delivery == DecisionDelivery.toRetry) return;
+      if (response.delivery == DecisionDelivery.toRetry) return;
       _pendingDecisions.remove(decision);
     }
   }

@@ -48,7 +48,7 @@ void main() {
         idProposition: idProposition,
         decision: decision,
       ),
-    ).thenAnswer((_) => answer());
+    ).thenAnswer((_) async => DecisionResponse(delivery: await answer()));
   }
 
   Future<void> flush() => Future<void>.delayed(Duration.zero);
