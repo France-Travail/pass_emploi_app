@@ -2481,6 +2481,7 @@ class Strings {
   static const String orientationResultatAutresMetiers = "Voir d'autres métiers";
   static const String orientationResultatTousLesFavoris = "Voir tous mes métiers favoris";
   static const String orientationFavorisTitre = "Mes métiers favoris";
+  static const String orientationProfilSectionTitre = "Mes métiers et offres";
   static const String orientationFavorisLoadingA11y = "Chargement de tes métiers favoris";
   static const String orientationFavorisModifierCentresInteret = "Modifier mes centres d'intérêt";
   static String orientationFavoriRetire(String metier) => "$metier est retiré de tes favoris.";

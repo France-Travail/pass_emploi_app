@@ -5,12 +5,15 @@ import 'package:pass_emploi_app/features/developer_option/activation/developer_o
 import 'package:pass_emploi_app/features/developer_option/activation/developer_options_state.dart';
 import 'package:pass_emploi_app/features/login/login_state.dart';
 import 'package:pass_emploi_app/features/onboarding_questionnaire/onboarding_questionnaire_state.dart';
+import 'package:pass_emploi_app/features/orientation/favoris/orientation_favoris_state.dart';
 import 'package:pass_emploi_app/features/theme/theme_actions.dart';
 import 'package:pass_emploi_app/features/theme/theme_state.dart';
 import 'package:pass_emploi_app/models/login_mode.dart';
 import 'package:pass_emploi_app/models/onboarding_questionnaire_answers.dart';
+import 'package:pass_emploi_app/presentation/orientation/orientation_nom_au_masculin.dart';
 import 'package:pass_emploi_app/redux/app_state.dart';
 import 'package:pass_emploi_app/ui/strings.dart';
+import 'package:pass_emploi_app/utils/string_extensions.dart';
 import 'package:redux/redux.dart';
 
 class ProfilPageViewModel extends Equatable {
@@ -31,6 +34,8 @@ class ProfilPageViewModel extends Equatable {
   final String? domaineLabel;
   final String? zoneLabel;
   final int objectifsCount;
+  final bool withOrientationFavoris;
+  final String? orientationFavorisSubtitle;
   final ThemeMode themeMode;
   final Function(ThemeMode) onThemeModeChanged;
   final Function() onTitleTap;
@@ -53,6 +58,8 @@ class ProfilPageViewModel extends Equatable {
     required this.domaineLabel,
     required this.zoneLabel,
     required this.objectifsCount,
+    required this.withOrientationFavoris,
+    required this.orientationFavorisSubtitle,
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.onTitleTap,
@@ -94,6 +101,8 @@ class ProfilPageViewModel extends Equatable {
       domaineLabel: domaineLabel,
       zoneLabel: zoneLabel,
       objectifsCount: objectifsCount,
+      withOrientationFavoris: store.state.hasOrientation(),
+      orientationFavorisSubtitle: _orientationFavorisSubtitle(store.state.orientationFavorisState),
       themeMode: themeState is ThemeSuccessState ? themeState.themeMode : ThemeMode.light,
       onThemeModeChanged: (themeMode) => store.dispatch(ThemeSaveAction(themeMode: themeMode)),
       onTitleTap: () => store.dispatch(DeveloperOptionsActivationRequestAction()),
@@ -105,6 +114,13 @@ class ProfilPageViewModel extends Equatable {
     return null;
   }
 
+  static String? _orientationFavorisSubtitle(OrientationFavorisState state) {
+    if (state is! OrientationFavorisSuccessState) return null;
+    final noms = state.metiers.map((metier) => nomAuMasculin(metier.libelle)).nonNulls.toList();
+    if (noms.isEmpty) return null;
+    return [noms.first.firstLetterUpperCased(), ...noms.skip(1).map((nom) => nom.firstLetterLowerCased())].join(", ");
+  }
+
   static bool _shouldDisplayMonConseiller(DetailsJeuneState? state) {
     if (state == null || state is DetailsJeuneNotInitializedState) return false;
     return true;
@@ -112,23 +128,25 @@ class ProfilPageViewModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        userName,
-        userEmail,
-        displayMonCompte,
-        displayMonConseiller,
-        displayPartageActivite,
-        displayNotifications,
-        displaySuppressionCompte,
-        suppressionButtonLabel,
-        displayLogout,
-        displayLogin,
-        displayDeveloperOptions,
-        withDownloadCv,
-        withQuestionnaireHighlight,
-        situationLabel,
-        domaineLabel,
-        zoneLabel,
-        objectifsCount,
-        themeMode,
-      ];
+    userName,
+    userEmail,
+    displayMonCompte,
+    displayMonConseiller,
+    displayPartageActivite,
+    displayNotifications,
+    displaySuppressionCompte,
+    suppressionButtonLabel,
+    displayLogout,
+    displayLogin,
+    displayDeveloperOptions,
+    withDownloadCv,
+    withQuestionnaireHighlight,
+    situationLabel,
+    domaineLabel,
+    zoneLabel,
+    objectifsCount,
+    withOrientationFavoris,
+    orientationFavorisSubtitle,
+    themeMode,
+  ];
 }

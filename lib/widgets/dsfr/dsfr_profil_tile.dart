@@ -9,6 +9,7 @@ class DsfrProfilTile extends StatelessWidget {
     required this.iconBackgroundColor,
     required this.title,
     this.description,
+    this.descriptionMaxLines,
     this.onTap,
     this.showChevron,
     this.semanticsLink = false,
@@ -21,6 +22,7 @@ class DsfrProfilTile extends StatelessWidget {
   final Color iconBackgroundColor;
   final String title;
   final String? description;
+  final int? descriptionMaxLines;
   final VoidCallback? onTap;
   final bool? showChevron;
   final bool semanticsLink;
@@ -34,6 +36,7 @@ class DsfrProfilTile extends StatelessWidget {
       leading: DsfrProfilCardIcon(icon: icon, backgroundColor: iconBackgroundColor),
       title: title,
       description: description,
+      descriptionMaxLines: descriptionMaxLines,
       onTap: onTap,
       showChevron: showChevron,
       semanticsLink: semanticsLink,
