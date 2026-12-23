@@ -58,11 +58,7 @@ class _MonSuiviPageState extends State<MonSuiviPage> {
               }
             },
             converter: (store) => MonSuiviViewModel.create(store),
-            builder: (_, viewModel) => _Scaffold(
-              body: _Body(viewModel),
-              withCreateButton: viewModel.withCreateButton,
-              ctaType: viewModel.ctaType,
-            ),
+            builder: (_, viewModel) => _Scaffold(viewModel),
             distinct: true,
           ),
         ),
@@ -87,30 +83,37 @@ class _StateProvider extends InheritedWidget {
 }
 
 class _Scaffold extends StatelessWidget {
-  final Widget body;
-  final bool withCreateButton;
-  final MonSuiviCtaType ctaType;
+  final MonSuiviViewModel viewModel;
 
-  const _Scaffold({
-    required this.body,
-    required this.withCreateButton,
-    required this.ctaType,
-  });
+  const _Scaffold(this.viewModel);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
-      appBar: _ScrollAwareAppBar(),
-      body: ConnectivityContainer(child: body),
-      floatingActionButton: Visibility(
-        visible: withCreateButton,
-        child: SizedBox(
-          width: MediaQuery.sizeOf(context).width - (DsfrSpacings.s2w * 2),
-          child: CreateDemarcheButton(ctaType: ctaType),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // En paysage avec le texte agrandi, le bouton flottant peut recouvrir toute la zone de lecture.
+        final availableHeight = constraints.maxHeight - PrimaryAppBar.toolBarHeight - MediaQuery.paddingOf(context).top;
+        final inlineCreation = availableHeight < 240 * A11yUtils.textScaleFactor(context);
+        final body = switch (viewModel.displayState) {
+          DisplayState.FAILURE => Retry(Strings.monSuiviError, viewModel.onRetry),
+          DisplayState.CONTENT => _Content(viewModel, inlineCreation: inlineCreation && viewModel.withCreateButton),
+          _ => _MonSuiviLoader(),
+        };
+        return Scaffold(
+          backgroundColor: DsfrColorDecisions.backgroundDefaultGrey(context),
+          appBar: _ScrollAwareAppBar(),
+          body: ConnectivityContainer(
+            child: AnimatedSwitcher(duration: AnimationDurations.fast, child: body),
+          ),
+          floatingActionButton: viewModel.withCreateButton && !inlineCreation
+              ? SizedBox(
+                  width: constraints.maxWidth - DsfrSpacings.s4w,
+                  child: CreateDemarcheButton(ctaType: viewModel.ctaType),
+                )
+              : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        );
+      },
     );
   }
 }
@@ -176,31 +179,12 @@ class _ScrollAwareAppBarState extends State<_ScrollAwareAppBar> {
   }
 }
 
-class _Body extends StatelessWidget {
-  final MonSuiviViewModel viewModel;
-
-  const _Body(this.viewModel);
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: AnimationDurations.fast,
-      child: switch (viewModel.displayState) {
-        DisplayState.FAILURE => Retry(
-          Strings.monSuiviError,
-          () => viewModel.onRetry(),
-        ),
-        DisplayState.CONTENT => _Content(viewModel),
-        _ => _MonSuiviLoader(),
-      },
-    );
-  }
-}
-
 class _Content extends StatelessWidget {
   final MonSuiviViewModel viewModel;
 
-  const _Content(this.viewModel);
+  final bool inlineCreation;
+
+  const _Content(this.viewModel, {required this.inlineCreation});
 
   /// Hauteur minimale, à taille de texte normale, pour garder la carte d'objectif fixée en haut de l'agenda.
   static const double _minHeightToPinComptage = 400;
@@ -258,7 +242,13 @@ class _Content extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(DsfrSpacings.s2w, DsfrSpacings.s1w, DsfrSpacings.s2w, 0),
             child: ComptageDesHeuresCard(),
           ),
-        Expanded(child: _TodayCenteredMonSuiviList(viewModel, withComptageDesHeures: withComptageInList)),
+        Expanded(
+          child: _TodayCenteredMonSuiviList(
+            viewModel,
+            withComptageDesHeures: withComptageInList,
+            inlineCreation: inlineCreation,
+          ),
+        ),
       ],
     );
   }
@@ -343,11 +333,12 @@ class _UserActionsPendingCard extends StatelessWidget {
 
 class _TodayCenteredMonSuiviList extends StatelessWidget {
   final MonSuiviViewModel viewModel;
+  final bool inlineCreation;
   final bool withComptageDesHeures;
   final List<MonSuiviItem> pastItems;
   final List<MonSuiviItem> presentAndFutureItems;
 
-  _TodayCenteredMonSuiviList(this.viewModel, {required this.withComptageDesHeures})
+  _TodayCenteredMonSuiviList(this.viewModel, {required this.withComptageDesHeures, required this.inlineCreation})
     : pastItems = viewModel.items.sublist(0, viewModel.indexOfTodayItem).reversed.toList(),
       presentAndFutureItems = viewModel.items.sublist(
         viewModel.indexOfTodayItem,
@@ -362,7 +353,7 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
       padding: EdgeInsets.only(
         left: DsfrSpacings.s2w,
         right: DsfrSpacings.s2w,
-        bottom: A11yUtils.withScreenReader(context) ? DsfrSpacings.s15w : 0,
+        bottom: !inlineCreation && A11yUtils.withScreenReader(context) ? DsfrSpacings.s15w : 0,
       ),
       child: CustomScrollView(
         // A11y 7.2 : sur Android, TalkBack n'annonce une liste (« Liste, N éléments ») que pour une zone qui défile
@@ -400,17 +391,23 @@ class _TodayCenteredMonSuiviList extends StatelessWidget {
               return pastItems[index].toWidget(viewModel.ctaType);
             },
           ),
-          // La carte d'objectif, quand elle n'est pas fixée, ouvre la liste au niveau d'aujourd'hui.
-          if (withComptageDesHeures)
+          if (inlineCreation || withComptageDesHeures)
             SliverToBoxAdapter(
               key: _StateProvider.maybeOf(context)?.centerKey,
-              child: const Padding(
-                padding: EdgeInsets.only(top: DsfrSpacings.s1w),
-                child: ComptageDesHeuresCard(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (inlineCreation) CreateDemarcheButton(ctaType: viewModel.ctaType),
+                  if (withComptageDesHeures)
+                    const Padding(
+                      padding: EdgeInsets.only(top: DsfrSpacings.s1w),
+                      child: ComptageDesHeuresCard(),
+                    ),
+                ],
               ),
             ),
           SliverList.separated(
-            key: withComptageDesHeures ? null : _StateProvider.maybeOf(context)?.centerKey,
+            key: inlineCreation || withComptageDesHeures ? null : _StateProvider.maybeOf(context)?.centerKey,
             separatorBuilder: (context, index) => const SizedBox(height: DsfrSpacings.s3v),
             itemCount: presentAndFutureItems.length + 1,
             itemBuilder: (context, index) {

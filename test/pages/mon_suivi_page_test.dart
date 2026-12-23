@@ -17,6 +17,38 @@ import '../dsl/app_state_dsl.dart';
 void main() {
   for (final milo in [true, false]) {
     final form = milo ? CreateUserActionFormPage : CreateDemarcheFormPage;
+    testWidgets('Sur une fenêtre basse, la création défile avec les jours et ouvre $form', (tester) async {
+      final state = milo ? givenState().loggedInMiloUser() : givenState().loggedInPoleEmploiUser();
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: state
+              .monSuivi(interval: Interval(now.subtract(const Duration(days: 10)), now.add(const Duration(days: 14))))
+              .spyStore(),
+          child: MaterialApp(
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('fr', 'FR')],
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(640, 320),
+                textScaler: TextScaler.linear(2),
+                accessibleNavigation: true,
+              ),
+              child: Align(
+                child: SizedBox(width: 640, height: 190, child: FtIaShowcaseWrapper(child: MonSuiviPage())),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final create = find.byType(CreateDemarcheButton);
+      expect(find.ancestor(of: create, matching: find.byType(CustomScrollView)), findsOneWidget);
+      await tester.tap(create);
+      await tester.pumpAndSettle();
+      expect(find.byType(form), findsOneWidget);
+    });
+
     for (final (entry, offset) in [('Bouton de création', null), ('Hier', -1), ('Aujourd’hui', 0), ('Demain', 1)]) {
       testWidgets(
         '$entry ouvre $form',
