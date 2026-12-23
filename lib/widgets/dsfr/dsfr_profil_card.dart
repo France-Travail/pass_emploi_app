@@ -8,7 +8,6 @@ class DsfrProfilCard extends StatelessWidget {
     required this.leading,
     required this.title,
     this.description,
-    this.descriptionMaxLines,
     this.onTap,
     this.showChevron,
     this.semanticsLink = false,
@@ -20,7 +19,6 @@ class DsfrProfilCard extends StatelessWidget {
   final Widget leading;
   final String title;
   final String? description;
-  final int? descriptionMaxLines;
   final VoidCallback? onTap;
   final bool? showChevron;
   final bool semanticsLink;
@@ -87,8 +85,6 @@ class DsfrProfilCard extends StatelessWidget {
                             if (description != null)
                               Text(
                                 description!,
-                                maxLines: descriptionMaxLines,
-                                overflow: descriptionMaxLines != null ? TextOverflow.ellipsis : null,
                                 style: DsfrTextStyle.bodyXs(color: DsfrColorDecisions.textTitleGrey(context)),
                               ),
                           ],

@@ -79,14 +79,13 @@ class _Scaffold extends StatelessWidget {
                 _IdentityHighlight(viewModel: viewModel),
                 if (viewModel.withOrientationFavoris) ...[
                   const SizedBox(height: DsfrSpacings.s4w),
-                  _SectionTitle(Strings.orientationProfilSectionTitre),
+                  const _SectionTitle(Strings.orientationProfilSectionTitre),
                   const SizedBox(height: DsfrSpacings.s1w),
                   DsfrProfilTile(
                     icon: DsfrIcons.healthHeartLine,
                     iconBackgroundColor: DsfrColors.greenArchipel950,
                     title: Strings.orientationFavorisTitre,
                     description: viewModel.orientationFavorisSubtitle,
-                    descriptionMaxLines: 2,
                     onTap: () => Navigator.push(context, OrientationFavorisPage.route()),
                   ),
                 ],

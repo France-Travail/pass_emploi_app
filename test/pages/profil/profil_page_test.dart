@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -268,7 +269,7 @@ void main() {
     });
 
     testWidgets(
-      "à 200 % sur 320 dp, le sous-titre tient sur 2 lignes au plus sans débordement",
+      "à 200 % sur 320 dp, le sous-titre est affiché en entier sans débordement",
       (tester) async {
         useScreen(tester, size: const Size(320, 568), textScale: 2);
 
@@ -278,11 +279,11 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
-        expect(tester.widget<Text>(find.text(sousTitre)).maxLines, 2);
-        expect(
-          tester.widget<Text>(find.text(sousTitre)).overflow,
-          TextOverflow.ellipsis,
-        );
+        expect(tester.widget<Text>(find.text(sousTitre)).maxLines, isNull);
+        expect(tester.renderObject<RenderParagraph>(find.text(sousTitre)).didExceedMaxLines, isFalse);
+        await tester.ensureVisible(find.text(sousTitre));
+        await tester.pump();
+        expect(find.text(sousTitre).hitTestable(), findsOneWidget);
       },
     );
 
