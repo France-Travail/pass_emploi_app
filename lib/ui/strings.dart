@@ -2474,4 +2474,12 @@ class Strings {
       "$decision. $compteur : $metier";
   static const String orientationExplorationTerminee =
       "Merci ! Tes choix sont enregistrés. La suite du parcours arrive bientôt.";
+  static const String orientationResultatLoadingA11y = "Sélection de tes métiers en cours";
+  static String orientationResultatTitre(int count) => count == 1 ? "Ton métier" : "Tes $count métiers";
+  static String orientationResultatBandeau(int count) => count == 1
+      ? "Il ressort de tes réponses et du métier que tu as aimé."
+      : "Ils ressortent de tes réponses et des métiers que tu as aimés.";
+  static const String orientationResultatQuestion = "Par lequel tu commences ?";
+  static const String orientationResultatAutresMetiers = "Voir d'autres métiers";
+  static const String orientationResultatTousLesFavoris = "Voir tous mes métiers favoris";
 }

@@ -9,6 +9,7 @@ import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart'
 import 'package:pass_emploi_app/pages/orientation/orientation_card_stack.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_detail_page.dart';
 import 'package:pass_emploi_app/pages/orientation/orientation_metier_widgets.dart';
+import 'package:pass_emploi_app/pages/orientation/orientation_resultat_page.dart';
 import 'package:pass_emploi_app/presentation/display_state.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_exploration_view_model.dart';
 import 'package:pass_emploi_app/presentation/orientation/orientation_tracking.dart';
@@ -41,6 +42,7 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
   final _stackKey = GlobalKey<OrientationCardStackState>();
   int? _trackedCardNumber;
   DisplayState? _lastDisplayState;
+  FinExploration? _lastFinExploration;
   bool _focusNextCard = false;
   bool _isFinished = false;
 
@@ -62,8 +64,9 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
 
   void _onViewModel(OrientationExplorationViewModel viewModel) {
     _announceDisplayState(viewModel.displayState);
+    _announceFinExploration(viewModel.finExploration);
     if (viewModel.isTerminee) {
-      _finish();
+      if (viewModel.finExploration case FinExplorationRetenus(:final metiers)) _finish(metiers);
       return;
     }
     final courant = viewModel.courant;
@@ -85,6 +88,18 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     if (message != null) A11yUtils.announce(message);
   }
 
+  void _announceFinExploration(FinExploration? finExploration) {
+    final previous = _lastFinExploration;
+    _lastFinExploration = finExploration;
+    if (previous.runtimeType == finExploration.runtimeType) return;
+    final message = switch (finExploration) {
+      FinExplorationEnAttente() => Strings.orientationResultatLoadingA11y,
+      FinExplorationEnEchec() => Strings.miscellaneousErrorRetry,
+      FinExplorationRetenus() || null => null,
+    };
+    if (message != null) A11yUtils.announce(message);
+  }
+
   void _onDispose(Store<AppState> store) {
     final state = store.state.orientationExplorationState;
     final courante = state is OrientationExplorationSuccessState ? state.propositionCourante : null;
@@ -94,16 +109,23 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
     store.dispatch(OrientationExplorationExitAction());
   }
 
-  // TODO: remplacer par l'écran de fin de parcours (suite de l'orientation) ; ici, retour à l'accueil avec un message.
-  void _finish() {
+  void _finish(List<OrientationMetierViewModel> metiers) {
     if (_isFinished) return;
     _isFinished = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final navigator = Navigator.of(context);
-      navigator.popUntil((route) => route.isFirst);
-      showSnackBarWithInformation(navigator.context, Strings.orientationExplorationTerminee);
+      if (metiers.isEmpty) {
+        _showAucunMetier();
+      } else {
+        Navigator.of(context).pushReplacement(OrientationResultatPage.route(metiers));
+      }
     });
+  }
+
+  void _showAucunMetier() {
+    final navigator = Navigator.of(context);
+    navigator.popUntil((route) => route.isFirst);
+    showSnackBarWithInformation(navigator.context, Strings.orientationExplorationTerminee);
   }
 
   Widget _scaffold(BuildContext context, OrientationExplorationViewModel viewModel) {
@@ -173,17 +195,24 @@ class _OrientationExplorationPageState extends State<OrientationExplorationPage>
   Widget _content(BuildContext context, OrientationExplorationViewModel viewModel, {required bool isCompact}) {
     final courant = viewModel.courant;
     return switch (viewModel.displayState) {
-      DisplayState.FAILURE => _failure(viewModel, isCompact: isCompact),
+      DisplayState.FAILURE => _failure(viewModel.retry, isCompact: isCompact),
       DisplayState.EMPTY => _empty(context),
       DisplayState.CONTENT when courant != null =>
         isCompact ? _singleCard(context, viewModel, courant) : _stack(context, viewModel, courant),
-      DisplayState.CONTENT => const SizedBox.shrink(),
+      DisplayState.CONTENT => _finExploration(viewModel, isCompact: isCompact),
       _ => const Center(child: CircularProgressIndicator(semanticsLabel: Strings.orientationExplorationLoadingA11y)),
     };
   }
 
-  Widget _failure(OrientationExplorationViewModel viewModel, {required bool isCompact}) {
-    final retry = AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, viewModel.retry));
+  Widget _finExploration(OrientationExplorationViewModel viewModel, {required bool isCompact}) {
+    return switch (viewModel.finExploration) {
+      FinExplorationEnEchec() => _failure(viewModel.resend, isCompact: isCompact),
+      _ => const Center(child: CircularProgressIndicator(semanticsLabel: Strings.orientationResultatLoadingA11y)),
+    };
+  }
+
+  Widget _failure(VoidCallback onRetry, {required bool isCompact}) {
+    final retry = AutoFocusA11y(child: Retry(Strings.miscellaneousErrorRetry, onRetry));
     return isCompact ? retry : _scrollable(retry);
   }
 

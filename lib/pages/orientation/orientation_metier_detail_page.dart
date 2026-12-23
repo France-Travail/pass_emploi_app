@@ -16,18 +16,27 @@ import 'package:pass_emploi_app/widgets/default_app_bar.dart';
 
 /// Détail d'un métier de la pile. La page se ferme sur la décision prise, que la pile applique à sa carte courante.
 class OrientationMetierDetailPage extends StatelessWidget {
-  const OrientationMetierDetailPage({super.key, required this.metier});
+  const OrientationMetierDetailPage({super.key, required this.metier, this.withDecision = true});
 
   final OrientationMetierViewModel metier;
+  final bool withDecision;
 
   static MaterialPageRoute<DecisionProposition?> route(OrientationMetierViewModel metier) {
     return MaterialPageRoute<DecisionProposition?>(builder: (_) => OrientationMetierDetailPage(metier: metier));
   }
 
+  static MaterialPageRoute<void> consultationRoute(OrientationMetierViewModel metier) {
+    return MaterialPageRoute<void>(
+      builder: (_) => OrientationMetierDetailPage(metier: metier, withDecision: false),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompact = isOrientationCompactLayout(context);
-    final decisionBar = OrientationDecisionBar(onDecision: (decision) => Navigator.of(context).pop(decision));
+    final decisionBar = withDecision
+        ? OrientationDecisionBar(onDecision: (decision) => Navigator.of(context).pop(decision))
+        : null;
     return Tracker(
       tracking: AnalyticsScreenNames.orientationMetierDetail,
       child: Scaffold(
@@ -95,11 +104,11 @@ class OrientationMetierDetailPage extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (isCompact) ...[const SizedBox(height: Margins.spacing_base), decisionBar],
+              if (isCompact && decisionBar != null) ...[const SizedBox(height: Margins.spacing_base), decisionBar],
             ],
           ),
         ),
-        bottomNavigationBar: isCompact ? null : OrientationBottomBar(child: decisionBar),
+        bottomNavigationBar: isCompact || decisionBar == null ? null : OrientationBottomBar(child: decisionBar),
       ),
     );
   }

@@ -3,6 +3,8 @@ import 'package:pass_emploi_app/models/orientation/orientation_exploration.dart'
 PropositionMetier mockPropositionMetier({
   String id = "proposition-1",
   int ordre = 1,
+  String codeRome = "D1102",
+  String libelle = "Boulanger / Boulangère",
   String definition = "Le Boulanger fabrique le pain.\nPrépare les pâtes.\nSurveille la cuisson.\nFaçonne les pâtons.",
   String? accesEmploi = "Cet emploi est accessible avec un CAP Boulanger.",
   List<ContexteTravail> contextesTravail = const [
@@ -18,13 +20,13 @@ PropositionMetier mockPropositionMetier({
   return PropositionMetier(
     id: id,
     ordre: ordre,
-    codeRome: "D1102",
-    libelle: "Boulanger / Boulangère",
+    codeRome: codeRome,
+    libelle: libelle,
     definition: definition,
     accesEmploi: accesEmploi,
     contextesTravail: contextesTravail,
     raisons: raisons,
-    lienMetierScope: "https://candidat.francetravail.fr/metierscope/fiche-metier/D1102",
+    lienMetierScope: "https://candidat.francetravail.fr/metierscope/fiche-metier/$codeRome",
   );
 }
 

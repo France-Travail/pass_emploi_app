@@ -304,6 +304,20 @@ void main() {
       expect(viewModel.raisons, ["Cuisiner", "Travailler de mes mains"]);
     });
 
+    test("le centre d'intérêt principal est celui de la première raison, absent sans raison", () {
+      final avecRaisons = metier(
+        mockPropositionMetier(
+          raisons: [
+            RaisonProposition(codeCentreInteret: "17", libelle: "M'occuper d'animaux"),
+            RaisonProposition(codeCentreInteret: "27", libelle: "Cuisiner"),
+          ],
+        ),
+      );
+
+      expect(avecRaisons.codeCentreInteretPrincipal, "17");
+      expect(metier(mockPropositionMetier(raisons: [])).codeCentreInteretPrincipal, isNull);
+    });
+
     test("un accès à l'emploi vide est masqué", () {
       expect(metier(mockPropositionMetier(accesEmploi: "  ")).accesEmploi, isNull);
       expect(metier(mockPropositionMetier(accesEmploi: null)).accesEmploi, isNull);

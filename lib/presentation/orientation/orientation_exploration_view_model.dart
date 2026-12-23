@@ -123,6 +123,7 @@ class OrientationMetierViewModel extends Equatable {
   final String codeRome;
   final String libelle;
   final List<String> raisons;
+  final String? codeCentreInteretPrincipal;
   final String? accroche;
   final List<String> activites;
   final List<String> contextes;
@@ -136,6 +137,7 @@ class OrientationMetierViewModel extends Equatable {
     required this.codeRome,
     required this.libelle,
     required this.raisons,
+    required this.codeCentreInteretPrincipal,
     required this.accroche,
     required this.activites,
     required this.contextes,
@@ -159,6 +161,7 @@ class OrientationMetierViewModel extends Equatable {
       codeRome: proposition.codeRome,
       libelle: proposition.libelle,
       raisons: proposition.raisons.map((raison) => raison.libelle).toList(),
+      codeCentreInteretPrincipal: proposition.raisons.firstOrNull?.codeCentreInteret,
       accroche: lignes.firstOrNull,
       activites: avecActivites ? lignes.sublist(1) : const [],
       contextes: [
@@ -187,6 +190,7 @@ class OrientationMetierViewModel extends Equatable {
     codeRome,
     libelle,
     raisons,
+    codeCentreInteretPrincipal,
     accroche,
     activites,
     contextes,
