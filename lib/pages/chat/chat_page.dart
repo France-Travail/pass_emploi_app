@@ -87,7 +87,8 @@ class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
         onDispose: _onDispose,
         converter: (store) => ChatPageViewModel.create(store),
         builder: _builder,
-        onDidChange: (_, newVm) {
+        onDidChange: (previousVm, newVm) {
+          _showBrouillonSavedWhileDisplayed(previousVm, newVm);
           StoreProvider.of<AppState>(context).dispatch(LastMessageSeenAction());
           _animateMessage = true;
           _isLoadingMorePast = false;
@@ -141,6 +142,12 @@ class ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+
+  void _showBrouillonSavedWhileDisplayed(ChatPageViewModel? previousVm, ChatPageViewModel newVm) {
+    final brouillon = newVm.brouillon;
+    if (previousVm == null || brouillon == null || brouillon == previousVm.brouillon) return;
+    _controller?.text = brouillon;
   }
 
   void _onDispose(Store<AppState> store) {
