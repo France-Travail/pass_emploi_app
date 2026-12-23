@@ -196,6 +196,7 @@ import 'package:pass_emploi_app/repositories/reprise_compte_invite_repository.da
 import 'package:pass_emploi_app/repositories/structures_accompagnement_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation_questions_repository.dart';
 import 'package:pass_emploi_app/repositories/orientation/orientation_exploration_repository.dart';
+import 'package:pass_emploi_app/repositories/orientation/orientation_favoris_repository.dart';
 /*AUTOGENERATE-REDUX-STOREFACTORY-IMPORT-REPOSITORY*/
 import 'package:redux/redux.dart' as redux;
 
@@ -292,6 +293,7 @@ class StoreFactory {
   final StructuresAccompagnementRepository structuresAccompagnementRepository;
   final OrientationQuestionsRepository orientationQuestionsRepository;
   final OrientationExplorationRepository orientationExplorationRepository;
+  final OrientationFavorisRepository orientationFavorisRepository;
   /*AUTOGENERATE-REDUX-STOREFACTORY-PROPERTY-REPOSITORY*/
 
   StoreFactory(
@@ -387,6 +389,7 @@ class StoreFactory {
     this.structuresAccompagnementRepository,
     this.orientationQuestionsRepository,
     this.orientationExplorationRepository,
+    this.orientationFavorisRepository,
     /*AUTOGENERATE-REDUX-STOREFACTORY-CONSTRUCTOR-REPOSITORY*/
   );
 

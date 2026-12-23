@@ -1,0 +1,111 @@
+{
+  "metiers": [
+    {
+      "id": "demo-proposition-1",
+      "ordre": 1,
+      "codeRome": "D1102",
+      "libelle": "Boulanger / Boulangère",
+      "definition": "Le Boulanger, artisan essentiel du quotidien, fabrique le pain et les viennoiseries.\nPrépare et réalise les pâtes à pain et à viennoiserie.\nSurveille la fermentation et la cuisson des fournées.\nFaçonne les pâtons à la main ou à la machine.\nPeut vendre les produits en boutique.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Boulanger. Un brevet professionnel (BP) Boulanger permet d'évoluer.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail de nuit"
+        },
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail les week-ends et jours fériés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Station debout prolongée"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Commerce de proximité"
+        },
+        {
+          "categorie": "STATUT_EMPLOI",
+          "libelle": "Salarié"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        },
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1102"
+    },
+    {
+      "id": "demo-proposition-2",
+      "ordre": 2,
+      "codeRome": "G1602",
+      "libelle": "Cuisinier / Cuisinière",
+      "definition": "Le Cuisinier prépare des plats selon les recettes et les règles d'hygiène.\nPrépare et cuisine les plats chauds et froids.\nSoigne la présentation des assiettes.\nTravaille en équipe dans la brigade de cuisine.\nEntretient le poste de travail et le matériel.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP ou un Bac professionnel en cuisine. Il est aussi accessible avec une expérience professionnelle sans diplôme particulier.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Horaires décalés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Exposition à la chaleur"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restaurant"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Restauration collective"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/G1602"
+    },
+    {
+      "id": "demo-proposition-3",
+      "ordre": 3,
+      "codeRome": "D1104",
+      "libelle": "Pâtissier / Pâtissière",
+      "definition": "Le Pâtissier réalise des gâteaux, des entremets et des desserts.\nPrépare les pâtes, crèmes et garnitures.\nCuit et assemble les éléments des pâtisseries.\nDécore les pièces selon les commandes.",
+      "accesEmploi": "Cet emploi est accessible avec un CAP Pâtissier. Un brevet technique des métiers (BTM) peut être demandé.",
+      "contextesTravail": [
+        {
+          "categorie": "HORAIRE_ET_DUREE_TRAVAIL",
+          "libelle": "Travail les week-ends et jours fériés"
+        },
+        {
+          "categorie": "CONDITIONS_TRAVAIL",
+          "libelle": "Station debout prolongée"
+        },
+        {
+          "categorie": "TYPE_STRUCTURE_ACCUEIL",
+          "libelle": "Commerce de proximité"
+        }
+      ],
+      "raisons": [
+        {
+          "codeCentreInteret": "27",
+          "libelle": "Cuisiner"
+        },
+        {
+          "codeCentreInteret": "14",
+          "libelle": "Travailler de mes mains"
+        }
+      ],
+      "lienMetierScope": "https://candidat.francetravail.fr/metierscope/fiche-metier/D1104"
+    }
+  ]
+}
