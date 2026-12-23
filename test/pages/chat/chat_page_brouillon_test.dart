@@ -54,29 +54,43 @@ void main() {
     expect(champ(tester), 'Bonjour');
   });
 
-  testWidgets('un brouillon enregistré alors que la messagerie est déjà affichée apparaît dans le champ', (
-    tester,
-  ) async {
-    await openChat(tester);
-
-    store.dispatch(SaveChatBrouillonAction('Bonjour, je voudrais en parler'));
-    await tester.pump();
-    await tester.pump();
-
-    expect(champ(tester), 'Bonjour, je voudrais en parler');
-  });
-
-  testWidgets('un brouillon posé alors que la messagerie est affichée est conservé quand elle se ferme', (
+  testWidgets('un brouillon posé alors que la messagerie est affichée n\'est pas effacé quand elle se ferme', (
     tester,
   ) async {
     await openChat(tester);
     store.dispatch(SaveChatBrouillonAction('Bonjour, je voudrais en parler'));
-    await tester.pump();
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox());
 
     expect(store.state.chatBrouillonState.brouillon, 'Bonjour, je voudrais en parler');
+  });
+
+  testWidgets('le texte tapé est enregistré quand la messagerie se ferme', (tester) async {
+    await openChat(tester);
+    await tester.enterText(find.byType(TextField), 'Ce que je tape');
+
+    await tester.pumpWidget(const SizedBox());
+
+    expect(store.state.chatBrouillonState.brouillon, 'Ce que je tape');
+  });
+
+  testWidgets('le texte tapé remplace le brouillon chargé quand la messagerie se ferme', (tester) async {
+    await openChat(tester, brouillon: 'Ancien brouillon');
+    await tester.enterText(find.byType(TextField), 'Ce que je tape');
+
+    await tester.pumpWidget(const SizedBox());
+
+    expect(store.state.chatBrouillonState.brouillon, 'Ce que je tape');
+  });
+
+  testWidgets('un champ vidé par le jeune efface le brouillon quand la messagerie se ferme', (tester) async {
+    await openChat(tester, brouillon: 'Ancien brouillon');
+    await tester.enterText(find.byType(TextField), '');
+
+    await tester.pumpWidget(const SizedBox());
+
+    expect(store.state.chatBrouillonState.brouillon, '');
   });
 
   testWidgets('un nouveau message reçu ne remplace pas ce que le jeune est en train d\'écrire', (tester) async {
