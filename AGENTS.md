@@ -5,9 +5,11 @@ Pour le suivi des écrans, consulte l’[ADR sur le tracking](docs/decisions/ADR
 
 ## Conception et revue
 
-- Avant de coder, compare le changement à un parcours voisin et à ses tests. Respecte la
-  [répartition des responsabilités](CONTRIBUTING.md#répartition-des-responsabilités), même pour
-  une petite évolution graphique. Justifie tout écart par une contrainte du ticket.
+- Avant de coder, compare le changement à un parcours voisin et à ses tests pour repérer les
+  règles et composants réutilisables. Cette comparaison est inutile pour une simple coquille.
+- Respecte la [répartition des responsabilités](CONTRIBUTING.md#répartition-des-responsabilités).
+  Même pour une retouche graphique, distingue le choix du contenu de sa mise en page.
+  Justifie tout écart par une contrainte du ticket.
 - Relis la classe concernée dans son ensemble. Avant d’ajouter une condition à une méthode déjà complexe,
   identifie la règle qui change et donne-lui un nom. Si elle peut évoluer indépendamment du reste de la
   classe, cherche où l’isoler. Une méthode privée suffit souvent.
@@ -19,8 +21,8 @@ Pour le suivi des écrans, consulte l’[ADR sur le tracking](docs/decisions/ADR
 
 ## Comportements à préserver
 
-- Si tu modifies du code partagé pour une seule application, vérifie que l’autre conserve son comportement.
-  Les variantes `cej` correspondent à 1jeune1solution et les variantes `brsa` à pass emploi.
+- Si tu modifies du code partagé, vérifie un scénario sur chaque variante (`cej` pour 1jeune1solution,
+  `brsa` pour pass emploi). Si une seule application est ciblée, l’autre doit conserver son comportement.
 - Si une opération asynchrone écrit des données liées à un profil, teste le cas où l’utilisateur change
   de compte avant la réponse. Vérifie l’état Redux et les données persistées.
 - Pour une interface, privilégie l’accessibilité RAAM en cas de conflit avec la maquette. Vérifie le
@@ -33,6 +35,8 @@ Pour chaque règle ajoutée ou modifiée, quel test échouerait si elle était s
 Ajoute les cas manquants au niveau où le comportement est observable.
 
 Pour une modification Dart, lance `./scripts/check.sh` avec les chemins des tests concernés.
+Corrige les échecs dus à tes changements et relance les contrôles concernés. Signale à part
+les échecs préexistants.
 Les [modes de vérification](CONTRIBUTING.md#vérifier-ses-changements) précisent la sélection automatique,
 la couverture et les builds de staging. Pour une revue technique, utilise [REVIEW.md](REVIEW.md).
 
