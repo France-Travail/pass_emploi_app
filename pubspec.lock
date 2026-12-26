@@ -906,10 +906,10 @@ packages:
     dependency: "direct main"
     description:
       name: http_cache_file_store
-      sha256: b83bc178226d82a52f56b97801639ff8d94caeaf5464d25cc96082015111f375
+      sha256: fec5b9cf82fefe8c1b0b6a56c2d8cd319293306e05397650f1714d3f02e24b18
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.2"
+    version: "3.1.0"
   http_mock_adapter:
     dependency: "direct dev"
     description:
